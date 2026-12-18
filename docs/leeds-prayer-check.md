@@ -9,7 +9,7 @@
 Notes on the reference:
 - The page is a 12-month table with no year printed. Its clock change falls between 28 and 29 March and its return to GMT is before 30 October, which matches 2026's clock changes, so it is a 2026 table. Times move by at most a minute or two between years, but the clock-change days differ, so 30 October (BST in 2027) is not like-for-like. I added 31 October (GMT in both years) as the fair comparison.
 - The page's columns are Imsaak, Dawn, Sunrise, Noon, Sunset, Maghrib and Midnight. I compare the app's Fajr with **Dawn**, and show Imsaak too.
-- The page's Maghrib is always sunset + 20 minutes. The page's Midnight does not match the app's Ja'fari midnight (the app uses halfway from sunset to the next Fajr).
+- The page's Maghrib is sunset + 20 minutes in March, October and December, and sunset + 25 minutes in June. The page's Midnight does not match the app's Ja'fari midnight (the app uses halfway from sunset to the next Fajr).
 
 All times are local clock time (GMT or BST). "Diff" is app minus reference, in minutes.
 
@@ -85,9 +85,9 @@ Other high-latitude rules, for June only (they equal `ANGLE_BASED` on the other 
 
 ### What this means, and the decision for Sayed
 - The failure is not June-only, so Step 2 (try `ONE_SEVENTH` / `NIGHT_MIDDLE`) does not apply. Those rules only change times where the night is short, so they cannot fix March, October or December. **I have changed no defaults.**
-- **Maghrib:** the office publishes Maghrib as sunset + 20 minutes all year. The app's 4° rule gives sunset + 22 minutes in March, +28 in June and +27 in December, +23 in October. The 4° angle is a deliberate plan choice (it waits for the redness to pass), but the office's timetable is not an angle. Within the app's ±30 minute nudge range, a Maghrib nudge cannot fit all seasons.
+- **Maghrib:** the office publishes Maghrib as sunset + 20 minutes in March, October and December, and sunset + 25 minutes in June. The app's 4° rule gives sunset + 22 minutes in March, +28 in June and +27 in December, +23 in October. The 4° angle is a deliberate plan choice (it waits for the redness to pass), but the office's timetable is not an angle. Within the app's ±30 minute nudge range, a Maghrib nudge cannot fit all seasons.
 - **Fajr:** the office's "Dawn" differs from the app's 16° Fajr by 26 to 29 minutes (office later) in March, October and December, and by 47 minutes (office earlier) in June. The office's own guidance (https://imam-us.org/prayer-time-apps, read 18 December 2026) says it uses 18° and suggests waiting about 15 minutes to be safe, which it says equals 16°. The numbers on the Leeds page do not look like either angle, and the gap is much bigger in June. This needs a person who knows the community's practice.
-- **Sayed to decide** before sharing the app: should the app follow the office's published table (Fajr = Dawn, Maghrib = sunset + 20), keep the plan's angles, or use his local centre's timetable? Whichever he picks, a follow-up task would change the calculator and the Task 2 reference rows. If he sends his centre's timetable, add it here and re-run the comparison.
+- **Sayed to decide** before sharing the app: should the app follow the office's published table (Fajr = Dawn, Maghrib = sunset + 20, or + 25 in June), keep the plan's angles, or use his local centre's timetable? Whichever he picks, a follow-up task would change the calculator and the Task 2 reference rows. If he sends his centre's timetable, add it here and re-run the comparison.
 
 ## 2. Phone check on the Galaxy S22 Ultra (Sayed)
 
@@ -108,7 +108,8 @@ Tick a box when it works. Write what happened in the result box.
 
 Extra lock checks (from the lock task):
 - [ ] **6. Split-screen or pop-up view.** Put the block screen in one pane and another app in the other. Result: ______
-- [ ] **7. Other locked apps.** Add YouTube, Chrome and Instagram as locked apps and check each one is blocked at night. Result: ______
+- [ ] **7. Other locked apps.** Add YouTube and Instagram as locked apps and check each one is blocked at night. Result: ______
+  - [ ] Chrome (and other browsers) is not listed as an app that can be locked. Result: ______
 - [ ] **8. Link from a browser.** Open a YouTube link from a browser tab and check the block screen still appears. Result: ______
 - [ ] **9. Reliability.** Does the block screen appear every time, quickly? Result: ______
   If not reliably, the lock task has an overlay fallback to switch on.

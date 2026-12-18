@@ -10,7 +10,7 @@ You need Java installed. In a terminal, in a safe folder that is not the app's f
 
     keytool -genkeypair -v -keystore release.jks -alias dailylife -keyalg RSA -keysize 2048 -validity 10000
 
-It asks for a password (the "store password"), some details about you, and a key password (you can press Enter to reuse the same one). Write the passwords down.
+It asks for a password (the "store password"), some details about you, and possibly a key password. Android keystores made this way use one password for both, so the key password is the same as the store password. Write it down.
 
 ## 2. Keep it safe, forever
 - Make at least two copies of `release.jks` (for example a password manager and an encrypted USB stick), and keep the passwords with them.
@@ -25,7 +25,7 @@ GitHub needs four "secrets". On the repository page go to Settings, then Secrets
 | `KEYSTORE_B64` | The key file turned into text. Run `base64 -w0 release.jks` (on a Mac: `base64 -i release.jks`) and paste the output. |
 | `KEYSTORE_PASSWORD` | The store password. |
 | `KEY_ALIAS` | `dailylife` |
-| `KEY_PASSWORD` | The key password. |
+| `KEY_PASSWORD` | The same password again (the key password equals the store password). |
 
 ## 4. Publish a version
 Change `versionName` and raise `versionCode` by one in `app/build.gradle.kts` first, and commit. Then:
