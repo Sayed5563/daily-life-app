@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate LeedsTable data from the scraped najaf.org page.
 
-Usage: python3 tools/gen_leeds_table.py <najaf-leeds-table.md> <out LeedsTableData.kt>
+Usage: python3 tools/gen_leeds_table.py tools/data/najaf-leeds-2026.md <out LeedsTableData.kt>
 
 The scraped page has twelve tables in calendar order (January first). The month
 heading lines sit AFTER each table, so tables are taken by position and checked
