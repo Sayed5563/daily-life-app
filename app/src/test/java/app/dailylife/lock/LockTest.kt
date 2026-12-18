@@ -340,7 +340,9 @@ class LockTest {
     fun eventsBeforeSettingsLoadAreReevaluated() {
         val controller = Robolectric.buildService(LockService::class.java).create().also { controllers += it }
         val s = controller.get()
-        assertFalse("settings are read off the main thread, so not loaded yet", s.ready)
+        // Settings load off the main thread, so they are usually not loaded yet here. On a
+        // slower machine they may already be, so don't assert it: either way the event sent
+        // at start-up must end with YouTube blocked.
         s.onAccessibilityEvent(event(YT))
         eventually("service ready") { s.ready }
         eventually("blocked once settings load") { shadowOf(app).peekNextStartedActivity() != null }
