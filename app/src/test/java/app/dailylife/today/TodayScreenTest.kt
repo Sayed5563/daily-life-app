@@ -208,6 +208,19 @@ class TodayScreenTest {
     }
 
     @Test
+    fun anotherIdeaSurvivesSettingsChange() {
+        show()
+        val second = ChallengePicker.forDate(Day, emptySet(), 1)
+        rule.onNodeWithTag("challenge_another").performClick()
+        rule.onNodeWithText(second.en).assertExists()
+        runBlocking { container.settings.update { it.copy(nudges = mapOf(PrayerSlot.FAJR to 5)) } }
+        rule.waitForIdle()
+        Thread.sleep(500)
+        rule.waitForIdle()
+        rule.onNodeWithText(second.en).assertExists()
+    }
+
+    @Test
     fun challengeStartThenDoneSavesEntryAndShrinksCard() {
         show()
         val idea = ChallengePicker.forDate(Day, emptySet(), 0)

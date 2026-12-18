@@ -146,14 +146,19 @@ class TodayViewModel(
         val tomorrow: PrayerDay,
     )
 
+    private var lastDate: LocalDate? = null
+
     val state: StateFlow<TodayState?> = settings.settings.flatMapLatest { s ->
         val place = s.place ?: return@flatMapLatest flowOf(TodayState.NoPlace)
         val zone = place.zone
         instant.map { ZonedDateTime.ofInstant(it, zone).toLocalDate() }.distinctUntilChanged().flatMapLatest { date ->
-            // A new day starts clean.
-            skip.value = 0
-            started.value = false
-            _askPrayer.value = null
+            // A new day starts clean; a restart of this flow on the same day keeps the state.
+            if (lastDate != null && lastDate != date) {
+                skip.value = 0
+                started.value = false
+                _askPrayer.value = null
+            }
+            lastDate = date
             val today = PrayerSchedule.day(date, place.coordinates, zone, s.nudges, s.highLat)
             val tomorrow = PrayerSchedule.day(date.plusDays(1), place.coordinates, zone, s.nudges, s.highLat)
             val plans = combine(plan.templateBlocks(), plan.overrides(date, date), plan.doneBlockIds(date)) { t, o, d ->
