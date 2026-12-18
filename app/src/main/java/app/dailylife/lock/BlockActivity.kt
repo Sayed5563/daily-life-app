@@ -1,5 +1,6 @@
 package app.dailylife.lock
 
+import app.dailylife.ui.motion.MotionWatcher
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
@@ -52,6 +53,7 @@ class BlockActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = goHome()
         })
+        MotionWatcher.attach(this)
         setContent {
             val language = LocalConfiguration.current.locales[0].language
             val lang = if (language == "ar") Lang.AR else Lang.EN

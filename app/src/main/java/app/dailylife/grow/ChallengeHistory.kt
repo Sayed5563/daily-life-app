@@ -1,5 +1,8 @@
 package app.dailylife.grow
 
+import androidx.compose.runtime.key
+import app.dailylife.ui.motion.slideInPlace
+import app.dailylife.ui.motion.appearIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
 import app.dailylife.core.stats.ChallengeEntry
+import app.dailylife.ui.EmptyState
+import app.dailylife.ui.nav.FeatherStar
 import app.dailylife.ui.theme.Slate
 import app.dailylife.ui.theme.TextDisabled
 import app.dailylife.ui.theme.TextPrimary
@@ -27,12 +32,14 @@ fun ChallengeHistory(entries: List<ChallengeEntry>) {
     Column(Modifier.fillMaxWidth().testTag("history"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.history_title), style = MaterialTheme.typography.titleMedium, color = TextPrimary)
         if (entries.isEmpty()) {
-            Text(stringResource(R.string.history_empty), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+            EmptyState(
+                FeatherStar, stringResource(R.string.empty_history_title), stringResource(R.string.empty_history_hint), tag = "history_empty",
+            )
         }
         val format = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
-        entries.forEach { e ->
+        entries.forEachIndexed { i, e -> key(e.date) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("history_item"),
+                Modifier.appearIn(i).slideInPlace().fillMaxWidth().padding(horizontal = 4.dp).testTag("history_item"),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(e.date.format(format), style = MaterialTheme.typography.labelMedium, color = TextSecondary)
@@ -43,6 +50,6 @@ fun ChallengeHistory(entries: List<ChallengeEntry>) {
                     color = if (e.done) Slate else TextDisabled,
                 )
             }
-        }
+        } }
     }
 }

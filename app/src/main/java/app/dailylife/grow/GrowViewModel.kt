@@ -113,6 +113,19 @@ class GrowViewModel(
         }
     }
 
+    /** A deleted skill and where it sat, enough to put it back exactly. */
+    class DeletedSkill(val skill: Skill, val slot: Long?)
+
+    /** Deletes a skill at once. The screen shows "Deleted · Undo"; [restoreSkill] is the Undo. */
+    suspend fun deleteSkill(skill: Skill): DeletedSkill? {
+        // Already gone (a second tap): nothing to delete, nothing to undo.
+        val slot = library.slotOf(skill.id) ?: return null
+        library.deleteSkill(skill.id)
+        return DeletedSkill(skill, slot)
+    }
+
+    suspend fun restoreSkill(deleted: DeletedSkill) = library.restoreSkill(deleted.skill, deleted.slot)
+
     fun addSkill(name: String, steps: List<String>) {
         val n = name.trim()
         val titles = steps.map { it.trim() }.filter { it.isNotEmpty() }

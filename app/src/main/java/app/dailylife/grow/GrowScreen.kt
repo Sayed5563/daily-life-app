@@ -1,8 +1,10 @@
 package app.dailylife.grow
 
-import androidx.compose.foundation.BorderStroke
+import app.dailylife.ui.motion.LoadingGate
+import androidx.compose.runtime.key
+import app.dailylife.ui.motion.slideInPlace
+import app.dailylife.ui.motion.appearIn
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,12 +39,24 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.core.grow.ChallengeType
 import app.dailylife.core.grow.Skill
 import app.dailylife.ui.nav.FeatherPlus
 import app.dailylife.ui.nav.FeatherSprout
 import app.dailylife.ui.nav.FeatherStar
-import app.dailylife.ui.theme.Border
+import app.dailylife.ui.EmptyState
+import app.dailylife.ui.theme.CardShadow
+import app.dailylife.ui.theme.FeatureShape
+import app.dailylife.ui.theme.HeroShadow
+import app.dailylife.ui.theme.HeroShape
+import app.dailylife.ui.theme.RowShape
+import app.dailylife.ui.theme.SandHalo
+import app.dailylife.ui.theme.SlateShadow
+import app.dailylife.ui.theme.Spacing
+import app.dailylife.ui.theme.floatingCard
+import app.dailylife.ui.theme.slateGlows
+import app.dailylife.ui.theme.softShadow
 import app.dailylife.ui.theme.ProgressTrack
 import app.dailylife.ui.theme.Night
 import app.dailylife.ui.theme.Sand
@@ -65,8 +79,8 @@ internal object GrowTicker {
 internal fun GrowPill(label: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
     Text(
         label, style = MaterialTheme.typography.labelLarge, color = if (enabled) Surface else TextDisabled,
-        modifier = Modifier.clip(CircleShape).background(if (enabled) Slate else TabSelected)
-            .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
+        modifier = Modifier.tap(onClick, enabled = enabled, focusShape = CircleShape).clip(CircleShape).background(if (enabled) Slate else TabSelected)
+            .padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
     )
 }
 
@@ -86,24 +100,27 @@ fun GrowScreen(vm: GrowViewModel, onOpenSkill: (String) -> Unit) {
             vm.tick()
         }
     }
-    val u = ui ?: return
+    LoadingGate(ui != null) {
+    val u = ui ?: return@LoadingGate
     var addingSkill by rememberSaveable { mutableStateOf(false) }
 
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).testTag("grow_screen"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Section),
     ) {
-        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.RowGap)) {
+        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.tab_grow), style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
             Text(stringResource(R.string.grow_subtitle), style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
         }
-        Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { ChallengeCard(u, vm) }
+        Box(Modifier.appearIn(0).padding(horizontal = Spacing.Screen)) { ChallengeCard(u, vm) }
+        }
 
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen), verticalArrangement = Arrangement.spacedBy(Spacing.RowGap)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.grow_skills_title), style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                 Row(
-                    Modifier.clip(CircleShape).clickable { addingSkill = true }.padding(4.dp).testTag("add_skill"),
+                    Modifier.tap({ addingSkill = true }, focusShape = CircleShape).clip(CircleShape).padding(4.dp).testTag("add_skill"),
                     horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(FeatherPlus, contentDescription = null, tint = Slate, modifier = Modifier.size(16.dp))
@@ -111,16 +128,22 @@ fun GrowScreen(vm: GrowViewModel, onOpenSkill: (String) -> Unit) {
                 }
             }
             if (u.skills.isEmpty()) {
-                Text(stringResource(R.string.grow_no_skills), style = MaterialTheme.typography.bodyMedium, color = TextSecondary, modifier = Modifier.padding(horizontal = 8.dp))
+                EmptyState(
+                    FeatherSprout, stringResource(R.string.empty_skills_title), stringResource(R.string.grow_no_skills),
+                    stringResource(R.string.grow_add_skill), "grow_empty",
+                ) { addingSkill = true }
             }
-            u.skills.forEach { SkillRow(it) { onOpenSkill(it.id) } }
+            u.skills.forEachIndexed { i, skill ->
+                key(skill.id) { SkillRow(skill, Modifier.appearIn(i + 1).slideInPlace()) { onOpenSkill(skill.id) } }
+            }
         }
-        Box(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) { ChallengeHistory(u.history) }
+        Box(Modifier.padding(start = Spacing.Screen + 8.dp, end = Spacing.Screen, bottom = Spacing.Section)) { ChallengeHistory(u.history) }
     }
     if (addingSkill) AddSkillSheet(
         onSave = { vm.addSkill(it.name, it.steps) },
         onDismiss = { addingSkill = false },
     )
+    }
 }
 
 @Composable
@@ -134,7 +157,7 @@ private fun ChallengeCard(u: GrowUi, vm: GrowViewModel) {
     val type = u.challenge.type
 
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Slate).padding(20.dp).testTag("grow_challenge_card"),
+        Modifier.fillMaxWidth().softShadow(SlateShadow, HeroShape).clip(HeroShape).background(Slate).slateGlows(HeroShape).padding(24.dp).testTag("grow_challenge_card"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -215,8 +238,8 @@ private fun ChallengeCard(u: GrowUi, vm: GrowViewModel) {
 private fun SandPill(label: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
     Text(
         label, style = MaterialTheme.typography.labelLarge, color = Night,
-        modifier = Modifier.clip(CircleShape).background(if (enabled) Sand else SlateMuted)
-            .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 20.dp, vertical = 10.dp).testTag(tag),
+        modifier = Modifier.tap(onClick, enabled = enabled, haptic = true, focusShape = CircleShape).then(if (enabled) Modifier.softShadow(SandHalo, CircleShape) else Modifier).clip(CircleShape).background(if (enabled) Sand else SlateMuted)
+            .padding(horizontal = 20.dp, vertical = 10.dp).testTag(tag),
     )
 }
 
@@ -224,17 +247,16 @@ private fun SandPill(label: String, tag: String, enabled: Boolean = true, onClic
 private fun LinkText(label: String, tag: String, onClick: () -> Unit) {
     Text(
         label, style = MaterialTheme.typography.labelLarge, color = SlateMuted,
-        modifier = Modifier.clip(CircleShape).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp).testTag(tag),
+        modifier = Modifier.tap(onClick, focusShape = CircleShape).clip(CircleShape).padding(horizontal = 12.dp, vertical = 10.dp).testTag(tag),
     )
 }
 
 @Composable
-private fun SkillRow(skill: Skill, onClick: () -> Unit) {
+private fun SkillRow(skill: Skill, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val (done, total) = skill.progress()
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Surface)
-            .border(BorderStroke(1.dp, Border), RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 16.dp).testTag("skill_row_${skill.id}"),
+        modifier.tap(onClick).fillMaxWidth().floatingCard(RowShape, CardShadow)
+            .padding(horizontal = 20.dp, vertical = 16.dp).testTag("skill_row_${skill.id}"),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(TabSelected), contentAlignment = Alignment.Center) {

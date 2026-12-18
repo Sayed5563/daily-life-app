@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.ui.theme.Slate
 import app.dailylife.ui.theme.TabSelected
 import app.dailylife.ui.theme.TextDisabled
@@ -72,12 +73,12 @@ fun AddSkillSheet(onSave: (NewSkill) -> Unit, onDismiss: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().testTag("skill_steps"),
             )
             Box(
-                Modifier.fillMaxWidth().clip(CircleShape)
-                    .background(if (parsed != null) Slate else TabSelected)
-                    .clickable(enabled = parsed != null) {
+                Modifier.tap({
                         onSave(parsed!!)
                         onDismiss()
-                    }
+                    }, enabled = parsed != null, focusShape = CircleShape).fillMaxWidth().clip(CircleShape)
+                    .background(if (parsed != null) Slate else TabSelected)
+                    
                     .padding(vertical = 14.dp).testTag("skill_save"),
                 contentAlignment = Alignment.Center,
             ) {

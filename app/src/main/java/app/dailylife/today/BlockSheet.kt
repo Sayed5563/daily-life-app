@@ -1,5 +1,6 @@
 package app.dailylife.today
 
+import app.dailylife.ui.motion.rememberHaptic
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +32,7 @@ fun BlockSheet(
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val haptic = rememberHaptic()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 8.dp),
@@ -50,7 +52,7 @@ fun BlockSheet(
             }
             SheetButton(
                 stringResource(if (isDone) R.string.sheet_mark_undone else R.string.sheet_mark_done), "sheet_toggle_done",
-            ) { onToggleDone(); onDismiss() }
+            ) { haptic.tick(); onToggleDone(); onDismiss() }
             SheetButton(stringResource(R.string.sheet_edit), "sheet_edit") { onEdit() }
             SheetButton(stringResource(R.string.sheet_remove), "sheet_remove") { onRemove(); onDismiss() }
         }

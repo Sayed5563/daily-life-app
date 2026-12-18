@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import app.dailylife.alarm.Notifications
 import app.dailylife.core.settings.Lang
+import app.dailylife.ui.motion.MotionWatcher
 import app.dailylife.ui.nav.AppNav
 import app.dailylife.ui.nav.RouteRequest
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -21,6 +22,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // A recreated activity (rotation) has already acted on its intent; only a fresh launch asks for a route.
         if (savedInstanceState == null) request = requestFrom(intent)
+        // Frame watching: on a slow phone the extra effects switch themselves off.
+        MotionWatcher.attach(this)
         setContent {
             val language = LocalConfiguration.current.locales[0].language
             DailyLifeTheme(if (language == "ar") Lang.AR else Lang.EN) {

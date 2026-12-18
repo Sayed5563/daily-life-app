@@ -11,6 +11,7 @@ robolectric = "4.14.1"
 junit5 = "5.11.4"
 junit4 = "4.13.2"
 serialization = "1.7.3"
+metrics = "1.0.0-beta01"
 
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
@@ -32,6 +33,7 @@ compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 activity-compose = { module = "androidx.activity:activity-compose", version = "1.9.3" }
 junit4 = { module = "junit:junit", version.ref = "junit4" }
+metrics-performance = { module = "androidx.metrics:metrics-performance", version.ref = "metrics" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

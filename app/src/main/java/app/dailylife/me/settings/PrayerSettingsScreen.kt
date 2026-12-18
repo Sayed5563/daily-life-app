@@ -1,5 +1,11 @@
 package app.dailylife.me.settings
 
+import app.dailylife.ui.motion.Reveal
+import app.dailylife.ui.motion.PillChip
+import app.dailylife.ui.motion.PillGroup
+import app.dailylife.ui.motion.buttonFeel
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -42,6 +48,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.core.prayer.PrayerSchedule
 import app.dailylife.core.prayer.PrayerSource
 import app.dailylife.me.MeViewModel
@@ -51,7 +58,10 @@ import app.dailylife.today.slotName
 import app.dailylife.ui.nav.FeatherMapPin
 import app.dailylife.ui.nav.FeatherMinus
 import app.dailylife.ui.nav.FeatherPlus
-import app.dailylife.ui.theme.Border
+import app.dailylife.ui.theme.Spacing
+import app.dailylife.ui.theme.CardShadow
+import app.dailylife.ui.theme.RowShape
+import app.dailylife.ui.theme.floatingCard
 import app.dailylife.ui.theme.Dusk
 import app.dailylife.ui.theme.Slate
 import app.dailylife.ui.theme.Surface
@@ -85,15 +95,15 @@ fun PrayerSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
         }
         Card {
             Text(stringResource(R.string.ps_reminder_title), style = MaterialTheme.typography.titleMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ReminderOptions.forEach { m ->
-                    FilterChip(
-                        selected = u.settings.reminderMinutes == m,
-                        onClick = { vm.setReminder(m) },
-                        label = { Text(stringResource(if (m == 0) R.string.me_off else R.string.ps_reminder_option, m)) },
-                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Slate, selectedLabelColor = Surface),
-                        modifier = Modifier.testTag("reminder_$m"),
-                    )
+            PillGroup(selected = u.settings.reminderMinutes, pillColor = Slate, cornerRadius = 8.dp) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ReminderOptions.forEach { m ->
+                        PillChip(
+                            key = m, selected = u.settings.reminderMinutes == m, onSelect = { vm.setReminder(m) },
+                            label = stringResource(if (m == 0) R.string.me_off else R.string.ps_reminder_option, m),
+                            tag = "reminder_$m", selectedLabel = Surface, unselectedLabel = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
@@ -102,9 +112,8 @@ fun PrayerSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
 
 @Composable
 internal fun Card(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(Surface).border(1.dp, Border, shape).padding(16.dp),
+        Modifier.fillMaxWidth().floatingCard(RowShape, CardShadow).padding(Spacing.RowInnerH, Spacing.RowInnerV),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) { content() }
 }
@@ -135,7 +144,7 @@ private fun CityCard(vm: MeViewModel, name: String?) {
             }
             PillButton(stringResource(R.string.ps_type_city), "ps_type_city", Modifier.weight(1f)) { vm.typeCity() }
         }
-        if (vm.showSearch) {
+        Reveal(vm.showSearch) {
             OutlinedTextField(
                 value = vm.query, onValueChange = vm::onQuery, singleLine = true,
                 label = { Text(stringResource(R.string.loc_city_hint)) },
@@ -154,8 +163,9 @@ private fun CityCard(vm: MeViewModel, name: String?) {
 
 @Composable
 internal fun PillButton(label: String, tag: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
     Button(
-        onClick = onClick, enabled = enabled, modifier = modifier.testTag(tag), shape = CircleShape,
+        onClick = onClick, enabled = enabled, interactionSource = source, modifier = modifier.buttonFeel(source, enabled).testTag(tag), shape = CircleShape,
         colors = ButtonDefaults.buttonColors(containerColor = Slate, contentColor = Surface, disabledContainerColor = TabSelected, disabledContentColor = TextDisabled),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) { Text(label, style = MaterialTheme.typography.labelLarge) }
@@ -183,7 +193,7 @@ private fun NudgeRow(line: SlotLine, vm: MeViewModel) {
 @Composable
 private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, tag: String, active: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.size(40.dp).clip(CircleShape).background(TabSelected).clickable(onClick = onClick).testTag(tag),
+        Modifier.tap(onClick, focusShape = CircleShape).size(40.dp).clip(CircleShape).background(TabSelected).testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = stringResource(label), tint = if (active) Slate else TextDisabled, modifier = Modifier.size(18.dp))

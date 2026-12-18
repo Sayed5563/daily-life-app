@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.ui.theme.Slate
 import app.dailylife.ui.theme.TabSelected
 import app.dailylife.ui.theme.TextDisabled
@@ -87,12 +88,12 @@ fun BookSheet(onSave: (NewBook) -> Unit, onDismiss: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().testTag("book_current"),
             )
             Box(
-                Modifier.fillMaxWidth().clip(CircleShape)
-                    .background(if (parsed != null) Slate else TabSelected)
-                    .clickable(enabled = parsed != null) {
+                Modifier.tap({
                         onSave(parsed!!)
                         onDismiss()
-                    }
+                    }, enabled = parsed != null, focusShape = CircleShape).fillMaxWidth().clip(CircleShape)
+                    .background(if (parsed != null) Slate else TabSelected)
+                    
                     .padding(vertical = 14.dp).testTag("book_save"),
                 contentAlignment = Alignment.Center,
             ) {

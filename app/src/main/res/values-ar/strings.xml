@@ -265,7 +265,6 @@
     <string name="skill_save">احفظ المهارة</string>
     <string name="skill_too_many_steps">الخطوات أكثر من ٢٠.</string>
     <string name="history_title">التحديات السابقة</string>
-    <string name="history_empty">لا شيء هنا بعد.</string>
     <string name="history_done">تم</string>
     <string name="history_not_done">لم يتم</string>
     <plurals name="grow_done_month">
@@ -376,4 +375,12 @@
     <string name="help_why_accessibility">خدمة إتاحة الاستخدام: ليعرف قفل الليل أي تطبيق مفتوح. ولا تقرأ شيئًا غيره.</string>
     <string name="help_fonts_title">الخطوط والتراخيص</string>
     <string name="help_fonts_text">تُستخدم الخطوط Inter وInter Tight وCairo بموجب رخصة SIL للخطوط المفتوحة 1.1. والنصوص الكاملة للتراخيص مرفقة مع التطبيق.</string>
+    <string name="msg_deleted">تم الحذف</string>
+    <string name="msg_undo">تراجع</string>
+    <string name="skill_delete">حذف المهارة</string>
+    <string name="empty_today_title">لا شيء مخطَّط بعد</string>
+    <string name="empty_today_hint">أضف فقرة لترتّب يومك.</string>
+    <string name="empty_skills_title">لا مهارات بعد</string>
+    <string name="empty_history_title">لا تحدّيات بعد</string>
+    <string name="empty_history_hint">أنجز تحدّي اليوم وسيظهر هنا.</string>
 </resources>

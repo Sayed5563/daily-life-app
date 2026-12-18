@@ -134,4 +134,24 @@ interface LibraryDao {
 
     @Query("DELETE FROM skills WHERE id = :id")
     suspend fun deleteSkill(id: String)
+
+    /** Where a skill sits in the list (its row position), so a deleted one can be put back in the same place. */
+    @Query("SELECT rowid FROM skills WHERE id = :id")
+    suspend fun slotOf(id: String): Long?
+
+    @Query("SELECT COUNT(*) FROM skills WHERE rowid = :slot")
+    suspend fun slotTaken(slot: Long): Int
+
+    @Query("SELECT COUNT(*) FROM skills WHERE id = :id")
+    suspend fun skillCount(id: String): Int
+
+    @Query("INSERT INTO skills(rowid, id, name, stepsJson) VALUES (:slot, :id, :name, :stepsJson)")
+    suspend fun insertSkillAt(slot: Long, id: String, name: String, stepsJson: String)
+
+    /** Puts a deleted skill back at [slot]; if that place was taken meanwhile it goes last. Never overwrites another skill. */
+    @Transaction
+    suspend fun restoreSkill(row: SkillEntity, slot: Long?) {
+        if (skillCount(row.id) > 0) return
+        if (slot != null && slotTaken(slot) == 0) insertSkillAt(slot, row.id, row.name, row.stepsJson) else insertSkill(row)
+    }
 }

@@ -1,5 +1,6 @@
 package app.dailylife.limit
 
+import app.dailylife.ui.motion.MotionWatcher
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -53,6 +54,7 @@ class TimeUpActivity : AppCompatActivity() {
             override fun handleOnBackPressed() = Unit
         })
 
+        MotionWatcher.attach(this)
         setContent {
             val language = LocalConfiguration.current.locales[0].language
             DailyLifeTheme(if (language == "ar") Lang.AR else Lang.EN) {
