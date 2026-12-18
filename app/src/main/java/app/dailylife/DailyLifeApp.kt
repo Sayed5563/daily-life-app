@@ -1,6 +1,8 @@
 package app.dailylife
 
 import android.app.Application
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.alarm.Notifications
 import kotlinx.coroutines.CoroutineScope
@@ -24,6 +26,14 @@ open class DailyLifeApp : Application() {
         super.onCreate()
         container = createContainer()
         Notifications.createChannels(this)
-        if (rescheduleOnStart) appScope.launch { runCatching { AlarmScheduler(this@DailyLifeApp, container).rescheduleAll() } }
+        if (rescheduleOnStart) appScope.launch {
+            try {
+                AlarmScheduler(this@DailyLifeApp, container).rescheduleAll()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("DailyLifeApp", "Start-up rescheduling failed", e)
+            }
+        }
     }
 }

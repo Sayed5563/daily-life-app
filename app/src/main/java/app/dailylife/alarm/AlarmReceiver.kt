@@ -7,13 +7,16 @@ import app.dailylife.DailyLifeApp
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.stats.LockOffEvent
 import app.dailylife.lock.isLockServiceEnabled
+import android.util.Log
 import java.time.Instant
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 
+private const val TAG = "AlarmReceiver"
 private val receiverScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
 /** Runs [block] off the main thread; always reschedules afterwards and finishes the broadcast, even on failure. */
@@ -22,10 +25,23 @@ internal fun BroadcastReceiver.runAsync(context: Context, block: suspend (DailyL
     val pending = goAsync()
     receiverScope.launch {
         try {
-            runCatching { block(app) }
+            try {
+                block(app)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Handling broadcast failed", e)
+            }
         } finally {
-            runCatching { AlarmScheduler(app, app.container).rescheduleAll() }
-            pending?.finish()
+            try {
+                AlarmScheduler(app, app.container).rescheduleAll()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Rescheduling alarms failed", e)
+            } finally {
+                pending?.finish()
+            }
         }
     }
 }
@@ -56,7 +72,11 @@ class AlarmReceiver : BroadcastReceiver() {
                     app.container.logs.addLockOff(LockOffEvent(Instant.now(app.container.clock)))
                 }
             }
-            AlarmScheduler.KIND_LIMIT -> Notifications.timeLimitUp(app, code)
+            AlarmScheduler.KIND_LIMIT -> {
+                Notifications.timeLimitUp(app, code)
+                // Record which end was announced so rescheduleAll does not re-arm it for the same session.
+                app.container.settings.setLimitNotifiedEndsAt(app.container.settings.activeLimit.first()?.endsAt)
+            }
         }
     }
 }

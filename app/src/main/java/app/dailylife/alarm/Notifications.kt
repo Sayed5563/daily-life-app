@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import app.dailylife.MainActivity
@@ -68,6 +69,7 @@ object Notifications {
             .setContentTitle(context.getString(R.string.limit_up_title))
             .setContentText(context.getString(R.string.limit_up_text))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setOnlyAlertOnce(true)
         post(context, id, b.build())
     }
 
@@ -106,6 +108,10 @@ object Notifications {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
-        runCatching { context.getSystemService(NotificationManager::class.java)?.notify(id, notification) }
+        try {
+            context.getSystemService(NotificationManager::class.java)?.notify(id, notification)
+        } catch (e: Exception) {
+            Log.e("Notifications", "Posting notification $id failed", e)
+        }
     }
 }

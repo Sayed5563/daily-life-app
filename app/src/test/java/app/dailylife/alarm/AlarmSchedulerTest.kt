@@ -38,6 +38,7 @@ class AlarmSchedulerTest {
     @Before
     fun setUp() {
         shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(true)
         Notifications.createChannels(context)
         runBlocking { container.settings.update { it.copy(place = leeds) } }
     }
@@ -58,7 +59,7 @@ class AlarmSchedulerTest {
         val expected = expectedPlan()
         assertEquals(7, expected.size)
         assertEquals(expected.sortedBy { it.first }, scheduled().sortedBy { it.first })
-        assertTrue(shadowOf(alarmManager).scheduledAlarms.all { it.allowWhileIdle && it.type == AlarmManager.RTC_WAKEUP })
+        assertTrue(shadowOf(alarmManager).scheduledAlarms.all { it.allowWhileIdle && it.type == AlarmManager.RTC_WAKEUP && it.windowLengthMs == 0L })
     }
 
     @Test
@@ -90,6 +91,48 @@ class AlarmSchedulerTest {
         val limit = shadowOf(alarmManager).scheduledAlarms.single { shadowOf(it.operation).requestCode == 130 }
         assertEquals(container.clock.instant().plusSeconds(30 * 60).toEpochMilli(), limit.triggerAtMs)
         assertTrue(limit.showIntent != null)
+    }
+
+    @Test
+    @Config(sdk = [31])
+    fun fallsBackToInexactWindowWhenExactAlarmsNotAllowed() {
+        org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(false)
+        runBlocking { AlarmScheduler(context, container).rescheduleAll() }
+        val alarms = shadowOf(alarmManager).scheduledAlarms
+        assertEquals(7, alarms.size)
+        assertTrue(alarms.all { it.allowWhileIdle && it.windowLengthMs == -1L })
+    }
+
+    private fun expiredSession() = app.dailylife.core.limit.TimeLimitSession(
+        "b1", container.clock.instant().minusSeconds(2 * 3600), 30,
+    )
+
+    private fun has130() = scheduled().any { it.first == 130 }
+
+    @Test
+    fun announcedTimeLimitEndDoesNotRefire() {
+        runBlocking {
+            container.settings.setActiveLimit(expiredSession())
+            AlarmScheduler(context, container).rescheduleAll()
+        }
+        assertTrue("overdue never-announced end still fires once", has130())
+        runBlocking {
+            AlarmReceiver().handle(context, alarmIntent(130, "limit"))
+            AlarmScheduler(context, container).rescheduleAll()
+        }
+        assertEquals("limit", notifications.getNotification(130).channelId)
+        assertTrue(!has130())
+    }
+
+    @Test
+    fun extensionReArmsTimeLimitEnd() {
+        runBlocking {
+            container.settings.setActiveLimit(expiredSession())
+            AlarmReceiver().handle(context, alarmIntent(130, "limit"))
+            container.settings.setActiveLimit(expiredSession().extend())
+            AlarmScheduler(context, container).rescheduleAll()
+        }
+        assertTrue(has130())
     }
 
     private fun alarmIntent(code: Int, kind: String, slot: String? = null) =

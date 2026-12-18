@@ -5,12 +5,14 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import app.dailylife.core.limit.TimeLimitSession
 import app.dailylife.core.lock.LockState
 import app.dailylife.core.settings.AppSettings
 import java.io.File
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -58,6 +60,15 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         }
     }
 
+    /** The time-limit end ("Time's up") already announced; stops the alarm re-firing for the same session end. */
+    val limitNotifiedEndsAt: Flow<Instant?> = store.data.map { p -> p[LIMIT_NOTIFIED]?.let { Instant.ofEpochMilli(it) } }
+
+    suspend fun setLimitNotifiedEndsAt(at: Instant?) {
+        store.edit { p ->
+            if (at == null) p.remove(LIMIT_NOTIFIED) else p[LIMIT_NOTIFIED] = at.toEpochMilli()
+        }
+    }
+
     private fun <T> decode(raw: String?, default: T, parse: (String) -> T): T =
         if (raw == null) default else runCatching { parse(raw) }.getOrDefault(default)
 
@@ -65,5 +76,6 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         val SETTINGS = stringPreferencesKey("settings")
         val LOCK = stringPreferencesKey("lockState")
         val LIMIT = stringPreferencesKey("activeLimit")
+        val LIMIT_NOTIFIED = longPreferencesKey("limitNotifiedEndsAt")
     }
 }

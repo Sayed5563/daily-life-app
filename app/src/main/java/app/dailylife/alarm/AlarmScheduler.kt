@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import app.dailylife.AppContainer
 import app.dailylife.core.alarm.AlarmKind
 import app.dailylife.core.alarm.AlarmPlanner
@@ -23,6 +24,7 @@ class AlarmScheduler(private val context: Context, private val container: AppCon
     suspend fun rescheduleAll() {
         val settings = container.settings.settings.first()
         val activeLimit = container.settings.activeLimit.first()
+        val notifiedEnd = container.settings.limitNotifiedEndsAt.first()
         val zone = settings.place?.zone ?: container.clock.zone
         val now = ZonedDateTime.now(container.clock.withZone(zone))
 
@@ -37,6 +39,8 @@ class AlarmScheduler(private val context: Context, private val container: AppCon
 
         val planned = AlarmPlanner.plan(now, today, tomorrow, settings.reminderMinutes, settings.lock, activeLimit)
             .filter { place != null || !(it.kind is AlarmKind.PrayerReminder || it.kind is AlarmKind.PrayerStart) }
+            // A session end already announced must not fire again; an extension moves endsAt, so it does.
+            .filter { !(it.kind == AlarmKind.TimeLimitEnd && activeLimit != null && activeLimit.endsAt == notifiedEnd) }
 
         ALL_CODES.forEach(::cancel)
         planned.forEach(::set)
@@ -78,9 +82,11 @@ class AlarmScheduler(private val context: Context, private val container: AppCon
             } else {
                 alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
             }
-        }.onFailure {
+        }.onFailure { e ->
             // Missing exact-alarm access revoked mid-call: fall back rather than lose the reminder.
+            Log.w(TAG, "Setting alarm ${alarm.requestCode} failed; falling back to inexact", e)
             runCatching { alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) }
+                .onFailure { Log.e(TAG, "Fallback for alarm ${alarm.requestCode} failed", it) }
         }
     }
 
@@ -89,6 +95,7 @@ class AlarmScheduler(private val context: Context, private val container: AppCon
     private fun intentFor() = Intent(context, AlarmReceiver::class.java).setAction(ACTION_ALARM)
 
     companion object {
+        private const val TAG = "AlarmScheduler"
         const val ACTION_ALARM = "app.dailylife.ALARM"
         const val EXTRA_CODE = "code"
         const val EXTRA_KIND = "kind"
