@@ -548,6 +548,20 @@ class MeTest {
         eventually({ settings().lang }) { it == Lang.EN }
     }
 
+    /** The bundled fonts' SIL Open Font Licence ships with the app, and Help says so. */
+    @Test
+    fun helpNamesTheFontLicencesWhichShipInTheApp() {
+        rule.setContent { DailyLifeTheme(Lang.EN) { HelpScreen {} } }
+        waitFor("help_fonts")
+        rule.onNodeWithTag("help_fonts").performScrollTo()
+        rule.onNode(hasText("Fonts and licences")).assertExists()
+        listOf("Inter", "InterTight", "Cairo").forEach { name ->
+            val text = app.assets.open("licenses/$name-OFL.txt").bufferedReader().use { it.readText() }
+            assertTrue(name, text.contains("SIL OPEN FONT LICENSE Version 1.1"))
+            assertTrue(name, text.startsWith("Copyright"))
+        }
+    }
+
     @Test
     fun helpExplainsApkInstall() {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)

@@ -326,4 +326,6 @@
     <string name="help_why_fullscreen">Full-screen alerts: so Time\'s up can show over your game.</string>
     <string name="help_why_battery">Battery: so your phone does not put the app to sleep.</string>
     <string name="help_why_accessibility">Accessibility service: so the night lock can see which app is open. It reads nothing else.</string>
+    <string name="help_fonts_title">Fonts and licences</string>
+    <string name="help_fonts_text">The fonts Inter, Inter Tight and Cairo are used under the SIL Open Font License 1.1. The full licence texts come with the app.</string>
 </resources>

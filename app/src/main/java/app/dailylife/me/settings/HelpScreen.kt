@@ -51,5 +51,9 @@ fun HelpScreen(onBack: () -> Unit) {
                 ).forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
             }
         }
+        Card {
+            Text(stringResource(R.string.help_fonts_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("help_fonts"))
+            Text(stringResource(R.string.help_fonts_text), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+        }
     }
 }
