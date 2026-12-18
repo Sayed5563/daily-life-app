@@ -57,6 +57,7 @@ fun AddBlockSheet(
     everyLabel: String,
     onSave: (Block, SaveScope) -> Unit,
     onDismiss: () -> Unit,
+    showScope: Boolean = true,
 ) {
     var kind by remember { mutableStateOf(initial?.kind ?: BlockKind.CUSTOM) }
     var name by remember { mutableStateOf(initial?.customTitle.orEmpty()) }
@@ -136,7 +137,7 @@ fun AddBlockSheet(
             if (limitOn) {
                 NumberField(limitText, { limitText = it }, stringResource(R.string.add_limit_minutes), "add_limit_minutes", limit != null)
             }
-            if (initial == null) {
+            if (initial == null && showScope) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         scope == SaveScope.ONLY_TODAY, { scope = SaveScope.ONLY_TODAY },

@@ -243,4 +243,79 @@
         <item quantity="one">%1$d of %2$d step</item>
         <item quantity="other">%1$d of %2$d steps</item>
     </plurals>
+
+    <!-- Me tab -->
+    <string name="me_week_range">This week, %1$s – %2$s</string>
+    <string name="me_prayers_on_time">prayers on time</string>
+    <string name="me_gaming">gaming time</string>
+    <string name="me_pages">pages read</string>
+    <string name="dur_hm">%1$dh %2$dm</string>
+    <string name="dur_h">%1$dh</string>
+    <string name="dur_m">%1$dm</string>
+    <string name="me_of_planned">of %1$s</string>
+    <plurals name="me_lock_off">
+        <item quantity="one">App lock was off once this week</item>
+        <item quantity="other">App lock was off %1$d times this week</item>
+    </plurals>
+    <plurals name="me_streak">
+        <item quantity="one">%1$d-day streak</item>
+        <item quantity="other">%1$d-day streak</item>
+    </plurals>
+    <string name="habit_prayers">Prayers</string>
+    <string name="habit_reading">Reading</string>
+    <string name="habit_challenge">Challenge</string>
+    <string name="habit_skills">Skills</string>
+    <string name="me_prev_month">Previous month</string>
+    <string name="me_next_month">Next month</string>
+    <string name="me_legend_less">Less</string>
+    <string name="me_legend_more">More</string>
+    <string name="me_heat_cell">%1$s, level %2$d of 3</string>
+    <string name="me_settings">Settings</string>
+    <string name="me_row_prayer">Prayer times &amp; city</string>
+    <string name="me_row_days">My days</string>
+    <string name="me_row_lock">Night lock</string>
+    <string name="me_row_language">Language</string>
+    <string name="me_row_help">Help &amp; setup guide</string>
+    <string name="me_off">Off</string>
+    <string name="me_no_city">Not set</string>
+    <plurals name="me_lock_summary">
+        <item quantity="one">%1$s · %2$d app</item>
+        <item quantity="other">%1$s · %2$d apps</item>
+    </plurals>
+    <string name="ps_city">City</string>
+    <string name="ps_use_gps">Use my location</string>
+    <string name="ps_type_city">Type a city</string>
+    <string name="ps_gps_failed">We couldn\'t find your location. Type your city instead.</string>
+    <string name="ps_times_title">Today\'s times</string>
+    <string name="ps_times_hint">Move a time earlier or later by up to 30 minutes.</string>
+    <string name="ps_no_place">Set your city to see your prayer times.</string>
+    <string name="ps_earlier">Earlier by one minute</string>
+    <string name="ps_later">Later by one minute</string>
+    <string name="ps_nudge_value">%1$s min</string>
+    <string name="ps_reminder_title">Reminder before each prayer</string>
+    <string name="ps_reminder_option">%1$d min</string>
+    <string name="days_sub">Choose which kind of day each weekday uses.</string>
+    <string name="days_edit_title">Edit a day\'s blocks</string>
+    <string name="days_empty_blocks">No blocks yet.</string>
+    <string name="days_delete">Delete block</string>
+    <string name="days_after_prayer">%1$d min after %2$s</string>
+    <string name="me_template_empty">Empty</string>
+    <string name="ls_enabled">Lock apps at night</string>
+    <string name="ls_enabled_sub">Turn this off to stop the night lock.</string>
+    <string name="lang_title">Language</string>
+    <string name="help_guide_title">Permission guide</string>
+    <string name="help_guide_sub">Check the switches the app needs.</string>
+    <string name="help_guide_button">Show the permission guide</string>
+    <string name="help_install_title">Install updates</string>
+    <string name="help_install_1">Download the new APK file.</string>
+    <string name="help_install_2">When your phone asks, allow “Install unknown apps” for the browser or Files app you used.</string>
+    <string name="help_install_3">Open the downloaded file and tap Install.</string>
+    <string name="help_install_4">Your data is kept.</string>
+    <string name="help_why_title">Why each permission</string>
+    <string name="help_why_notifications">Notifications: so prayer reminders and Time\'s up can reach you.</string>
+    <string name="help_why_alarms">Exact alarms: so reminders arrive at the right minute.</string>
+    <string name="help_why_location">Location: only your rough city, to work out prayer times. It never leaves your phone.</string>
+    <string name="help_why_fullscreen">Full-screen alerts: so Time\'s up can show over your game.</string>
+    <string name="help_why_battery">Battery: so your phone does not put the app to sleep.</string>
+    <string name="help_why_accessibility">Accessibility service: so the night lock can see which app is open. It reads nothing else.</string>
 </resources>

@@ -36,6 +36,13 @@ import app.dailylife.core.lock.NightLock
 import app.dailylife.grow.GrowScreen
 import app.dailylife.grow.GrowViewModel
 import app.dailylife.grow.SkillScreen
+import app.dailylife.me.MeScreen
+import app.dailylife.me.MeViewModel
+import app.dailylife.me.settings.DaysScreen
+import app.dailylife.me.settings.HelpScreen
+import app.dailylife.me.settings.LanguageScreen
+import app.dailylife.me.settings.LockSettingsScreen
+import app.dailylife.me.settings.PrayerSettingsScreen
 import app.dailylife.reading.NightReadingScreen
 import app.dailylife.reading.ReadingViewModel
 import androidx.compose.runtime.LaunchedEffect
@@ -231,7 +238,12 @@ fun AppNav(request: RouteRequest? = null) {
                 val vm = growViewModel(container)
                 SkillScreen(vm, backStack.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
             }
-            composable(Routes.ME) { Stub(R.string.tab_me, "stub_me") }
+            composable(Routes.ME) { MeScreen(meViewModel(container)) { nav.navigate(it) } }
+            composable(Routes.SETTINGS_PRAYER) { PrayerSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
+            composable(Routes.SETTINGS_DAYS) { DaysScreen(meViewModel(container)) { nav.popBackStack() } }
+            composable(Routes.SETTINGS_LOCK) { LockSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
+            composable(Routes.SETTINGS_LANGUAGE) { LanguageScreen(meViewModel(container)) { nav.popBackStack() } }
+            composable(Routes.SETTINGS_HELP) { HelpScreen { nav.popBackStack() } }
         }
     }
 }
@@ -246,13 +258,23 @@ private fun growViewModel(container: AppContainer): GrowViewModel = viewModel(
 )
 
 @Composable
-private fun Stub(@StringRes label: Int, tag: String) {
-    Box(
-        Modifier.fillMaxSize().statusBarsPadding().testTag(tag),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(stringResource(label), style = MaterialTheme.typography.titleLarge)
-    }
+private fun meViewModel(container: AppContainer): MeViewModel {
+    val context = LocalContext.current.applicationContext
+    return viewModel(
+        factory = viewModelFactory {
+            initializer {
+                MeViewModel(
+                    settings = container.settings,
+                    logs = container.logs,
+                    plan = container.plan,
+                    finder = container.locationFinder,
+                    loadApps = container.installedApps,
+                    reschedule = { AlarmScheduler(context, container).rescheduleAll() },
+                    clock = container.clock,
+                )
+            }
+        },
+    )
 }
 
 @Composable
@@ -264,7 +286,8 @@ private fun BottomBar(current: String?, onSelect: (String) -> Unit) {
             horizontalArrangement = Arrangement.SpaceAround,
         ) {
             Tabs.forEach { tab ->
-                val selected = current?.startsWith(tab.route) == true
+                val selected = current?.startsWith(tab.route) == true ||
+                    (tab.route == Routes.ME && current?.startsWith("settings/") == true)
                 Column(
                     Modifier
                         .semantics { role = Role.Tab; this.selected = selected }

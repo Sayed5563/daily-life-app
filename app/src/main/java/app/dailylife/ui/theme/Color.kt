@@ -22,3 +22,7 @@ val TextDisabled = Color(0xFF9CA3AF)
 val DuskTint = Color(0xFFF6E3DA)
 val DuskText = Color(0xFFA0664A)
 val ProgressTrack = Color(0xFFEEF2F5)
+
+// Read from the Subframe Me page: heat-map cells (level 3 is Slate, level 1 is TabSelected).
+val HeatMid = Color(0xFF7A88A6)
+val HeatEmpty = Color(0xFFF1F3F6)

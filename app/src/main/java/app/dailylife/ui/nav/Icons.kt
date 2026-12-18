@@ -219,3 +219,78 @@ val FeatherX: ImageVector = feather("x") {
         moveTo(6f, 6f); lineTo(18f, 18f)
     }
 }
+
+/** Feather "chevron-right"; flips in right-to-left layouts so it always points forward. */
+val FeatherChevronRight: ImageVector = ImageVector.Builder("chevron-right", 24.dp, 24.dp, 24f, 24f, autoMirror = true).apply {
+    stroke {
+        moveTo(9f, 18f)
+        lineTo(15f, 12f)
+        lineTo(9f, 6f)
+    }
+}.build()
+
+/** Feather "minus". */
+val FeatherMinus: ImageVector = feather("minus") {
+    stroke { moveTo(5f, 12f); horizontalLineTo(19f) }
+}
+
+/** Feather "map-pin". */
+val FeatherMapPin: ImageVector = feather("map-pin") {
+    stroke {
+        moveTo(21f, 10f)
+        curveTo(21f, 17f, 12f, 23f, 12f, 23f)
+        curveTo(12f, 23f, 3f, 17f, 3f, 10f)
+        arcTo(9f, 9f, 0f, false, true, 21f, 10f)
+    }
+    stroke {
+        moveTo(12f, 7f)
+        arcTo(3f, 3f, 0f, true, true, 12f, 13f)
+        arcTo(3f, 3f, 0f, true, true, 12f, 7f); close()
+    }
+}
+
+/** Feather "globe". */
+val FeatherGlobe: ImageVector = feather("globe") {
+    stroke {
+        moveTo(12f, 2f)
+        arcTo(10f, 10f, 0f, true, true, 12f, 22f)
+        arcTo(10f, 10f, 0f, true, true, 12f, 2f); close()
+    }
+    stroke { moveTo(2f, 12f); horizontalLineTo(22f) }
+    stroke {
+        moveTo(12f, 2f)
+        curveTo(15f, 5f, 16f, 8.5f, 16f, 12f)
+        curveTo(16f, 15.5f, 15f, 19f, 12f, 22f)
+        curveTo(9f, 19f, 8f, 15.5f, 8f, 12f)
+        curveTo(8f, 8.5f, 9f, 5f, 12f, 2f)
+    }
+}
+
+/** Feather "life-buoy". */
+val FeatherLifeBuoy: ImageVector = feather("life-buoy") {
+    stroke {
+        moveTo(12f, 2f)
+        arcTo(10f, 10f, 0f, true, true, 12f, 22f)
+        arcTo(10f, 10f, 0f, true, true, 12f, 2f); close()
+    }
+    stroke {
+        moveTo(12f, 8f)
+        arcTo(4f, 4f, 0f, true, true, 12f, 16f)
+        arcTo(4f, 4f, 0f, true, true, 12f, 8f); close()
+    }
+    stroke { moveTo(4.93f, 4.93f); lineTo(9.17f, 9.17f) }
+    stroke { moveTo(14.83f, 14.83f); lineTo(19.07f, 19.07f) }
+    stroke { moveTo(14.83f, 9.17f); lineTo(19.07f, 4.93f) }
+    stroke { moveTo(4.93f, 19.07f); lineTo(9.17f, 14.83f) }
+}
+
+/** Feather "trash-2" (simplified). */
+val FeatherTrash: ImageVector = feather("trash") {
+    stroke { moveTo(3f, 6f); horizontalLineTo(21f) }
+    stroke {
+        moveTo(19f, 6f); lineTo(18f, 20f)
+        arcTo(2f, 2f, 0f, false, true, 16f, 22f); horizontalLineTo(8f)
+        arcTo(2f, 2f, 0f, false, true, 6f, 20f); lineTo(5f, 6f)
+    }
+    stroke { moveTo(9f, 6f); verticalLineTo(4f); arcTo(1f, 1f, 0f, false, true, 10f, 3f); horizontalLineTo(14f); arcTo(1f, 1f, 0f, false, true, 15f, 4f); verticalLineTo(6f) }
+}

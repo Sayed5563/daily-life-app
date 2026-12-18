@@ -214,7 +214,7 @@ private val Heading
 
 /** A white choice row with a ring or tick on the end. */
 @Composable
-private fun ChoiceCard(
+internal fun ChoiceCard(
     selected: Boolean,
     tag: String,
     onClick: () -> Unit,
@@ -466,7 +466,7 @@ private fun NightStep(vm: SetupViewModel) {
 }
 
 @Composable
-private fun TimeCard(modifier: Modifier, @StringRes label: Int, time: LocalTime, dark: Boolean, tag: String, onPick: (LocalTime) -> Unit) {
+internal fun TimeCard(modifier: Modifier, @StringRes label: Int, time: LocalTime, dark: Boolean, tag: String, onPick: (LocalTime) -> Unit) {
     val context = LocalContext.current
     val shape = RoundedCornerShape(16.dp)
     val fg = if (dark) Surface else TextPrimary
@@ -493,7 +493,7 @@ private fun TimeCard(modifier: Modifier, @StringRes label: Int, time: LocalTime,
 }
 
 @Composable
-private fun AppRow(app: AppEntry, on: Boolean, onChange: (Boolean) -> Unit) {
+internal fun AppRow(app: AppEntry, on: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).testTag("app_${app.pkg}"),
         verticalAlignment = Alignment.CenterVertically,
