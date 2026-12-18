@@ -402,6 +402,25 @@ class MeTest {
 
     private val studyBlock = Block("s1", BlockKind.STUDY, null, Anchor.Clock(LocalTime.of(9, 0)), 60)
 
+    /** Two quick edits each read-modify-write the template; neither may lose the other's change. */
+    @Test
+    fun twoQuickTemplateEditsBothSurvive() {
+        runBlocking { container.plan.saveTemplate(DayTemplate.STUDENT, listOf(studyBlock)) }
+        val vm = vm()
+        val reading = Block("", BlockKind.READING, null, Anchor.Clock(LocalTime.of(21, 0)), 30)
+        vm.saveBlock(DayTemplate.STUDENT, reading)
+        vm.saveBlock(DayTemplate.STUDENT, studyBlock.copy(durationMinutes = 90))
+        // Each edit re-plans once it is saved; wait for both without reading the database in a tight loop.
+        val deadline = System.currentTimeMillis() + 20_000
+        while (reschedules < 2) {
+            check(System.currentTimeMillis() < deadline) { "edits not saved" }
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            Thread.sleep(20)
+        }
+        val blocks = runBlocking { container.plan.templateBlocks().first()[DayTemplate.STUDENT].orEmpty() }
+        assertEquals(listOf("s1" to 90, "id0" to 30), blocks.map { it.id to it.durationMinutes })
+    }
+
     @Test
     fun templateBlocksCanBeAddedEditedAndDeleted() {
         runBlocking { container.plan.saveTemplate(DayTemplate.STUDENT, listOf(studyBlock)) }

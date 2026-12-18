@@ -41,10 +41,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** The reminder choices, in minutes before a prayer; 0 means off. */
@@ -85,6 +88,7 @@ class MeViewModel(
     private val newId: () -> String = { UUID.randomUUID().toString() },
 ) : ViewModel() {
     private val habit = MutableStateFlow(Habit.PRAYERS)
+    private val templateLock = Mutex()
     private val month = MutableStateFlow(YearMonth.now(clock))
 
     val ui: StateFlow<MeUi?> = combine(settings.settings, habit, month) { s, h, m -> Triple(s, h, m) }
@@ -223,21 +227,23 @@ class MeViewModel(
     fun setDayTemplate(day: DayOfWeek, t: DayTemplate) = saveAndReschedule { it.copy(week = it.week + (day to t)) }
 
     /** Adds [block] (new id) or replaces the block with the same id. */
-    fun saveBlock(t: DayTemplate, block: Block) {
-        val current = templates.value[t].orEmpty()
-        val next = if (block.id.isNotBlank() && current.any { it.id == block.id }) {
+    fun saveBlock(t: DayTemplate, block: Block) = editTemplate(t) { current ->
+        if (block.id.isNotBlank() && current.any { it.id == block.id }) {
             current.map { if (it.id == block.id) block else it }
         } else {
             current + block.copy(id = newId())
         }
-        saveTemplate(t, next)
     }
 
-    fun deleteBlock(t: DayTemplate, id: String) = saveTemplate(t, templates.value[t].orEmpty().filter { it.id != id })
+    fun deleteBlock(t: DayTemplate, id: String) = editTemplate(t) { current -> current.filter { it.id != id } }
 
-    private fun saveTemplate(t: DayTemplate, blocks: List<Block>) {
+    /** Read-modify-write of one template, one edit at a time, from what is stored (not a possibly stale screen copy). */
+    private fun editTemplate(t: DayTemplate, f: (List<Block>) -> List<Block>) {
         viewModelScope.launch {
-            plan.saveTemplate(t, blocks)
+            templateLock.withLock {
+                val current = plan.templateBlocks().first()[t].orEmpty()
+                plan.saveTemplate(t, f(current))
+            }
             rescheduleSafely()
         }
     }
