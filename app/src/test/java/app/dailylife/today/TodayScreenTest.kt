@@ -9,6 +9,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -88,7 +89,7 @@ class TodayScreenTest {
 
     private fun show(checks: SystemChecks = AllOn, onStartLimit: (app.dailylife.core.plan.Block) -> Unit = {}) {
         val c = container
-        val vm = TodayViewModel(c.settings, c.plan, c.logs, c.clock, checks, newId = { "new-block" })
+        val vm = TodayViewModel(c.settings, c.plan, c.logs, c.clock, c.challengeSession, checks, newId = { "new-block" })
         rule.setContent { DailyLifeTheme(Lang.EN) { TodayScreen(vm, onSetCity = {}, onStartLimit = onStartLimit, onStopLimit = {}) } }
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
     }
@@ -234,6 +235,14 @@ class TodayScreenTest {
     }
 
     @Test
+    fun savedChallengeIsShownWithoutAnotherIdea() {
+        runBlocking { container.logs.saveChallenge(app.dailylife.core.stats.ChallengeEntry(Day, null, null, "Call my uncle", false, "")) }
+        show()
+        rule.onNodeWithText("Call my uncle").assertExists()
+        rule.onAllNodesWithTag("challenge_another").assertCountEquals(0)
+    }
+
+    @Test
     fun addBlockOnlyToday() {
         show()
         rule.onNodeWithTag("add_block").performScrollTo().performClick()
@@ -325,7 +334,7 @@ class TodayScreenTest {
     @Config(application = NoPlaceTodayTestApp::class)
     fun noPlaceShowsMessage() {
         val c = container
-        val vm = TodayViewModel(c.settings, c.plan, c.logs, c.clock, AllOn)
+        val vm = TodayViewModel(c.settings, c.plan, c.logs, c.clock, c.challengeSession, AllOn)
         rule.setContent { DailyLifeTheme(Lang.EN) { TodayScreen(vm, onSetCity = {}, onStopLimit = {}) } }
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("today_set_city").assertExists()

@@ -232,7 +232,7 @@ class TimeLimitTest {
     @Test
     fun todayShowsRemainingMinutesAndStopNow() {
         val c = container
-        val vm = app.dailylife.today.TodayViewModel(c.settings, c.plan, c.logs, c.clock, app.dailylife.today.SystemChecks({ true }, { true }, { true }))
+        val vm = app.dailylife.today.TodayViewModel(c.settings, c.plan, c.logs, c.clock, c.challengeSession, app.dailylife.today.SystemChecks({ true }, { true }, { true }))
         val running = TimeLimitSession(gaming.id, c.clock.instant().minusSeconds(60 * 100), 120)
         rule.setContent {
             DailyLifeTheme(Lang.EN) { app.dailylife.today.TodayScreen(vm, onSetCity = {}, onStopLimit = {}, activeLimit = running) }

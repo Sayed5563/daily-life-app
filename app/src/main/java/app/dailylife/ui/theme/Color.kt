@@ -17,3 +17,8 @@ val SlateRail = Color(0xFF3B4A6B)
 val SlateMuted = Color(0xFFC9D6E8)
 val TabSelected = Color(0xFFDDE3EE)
 val TextDisabled = Color(0xFF9CA3AF)
+
+// Read from the Subframe Grow page.
+val DuskTint = Color(0xFFF6E3DA)
+val DuskText = Color(0xFFA0664A)
+val ProgressTrack = Color(0xFFEEF2F5)

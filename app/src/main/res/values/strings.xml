@@ -109,7 +109,6 @@
     <string name="today_set_city">Set your city</string>
     <string name="challenge_title">Daily challenge</string>
     <string name="challenge_start">Start · 15 min</string>
-    <string name="challenge_started">Started. Take 15 minutes for it.</string>
     <string name="challenge_done">Done</string>
     <string name="challenge_another">Another idea</string>
     <string name="challenge_done_row">Daily challenge done</string>

@@ -38,13 +38,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
 import app.dailylife.core.grow.ChallengeType
-import app.dailylife.core.grow.ChallengeIdeas
 import app.dailylife.core.grow.Skill
-import app.dailylife.core.settings.Lang
 import app.dailylife.ui.nav.FeatherPlus
 import app.dailylife.ui.nav.FeatherSprout
 import app.dailylife.ui.nav.FeatherStar
 import app.dailylife.ui.theme.Border
+import app.dailylife.ui.theme.ProgressTrack
 import app.dailylife.ui.theme.Night
 import app.dailylife.ui.theme.Sand
 import app.dailylife.ui.theme.Slate
@@ -55,16 +54,12 @@ import app.dailylife.ui.theme.TextDisabled
 import app.dailylife.ui.theme.TextPrimary
 import app.dailylife.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
-import java.time.Duration
-import java.util.Locale
 
 /** Tests turn the clock tick off; a free-running ticker never lets Compose go idle. */
 internal object GrowTicker {
     var auto = true
     const val TICK_MS = 1000L
 }
-
-internal val DuskTint = androidx.compose.ui.graphics.Color(0xFFF6E3DA)
 
 @Composable
 internal fun GrowPill(label: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
@@ -80,9 +75,6 @@ private fun typeLabel(type: ChallengeType) = when (type) {
     ChallengeType.UNCOMFORTABLE -> R.string.challenge_type_uncomfortable
     ChallengeType.UNEXPECTED -> R.string.challenge_type_unexpected
 }
-
-private fun formatCountdown(d: Duration): String =
-    String.format(Locale.getDefault(), "%d:%02d", d.toMinutes(), d.seconds % 60)
 
 /** Grow tab (Subframe page 4): the Daily challenge, My skills and past challenges. */
 @Composable
@@ -138,8 +130,8 @@ private fun ChallengeCard(u: GrowUi, vm: GrowViewModel) {
     var writing by rememberSaveable { mutableStateOf(false) }
     var own by rememberSaveable { mutableStateOf("") }
     val entry = u.entry
-    val text = entry?.text ?: u.idea?.let { if (u.lang == Lang.AR) it.ar else it.en }.orEmpty()
-    val type = (entry?.ideaId?.let { id -> ChallengeIdeas.all.firstOrNull { it.id == id } } ?: u.idea)?.type
+    val text = u.challenge.text(u.lang)
+    val type = u.challenge.type
 
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Slate).padding(20.dp).testTag("grow_challenge_card"),
@@ -256,7 +248,7 @@ private fun SkillRow(skill: Skill, onClick: () -> Unit) {
                     style = MaterialTheme.typography.labelMedium, color = TextSecondary,
                 )
             }
-            Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color(0xFFEEF2F5))) {
+            Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(ProgressTrack)) {
                 if (total > 0 && done > 0) {
                     Box(Modifier.fillMaxWidth(done.toFloat() / total).height(6.dp).clip(CircleShape).background(Slate))
                 }

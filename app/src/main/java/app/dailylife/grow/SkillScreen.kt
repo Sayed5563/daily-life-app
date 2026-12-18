@@ -44,6 +44,8 @@ import app.dailylife.ui.nav.FeatherCheck
 import app.dailylife.ui.nav.FeatherChevronLeft
 import app.dailylife.ui.theme.Border
 import app.dailylife.ui.theme.Dusk
+import app.dailylife.ui.theme.DuskText
+import app.dailylife.ui.theme.DuskTint
 import app.dailylife.ui.theme.Slate
 import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.TextDisabled
@@ -128,7 +130,7 @@ private fun NextNode(u: GrowUi, vm: GrowViewModel, skill: Skill, step: SkillStep
             Box(Modifier.size(28.dp).clip(CircleShape).background(Surface).border(BorderStroke(3.dp, Dusk), CircleShape))
             Column(Modifier.weight(1f)) {
                 Text(step.title, style = MaterialTheme.typography.titleMedium, color = TextPrimary)
-                Text(stringResource(R.string.skill_next_step), style = MaterialTheme.typography.labelMedium, color = androidx.compose.ui.graphics.Color(0xFFA0664A))
+                Text(stringResource(R.string.skill_next_step), style = MaterialTheme.typography.labelMedium, color = DuskText)
             }
             GrowPill(stringResource(R.string.skill_practise), "step_practise") { practising = !practising }
         }

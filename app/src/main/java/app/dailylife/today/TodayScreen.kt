@@ -58,6 +58,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.dailylife.R
+import app.dailylife.grow.formatCountdown
 import app.dailylife.core.limit.TimeLimitSession
 import app.dailylife.core.plan.Block
 import androidx.compose.runtime.CompositionLocalProvider
@@ -523,8 +524,7 @@ private fun BlockRow(item: TimelineItem.Planned, done: Boolean, onOpen: () -> Un
 
 @Composable
 private fun ChallengeCard(vm: TodayViewModel, ui: TodayUi) {
-    val idea = ui.challenge ?: return
-    if (ui.challengeDone) {
+    if (ui.challenge.done) {
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Surface).padding(horizontal = 16.dp, vertical = 12.dp)
                 .testTag("challenge_done"),
@@ -544,15 +544,19 @@ private fun ChallengeCard(vm: TodayViewModel, ui: TodayUi) {
             Icon(FeatherStar, null, tint = Slate, modifier = Modifier.size(16.dp))
             Text(stringResource(R.string.challenge_title), style = MaterialTheme.typography.labelLarge, color = Slate)
         }
-        Text(if (ui.lang == Lang.AR) idea.ar else idea.en, style = MaterialTheme.typography.titleMedium)
-        if (ui.challengeStarted) Text(stringResource(R.string.challenge_started), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+        Text(ui.challenge.text(ui.lang), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("challenge_text"))
+        val remaining = ui.challengeRemaining
+        if (remaining != null) Text(
+            if (remaining.isZero) stringResource(R.string.challenge_time_up) else formatCountdown(remaining),
+            style = MaterialTheme.typography.titleLarge, color = Slate, modifier = Modifier.testTag("challenge_countdown"),
+        )
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (ui.challengeStarted) {
+            if (remaining != null) {
                 Pill(stringResource(R.string.challenge_done), "challenge_finish", vm::finishChallenge)
             } else {
                 Pill(stringResource(R.string.challenge_start), "challenge_start", vm::startChallenge)
             }
-            Text(
+            if (ui.challenge.entry == null) Text(
                 stringResource(R.string.challenge_another), style = MaterialTheme.typography.labelLarge, color = TextSecondary,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = vm::anotherIdea).padding(horizontal = 12.dp, vertical = 8.dp)
                     .testTag("challenge_another"),

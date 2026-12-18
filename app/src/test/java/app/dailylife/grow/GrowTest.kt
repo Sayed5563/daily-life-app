@@ -63,7 +63,7 @@ class GrowTest {
     @After fun restore() { GrowTicker.auto = true }
 
     private var ids = 0
-    private fun vm() = GrowViewModel(container.library, container.logs, container.settings, app.clock, newId = { "id${ids++}" })
+    private fun vm() = GrowViewModel(container.library, container.logs, container.settings, app.clock, container.challengeSession, newId = { "id${ids++}" })
 
     private lateinit var shown: GrowViewModel
 

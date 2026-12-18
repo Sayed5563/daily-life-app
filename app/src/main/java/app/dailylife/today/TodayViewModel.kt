@@ -3,8 +3,11 @@ package app.dailylife.today
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.dailylife.core.grow.ChallengeIdea
-import app.dailylife.core.grow.ChallengePicker
+import app.dailylife.grow.ChallengeSession
+import app.dailylife.grow.TodayChallenge
+import app.dailylife.grow.challengeRemaining
+import app.dailylife.grow.markChallengeDone
+import app.dailylife.grow.resolveChallenge
 import app.dailylife.core.plan.Block
 import app.dailylife.core.plan.DayPlanner
 import app.dailylife.core.plan.DayTemplate
@@ -16,7 +19,6 @@ import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.AppSettings
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.settings.Place
-import app.dailylife.core.stats.ChallengeEntry
 import app.dailylife.core.stats.PrayerMark
 import app.dailylife.data.LogRepository
 import app.dailylife.data.PlanRepository
@@ -31,6 +33,7 @@ import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.util.UUID
 import java.time.Duration
+import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -55,8 +58,7 @@ data class TodayUi(
     val items: List<TimelineItem>,
     val done: Set<String>,
     val prayed: Map<PrayerSlot, Boolean>,
-    val challenge: ChallengeIdea?,
-    val challengeDone: Boolean,
+    val challenge: TodayChallenge,
     val now: ZonedDateTime,
     val bedtime: LocalTime,
     val warnings: List<Warning>,
@@ -65,7 +67,8 @@ data class TodayUi(
     val lang: Lang,
     val template: DayTemplate?,
     val blocks: List<Block>,
-    val challengeStarted: Boolean,
+    /** Time left of the shared 15-minute countdown; null until it is started (on either tab). */
+    val challengeRemaining: Duration?,
     /** 0..1 of the way from the previous prayer to the next. */
     val progress: Float,
     val prayers: PrayerDay,
@@ -99,12 +102,11 @@ class TodayViewModel(
     private val plan: PlanRepository,
     private val logs: LogRepository,
     private val clock: Clock,
+    private val session: ChallengeSession,
     private val checks: SystemChecks,
     private val newId: () -> String = { UUID.randomUUID().toString() },
 ) : ViewModel() {
     private val instant = MutableStateFlow(clock.instant())
-    private val skip = MutableStateFlow(0)
-    private val started = MutableStateFlow(false)
     private val recheck = MutableStateFlow(0)
     private val _askPrayer = MutableStateFlow<PrayerSlot?>(null)
 
@@ -139,9 +141,8 @@ class TodayViewModel(
         val items: List<TimelineItem>,
         val done: Set<String>,
         val prayed: Map<PrayerSlot, Boolean>,
-        val challenge: ChallengeIdea,
-        val challengeDone: Boolean,
-        val started: Boolean,
+        val challenge: TodayChallenge,
+        val startedAt: Instant?,
         val prayers: PrayerDay,
         val tomorrow: PrayerDay,
     )
@@ -154,8 +155,6 @@ class TodayViewModel(
         instant.map { ZonedDateTime.ofInstant(it, zone).toLocalDate() }.distinctUntilChanged().flatMapLatest { date ->
             // A new day starts clean; a restart of this flow on the same day keeps the state.
             if (lastDate != null && lastDate != date) {
-                skip.value = 0
-                started.value = false
                 _askPrayer.value = null
             }
             lastDate = date
@@ -164,19 +163,17 @@ class TodayViewModel(
             val plans = combine(plan.templateBlocks(), plan.overrides(date, date), plan.doneBlockIds(date)) { t, o, d ->
                 Triple(t, o, d)
             }
-            val extras = combine(logs.logs(date.minusDays(RECENT_DAYS), date), skip, started) { l, k, st -> Triple(l, k, st) }
-            val data = combine(plans, extras) { (templates, overrides, done), (log, skipped, isStarted) ->
+            val extras = combine(logs.logs(date.minusDays(RECENT_DAYS), date), session.state) { l, _ -> l }
+            val data = combine(plans, extras) { (templates, overrides, done), log ->
                 val blocks = DayPlanner.blocksFor(date, s.week, templates, overrides)
-                val recent = log.challenges.filter { it.done && it.date != date }.mapNotNull { it.ideaId }.toSet()
                 DayData(
                     place = place, date = date, lang = s.lang, bedtime = s.lock.bedtime, template = s.week[date.dayOfWeek],
                     blocks = blocks, hasOverride = overrides.containsKey(date),
                     items = DayPlanner.timeline(blocks, today, zone, s.lock.bedtime),
                     done = done,
                     prayed = log.prayers.filter { it.date == date }.associate { it.slot to it.onTime },
-                    challenge = ChallengePicker.forDate(date, recent, skipped),
-                    challengeDone = log.challenges.any { it.date == date && it.done },
-                    started = isStarted, prayers = today, tomorrow = tomorrow,
+                    challenge = resolveChallenge(date, log.challenges, session.skip(date)),
+                    startedAt = session.startedAt(date), prayers = today, tomorrow = tomorrow,
                 )
             }
             combine(data, instant, warningsFlow(s.lock.enabled)) { d, inst, warnings ->
@@ -193,8 +190,8 @@ class TodayViewModel(
         val progress = (Duration.between(previousStart, now).toMillis().toFloat() / span).coerceIn(0f, 1f)
         return TodayUi(
             next = next, placeName = d.place.name, items = d.items, done = d.done, prayed = d.prayed,
-            challenge = d.challenge, challengeDone = d.challengeDone, now = now, bedtime = d.bedtime, warnings = warnings,
-            date = d.date, lang = d.lang, template = d.template, blocks = d.blocks, challengeStarted = d.started,
+            challenge = d.challenge, now = now, bedtime = d.bedtime, warnings = warnings,
+            date = d.date, lang = d.lang, template = d.template, blocks = d.blocks, challengeRemaining = challengeRemaining(d.startedAt, now.toInstant()),
             progress = progress, prayers = d.prayers, hasOverride = d.hasOverride,
         )
     }
@@ -257,18 +254,20 @@ class TodayViewModel(
         }
     }
 
-    fun anotherIdea() { skip.value += 1 }
+    fun anotherIdea() {
+        val u = ui ?: return
+        if (u.challenge.entry == null) session.another(u.date)
+    }
 
-    fun startChallenge() { started.value = true }
+    fun startChallenge() {
+        val u = ui ?: return
+        session.start(u.date)
+    }
 
+    /** A saved entry (own or skill step) is kept and marked done; only a picked idea is saved as new. */
     fun finishChallenge() {
         val u = ui ?: return
-        val idea = u.challenge ?: return
-        viewModelScope.launch {
-            logs.saveChallenge(
-                ChallengeEntry(u.date, idea.id, null, if (u.lang == Lang.AR) idea.ar else idea.en, done = true),
-            )
-        }
+        viewModelScope.launch { markChallengeDone(logs, u.date, u.lang, u.challenge, null) }
     }
 
     fun setLanguage(lang: Lang) {

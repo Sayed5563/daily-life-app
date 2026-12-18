@@ -36,7 +36,6 @@ import app.dailylife.core.lock.NightLock
 import app.dailylife.grow.GrowScreen
 import app.dailylife.grow.GrowViewModel
 import app.dailylife.grow.SkillScreen
-import androidx.lifecycle.createSavedStateHandle
 import app.dailylife.reading.NightReadingScreen
 import app.dailylife.reading.ReadingViewModel
 import androidx.compose.runtime.LaunchedEffect
@@ -195,6 +194,7 @@ fun AppNav(request: RouteRequest? = null) {
                                 plan = container.plan,
                                 logs = container.logs,
                                 clock = container.clock,
+                                session = container.challengeSession,
                                 checks = SystemChecks.android(context),
                             )
                         }
@@ -240,7 +240,7 @@ fun AppNav(request: RouteRequest? = null) {
 private fun growViewModel(container: AppContainer): GrowViewModel = viewModel(
     factory = viewModelFactory {
         initializer {
-            GrowViewModel(container.library, container.logs, container.settings, container.clock, createSavedStateHandle())
+            GrowViewModel(container.library, container.logs, container.settings, container.clock, container.challengeSession)
         }
     },
 )
