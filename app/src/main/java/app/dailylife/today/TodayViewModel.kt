@@ -50,7 +50,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-enum class Warning { ZONE_CHANGED, LOCK_OFF, PERMISSIONS_MISSING }
+enum class Warning { ZONE_CHANGED, LOCK_OFF, NOTIFICATIONS_OFF, PERMISSIONS_MISSING }
 
 data class TodayUi(
     val next: NextPrayer,
@@ -122,10 +122,12 @@ class TodayViewModel(
     /** Depends only on the lock setting, the zone notice and [recheck]; the system calls run off the main thread. */
     private fun warningsFlow(lockEnabled: Boolean): Flow<List<Warning>> = recheck.map {
         val lockOn = checks.lockServiceOn()
-        when {
-            lockEnabled && !lockOn -> listOf(Warning.LOCK_OFF)
-            !checks.notificationsOn() || !lockOn || !checks.batteryOk() -> listOf(Warning.PERMISSIONS_MISSING)
-            else -> emptyList()
+        val lockOff = lockEnabled && !lockOn
+        // Notifications off silences prayer reminders and Time's up, so that warning is never hidden by another.
+        buildList {
+            if (lockOff) add(Warning.LOCK_OFF)
+            if (!checks.notificationsOn()) add(Warning.NOTIFICATIONS_OFF)
+            if (!checks.batteryOk() || (!lockOn && !lockOff)) add(Warning.PERMISSIONS_MISSING)
         }
     }.flowOn(Dispatchers.Default).combine(settings.zoneChangedNotice) { w, zone ->
         if (zone) listOf(Warning.ZONE_CHANGED) + w else w

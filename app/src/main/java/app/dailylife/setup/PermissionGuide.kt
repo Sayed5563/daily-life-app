@@ -1,7 +1,9 @@
 package app.dailylife.setup
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -40,6 +42,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -57,9 +61,24 @@ import app.dailylife.ui.theme.TextSecondary
 
 private val Soft = androidx.compose.ui.graphics.Color(0xFFEEF2F5)
 
+/** True when notifications can actually be shown: the permission (Android 13+) and the app's own switch. */
 internal fun notificationsGranted(c: Context) =
-    Build.VERSION.SDK_INT < 33 ||
-        ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    (
+        Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        ) && NotificationManagerCompat.from(c).areNotificationsEnabled()
+
+/** The system page with this app's notification switch. */
+internal fun appNotificationSettingsIntent(c: Context): Intent =
+    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, c.packageName)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
 
 internal fun batteryAllowed(c: Context) =
     c.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(c.packageName) == true
@@ -90,6 +109,12 @@ fun PermissionGuide(onDone: () -> Unit) {
 
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         reminders = notificationsGranted(context)
+        // After "Don't allow" twice (once on some phones) the dialog no longer appears: the only way left is the
+        // app's notification page in system settings.
+        val activity = context.findActivity()
+        val canAskAgain = activity != null &&
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)
+        if (!reminders && !canAskAgain) context.startActivity(appNotificationSettingsIntent(context))
     }
 
     val appName = stringResource(R.string.app_name)

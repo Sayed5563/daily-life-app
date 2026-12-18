@@ -334,6 +334,19 @@ class TodayScreenTest {
     }
 
     @Test
+    fun notificationsOffWarningIsShownAlongsideTheLockWarning() {
+        show(SystemChecks(lockServiceOn = { false }, notificationsOn = { false }, batteryOk = { true }))
+        rule.onNodeWithText("Night lock is off").assertExists()
+        rule.onNodeWithText("Notifications are off").assertExists()
+        val app = ApplicationProvider.getApplicationContext<DailyLifeApp>()
+        org.robolectric.Shadows.shadowOf(app).clearNextStartedActivities()
+        rule.onNodeWithTag("banner_action_NOTIFICATIONS_OFF").performScrollTo().performClick()
+        val started = org.robolectric.Shadows.shadowOf(app).nextStartedActivity
+        assertEquals(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS, started?.action)
+        assertEquals(app.packageName, started.getStringExtra(android.provider.Settings.EXTRA_APP_PACKAGE))
+    }
+
+    @Test
     fun zoneChangedBannerOpensPrayerSettings() {
         runBlocking { container.settings.setZoneChangedNotice(true) }
         var opened = 0

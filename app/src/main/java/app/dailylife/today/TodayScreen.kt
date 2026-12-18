@@ -69,6 +69,7 @@ import app.dailylife.core.plan.TimelineItem
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.Lang
 import app.dailylife.setup.PermissionGuide
+import app.dailylife.setup.appNotificationSettingsIntent
 import app.dailylife.ui.nav.FeatherActivity
 import app.dailylife.ui.nav.FeatherBookOpen
 import app.dailylife.ui.nav.FeatherBriefcase
@@ -248,6 +249,7 @@ private fun Ready(
                     Warning.ZONE_CHANGED -> onOpenPrayerSettings()
                     Warning.LOCK_OFF ->
                         context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    Warning.NOTIFICATIONS_OFF -> context.startActivity(appNotificationSettingsIntent(context))
                     Warning.PERMISSIONS_MISSING -> guide = true
                 }
             }
@@ -382,6 +384,7 @@ private fun WarningBanner(w: Warning, onOpen: () -> Unit) {
     val (title, text, action) = when (w) {
         Warning.ZONE_CHANGED -> Triple(R.string.warn_zone_title, R.string.warn_zone_text, R.string.warn_zone_action)
         Warning.LOCK_OFF -> Triple(R.string.lock_off_warning_title, R.string.lock_off_warning_text, R.string.perm_open_settings)
+        Warning.NOTIFICATIONS_OFF -> Triple(R.string.warn_notif_title, R.string.warn_notif_text, R.string.perm_allow)
         Warning.PERMISSIONS_MISSING -> Triple(R.string.warn_perms_title, R.string.warn_perms_text, R.string.perm_open_settings)
     }
     Column(

@@ -122,6 +122,8 @@
     <string name="answer_cancel">إلغاء</string>
     <string name="warn_perms_title">بعض المفاتيح متوقفة</string>
     <string name="warn_perms_text">قد لا تعمل تنبيهات الصلاة أو قفل الليل.</string>
+    <string name="warn_notif_title">الإشعارات متوقفة</string>
+    <string name="warn_notif_text">لن تصلك تذكيرات الصلاة ولا تنبيه «انتهى الوقت» حتى تسمح بالإشعارات.</string>
     <string name="warn_zone_title">تغيّرت المنطقة الزمنية — تحقّق من مدينتك</string>
     <string name="warn_zone_text">ما زالت أوقات الصلاة تتبع مدينتك المحفوظة. إن كنت مسافراً فاختر مكانك الآن.</string>
     <string name="warn_zone_action">تحقّق من مدينتي</string>
