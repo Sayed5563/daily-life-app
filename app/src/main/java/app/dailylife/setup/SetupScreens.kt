@@ -71,7 +71,12 @@ import app.dailylife.core.settings.Lang
 import app.dailylife.ui.nav.FeatherCheck
 import app.dailylife.ui.nav.FeatherChevronLeft
 import app.dailylife.ui.setAppLanguage
-import app.dailylife.ui.theme.Border
+import app.dailylife.ui.theme.CardShadow
+import app.dailylife.ui.theme.FeatureShape
+import app.dailylife.ui.theme.HeroShadow
+import app.dailylife.ui.theme.RowShape
+import app.dailylife.ui.theme.softShadow
+import app.dailylife.ui.theme.floatingCard
 import app.dailylife.ui.theme.Dusk
 import app.dailylife.ui.theme.Ground
 import app.dailylife.ui.theme.Night
@@ -243,13 +248,20 @@ private fun ChoiceBody(
     modifier: Modifier = Modifier,
     content: @Composable (Modifier) -> Unit,
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RowShape
     Row(
         modifier
             .fillMaxWidth()
+            .then(if (dashed) Modifier else Modifier.softShadow(CardShadow, shape))
             .clip(shape)
             .background(if (dashed) Ground else Surface)
-            .border(if (selected && ring) BorderStroke(2.dp, Slate) else BorderStroke(1.dp, if (dashed) Dot else Border), shape)
+            .then(
+                when {
+                    selected && ring -> Modifier.border(BorderStroke(2.dp, Slate), shape)
+                    dashed -> Modifier.border(BorderStroke(1.dp, Dot), shape)
+                    else -> Modifier
+                },
+            )
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -340,9 +352,7 @@ private fun PlaceCard(name: String, times: List<PreviewTime>) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(Surface)
-            .border(1.dp, Border, RoundedCornerShape(20.dp))
+            .floatingCard(FeatureShape, HeroShadow)
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -485,7 +495,7 @@ private fun NightStep(vm: SetupViewModel) {
         } else {
             item {
                 Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Surface).border(1.dp, Border, RoundedCornerShape(16.dp)),
+                    Modifier.fillMaxWidth().floatingCard(RowShape, CardShadow),
                 ) {
                     // A phone has a few dozen launcher apps at most, so a plain column inside the list is fine.
                     vm.apps.forEachIndexed { i, app ->
@@ -505,17 +515,16 @@ internal fun TimeCard(
     enabled: Boolean = true, onPick: (LocalTime) -> Unit,
 ) {
     val context = LocalContext.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RowShape
     val fg = if (dark) Surface else TextPrimary
     val sub = if (dark) SlateMuted else TextSecondary
     Column(
         modifier.tap({
                 TimePickerDialog(context, { _, h, m -> onPick(LocalTime.of(h, m)) }, time.hour, time.minute, true).show()
             }, enabled = enabled)
+            .then(if (dark) Modifier else Modifier.softShadow(CardShadow, shape))
             .clip(shape)
             .background(if (dark) Night else Surface)
-            .border(if (dark) BorderStroke(0.dp, Night) else BorderStroke(1.dp, Border), shape)
-            
             .padding(horizontal = 20.dp, vertical = 16.dp)
             .testTag(tag),
         verticalArrangement = Arrangement.spacedBy(4.dp),

@@ -314,7 +314,6 @@ private fun ActionButton(label: String, tag: String, onClick: () -> Unit) {
         modifier = Modifier.buttonFeel(source).fillMaxWidth().testTag(tag),
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(containerColor = Slate, contentColor = Surface),
-        border = BorderStroke(0.dp, Border),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 14.dp),
     ) { Text(label, style = MaterialTheme.typography.titleMedium, color = Surface) }
 }

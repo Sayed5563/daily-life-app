@@ -132,7 +132,7 @@ fun UnlockScreen(
                 placeholder = {
                     Text(stringResource(if (canSubmit) R.string.lock_field_ready else R.string.lock_field_waiting))
                 },
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = Color.White, unfocusedTextColor = Color.White, disabledTextColor = Color.White,
                     focusedContainerColor = FieldBg, unfocusedContainerColor = FieldBg, disabledContainerColor = FieldBg,
