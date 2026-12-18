@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DailyLife" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">#F6F7F8</item>
+    </style>
+    <style name="Theme.DailyLife.Night" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">#1F2433</item>
+        <item name="android:statusBarColor">#1F2433</item>
+        <item name="android:navigationBarColor">#1F2433</item>
+    </style>
+</resources>

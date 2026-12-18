@@ -1,0 +1,58 @@
+package app.dailylife.ui.nav
+
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.activity.compose.setContent
+import app.dailylife.MainActivity
+import app.dailylife.setup.SetupDoneTestApp
+import androidx.compose.ui.test.hasTestTag
+import app.dailylife.core.settings.Lang
+import app.dailylife.ui.theme.DailyLifeTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = SetupDoneTestApp::class)
+class AppNavTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun showsThreeTabs() {
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
+        // Each tab name appears in the bar; the selected tab's stub repeats it.
+        rule.onAllNodesWithText("Today").onFirst().assertExists()
+        rule.onAllNodesWithText("Grow").assertCountEquals(1)
+        rule.onAllNodesWithText("Me").assertCountEquals(1)
+
+        rule.onNodeWithTag("today_no_place").assertExists()
+        rule.onAllNodesWithText("Grow").onFirst().performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("grow_screen")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    @Config(qualifiers = "ar")
+    fun arabicIsRightToLeft() {
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodesWithText("اليوم").onFirst().assertExists()
+
+        var direction: LayoutDirection? = null
+        rule.runOnUiThread {
+            rule.activity.setContent {
+                DailyLifeTheme(Lang.AR) { direction = LocalLayoutDirection.current }
+            }
+        }
+        rule.waitForIdle()
+        assertEquals(LayoutDirection.Rtl, direction)
+    }
+}

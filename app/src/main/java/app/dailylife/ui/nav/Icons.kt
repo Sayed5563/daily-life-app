@@ -1,0 +1,296 @@
+package app.dailylife.ui.nav
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathBuilder
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
+
+private fun feather(name: String, block: ImageVector.Builder.() -> Unit): ImageVector =
+    ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply(block).build()
+
+private fun ImageVector.Builder.stroke(block: PathBuilder.() -> Unit) = path(
+    fill = null,
+    stroke = SolidColor(Color.Black),
+    strokeLineWidth = 2f,
+    strokeLineCap = StrokeCap.Round,
+    strokeLineJoin = StrokeJoin.Round,
+    pathBuilder = block,
+)
+
+/** Feather "calendar-check". */
+val FeatherCalendarCheck: ImageVector = feather("calendar-check") {
+    stroke {
+        moveTo(5f, 4f); horizontalLineTo(19f)
+        arcTo(2f, 2f, 0f, false, true, 21f, 6f); verticalLineTo(20f)
+        arcTo(2f, 2f, 0f, false, true, 19f, 22f); horizontalLineTo(5f)
+        arcTo(2f, 2f, 0f, false, true, 3f, 20f); verticalLineTo(6f)
+        arcTo(2f, 2f, 0f, false, true, 5f, 4f); close()
+    }
+    stroke { moveTo(16f, 2f); verticalLineTo(6f) }
+    stroke { moveTo(8f, 2f); verticalLineTo(6f) }
+    stroke { moveTo(3f, 10f); horizontalLineTo(21f) }
+    stroke { moveTo(9f, 16f); lineTo(11f, 18f); lineTo(15f, 14f) }
+}
+
+/** Feather-style "sprout". */
+val FeatherSprout: ImageVector = feather("sprout") {
+    stroke { moveTo(12f, 22f); verticalLineTo(12f) }
+    stroke {
+        moveTo(12f, 12f)
+        curveTo(12f, 8f, 9f, 5f, 4f, 5f)
+        curveTo(4f, 9f, 7f, 12f, 12f, 12f); close()
+    }
+    stroke {
+        moveTo(12f, 15f)
+        curveTo(12f, 11f, 15f, 8f, 20f, 8f)
+        curveTo(20f, 12f, 17f, 15f, 12f, 15f); close()
+    }
+}
+
+/** Feather "user". */
+val FeatherUser: ImageVector = feather("user") {
+    stroke {
+        moveTo(20f, 21f); verticalLineTo(19f)
+        arcTo(4f, 4f, 0f, false, false, 16f, 15f); horizontalLineTo(8f)
+        arcTo(4f, 4f, 0f, false, false, 4f, 19f); verticalLineTo(21f)
+    }
+    stroke {
+        moveTo(12f, 3f)
+        arcTo(4f, 4f, 0f, true, true, 12f, 11f)
+        arcTo(4f, 4f, 0f, true, true, 12f, 3f); close()
+    }
+}
+
+/** Feather "check". */
+val FeatherCheck: ImageVector = feather("check") {
+    stroke {
+        moveTo(20f, 6f)
+        lineTo(9f, 17f)
+        lineTo(4f, 12f)
+    }
+}
+
+/** Feather "chevron-left"; flips in right-to-left layouts so it always points back. */
+val FeatherChevronLeft: ImageVector = ImageVector.Builder("chevron-left", 24.dp, 24.dp, 24f, 24f, autoMirror = true).apply {
+    stroke {
+        moveTo(15f, 18f)
+        lineTo(9f, 12f)
+        lineTo(15f, 6f)
+    }
+}.build()
+
+/** Feather "plus". */
+val FeatherPlus: ImageVector = feather("plus") {
+    stroke { moveTo(12f, 5f); verticalLineTo(19f) }
+    stroke { moveTo(5f, 12f); horizontalLineTo(19f) }
+}
+
+/** Feather "star", used as the sparkle for the Daily challenge. */
+val FeatherStar: ImageVector = feather("star") {
+    stroke {
+        moveTo(12f, 2f); lineTo(15.09f, 8.26f); lineTo(22f, 9.27f); lineTo(17f, 14.14f)
+        lineTo(18.18f, 21.02f); lineTo(12f, 17.77f); lineTo(5.82f, 21.02f); lineTo(7f, 14.14f)
+        lineTo(2f, 9.27f); lineTo(8.91f, 8.26f); close()
+    }
+}
+
+/** Feather "hourglass" (time limit). */
+val FeatherHourglass: ImageVector = feather("hourglass") {
+    stroke { moveTo(5f, 22f); horizontalLineTo(19f) }
+    stroke { moveTo(5f, 2f); horizontalLineTo(19f) }
+    stroke { moveTo(17f, 22f); verticalLineTo(18f); lineTo(12f, 12f); lineTo(7f, 18f); verticalLineTo(22f) }
+    stroke { moveTo(7f, 2f); verticalLineTo(6f); lineTo(12f, 12f); lineTo(17f, 6f); verticalLineTo(2f) }
+}
+
+/** Feather "book-open". */
+val FeatherBookOpen: ImageVector = feather("book-open") {
+    stroke {
+        moveTo(2f, 3f); horizontalLineTo(8f); arcTo(4f, 4f, 0f, false, true, 12f, 7f); verticalLineTo(21f)
+        arcTo(3f, 3f, 0f, false, false, 9f, 18f); horizontalLineTo(2f); close()
+    }
+    stroke {
+        moveTo(22f, 3f); horizontalLineTo(16f); arcTo(4f, 4f, 0f, false, false, 12f, 7f); verticalLineTo(21f)
+        arcTo(3f, 3f, 0f, false, true, 15f, 18f); horizontalLineTo(22f); close()
+    }
+}
+
+/** Feather "activity". */
+val FeatherActivity: ImageVector = feather("activity") {
+    stroke { moveTo(22f, 12f); horizontalLineTo(18f); lineTo(15f, 21f); lineTo(9f, 3f); lineTo(6f, 12f); horizontalLineTo(2f) }
+}
+
+/** Feather "droplet". */
+val FeatherDroplet: ImageVector = feather("droplet") {
+    stroke {
+        moveTo(12f, 2.69f); lineTo(17.66f, 8.35f)
+        arcTo(8f, 8f, 0f, true, true, 6.34f, 8.35f); close()
+    }
+}
+
+/** Feather "briefcase". */
+val FeatherBriefcase: ImageVector = feather("briefcase") {
+    stroke {
+        moveTo(4f, 7f); horizontalLineTo(20f)
+        arcTo(2f, 2f, 0f, false, true, 22f, 9f); verticalLineTo(19f)
+        arcTo(2f, 2f, 0f, false, true, 20f, 21f); horizontalLineTo(4f)
+        arcTo(2f, 2f, 0f, false, true, 2f, 19f); verticalLineTo(9f)
+        arcTo(2f, 2f, 0f, false, true, 4f, 7f); close()
+    }
+    stroke {
+        moveTo(16f, 21f); verticalLineTo(5f)
+        arcTo(2f, 2f, 0f, false, false, 14f, 3f); horizontalLineTo(10f)
+        arcTo(2f, 2f, 0f, false, false, 8f, 5f); verticalLineTo(21f)
+    }
+}
+
+/** Feather "monitor". */
+val FeatherMonitor: ImageVector = feather("monitor") {
+    stroke {
+        moveTo(4f, 3f); horizontalLineTo(20f)
+        arcTo(2f, 2f, 0f, false, true, 22f, 5f); verticalLineTo(15f)
+        arcTo(2f, 2f, 0f, false, true, 20f, 17f); horizontalLineTo(4f)
+        arcTo(2f, 2f, 0f, false, true, 2f, 15f); verticalLineTo(5f)
+        arcTo(2f, 2f, 0f, false, true, 4f, 3f); close()
+    }
+    stroke { moveTo(8f, 21f); horizontalLineTo(16f) }
+    stroke { moveTo(12f, 17f); verticalLineTo(21f) }
+}
+
+/** Feather "users". */
+val FeatherUsers: ImageVector = feather("users") {
+    stroke {
+        moveTo(17f, 21f); verticalLineTo(19f)
+        arcTo(4f, 4f, 0f, false, false, 13f, 15f); horizontalLineTo(5f)
+        arcTo(4f, 4f, 0f, false, false, 1f, 19f); verticalLineTo(21f)
+    }
+    stroke {
+        moveTo(13f, 7f)
+        arcTo(4f, 4f, 0f, true, true, 5f, 7f)
+        arcTo(4f, 4f, 0f, true, true, 13f, 7f); close()
+    }
+}
+
+/** Feather "home". */
+val FeatherHome: ImageVector = feather("home") {
+    stroke {
+        moveTo(3f, 9f); lineTo(12f, 2f); lineTo(21f, 9f); verticalLineTo(20f)
+        arcTo(2f, 2f, 0f, false, true, 19f, 22f); horizontalLineTo(5f)
+        arcTo(2f, 2f, 0f, false, true, 3f, 20f); close()
+    }
+}
+
+/** Feather "moon". */
+val FeatherMoon: ImageVector = feather("moon") {
+    stroke {
+        moveTo(21f, 12.79f)
+        arcTo(9f, 9f, 0f, true, true, 11.21f, 3f)
+        arcTo(7f, 7f, 0f, false, false, 21f, 12.79f); close()
+    }
+}
+
+/** Feather "coffee". */
+val FeatherCoffee: ImageVector = feather("coffee") {
+    stroke { moveTo(18f, 8f); horizontalLineTo(19f); arcTo(4f, 4f, 0f, false, true, 19f, 16f); horizontalLineTo(18f) }
+    stroke {
+        moveTo(2f, 8f); horizontalLineTo(18f); verticalLineTo(17f)
+        arcTo(4f, 4f, 0f, false, true, 14f, 21f); horizontalLineTo(6f)
+        arcTo(4f, 4f, 0f, false, true, 2f, 17f); close()
+    }
+}
+
+/** Feather "clock". */
+val FeatherClock: ImageVector = feather("clock") {
+    stroke {
+        moveTo(22f, 12f)
+        arcTo(10f, 10f, 0f, true, true, 2f, 12f)
+        arcTo(10f, 10f, 0f, true, true, 22f, 12f); close()
+    }
+    stroke { moveTo(12f, 6f); verticalLineTo(12f); lineTo(16f, 14f) }
+}
+
+/** Feather "x". */
+val FeatherX: ImageVector = feather("x") {
+    stroke {
+        moveTo(18f, 6f); lineTo(6f, 18f)
+        moveTo(6f, 6f); lineTo(18f, 18f)
+    }
+}
+
+/** Feather "chevron-right"; flips in right-to-left layouts so it always points forward. */
+val FeatherChevronRight: ImageVector = ImageVector.Builder("chevron-right", 24.dp, 24.dp, 24f, 24f, autoMirror = true).apply {
+    stroke {
+        moveTo(9f, 18f)
+        lineTo(15f, 12f)
+        lineTo(9f, 6f)
+    }
+}.build()
+
+/** Feather "minus". */
+val FeatherMinus: ImageVector = feather("minus") {
+    stroke { moveTo(5f, 12f); horizontalLineTo(19f) }
+}
+
+/** Feather "map-pin". */
+val FeatherMapPin: ImageVector = feather("map-pin") {
+    stroke {
+        moveTo(21f, 10f)
+        curveTo(21f, 17f, 12f, 23f, 12f, 23f)
+        curveTo(12f, 23f, 3f, 17f, 3f, 10f)
+        arcTo(9f, 9f, 0f, false, true, 21f, 10f)
+    }
+    stroke {
+        moveTo(12f, 7f)
+        arcTo(3f, 3f, 0f, true, true, 12f, 13f)
+        arcTo(3f, 3f, 0f, true, true, 12f, 7f); close()
+    }
+}
+
+/** Feather "globe". */
+val FeatherGlobe: ImageVector = feather("globe") {
+    stroke {
+        moveTo(12f, 2f)
+        arcTo(10f, 10f, 0f, true, true, 12f, 22f)
+        arcTo(10f, 10f, 0f, true, true, 12f, 2f); close()
+    }
+    stroke { moveTo(2f, 12f); horizontalLineTo(22f) }
+    stroke {
+        moveTo(12f, 2f)
+        curveTo(15f, 5f, 16f, 8.5f, 16f, 12f)
+        curveTo(16f, 15.5f, 15f, 19f, 12f, 22f)
+        curveTo(9f, 19f, 8f, 15.5f, 8f, 12f)
+        curveTo(8f, 8.5f, 9f, 5f, 12f, 2f)
+    }
+}
+
+/** Feather "life-buoy". */
+val FeatherLifeBuoy: ImageVector = feather("life-buoy") {
+    stroke {
+        moveTo(12f, 2f)
+        arcTo(10f, 10f, 0f, true, true, 12f, 22f)
+        arcTo(10f, 10f, 0f, true, true, 12f, 2f); close()
+    }
+    stroke {
+        moveTo(12f, 8f)
+        arcTo(4f, 4f, 0f, true, true, 12f, 16f)
+        arcTo(4f, 4f, 0f, true, true, 12f, 8f); close()
+    }
+    stroke { moveTo(4.93f, 4.93f); lineTo(9.17f, 9.17f) }
+    stroke { moveTo(14.83f, 14.83f); lineTo(19.07f, 19.07f) }
+    stroke { moveTo(14.83f, 9.17f); lineTo(19.07f, 4.93f) }
+    stroke { moveTo(4.93f, 19.07f); lineTo(9.17f, 14.83f) }
+}
+
+/** Feather "trash-2" (simplified). */
+val FeatherTrash: ImageVector = feather("trash") {
+    stroke { moveTo(3f, 6f); horizontalLineTo(21f) }
+    stroke {
+        moveTo(19f, 6f); lineTo(18f, 20f)
+        arcTo(2f, 2f, 0f, false, true, 16f, 22f); horizontalLineTo(8f)
+        arcTo(2f, 2f, 0f, false, true, 6f, 20f); lineTo(5f, 6f)
+    }
+    stroke { moveTo(9f, 6f); verticalLineTo(4f); arcTo(1f, 1f, 0f, false, true, 10f, 3f); horizontalLineTo(14f); arcTo(1f, 1f, 0f, false, true, 15f, 4f); verticalLineTo(6f) }
+}

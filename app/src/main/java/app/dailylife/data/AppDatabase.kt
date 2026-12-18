@@ -1,0 +1,20 @@
+package app.dailylife.data
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+
+@Database(
+    entities = [
+        TemplateBlockEntity::class, OverrideBlockEntity::class, OverrideDayEntity::class, DoneBlockEntity::class,
+        PrayerMarkEntity::class, LimitRecordEntity::class, ReadingEntity::class,
+        ChallengeEntity::class, PracticeEntity::class, LockOffEntity::class,
+        BookEntity::class, SkillEntity::class,
+    ],
+    version = 1,
+    exportSchema = true,
+)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun planDao(): PlanDao
+    abstract fun logDao(): LogDao
+    abstract fun libraryDao(): LibraryDao
+}

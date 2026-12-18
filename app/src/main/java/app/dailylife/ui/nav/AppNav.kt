@@ -1,0 +1,316 @@
+package app.dailylife.ui.nav
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import app.dailylife.limit.TimeLimitController
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import app.dailylife.AppContainer
+import app.dailylife.DailyLifeApp
+import app.dailylife.core.lock.NightLock
+import app.dailylife.grow.GrowScreen
+import app.dailylife.grow.GrowViewModel
+import app.dailylife.grow.SkillScreen
+import app.dailylife.me.MeScreen
+import app.dailylife.me.MeViewModel
+import app.dailylife.me.settings.DaysScreen
+import app.dailylife.me.settings.HelpScreen
+import app.dailylife.me.settings.LanguageScreen
+import app.dailylife.me.settings.LockSettingsScreen
+import app.dailylife.me.settings.PrayerSettingsScreen
+import app.dailylife.reading.NightReadingScreen
+import app.dailylife.reading.ReadingViewModel
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import java.time.ZonedDateTime
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import app.dailylife.alarm.AlarmScheduler
+import app.dailylife.setup.SetupFlow
+import app.dailylife.setup.SetupViewModel
+import app.dailylife.today.SystemChecks
+import app.dailylife.today.TodayScreen
+import app.dailylife.today.TodayViewModel
+import kotlinx.coroutines.flow.first
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import app.dailylife.R
+import app.dailylife.ui.theme.Border
+import app.dailylife.ui.theme.Ground
+import app.dailylife.ui.theme.Slate
+import app.dailylife.ui.theme.Surface
+import app.dailylife.ui.theme.TabSelected
+import app.dailylife.ui.theme.TextPrimary
+import app.dailylife.ui.theme.TextSecondary
+
+object Routes {
+    const val TODAY = "today"
+    const val GROW = "grow"
+    const val SKILL = "grow/skill/{id}"
+    const val ME = "me"
+    const val READING = "reading"
+    const val SETUP = "setup"
+    const val SETTINGS_PRAYER = "settings/prayer"
+    const val SETTINGS_DAYS = "settings/days"
+    const val SETTINGS_LOCK = "settings/lock"
+    const val SETTINGS_LANGUAGE = "settings/language"
+    const val SETTINGS_HELP = "settings/help"
+}
+
+private class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector)
+
+private val Tabs = listOf(
+    Tab(Routes.TODAY, R.string.tab_today, FeatherCalendarCheck),
+    Tab(Routes.GROW, R.string.tab_grow, FeatherSprout),
+    Tab(Routes.ME, R.string.tab_me, FeatherUser),
+)
+
+/** A request from outside (a notification, the block screen) to open a screen; each one is a new object. */
+class RouteRequest(val route: String)
+
+/**
+ * The first screen is decided once, from what is saved: setup if it is not done; night reading when asked for,
+ * or by itself once per night inside the bedtime window; otherwise Today.
+ */
+private suspend fun startRoute(container: AppContainer, request: RouteRequest?): String {
+    val s = container.settings.settings.first()
+    val now = ZonedDateTime.now(container.clock)
+    val night = NightLock.nightKey(now.toLocalDateTime(), s.lock)
+    val asked = request?.route == Routes.READING
+    val byItself = s.setupDone && NightLock.inWindow(now.toLocalTime(), s.lock) &&
+        container.settings.readingShownNight.first() != night
+    return when {
+        asked || byItself -> {
+            container.settings.setReadingShownNight(night)
+            Routes.READING
+        }
+        s.setupDone -> Routes.TODAY
+        else -> Routes.SETUP
+    }
+}
+
+@Composable
+fun AppNav(request: RouteRequest? = null) {
+    val container = (LocalContext.current.applicationContext as DailyLifeApp).container
+    val latest by rememberUpdatedState(request)
+    // Blank for the instant it takes to read what is saved. The request that decided it is not acted on twice.
+    var handled by remember { mutableStateOf<RouteRequest?>(null) }
+    val start by produceState<String?>(null, container) {
+        val asked = latest
+        val route = startRoute(container, asked)
+        handled = asked
+        value = route
+    }
+    val first = start ?: return Box(Modifier.fillMaxSize().background(Ground))
+
+    val nav = rememberNavController()
+    val entry by nav.currentBackStackEntryAsState()
+    val current = entry?.destination?.route
+    // A later request (the app was already open) goes straight to night reading.
+    LaunchedEffect(request) {
+        if (request != null && request !== handled && request.route == Routes.READING) {
+            handled = request
+            container.settings.setReadingShownNight(
+                NightLock.nightKey(ZonedDateTime.now(container.clock).toLocalDateTime(), container.settings.settings.first().lock),
+            )
+            // The saved-settings reads above may resume on another thread; the controller needs the main one.
+            withContext(Dispatchers.Main) { nav.navigate(Routes.READING) { launchSingleTop = true } }
+        }
+    }
+    Scaffold(
+        containerColor = Ground,
+        bottomBar = {
+            if (current != Routes.SETUP && current != Routes.READING) BottomBar(current) { route ->
+                nav.navigate(route) {
+                    // Today is always the base of the tab stack, whether or not setup came first.
+                    popUpTo(Routes.TODAY) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+            }
+        },
+    ) { padding ->
+        NavHost(nav, startDestination = first, modifier = Modifier.padding(padding)) {
+            composable(Routes.SETUP) {
+                val context = LocalContext.current.applicationContext
+                val vm = viewModel<SetupViewModel>(
+                    factory = viewModelFactory {
+                        initializer {
+                            SetupViewModel(
+                                finder = container.locationFinder,
+                                loadApps = container.installedApps,
+                                settings = container.settings,
+                                plan = container.plan,
+                                reschedule = { AlarmScheduler(context, container).rescheduleAll() },
+                                clock = container.clock,
+                            )
+                        }
+                    },
+                )
+                SetupFlow(vm) {
+                    nav.navigate(Routes.TODAY) { popUpTo(Routes.SETUP) { inclusive = true } }
+                }
+            }
+            composable(Routes.TODAY) {
+                val context = LocalContext.current.applicationContext
+                val vm = viewModel<TodayViewModel>(
+                    factory = viewModelFactory {
+                        initializer {
+                            TodayViewModel(
+                                settings = container.settings,
+                                plan = container.plan,
+                                logs = container.logs,
+                                clock = container.clock,
+                                session = container.challengeSession,
+                                checks = SystemChecks.android(context),
+                            )
+                        }
+                    },
+                )
+                val scope = rememberCoroutineScope()
+                val controller = remember { TimeLimitController(context, container) }
+                val activeLimit by container.settings.activeLimit.collectAsState(null)
+                TodayScreen(
+                    vm,
+                    onSetCity = { nav.navigate(Routes.SETUP) },
+                    onStartLimit = { block -> scope.launch { controller.start(block) } },
+                    onStopLimit = { scope.launch { controller.stop() } },
+                    activeLimit = activeLimit,
+                    onOpenPrayerSettings = { nav.navigate(Routes.SETTINGS_PRAYER) },
+                )
+            }
+            composable(Routes.READING) {
+                val vm = viewModel<ReadingViewModel>(
+                    factory = viewModelFactory {
+                        initializer {
+                            ReadingViewModel(container.library, container.logs, container.settings, container.clock)
+                        }
+                    },
+                )
+                NightReadingScreen(vm, container.clock) {
+                    nav.navigate(Routes.TODAY) { popUpTo(Routes.READING) { inclusive = true } }
+                }
+            }
+            composable(Routes.GROW) {
+                val vm = growViewModel(container)
+                GrowScreen(vm) { id -> nav.navigate("grow/skill/$id") }
+            }
+            composable(Routes.SKILL) { backStack ->
+                val vm = growViewModel(container)
+                SkillScreen(vm, backStack.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
+            }
+            composable(Routes.ME) { MeScreen(meViewModel(container)) { nav.navigate(it) } }
+            composable(Routes.SETTINGS_PRAYER) { PrayerSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
+            composable(Routes.SETTINGS_DAYS) { DaysScreen(meViewModel(container)) { nav.popBackStack() } }
+            composable(Routes.SETTINGS_LOCK) { LockSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
+            composable(Routes.SETTINGS_LANGUAGE) { LanguageScreen(meViewModel(container)) { nav.popBackStack() } }
+            composable(Routes.SETTINGS_HELP) { HelpScreen { nav.popBackStack() } }
+        }
+    }
+}
+
+@Composable
+private fun growViewModel(container: AppContainer): GrowViewModel = viewModel(
+    factory = viewModelFactory {
+        initializer {
+            GrowViewModel(container.library, container.logs, container.settings, container.clock, container.challengeSession)
+        }
+    },
+)
+
+@Composable
+private fun meViewModel(container: AppContainer): MeViewModel {
+    val context = LocalContext.current.applicationContext
+    return viewModel(
+        factory = viewModelFactory {
+            initializer {
+                MeViewModel(
+                    settings = container.settings,
+                    logs = container.logs,
+                    plan = container.plan,
+                    finder = container.locationFinder,
+                    loadApps = container.installedApps,
+                    reschedule = { AlarmScheduler(context, container).rescheduleAll() },
+                    clock = container.clock,
+                )
+            }
+        },
+    )
+}
+
+@Composable
+private fun BottomBar(current: String?, onSelect: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth().background(Surface)) {
+        HorizontalDivider(color = Border)
+        Row(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.SpaceAround,
+        ) {
+            Tabs.forEach { tab ->
+                val selected = current?.startsWith(tab.route) == true ||
+                    (tab.route == Routes.ME && current?.startsWith("settings/") == true)
+                Column(
+                    Modifier
+                        .semantics { role = Role.Tab; this.selected = selected }
+                        .clickable { onSelect(tab.route) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(if (selected) TabSelected else Surface)
+                            .padding(horizontal = 24.dp, vertical = 4.dp),
+                    ) {
+                        Icon(tab.icon, contentDescription = null, tint = if (selected) Slate else TextSecondary)
+                    }
+                    Text(
+                        stringResource(tab.label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (selected) TextPrimary else TextSecondary,
+                    )
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,35 @@
+package app.dailylife
+
+import android.content.Context
+import androidx.room.Room
+import app.dailylife.data.AppDatabase
+import app.dailylife.grow.ChallengeSession
+import app.dailylife.data.LibraryRepository
+import app.dailylife.data.LogRepository
+import app.dailylife.data.PlanRepository
+import app.dailylife.data.SettingsStore
+import app.dailylife.setup.AndroidLocationFinder
+import app.dailylife.setup.AppEntry
+import app.dailylife.setup.LocationFinder
+import app.dailylife.setup.lockableApps
+import java.time.Clock
+
+/** Manual dependency container; everything is created on first use. */
+class AppContainer(
+    context: Context,
+    val clock: Clock = Clock.systemDefaultZone(),
+    /** Seams for the setup wizard: tests pass fakes. */
+    val locationFinder: LocationFinder = AndroidLocationFinder(context.applicationContext),
+    val installedApps: () -> List<AppEntry> = { lockableApps(context.applicationContext.packageManager) },
+) {
+    private val appContext = context.applicationContext
+
+    val db: AppDatabase by lazy { Room.databaseBuilder(appContext, AppDatabase::class.java, "daily-life.db").build() }
+    val settings: SettingsStore by lazy { SettingsStore(appContext) }
+    val plan: PlanRepository by lazy { PlanRepository(db) }
+    val logs: LogRepository by lazy { LogRepository(db, clock.zone) }
+    val library: LibraryRepository by lazy { LibraryRepository(db) }
+
+    /** The skip count and start time of today's challenge, shared by the Today and Grow tabs. */
+    val challengeSession: ChallengeSession by lazy { ChallengeSession(clock) }
+}
