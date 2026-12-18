@@ -75,6 +75,23 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.dailylife.R
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.navigation.NavBackStackEntry
+import app.dailylife.ui.motion.LocalMessages
+import app.dailylife.ui.motion.LocalMotion
+import app.dailylife.ui.motion.Motion
+import app.dailylife.ui.motion.MessageHostView
+import app.dailylife.ui.motion.PillLayout
+import app.dailylife.ui.motion.PillSelector
+import app.dailylife.ui.motion.pillContentColor
+import app.dailylife.ui.motion.rememberMessageHost
 import app.dailylife.ui.theme.Border
 import app.dailylife.ui.theme.Ground
 import app.dailylife.ui.theme.Slate
@@ -157,8 +174,14 @@ fun AppNav(request: RouteRequest? = null) {
             withContext(Dispatchers.Main) { nav.navigate(Routes.READING) { launchSingleTop = true } }
         }
     }
+    val messages = rememberMessageHost()
+    val motion = LocalMotion.current
+    val rise = with(LocalDensity.current) { Motion.RISE.roundToPx() }
+    val ease = Motion.EaseOut
+    CompositionLocalProvider(LocalMessages provides messages) {
     Scaffold(
         containerColor = Ground,
+        snackbarHost = { MessageHostView(messages) },
         bottomBar = {
             if (current != Routes.SETUP && current != Routes.READING) BottomBar(current) { route ->
                 nav.navigate(route) {
@@ -170,7 +193,14 @@ fun AppNav(request: RouteRequest? = null) {
             }
         },
     ) { padding ->
-        NavHost(nav, startDestination = first, modifier = Modifier.padding(padding)) {
+        // A screen fades in and rises a little over 250 ms while the old one fades out over 150 ms; back runs it the other way.
+        NavHost(
+            nav, startDestination = first, modifier = Modifier.padding(padding),
+            enterTransition = { fadeIn(tween(motion.screen, easing = ease)) + slideInVertically(tween(motion.screen, easing = ease)) { rise } },
+            exitTransition = { fadeOut(tween(motion.quick, easing = ease)) },
+            popEnterTransition = { fadeIn(tween(motion.screen, easing = ease)) },
+            popExitTransition = { fadeOut(tween(motion.quick, easing = ease)) + slideOutVertically(tween(motion.quick, easing = ease)) { rise } },
+        ) {
             composable(Routes.SETUP) {
                 val context = LocalContext.current.applicationContext
                 val vm = viewModel<SetupViewModel>(
@@ -247,6 +277,7 @@ fun AppNav(request: RouteRequest? = null) {
             composable(Routes.SETTINGS_HELP) { HelpScreen { nav.popBackStack() } }
         }
     }
+    }
 }
 
 @Composable
@@ -280,36 +311,28 @@ private fun meViewModel(container: AppContainer): MeViewModel {
 
 @Composable
 private fun BottomBar(current: String?, onSelect: (String) -> Unit) {
+    val active = Tabs.firstOrNull { tab ->
+        current?.startsWith(tab.route) == true || (tab.route == Routes.ME && current?.startsWith("settings/") == true)
+    }
     Column(Modifier.fillMaxWidth().background(Surface)) {
         HorizontalDivider(color = Border)
-        Row(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-        ) {
-            Tabs.forEach { tab ->
-                val selected = current?.startsWith(tab.route) == true ||
-                    (tab.route == Routes.ME && current?.startsWith("settings/") == true)
-                Column(
-                    Modifier
-                        .semantics { role = Role.Tab; this.selected = selected }
-                        .clickable { onSelect(tab.route) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Box(
-                        Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(if (selected) TabSelected else Surface)
-                            .padding(horizontal = 24.dp, vertical = 4.dp),
-                    ) {
-                        Icon(tab.icon, contentDescription = null, tint = if (selected) Slate else TextSecondary)
-                    }
-                    Text(
-                        stringResource(tab.label),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (selected) TextPrimary else TextSecondary,
-                    )
+        // One pill behind the tabs slides to the chosen one.
+        PillSelector(
+            options = Tabs, selected = active, onSelect = { onSelect(it.route) },
+            pillColor = TabSelected, cornerRadius = 50.dp, role = Role.Tab,
+            layout = PillLayout.Row, arrangement = Arrangement.SpaceAround,
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+            tag = { "tab_${it.route}" },
+        ) { tab, selected ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(Modifier.pillTarget().padding(horizontal = 24.dp, vertical = 4.dp)) {
+                    Icon(tab.icon, contentDescription = null, tint = pillContentColor(selected, Slate, TextSecondary))
                 }
+                Text(
+                    stringResource(tab.label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = pillContentColor(selected, TextPrimary, TextSecondary),
+                )
             }
         }
     }

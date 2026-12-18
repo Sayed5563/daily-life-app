@@ -1,6 +1,8 @@
 package app.dailylife.ui.nav
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -38,6 +40,20 @@ class AppNavTest {
         rule.onNodeWithTag("today_no_place").assertExists()
         rule.onAllNodesWithText("Grow").onFirst().performClick()
         rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("grow_screen")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun theSelectedTabFollowsTheScreenAndEachTabIsATab() {
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("tab_today").assertIsSelected()
+        rule.onNodeWithTag("tab_grow").assertIsNotSelected()
+        rule.onNodeWithTag("tab_grow").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("grow_screen")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("tab_grow").assertIsSelected()
+        rule.onNodeWithTag("tab_today").assertIsNotSelected()
+        rule.onNodeWithTag("tab_me").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("me_screen")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("tab_me").assertIsSelected()
     }
 
     @Test
