@@ -161,4 +161,28 @@
         <item quantity="other">%1$s in %2$d minutes</item>
     </plurals>
     <string name="limit_fallback_name">Time limit</string>
+    <string name="lock_service_description">Daily Life uses this to notice when one of the apps you chose, such as YouTube, opens during your bedtime hours, and to show a calm screen that offers your book instead. It does not read anything on your screen, and nothing leaves your phone.</string>
+    <string name="lock_block_title">%1$s is resting until %2$s</string>
+    <string name="lock_block_subtitle">It\'s late. Your book is waiting.</string>
+    <string name="lock_book_progress">Page %1$d of %2$d</string>
+    <string name="lock_read_instead">Read instead</string>
+    <string name="lock_still_want">I still want to open it</string>
+    <string name="lock_locked_until">Locked until %1$s</string>
+    <plurals name="lock_unlocks_left">
+        <item quantity="one">%1$d unlock left tonight</item>
+        <item quantity="other">%1$d unlocks left tonight</item>
+    </plurals>
+    <string name="lock_wait_title">Take a minute first</string>
+    <string name="lock_wait_breathe">breathe</string>
+    <plurals name="lock_wait_body">
+        <item quantity="one">If you still need %2$s after the timer, type the sentence below. It opens for %1$d minute.</item>
+        <item quantity="other">If you still need %2$s after the timer, type the sentence below. It opens for %1$d minutes.</item>
+    </plurals>
+    <string name="lock_type_prompt">Type: \"%1$s\"</string>
+    <string name="lock_field_waiting">Unlocks when the timer ends…</string>
+    <string name="lock_field_ready">Type the sentence here</string>
+    <string name="lock_submit">Open it</string>
+    <string name="lock_wrong">That is not quite the sentence. Try again.</string>
+    <string name="lock_never_mind">Never mind, read instead</string>
+    <string name="lock_close">Close</string>
 </resources>

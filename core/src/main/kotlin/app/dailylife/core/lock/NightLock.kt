@@ -72,7 +72,7 @@ object NightLock {
     }
 
     private fun normalize(text: String): String =
-        text.trim().replace(Regex("\\s+"), " ").lowercase(Locale.ROOT)
+        text.trim().replace(Regex("[\\p{Z}\\s]+"), " ").lowercase(Locale.ROOT)
 
     /** Returns the new state, or null when the attempt is rejected. */
     fun submit(

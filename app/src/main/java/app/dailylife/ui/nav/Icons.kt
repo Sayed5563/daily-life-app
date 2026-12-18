@@ -211,3 +211,11 @@ val FeatherClock: ImageVector = feather("clock") {
     }
     stroke { moveTo(12f, 6f); verticalLineTo(12f); lineTo(16f, 14f) }
 }
+
+/** Feather "x". */
+val FeatherX: ImageVector = feather("x") {
+    stroke {
+        moveTo(18f, 6f); lineTo(6f, 18f)
+        moveTo(6f, 6f); lineTo(18f, 18f)
+    }
+}

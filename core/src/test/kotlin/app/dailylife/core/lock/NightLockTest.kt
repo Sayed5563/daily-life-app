@@ -113,4 +113,11 @@ class NightLockTest {
     @Test fun arabicSentence() {
         assertEquals("أختار أن أفتح يوتيوب الآن", NightLock.sentence("يوتيوب", Lang.AR))
     }
+
+    @Test fun unicodeSpacesCountAsSpaces() {
+        val t = at(20, 23, 30)
+        val waiting = NightLock.startWait(yt, t, s, LockState())!!
+        val typed = "I\u00A0choose\u2009to open\u3000YouTube\u202Fnow"
+        assertNotNull(NightLock.submit(typed, "YouTube", Lang.EN, t.plusSeconds(70), s, waiting))
+    }
 }

@@ -181,4 +181,36 @@
         <item quantity="other">%1$s بعد %2$d دقيقة</item>
     </plurals>
     <string name="limit_fallback_name">حدّ الوقت</string>
+    <string name="lock_service_description">يستخدم «حياتي اليومية» هذه الخدمة ليعرف متى يُفتح أحد التطبيقات التي اخترتها، مثل يوتيوب، في ساعات النوم، وليعرض شاشة هادئة تقترح عليك كتابك بدلًا منه. لا تقرأ الخدمة أي شيء على شاشتك، ولا يغادر شيء هاتفك.</string>
+    <string name="lock_block_title">%1$s يرتاح حتى %2$s</string>
+    <string name="lock_block_subtitle">الوقت متأخر. كتابك بانتظارك.</string>
+    <string name="lock_book_progress">الصفحة %1$d من %2$d</string>
+    <string name="lock_read_instead">اقرأ بدلًا من ذلك</string>
+    <string name="lock_still_want">ما زلت أريد فتحه</string>
+    <string name="lock_locked_until">مقفل حتى %1$s</string>
+    <plurals name="lock_unlocks_left">
+        <item quantity="zero">لا توجد مرات فتح متبقية الليلة</item>
+        <item quantity="one">بقيت مرة فتح واحدة الليلة</item>
+        <item quantity="two">بقيت مرتا فتح الليلة</item>
+        <item quantity="few">بقيت %1$d مرات فتح الليلة</item>
+        <item quantity="many">بقيت %1$d مرة فتح الليلة</item>
+        <item quantity="other">بقيت %1$d مرة فتح الليلة</item>
+    </plurals>
+    <string name="lock_wait_title">خذ دقيقة أولًا</string>
+    <string name="lock_wait_breathe">تنفّس</string>
+    <plurals name="lock_wait_body">
+        <item quantity="zero">إذا كنت ما زلت تحتاج %2$s بعد انتهاء المؤقت، اكتب الجملة أدناه. سيُفتح لمدة %1$d دقيقة.</item>
+        <item quantity="one">إذا كنت ما زلت تحتاج %2$s بعد انتهاء المؤقت، اكتب الجملة أدناه. سيُفتح لمدة دقيقة واحدة.</item>
+        <item quantity="two">إذا كنت ما زلت تحتاج %2$s بعد انتهاء المؤقت، اكتب الجملة أدناه. سيُفتح لمدة دقيقتين.</item>
+        <item quantity="few">إذا كنت ما زلت تحتاج %2$s بعد انتهاء المؤقت، اكتب الجملة أدناه. سيُفتح لمدة %1$d دقائق.</item>
+        <item quantity="many">إذا كنت ما زلت تحتاج %2$s بعد انتهاء المؤقت، اكتب الجملة أدناه. سيُفتح لمدة %1$d دقيقة.</item>
+        <item quantity="other">إذا كنت ما زلت تحتاج %2$s بعد انتهاء المؤقت، اكتب الجملة أدناه. سيُفتح لمدة %1$d دقيقة.</item>
+    </plurals>
+    <string name="lock_type_prompt">اكتب: \"%1$s\"</string>
+    <string name="lock_field_waiting">يُفتح عند انتهاء المؤقت…</string>
+    <string name="lock_field_ready">اكتب الجملة هنا</string>
+    <string name="lock_submit">افتحه</string>
+    <string name="lock_wrong">هذه ليست الجملة تمامًا. حاول مرة أخرى.</string>
+    <string name="lock_never_mind">لا بأس، سأقرأ بدلًا من ذلك</string>
+    <string name="lock_close">إغلاق</string>
 </resources>
