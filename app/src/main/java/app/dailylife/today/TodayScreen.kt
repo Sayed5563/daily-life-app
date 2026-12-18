@@ -80,6 +80,7 @@ import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.Lang
 import app.dailylife.setup.PermissionGuide
 import app.dailylife.setup.appNotificationSettingsIntent
+import app.dailylife.ui.EmptyState
 import app.dailylife.ui.nav.FeatherActivity
 import app.dailylife.ui.nav.FeatherBookOpen
 import app.dailylife.ui.nav.FeatherBriefcase
@@ -95,6 +96,15 @@ import app.dailylife.ui.nav.FeatherPlus
 import app.dailylife.ui.nav.FeatherStar
 import app.dailylife.ui.nav.FeatherUsers
 import app.dailylife.ui.theme.Border
+import app.dailylife.ui.theme.CardShadow
+import app.dailylife.ui.theme.HeaderShadow
+import app.dailylife.ui.theme.HeaderShape
+import app.dailylife.ui.theme.RowShape
+import app.dailylife.ui.theme.SlateShadow
+import app.dailylife.ui.theme.Spacing
+import app.dailylife.ui.theme.floatingCard
+import app.dailylife.ui.theme.slateGlows
+import app.dailylife.ui.theme.softShadow
 import app.dailylife.ui.theme.Dusk
 import app.dailylife.ui.theme.Ground
 import app.dailylife.ui.theme.Night
@@ -121,6 +131,8 @@ private val LimitChipBg = Color(0xFFF3EDE1)
 private val LimitChipFg = Color(0xFF8A6D3B)
 private val CheckRing = Color(0xFFD1D5DB)
 private val RailDawn = Color(0xFFEEF2F5)
+/** Quieter than TextSecondary so the activity names lead. */
+private val ActivityIcon = Color(0xFF8B93A1)
 
 @Composable
 fun kindName(kind: BlockKind): String = stringResource(
@@ -270,8 +282,12 @@ private fun Ready(
             }
         }
         Timeline(vm, ui, onOpen = { selected = it })
-        Row(
-            Modifier.tap({ adding = true }).fillMaxWidth().padding(start = 56.dp, top = 8.dp, bottom = 24.dp)
+        val noBlocks = ui.items.none { it is TimelineItem.Planned }
+        if (noBlocks) EmptyState(
+            FeatherClock, stringResource(R.string.empty_today_title), stringResource(R.string.empty_today_hint),
+            stringResource(R.string.today_add_block), "today_empty", actionTag = "add_block",
+        ) { adding = true } else Row(
+            Modifier.tap({ adding = true }).fillMaxWidth().padding(start = 56.dp, top = 8.dp, bottom = Spacing.Section)
                 .padding(vertical = 8.dp).testTag("add_block"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -352,7 +368,8 @@ private fun Header(ui: TodayUi, onLanguage: (Lang) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val date = ui.date.format(DateTimeFormatter.ofPattern("EEE d MMM", locale))
     Column(
-        Modifier.fillMaxWidth().background(Slate).padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 24.dp),
+        Modifier.fillMaxWidth().softShadow(HeaderShadow, HeaderShape).background(Slate, HeaderShape).slateGlows(HeaderShape)
+            .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 32.dp).testTag("today_header"),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -400,7 +417,7 @@ private fun WarningBanner(w: Warning, onOpen: () -> Unit) {
         Warning.PERMISSIONS_MISSING -> Triple(R.string.warn_perms_title, R.string.warn_perms_text, R.string.perm_open_settings)
     }
     Column(
-        Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(16.dp)).background(Sand).padding(16.dp).testTag("warning_banner"),
+        Modifier.fillMaxWidth().padding(Spacing.Screen).clip(RowShape).background(Sand).padding(16.dp).testTag("warning_banner"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
@@ -426,7 +443,7 @@ private fun RailRow(color: Color, modifier: Modifier = Modifier, content: @Compo
         Box(Modifier.width(56.dp).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
             Box(Modifier.width(4.dp).fillMaxHeight().background(color))
         }
-        Box(Modifier.weight(1f).padding(end = 16.dp, top = 4.dp, bottom = 4.dp)) { content() }
+        Box(Modifier.weight(1f).padding(end = Spacing.Screen, top = 6.dp, bottom = 6.dp)) { content() }
     }
 }
 
@@ -496,8 +513,8 @@ private fun CheckCircle(checked: Boolean, fill: Color, tick: Color, ring: Color,
 @Composable
 private fun PrayerRow(item: TimelineItem.Prayer, onTime: Boolean?, available: Boolean, onTap: () -> Unit) {
     Row(
-        Modifier.tap(onTap, enabled = available, haptic = true).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Slate)
-            .padding(horizontal = 16.dp, vertical = 12.dp).testTag("prayer_${item.slot.slot.name}"),
+        Modifier.tap(onTap, enabled = available, haptic = true).fillMaxWidth().softShadow(SlateShadow, RowShape).clip(RowShape).background(Slate)
+            .padding(horizontal = Spacing.RowInnerH, vertical = Spacing.RowInnerV).testTag("prayer_${item.slot.slot.name}"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(item.start.format(Clock24), Modifier.width(48.dp), style = MaterialTheme.typography.labelMedium, color = SlateMuted)
@@ -522,12 +539,12 @@ private fun BlockRow(item: TimelineItem.Planned, done: Boolean, onOpen: () -> Un
         else -> stringResource(R.string.today_minutes, minutes)
     }
     Row(
-        Modifier.tap(onOpen).fillMaxWidth().alpha(if (item.afterDayEnd) 0.6f else 1f).clip(RoundedCornerShape(12.dp)).background(Surface)
-            .padding(horizontal = 16.dp, vertical = 12.dp).testTag("block_${block.id}"),
+        Modifier.tap(onOpen).fillMaxWidth().alpha(if (item.afterDayEnd) 0.6f else 1f).floatingCard(RowShape, CardShadow)
+            .padding(horizontal = Spacing.RowInnerH, vertical = Spacing.RowInnerV).testTag("block_${block.id}"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(item.start.format(Clock24), Modifier.width(48.dp), style = MaterialTheme.typography.labelMedium, color = TextSecondary)
-        Icon(kindIcon(block.kind), null, tint = TextSecondary, modifier = Modifier.size(20.dp))
+        Icon(kindIcon(block.kind), null, tint = ActivityIcon, modifier = Modifier.size(18.dp).testTag("block_icon_${block.id}"))
         Column(Modifier.weight(1f)) {
             Text(
                 blockName(block), style = MaterialTheme.typography.titleMedium,
@@ -558,7 +575,7 @@ private fun BlockRow(item: TimelineItem.Planned, done: Boolean, onOpen: () -> Un
 private fun ChallengeCard(vm: TodayViewModel, ui: TodayUi) {
     if (ui.challenge.done) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Surface).padding(horizontal = 16.dp, vertical = 12.dp)
+            Modifier.fillMaxWidth().floatingCard(RowShape, CardShadow).padding(horizontal = Spacing.RowInnerH, vertical = Spacing.RowInnerV)
                 .testTag("challenge_done"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -568,8 +585,8 @@ private fun ChallengeCard(vm: TodayViewModel, ui: TodayUi) {
         return
     }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Surface).border(1.dp, Border, RoundedCornerShape(16.dp))
-            .padding(16.dp).testTag("challenge_card"),
+        Modifier.fillMaxWidth().floatingCard(RowShape, CardShadow)
+            .padding(horizontal = Spacing.RowInnerH, vertical = Spacing.RowInnerV).testTag("challenge_card"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -92,7 +92,7 @@ import app.dailylife.ui.motion.PillLayout
 import app.dailylife.ui.motion.PillSelector
 import app.dailylife.ui.motion.pillContentColor
 import app.dailylife.ui.motion.rememberMessageHost
-import app.dailylife.ui.theme.Border
+import app.dailylife.ui.theme.upwardShadow
 import app.dailylife.ui.theme.Ground
 import app.dailylife.ui.theme.Slate
 import app.dailylife.ui.theme.Surface
@@ -314,8 +314,7 @@ private fun BottomBar(current: String?, onSelect: (String) -> Unit) {
     val active = Tabs.firstOrNull { tab ->
         current?.startsWith(tab.route) == true || (tab.route == Routes.ME && current?.startsWith("settings/") == true)
     }
-    Column(Modifier.fillMaxWidth().background(Surface)) {
-        HorizontalDivider(color = Border)
+    Column(Modifier.fillMaxWidth().upwardShadow().background(Surface)) {
         // One pill behind the tabs slides to the chosen one.
         PillSelector(
             options = Tabs, selected = active, onSelect = { onSelect(it.route) },
