@@ -4,4 +4,26 @@
     <string name="tab_today">اليوم</string>
     <string name="tab_grow">تطوّر</string>
     <string name="tab_me">أنا</string>
+    <string name="slot_fajr">الفجر</string>
+    <string name="slot_dhuhr_asr">الظهر والعصر</string>
+    <string name="slot_maghrib_isha">المغرب والعشاء</string>
+    <string name="channel_prayer">تذكيرات الصلاة</string>
+    <string name="channel_limit">حدّ الوقت</string>
+    <string name="channel_bedtime">وقت النوم</string>
+    <string name="channel_warning">تنبيهات</string>
+    <plurals name="prayer_reminder_text">
+        <item quantity="zero">%1$s بعد %2$d دقيقة</item>
+        <item quantity="one">%1$s بعد دقيقة</item>
+        <item quantity="two">%1$s بعد دقيقتين</item>
+        <item quantity="few">%1$s بعد %2$d دقائق</item>
+        <item quantity="many">%1$s بعد %2$d دقيقة</item>
+        <item quantity="other">%1$s بعد %2$d دقيقة</item>
+    </plurals>
+    <string name="prayer_start_text">حان وقت الصلاة</string>
+    <string name="limit_up_title">انتهى الوقت</string>
+    <string name="limit_up_text">انتهى حدّ الوقت الذي حددته</string>
+    <string name="bedtime_title">حان وقت الاسترخاء</string>
+    <string name="bedtime_text">افتح قراءة الليل لتهدأ قبل النوم</string>
+    <string name="lock_off_warning_title">قفل الليل متوقف</string>
+    <string name="lock_off_warning_text">أعد تشغيل خدمة القفل ليحميك قفل الليلة</string>
 </resources>
