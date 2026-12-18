@@ -144,4 +144,10 @@ Extra lock checks (from the lock task):
 - [ ] **8. Link from a browser.** Open a YouTube link from a browser tab and check the block screen still appears. Result: ______
 - [ ] **9. Reliability.** Does the block screen appear every time, quickly? Result: ______
   If not reliably, the lock task has an overlay fallback to switch on.
-- [ ] **10. Release build.** Everything above was done on the signed release APK (not a debug one), since the release build is shrunk by R8. Result: ______
+Checks from the final review:
+- [ ] **10. Already in YouTube at bedtime.** Open YouTube at 22:58 and keep it open; confirm it is blocked at 23:00. Result: ______
+- [ ] **11. Restart without unlocking.** Restart the phone at night, don't unlock it, and confirm the next prayer reminder still arrives. Result: ______
+- [ ] **12. Night lock settings can't be weakened after bedtime.** After 23:00, open Me › Night lock: the switch, the times and ticked apps can't be changed, and it says when they can. Result: ______
+- [ ] **13. Notifications off.** Turn notifications off for the app; confirm Today warns and Allow opens the right settings page. Result: ______
+- [ ] **14. Time zone.** Change the phone's time zone; confirm the banner. Result: ______
+- [ ] **15. Release build.** Everything above was done on the signed release APK (not a debug one), since the release build is shrunk by R8. Result: ______
