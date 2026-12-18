@@ -4,9 +4,7 @@ import app.dailylife.ui.motion.LoadingGate
 import androidx.compose.runtime.key
 import app.dailylife.ui.motion.slideInPlace
 import app.dailylife.ui.motion.appearIn
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,7 +46,6 @@ import app.dailylife.ui.nav.FeatherPlus
 import app.dailylife.ui.nav.FeatherSprout
 import app.dailylife.ui.nav.FeatherStar
 import app.dailylife.ui.EmptyState
-import app.dailylife.ui.nav.FeatherSprout as EmptySprout
 import app.dailylife.ui.theme.CardShadow
 import app.dailylife.ui.theme.FeatureShape
 import app.dailylife.ui.theme.HeroShadow
@@ -109,15 +106,17 @@ fun GrowScreen(vm: GrowViewModel, onOpenSkill: (String) -> Unit) {
 
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).testTag("grow_screen"),
-        verticalArrangement = Arrangement.spacedBy(Spacing.RowGap),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Section),
     ) {
-        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.RowGap)) {
+        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.tab_grow), style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
             Text(stringResource(R.string.grow_subtitle), style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
         }
-        Box(Modifier.appearIn(0).padding(horizontal = Spacing.Screen, vertical = 8.dp)) { ChallengeCard(u, vm) }
+        Box(Modifier.appearIn(0).padding(horizontal = Spacing.Screen)) { ChallengeCard(u, vm) }
+        }
 
-        Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(Spacing.RowGap)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen), verticalArrangement = Arrangement.spacedBy(Spacing.RowGap)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.grow_skills_title), style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                 Row(
@@ -130,7 +129,7 @@ fun GrowScreen(vm: GrowViewModel, onOpenSkill: (String) -> Unit) {
             }
             if (u.skills.isEmpty()) {
                 EmptyState(
-                    EmptySprout, stringResource(R.string.empty_skills_title), stringResource(R.string.grow_no_skills),
+                    FeatherSprout, stringResource(R.string.empty_skills_title), stringResource(R.string.grow_no_skills),
                     stringResource(R.string.grow_add_skill), "grow_empty",
                 ) { addingSkill = true }
             }
@@ -138,7 +137,7 @@ fun GrowScreen(vm: GrowViewModel, onOpenSkill: (String) -> Unit) {
                 key(skill.id) { SkillRow(skill, Modifier.appearIn(i + 1).slideInPlace()) { onOpenSkill(skill.id) } }
             }
         }
-        Box(Modifier.padding(start = Spacing.Screen, end = Spacing.Screen, top = 16.dp, bottom = Spacing.Section)) { ChallengeHistory(u.history) }
+        Box(Modifier.padding(start = Spacing.Screen + 8.dp, end = Spacing.Screen, bottom = Spacing.Section)) { ChallengeHistory(u.history) }
     }
     if (addingSkill) AddSkillSheet(
         onSave = { vm.addSkill(it.name, it.steps) },

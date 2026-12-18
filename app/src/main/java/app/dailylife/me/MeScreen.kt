@@ -102,9 +102,10 @@ fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
 
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).testTag("me_screen"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Section),
     ) {
-        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.tab_me), style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
             Text(
                 stringResource(R.string.me_week_range, u.weekStart.format(dayMonth), u.weekEnd.format(dayMonth)),
@@ -119,7 +120,8 @@ fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
                 modifier = Modifier.padding(horizontal = 24.dp).testTag("me_lock_off"),
             )
         }
-        Box(Modifier.appearIn(1).padding(horizontal = Spacing.Screen, vertical = 8.dp)) { HeatMap(u, vm) }
+        }
+        Box(Modifier.appearIn(1).padding(horizontal = Spacing.Screen)) { HeatMap(u, vm) }
         Box(Modifier.appearIn(2)) { SettingsList(u, onOpen) }
     }
     }
@@ -128,7 +130,7 @@ fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
 @Composable
 private fun WeekCards(u: MeUi) {
     val w = u.week
-    Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         StatCard(Modifier.weight(1f), FeatherMoon, Sand, dark = true, "week_prayers", stringResource(R.string.me_prayers_on_time)) {
             AnimatedCount(w.prayersOnTime) { on -> Text("$on/${w.prayersTotal}", style = StatStyle, color = Surface) }
         }

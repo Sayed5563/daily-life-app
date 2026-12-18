@@ -451,7 +451,7 @@ private fun RailRow(color: Color, modifier: Modifier = Modifier, content: @Compo
 private fun Timeline(vm: TodayViewModel, ui: TodayUi, onOpen: (Block) -> Unit) {
     // Everything that has started is above the "Now" marker; the Daily challenge sits right at it.
     val split = ui.items.indexOfFirst { it.start.isAfter(ui.now) }.let { if (it < 0) ui.items.size else it }
-    Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+    Column(Modifier.fillMaxWidth().padding(top = Spacing.Section)) {
         // One keyed list, so an item that starts (and so passes the "Now" marker) keeps its place and is not rebuilt.
         ui.items.forEachIndexed { i, item ->
             if (i == split) {

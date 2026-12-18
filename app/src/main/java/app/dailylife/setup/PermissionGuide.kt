@@ -14,7 +14,6 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,7 +53,6 @@ import app.dailylife.R
 import app.dailylife.ui.motion.tap
 import app.dailylife.lock.isLockServiceEnabled
 import app.dailylife.ui.nav.FeatherCheck
-import app.dailylife.ui.theme.Border
 import app.dailylife.ui.theme.Dusk
 import app.dailylife.ui.theme.Ground
 import app.dailylife.ui.theme.Slate

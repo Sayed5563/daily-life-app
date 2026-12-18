@@ -49,7 +49,7 @@ internal fun SettingsPage(title: String, tag: String, onBack: () -> Unit, conten
         }
         Column(
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Spacing.Screen, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Section),
         ) { content() }
     }
 }

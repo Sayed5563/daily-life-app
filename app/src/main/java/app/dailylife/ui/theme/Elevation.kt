@@ -41,7 +41,7 @@ object Spacing {
 /** A soft shadow: [elevation] plus the colours it is tinted with (Modifier.shadow approximates the two-layer CSS look). */
 class ShadowSpec(val elevation: Dp, val ambient: Color, val spot: Color)
 
-private val Ink = Color(0xFF1F2433)
+private val Ink = TextPrimary
 
 /** White cards: tight 1 dp layer (~4%) and a wider blur (~5-8%) from the ink colour. */
 val CardShadow = ShadowSpec(6.dp, Ink.copy(alpha = 0.04f), Ink.copy(alpha = 0.08f))
@@ -50,15 +50,17 @@ val HeroShadow = ShadowSpec(10.dp, Ink.copy(alpha = 0.04f), Ink.copy(alpha = 0.1
 /** Slate rows and cards: tinted with Slate so they read as the anchors of the day. */
 val SlateShadow = ShadowSpec(8.dp, Ink.copy(alpha = 0.08f), Slate.copy(alpha = 0.30f))
 /** The Today header panel's shadow under its rounded bottom. */
-val HeaderShadow = ShadowSpec(12.dp, Ink.copy(alpha = 0.16f), Ink.copy(alpha = 0.24f))
+val HeaderShadow = ShadowSpec(12.dp, Ink.copy(alpha = 0.08f), Ink.copy(alpha = 0.14f))
 /** Soft Sand halo behind the Start button. */
 val SandHalo = ShadowSpec(8.dp, Sand.copy(alpha = 0.20f), Sand.copy(alpha = 0.40f))
-/** The bottom bar's shadow, cast upward instead of a top divider. */
-val BarShadow = ShadowSpec(10.dp, Ink.copy(alpha = 0.06f), Ink.copy(alpha = 0.10f))
+
+/** The small, tight layer stacked under every shadow's wide blur (the spec's two-layer look). */
+private val TightElevation = 1.dp
 
 /** Static shadow (never animated, so Lite mode needs no special case). Apply before clip/background. */
 fun Modifier.softShadow(spec: ShadowSpec, shape: Shape): Modifier =
-    shadow(spec.elevation, shape, clip = false, ambientColor = spec.ambient, spotColor = spec.spot)
+    shadow(TightElevation, shape, clip = false, ambientColor = spec.ambient, spotColor = spec.ambient)
+        .shadow(spec.elevation, shape, clip = false, ambientColor = spec.ambient, spotColor = spec.spot)
 
 /** Floating white card: shadow, clip, white fill, and no outline border. */
 fun Modifier.floatingCard(shape: Shape = RowShape, spec: ShadowSpec = CardShadow): Modifier =

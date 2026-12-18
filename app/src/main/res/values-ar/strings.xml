@@ -265,7 +265,6 @@
     <string name="skill_save">احفظ المهارة</string>
     <string name="skill_too_many_steps">الخطوات أكثر من ٢٠.</string>
     <string name="history_title">التحديات السابقة</string>
-    <string name="history_empty">لا شيء هنا بعد.</string>
     <string name="history_done">تم</string>
     <string name="history_not_done">لم يتم</string>
     <plurals name="grow_done_month">

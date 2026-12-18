@@ -237,7 +237,6 @@
     <string name="skill_save">Save skill</string>
     <string name="skill_too_many_steps">That is more than 20 steps.</string>
     <string name="history_title">Past challenges</string>
-    <string name="history_empty">Nothing here yet.</string>
     <string name="history_done">Done</string>
     <string name="history_not_done">Not done</string>
     <plurals name="grow_done_month">

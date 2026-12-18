@@ -121,7 +121,7 @@ fun SetupFlow(vm: SetupViewModel, onFinished: () -> Unit) {
 @Composable
 private fun WelcomeHeader() {
     Column(
-        Modifier.fillMaxWidth().background(Slate).statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 32.dp, bottom = 32.dp),
+        Modifier.fillMaxWidth().background(Slate).statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 32.dp, bottom = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -182,7 +182,7 @@ private fun Footer(vm: SetupViewModel) {
         }
     }
     Column(
-        Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 24.dp),
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -300,7 +300,7 @@ internal fun LanguageChoices(selected: Lang, spacing: Dp, onChoose: (Lang) -> Un
 private fun LanguageStep(vm: SetupViewModel) {
     val current = if (LocalConfiguration.current.locales[0].language == "ar") Lang.AR else Lang.EN
     val chosen = vm.lang ?: current
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             stringResource(R.string.setup_choose_language),
             style = MaterialTheme.typography.titleMedium,
@@ -325,7 +325,7 @@ private fun LocationStep(vm: SetupViewModel) {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         StepTitle(R.string.loc_title, R.string.loc_sub)
@@ -453,7 +453,7 @@ private fun slotName(s: PrayerSlot): Int = when (s) {
 @Composable
 private fun DayStep(vm: SetupViewModel) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         StepTitle(R.string.day_title, R.string.day_sub)
@@ -563,7 +563,7 @@ internal fun AppRow(app: AppEntry, on: Boolean, enabled: Boolean = true, onChang
 @Composable
 private fun PermissionsStep(vm: SetupViewModel, onFinished: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         StepTitle(R.string.perm_title, R.string.perm_sub)
