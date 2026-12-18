@@ -35,9 +35,11 @@ object LeedsTable {
         (m to d) to rest.split(' ').map { it.toInt() }.toIntArray()
     }
 
-    /** True when the table is the right source: within 25 km of Leeds and on London clock time. */
-    fun applies(place: Coordinates, zone: ZoneId): Boolean =
-        zone == LONDON && distanceKm(place, CENTRE) <= RADIUS_KM
+    /**
+     * True when the table is the right source: within 25 km of Leeds. The phone's stored zone does not matter
+     * (a phone may report GMT, UTC or GB), because [times] always builds Europe/London instants.
+     */
+    fun applies(place: Coordinates): Boolean = distanceKm(place, CENTRE) <= RADIUS_KM
 
     fun times(date: LocalDate): LeedsTimes {
         // The table has no 29 February; it uses the 28 February row.

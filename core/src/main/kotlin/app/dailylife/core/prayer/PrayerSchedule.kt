@@ -31,8 +31,8 @@ object PrayerSchedule {
     ): PrayerDay {
         fun nudged(slot: PrayerSlot, start: ZonedDateTime) =
             start.plusMinutes(clampNudge(nudges[slot] ?: 0).toLong())
-        // Leeds follows Sistani's office timetable; everywhere else is calculated.
-        if (LeedsTable.applies(place, zone)) {
+        // Leeds follows Sistani's office timetable, always in Europe/London; everywhere else is calculated.
+        if (LeedsTable.applies(place)) {
             val t = LeedsTable.times(date)
             return PrayerDay(
                 date,

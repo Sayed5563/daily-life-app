@@ -294,8 +294,8 @@ class MeTest {
     fun leedsShowsTheOfficeSourceLine() {
         showPrayer()
         assertEquals("Times from Sistani's office timetable for Leeds (najaf.org)", textOf("ps_source"))
-        // The three times are the office table's (Oct 2027 is still BST on the 14th: Dawn 05:4x GMT + 1h).
-        assertEquals(PrayerSchedule.day(Today, LeedsLondon.coordinates, London)[PrayerSlot.FAJR].start.format(DateTimeFormatter.ofPattern("HH:mm")), textOf("time_FAJR"))
+        // The office table's Dawn for 14 Oct: 05:14 GMT, shown as 06:14 because 14 Oct 2027 is still BST.
+        assertEquals("06:14", textOf("time_FAJR"))
     }
 
     @Test

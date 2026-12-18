@@ -5,8 +5,8 @@ package app.dailylife.core.prayer
 // (Imam Ali Foundation, London: Sistani's office timetable for Leeds), accessed 2026-12-18.
 // The page is a 2026 table in local clock time (GMT, or BST from 29 Mar to 24 Oct 2026).
 // Each row is "MM-DD dawn sunrise noon sunset maghrib midnight" in minutes after 00:00 GMT
-// of that date (BST rows already have 60 subtracted). Midnight past 00:00 is above 1440.
-// A value may be negative or above 1440 when it falls on the neighbouring day in GMT.
+// of that date (BST rows already have 60 subtracted). Every value is a GMT minute of that same
+// date (0..1439): Midnight never crosses 00:00 GMT in this table, and the generator checks it.
 internal val LEEDS_TABLE_ROWS: List<String> = listOf(
     "01-01 415 503 729 955 975 1405",
     "01-02 415 503 730 956 976 1405",

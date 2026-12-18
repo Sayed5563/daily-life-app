@@ -109,8 +109,26 @@ class LeedsTableTest {
         val near = PrayerSchedule.day(date, tenKm, london)
         assertEquals(PrayerSource.LEEDS_SISTANI_OFFICE, near.source)
         assertEquals(at("2027-03-20", "04:52"), near[PrayerSlot.FAJR].start)
-        // Right place, wrong zone: the table is London clock time, so it is not used.
-        assertEquals(PrayerSource.CALCULATED, PrayerSchedule.day(date, leeds, ZoneId.of("Europe/Dublin")).source)
+    }
+
+    /** R27: the table applies by distance only; a phone that reported GMT, UTC or GB still gets the office times. */
+    @Test
+    fun leedsTableIgnoresTheStoredZone() {
+        listOf("GMT", "UTC", "GB").forEach { id ->
+            val zone = ZoneId.of(id)
+            val march = day("2027-03-20", zone = zone)
+            assertEquals(PrayerSource.LEEDS_SISTANI_OFFICE, march.source, id)
+            assertEquals(at("2027-03-20", "04:52").toInstant(), march[PrayerSlot.FAJR].start.toInstant(), id)
+            assertEquals(day("2027-03-20")[PrayerSlot.FAJR].start, march[PrayerSlot.FAJR].start, id)
+            val june = day("2027-06-21", zone = zone)
+            assertEquals(PrayerSource.LEEDS_SISTANI_OFFICE, june.source, id)
+            // 01:58 BST, built in Europe/London.
+            assertEquals(at("2027-06-21", "01:58"), june[PrayerSlot.FAJR].start, id)
+            PrayerSlot.entries.forEach { s ->
+                assertEquals(day("2027-06-21")[s].start.toInstant(), june[s].start.toInstant(), "$id $s")
+                assertEquals(day("2027-06-21")[s].end.toInstant(), june[s].end.toInstant(), "$id $s")
+            }
+        }
     }
 
     @Test
