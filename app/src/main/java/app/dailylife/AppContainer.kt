@@ -1,4 +1,21 @@
 package app.dailylife
 
-/** Manual dependency container. Empty until storage and alarms arrive in later tasks. */
-class AppContainer
+import android.content.Context
+import androidx.room.Room
+import app.dailylife.data.AppDatabase
+import app.dailylife.data.LibraryRepository
+import app.dailylife.data.LogRepository
+import app.dailylife.data.PlanRepository
+import app.dailylife.data.SettingsStore
+import java.time.Clock
+
+/** Manual dependency container; everything is created on first use. */
+class AppContainer(context: Context, val clock: Clock = Clock.systemDefaultZone()) {
+    private val appContext = context.applicationContext
+
+    val db: AppDatabase by lazy { Room.databaseBuilder(appContext, AppDatabase::class.java, "daily-life.db").build() }
+    val settings: SettingsStore by lazy { SettingsStore(appContext) }
+    val plan: PlanRepository by lazy { PlanRepository(db) }
+    val logs: LogRepository by lazy { LogRepository(db, clock.zone) }
+    val library: LibraryRepository by lazy { LibraryRepository(db) }
+}
