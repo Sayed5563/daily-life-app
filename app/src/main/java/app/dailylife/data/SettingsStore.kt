@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -81,6 +82,13 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         }
     }
 
+    /** Set when the phone's time zone changed away from the city's; cleared when a city is saved (R24). */
+    val zoneChangedNotice: Flow<Boolean> = store.data.map { p -> p[ZONE_NOTICE] == true }
+
+    suspend fun setZoneChangedNotice(on: Boolean) {
+        store.edit { p -> if (on) p[ZONE_NOTICE] = true else p.remove(ZONE_NOTICE) }
+    }
+
     private fun <T> decode(raw: String?, default: T, parse: (String) -> T): T =
         if (raw == null) default else runCatching { parse(raw) }.getOrDefault(default)
 
@@ -90,5 +98,6 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         val LIMIT = stringPreferencesKey("activeLimit")
         val LIMIT_NOTIFIED = longPreferencesKey("limitNotifiedEndsAt")
         val READING_SHOWN = stringPreferencesKey("readingShownNight")
+        val ZONE_NOTICE = booleanPreferencesKey("zoneChangedNotice")
     }
 }

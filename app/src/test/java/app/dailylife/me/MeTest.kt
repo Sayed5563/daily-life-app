@@ -370,6 +370,16 @@ class MeTest {
     }
 
     @Test
+    fun savingACityClearsTheZoneNotice() {
+        runBlocking { container.settings.setZoneChangedNotice(true) }
+        val vm = vm()
+        vm.onQuery("Leeds")
+        vm.search()
+        eventually({ runBlocking { container.settings.zoneChangedNotice.first() } }) { !it }
+        assertEquals("Leeds", settings().place?.name)
+    }
+
+    @Test
     fun gpsThatFindsNothingFallsBackToTyping() {
         finder = FakeLocationFinder(gps = null)
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_COARSE_LOCATION)

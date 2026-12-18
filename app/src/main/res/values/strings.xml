@@ -118,6 +118,9 @@
     <string name="answer_cancel">Cancel</string>
     <string name="warn_perms_title">Some switches are off</string>
     <string name="warn_perms_text">Prayer reminders or the night lock may not work.</string>
+    <string name="warn_zone_title">Your time zone changed — check your city</string>
+    <string name="warn_zone_text">Prayer times still follow your saved city. If you have travelled, choose where you are now.</string>
+    <string name="warn_zone_action">Check my city</string>
     <string name="sheet_start_limit">Start time limit</string>
     <string name="sheet_mark_done">Mark done</string>
     <string name="sheet_mark_undone">Mark not done</string>

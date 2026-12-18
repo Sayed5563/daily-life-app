@@ -205,6 +205,8 @@ class MeViewModel(
         notFound = false
         query = ""
         saveNow { it.copy(place = p) }
+        // The city has been checked: the time-zone notice has done its job.
+        settings.setZoneChangedNotice(false)
     }
 
     private suspend fun <T> guarded(what: String, block: suspend () -> T?): T? = try {

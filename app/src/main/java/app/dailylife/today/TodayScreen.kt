@@ -185,6 +185,7 @@ fun TodayScreen(
     onStartLimit: (Block) -> Unit = {},
     onStopLimit: () -> Unit,
     activeLimit: TimeLimitSession? = null,
+    onOpenPrayerSettings: () -> Unit = {},
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     // Tick once a second, but only while the screen is on show.
@@ -211,7 +212,7 @@ fun TodayScreen(
                 val left = Duration.between(s.ui.now.toInstant(), it.endsAt).toMillis().coerceAtLeast(0)
                 ActiveLimitUi(it.blockId, ((left + 59_999) / 60_000).toInt())
             }
-            CompositionLocalProvider(LocalActiveLimit provides running) { Ready(vm, s.ui, onStartLimit, onStopLimit) }
+            CompositionLocalProvider(LocalActiveLimit provides running) { Ready(vm, s.ui, onStartLimit, onStopLimit, onOpenPrayerSettings) }
         }
     }
 }
@@ -229,7 +230,9 @@ private fun NoPlace(onSetCity: () -> Unit) {
 }
 
 @Composable
-private fun Ready(vm: TodayViewModel, ui: TodayUi, onStartLimit: (Block) -> Unit, onStopLimit: () -> Unit) {
+private fun Ready(
+    vm: TodayViewModel, ui: TodayUi, onStartLimit: (Block) -> Unit, onStopLimit: () -> Unit, onOpenPrayerSettings: () -> Unit,
+) {
     val context = LocalContext.current
     val ask by vm.askPrayer.collectAsState()
     var selected by remember { mutableStateOf<Block?>(null) }
@@ -239,9 +242,10 @@ private fun Ready(vm: TodayViewModel, ui: TodayUi, onStartLimit: (Block) -> Unit
 
     Column(Modifier.fillMaxSize().background(Ground).verticalScroll(rememberScrollState()).testTag("today_scroll")) {
         Header(ui, vm::setLanguage)
-        ui.warnings.firstOrNull()?.let { w ->
+        ui.warnings.forEach { w ->
             WarningBanner(w) {
                 when (w) {
+                    Warning.ZONE_CHANGED -> onOpenPrayerSettings()
                     Warning.LOCK_OFF ->
                         context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     Warning.PERMISSIONS_MISSING -> guide = true
@@ -375,19 +379,18 @@ private fun LangPill(label: String, selected: Boolean, tag: String, onClick: () 
 
 @Composable
 private fun WarningBanner(w: Warning, onOpen: () -> Unit) {
+    val (title, text, action) = when (w) {
+        Warning.ZONE_CHANGED -> Triple(R.string.warn_zone_title, R.string.warn_zone_text, R.string.warn_zone_action)
+        Warning.LOCK_OFF -> Triple(R.string.lock_off_warning_title, R.string.lock_off_warning_text, R.string.perm_open_settings)
+        Warning.PERMISSIONS_MISSING -> Triple(R.string.warn_perms_title, R.string.warn_perms_text, R.string.perm_open_settings)
+    }
     Column(
         Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(16.dp)).background(Sand).padding(16.dp).testTag("warning_banner"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            stringResource(if (w == Warning.LOCK_OFF) R.string.lock_off_warning_title else R.string.warn_perms_title),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            stringResource(if (w == Warning.LOCK_OFF) R.string.lock_off_warning_text else R.string.warn_perms_text),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        SheetButton(stringResource(R.string.perm_open_settings), "banner_action", filled = true, onClick = onOpen)
+        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(text), style = MaterialTheme.typography.bodyMedium)
+        SheetButton(stringResource(action), "banner_action_${w.name}", filled = true, onClick = onOpen)
     }
 }
 

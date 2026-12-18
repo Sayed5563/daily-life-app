@@ -216,6 +216,7 @@ fun AppNav(request: RouteRequest? = null) {
                     onStartLimit = { block -> scope.launch { controller.start(block) } },
                     onStopLimit = { scope.launch { controller.stop() } },
                     activeLimit = activeLimit,
+                    onOpenPrayerSettings = { nav.navigate(Routes.SETTINGS_PRAYER) },
                 )
             }
             composable(Routes.READING) {

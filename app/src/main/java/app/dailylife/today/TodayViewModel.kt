@@ -50,7 +50,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-enum class Warning { LOCK_OFF, PERMISSIONS_MISSING }
+enum class Warning { ZONE_CHANGED, LOCK_OFF, PERMISSIONS_MISSING }
 
 data class TodayUi(
     val next: NextPrayer,
@@ -119,7 +119,7 @@ class TodayViewModel(
     /** Called when the app comes back to the front: settings may have changed. */
     fun recheckWarnings() { recheck.value += 1; tick() }
 
-    /** Depends only on the lock setting and [recheck]; the system calls run off the main thread. */
+    /** Depends only on the lock setting, the zone notice and [recheck]; the system calls run off the main thread. */
     private fun warningsFlow(lockEnabled: Boolean): Flow<List<Warning>> = recheck.map {
         val lockOn = checks.lockServiceOn()
         when {
@@ -127,7 +127,9 @@ class TodayViewModel(
             !checks.notificationsOn() || !lockOn || !checks.batteryOk() -> listOf(Warning.PERMISSIONS_MISSING)
             else -> emptyList()
         }
-    }.flowOn(Dispatchers.Default)
+    }.flowOn(Dispatchers.Default).combine(settings.zoneChangedNotice) { w, zone ->
+        if (zone) listOf(Warning.ZONE_CHANGED) + w else w
+    }
 
     /** Everything that only changes when the plan, the logs or the date change; not per tick. */
     private class DayData(

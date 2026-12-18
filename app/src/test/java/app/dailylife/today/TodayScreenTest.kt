@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -87,10 +88,18 @@ class TodayScreenTest {
 
     private val container get() = ApplicationProvider.getApplicationContext<DailyLifeApp>().container
 
-    private fun show(checks: SystemChecks = AllOn, onStartLimit: (app.dailylife.core.plan.Block) -> Unit = {}) {
+    private fun show(
+        checks: SystemChecks = AllOn,
+        onStartLimit: (app.dailylife.core.plan.Block) -> Unit = {},
+        onOpenPrayerSettings: () -> Unit = {},
+    ) {
         val c = container
         val vm = TodayViewModel(c.settings, c.plan, c.logs, c.clock, c.challengeSession, checks, newId = { "new-block" })
-        rule.setContent { DailyLifeTheme(Lang.EN) { TodayScreen(vm, onSetCity = {}, onStartLimit = onStartLimit, onStopLimit = {}) } }
+        rule.setContent {
+            DailyLifeTheme(Lang.EN) {
+                TodayScreen(vm, onSetCity = {}, onStartLimit = onStartLimit, onStopLimit = {}, onOpenPrayerSettings = onOpenPrayerSettings)
+            }
+        }
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
     }
 
@@ -311,7 +320,7 @@ class TodayScreenTest {
     fun lockOffBannerShown() {
         show(SystemChecks(lockServiceOn = { false }, notificationsOn = { true }, batteryOk = { true }))
         rule.onNodeWithText("Night lock is off").assertExists()
-        rule.onNodeWithTag("banner_action").assertExists()
+        rule.onNodeWithTag("banner_action_LOCK_OFF").assertExists()
         rule.onNodeWithText("Open settings").assertExists()
     }
 
@@ -320,8 +329,18 @@ class TodayScreenTest {
         container.let { c -> runBlocking { c.settings.update { it.copy(lock = it.lock.copy(enabled = false)) } } }
         show(SystemChecks(lockServiceOn = { false }, notificationsOn = { true }, batteryOk = { true }))
         rule.onNodeWithText("Some switches are off").assertExists()
-        rule.onNodeWithTag("banner_action").performClick()
+        rule.onNodeWithTag("banner_action_PERMISSIONS_MISSING").performClick()
         rule.onNodeWithTag("perm_lock").assertExists()
+    }
+
+    @Test
+    fun zoneChangedBannerOpensPrayerSettings() {
+        runBlocking { container.settings.setZoneChangedNotice(true) }
+        var opened = 0
+        show(onOpenPrayerSettings = { opened++ })
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Your time zone changed — check your city")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("banner_action_ZONE_CHANGED").performClick()
+        assertEquals(1, opened)
     }
 
     @Test

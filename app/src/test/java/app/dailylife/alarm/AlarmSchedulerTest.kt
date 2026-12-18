@@ -225,4 +225,35 @@ class AlarmSchedulerTest {
         systemEvent(Intent.ACTION_MY_PACKAGE_REPLACED)
         assertEquals(7, scheduled().size)
     }
+
+    // R24: a zone change that no longer matches the city raises a notice; no city is changed.
+
+    private fun zoneNotice() = runBlocking { container.settings.zoneChangedNotice.first() }
+
+    private fun withDefaultZone(id: String, block: () -> Unit) {
+        val old = java.util.TimeZone.getDefault()
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(id))
+        try { block() } finally { java.util.TimeZone.setDefault(old) }
+    }
+
+    private fun awaitNotice(expected: Boolean) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (zoneNotice() != expected && System.currentTimeMillis() < deadline) Thread.sleep(50)
+    }
+
+    @Test
+    fun zoneChangeAwayFromTheCityRaisesTheNotice() = withDefaultZone("Asia/Baghdad") {
+        assertEquals(false, zoneNotice())
+        systemEvent(Intent.ACTION_TIMEZONE_CHANGED)
+        awaitNotice(true)
+        assertEquals(true, zoneNotice())
+        assertEquals(leeds, runBlocking { container.settings.settings.first().place })
+    }
+
+    @Test
+    fun zoneChangeToTheSameRulesRaisesNoNotice() = withDefaultZone("GB") {
+        systemEvent(Intent.ACTION_TIMEZONE_CHANGED)
+        Thread.sleep(300)
+        assertEquals(false, zoneNotice())
+    }
 }

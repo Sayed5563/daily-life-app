@@ -3,12 +3,27 @@ package app.dailylife.alarm
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import app.dailylife.DailyLifeApp
+import java.time.ZoneId
+import kotlinx.coroutines.flow.first
 
 /** Re-plans every alarm after a reboot, an app update or a clock/time-zone change. */
 class SystemEventsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in HANDLED) return
-        runAsync(context) { /* rescheduling happens in runAsync */ }
+        runAsync(context) { app ->
+            // Rescheduling happens in runAsync; a zone change may also mean the city is out of date.
+            if (intent.action == Intent.ACTION_TIMEZONE_CHANGED) checkZone(app)
+        }
+    }
+
+    /**
+     * Raises the "check your city" notice when the phone's zone no longer keeps the city's clock, and drops it when
+     * the phone is back on the city's clock. The city itself is never changed here.
+     */
+    private suspend fun checkZone(app: DailyLifeApp) {
+        val place = app.container.settings.settings.first().place ?: return
+        app.container.settings.setZoneChangedNotice(ZoneId.systemDefault().rules != place.zone.rules)
     }
 
     private companion object {
