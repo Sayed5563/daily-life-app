@@ -120,7 +120,7 @@ class TodayScreenTest {
     fun headerCountsDownToMaghrib() {
         show()
         rule.onAllNodesWithText("Next · Maghrib & Isha").assertCountAtLeastOne()
-        rule.onAllNodesWithText("18:41", substring = true).assertCountAtLeastOne()
+        rule.onAllNodesWithText("18:39", substring = true).assertCountAtLeastOne()
         val countdown = rule.onNodeWithTag("countdown").fetchSemanticsNode().config
         val text = countdown[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
         assertTrue("countdown was $text", text.startsWith("4:5"))

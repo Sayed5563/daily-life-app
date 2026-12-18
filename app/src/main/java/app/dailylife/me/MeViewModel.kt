@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import app.dailylife.core.plan.Block
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.prayer.PrayerSchedule
+import app.dailylife.core.prayer.PrayerSource
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.AppSettings
 import app.dailylife.core.settings.Lang
@@ -62,6 +63,8 @@ data class MeUi(
     val streaks: Map<Habit, Int>,
     val settings: AppSettings,
     val times: List<SlotLine>,
+    /** Where today's [times] came from; null when no city is set. */
+    val timesSource: PrayerSource? = null,
 )
 
 /** State and actions for the Me tab and its five settings screens. Every setting is saved as soon as it changes. */
@@ -100,6 +103,7 @@ class MeViewModel(
                     streaks = Habit.entries.associateWith { Stats.streak(it, today, l) },
                     settings = s,
                     times = timesFor(s, today),
+                    timesSource = s.place?.let { PrayerSchedule.day(today, it.coordinates, it.zone, s.nudges, s.highLat).source },
                 )
             }
         }

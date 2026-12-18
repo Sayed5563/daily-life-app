@@ -198,6 +198,10 @@ app must be able to use it without asking Sayed.
   calculated times must be checked against a Leeds timetable from a
   Sistani-following centre before release, and he can nudge each time by a
   few minutes in settings.
+- **Leeds times (decided 2026-12-18):** for Leeds (within 25 km, London time)
+  the app uses Sistani's office timetable from najaf.org instead of
+  calculating, because no angle reproduces the office's Dawn; everywhere else
+  it keeps the calculation. Settings says which source is in use.
 - **Lock scope:** he chooses any apps to lock from a list of installed apps
   (YouTube pre-selected). The browser is not blocked.
 - **Language:** English and Arabic, switchable in settings. Arabic is fully

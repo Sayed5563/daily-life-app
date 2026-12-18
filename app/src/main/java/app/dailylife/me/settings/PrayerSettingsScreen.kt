@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import app.dailylife.R
 import app.dailylife.core.prayer.PrayerSchedule
+import app.dailylife.core.prayer.PrayerSource
 import app.dailylife.me.MeViewModel
 import app.dailylife.me.ReminderOptions
 import app.dailylife.me.SlotLine
@@ -73,6 +74,13 @@ fun PrayerSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
                 Text(stringResource(R.string.ps_times_title), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.ps_times_hint), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                 u.times.forEach { line -> NudgeRow(line, vm) }
+                u.timesSource?.let {
+                    Text(
+                        stringResource(if (it == PrayerSource.LEEDS_SISTANI_OFFICE) R.string.ps_source_leeds else R.string.ps_source_calculated),
+                        style = MaterialTheme.typography.bodySmall, color = TextSecondary,
+                        modifier = Modifier.testTag("ps_source"),
+                    )
+                }
             }
         }
         Card {

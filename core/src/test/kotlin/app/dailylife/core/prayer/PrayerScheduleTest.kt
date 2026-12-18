@@ -11,6 +11,7 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.math.abs
 
+/** Leeds is served from Sistani's office table (see LeedsTableTest), so the expected times here are the table's. */
 class PrayerScheduleTest {
     private val leeds = Coordinates(53.8008, -1.5491)
     private val london = ZoneId.of("Europe/London")
@@ -29,19 +30,19 @@ class PrayerScheduleTest {
     @Test
     fun slotsSpanStartToEnd() {
         val day = day()
-        near("04:24", day[PrayerSlot.FAJR].start)
+        near("04:52", day[PrayerSlot.FAJR].start)
         near("06:09", day[PrayerSlot.FAJR].end)
-        near("12:14", day[PrayerSlot.DHUHR_ASR].start)
+        near("12:13", day[PrayerSlot.DHUHR_ASR].start)
         near("18:19", day[PrayerSlot.DHUHR_ASR].end)
-        near("18:41", day[PrayerSlot.MAGHRIB_ISHA].start)
-        near("23:22", day[PrayerSlot.MAGHRIB_ISHA].end)
+        near("18:39", day[PrayerSlot.MAGHRIB_ISHA].start)
+        near("23:35", day[PrayerSlot.MAGHRIB_ISHA].end)
     }
 
     @Test
     fun nudgeMovesStartOnly() {
         val day = day(nudges = mapOf(PrayerSlot.MAGHRIB_ISHA to 3))
-        near("18:44", day[PrayerSlot.MAGHRIB_ISHA].start)
-        near("23:22", day[PrayerSlot.MAGHRIB_ISHA].end)
+        near("18:42", day[PrayerSlot.MAGHRIB_ISHA].start)
+        near("23:35", day[PrayerSlot.MAGHRIB_ISHA].end)
     }
 
     @Test
@@ -60,7 +61,7 @@ class PrayerScheduleTest {
         val next = PrayerSchedule.next(now, day(), day(date.plusDays(1)))
         assertEquals(PrayerSlot.MAGHRIB_ISHA, next.slot)
         assertEquals(Duration.between(now, next.at), next.remaining)
-        val expected = Duration.ofHours(4).plusMinutes(59)
+        val expected = Duration.ofHours(4).plusMinutes(57)
         assertTrue(abs(next.remaining.minus(expected).toMinutes()) <= 1, "remaining ${next.remaining}")
     }
 

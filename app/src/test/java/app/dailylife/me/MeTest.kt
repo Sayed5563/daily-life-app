@@ -31,6 +31,7 @@ import app.dailylife.core.plan.Anchor
 import app.dailylife.core.plan.Block
 import app.dailylife.core.plan.BlockKind
 import app.dailylife.core.plan.DayTemplate
+import app.dailylife.core.prayer.Coordinates
 import app.dailylife.core.prayer.PrayerSchedule
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.Lang
@@ -285,8 +286,38 @@ class MeTest {
         rule.waitForIdle()
         assertEquals(30, settings().nudges[PrayerSlot.FAJR])
         assertEquals(-30, settings().nudges[PrayerSlot.DHUHR_ASR])
-        assertEquals("+30 min", textOf("nudge_value_FAJR"))
-        assertEquals(baseTime(PrayerSlot.FAJR, 30), textOf("time_FAJR"))
+        eventually({ textOf("nudge_value_FAJR") }) { it == "+30 min" }
+        eventually({ textOf("time_FAJR") }) { it == baseTime(PrayerSlot.FAJR, 30) }
+    }
+
+    @Test
+    fun leedsShowsTheOfficeSourceLine() {
+        showPrayer()
+        assertEquals("Times from Sistani's office timetable for Leeds (najaf.org)", textOf("ps_source"))
+        // The three times are the office table's (Oct 2027 is still BST on the 14th: Dawn 05:4x GMT + 1h).
+        assertEquals(PrayerSchedule.day(Today, LeedsLondon.coordinates, London)[PrayerSlot.FAJR].start.format(DateTimeFormatter.ofPattern("HH:mm")), textOf("time_FAJR"))
+    }
+
+    @Test
+    fun elsewhereShowsTheCalculatedSourceLine() {
+        runBlocking { container.settings.update { it.copy(place = Place("Birmingham", Coordinates(52.4862, -1.8904), London)) } }
+        showPrayer()
+        assertEquals("Calculated (Ja'fari method)", textOf("ps_source"))
+    }
+
+    @Test
+    @Config(qualifiers = "ar-w412dp-h1200dp")
+    fun sourceLinesInArabic() {
+        showPrayer()
+        assertEquals("الأوقات من جدول مكتب السيد السيستاني لمدينة ليدز (najaf.org)", textOf("ps_source"))
+    }
+
+    @Test
+    fun noSourceLineWithoutACity() {
+        runBlocking { container.settings.update { it.copy(place = null) } }
+        showPrayer()
+        waitFor("ps_no_place")
+        assertEquals(0, rule.onAllNodes(hasTestTag("ps_source")).fetchSemanticsNodes().size)
     }
 
     @Test
@@ -416,7 +447,7 @@ class MeTest {
 
         click("lock_enabled")
         eventually({ settings().lock.enabled }) { !it }
-        assertTrue(reschedules >= before + 4)
+        eventually({ reschedules }) { it >= before + 4 }
     }
 
     // ── Language and help ──────────────────────────────────────────────────────────────────────

@@ -288,6 +288,8 @@
     <string name="ps_gps_failed">We couldn\'t find your location. Type your city instead.</string>
     <string name="ps_times_title">Today\'s times</string>
     <string name="ps_times_hint">Move a time earlier or later by up to 30 minutes.</string>
+    <string name="ps_source_leeds">Times from Sistani\'s office timetable for Leeds (najaf.org)</string>
+    <string name="ps_source_calculated">Calculated (Ja\'fari method)</string>
     <string name="ps_no_place">Set your city to see your prayer times.</string>
     <string name="ps_earlier">Earlier by one minute</string>
     <string name="ps_later">Later by one minute</string>

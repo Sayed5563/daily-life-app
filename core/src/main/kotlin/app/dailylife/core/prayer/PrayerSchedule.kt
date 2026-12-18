@@ -9,7 +9,11 @@ enum class PrayerSlot { FAJR, DHUHR_ASR, MAGHRIB_ISHA }
 
 data class SlotTime(val slot: PrayerSlot, val start: ZonedDateTime, val end: ZonedDateTime)
 
-data class PrayerDay(val date: LocalDate, val slots: List<SlotTime>) {
+data class PrayerDay(
+    val date: LocalDate,
+    val slots: List<SlotTime>,
+    val source: PrayerSource = PrayerSource.CALCULATED,
+) {
     operator fun get(slot: PrayerSlot): SlotTime = slots.first { it.slot == slot }
 }
 
@@ -25,9 +29,22 @@ object PrayerSchedule {
         nudges: Map<PrayerSlot, Int> = emptyMap(),
         rule: HighLatRule = HighLatRule.ANGLE_BASED,
     ): PrayerDay {
-        val t = PrayerCalculator.times(date, place, zone, rule)
         fun nudged(slot: PrayerSlot, start: ZonedDateTime) =
             start.plusMinutes(clampNudge(nudges[slot] ?: 0).toLong())
+        // Leeds follows Sistani's office timetable; everywhere else is calculated.
+        if (LeedsTable.applies(place, zone)) {
+            val t = LeedsTable.times(date)
+            return PrayerDay(
+                date,
+                listOf(
+                    SlotTime(PrayerSlot.FAJR, nudged(PrayerSlot.FAJR, t.dawn), t.sunrise),
+                    SlotTime(PrayerSlot.DHUHR_ASR, nudged(PrayerSlot.DHUHR_ASR, t.noon), t.sunset),
+                    SlotTime(PrayerSlot.MAGHRIB_ISHA, nudged(PrayerSlot.MAGHRIB_ISHA, t.maghrib), t.midnight),
+                ),
+                PrayerSource.LEEDS_SISTANI_OFFICE,
+            )
+        }
+        val t = PrayerCalculator.times(date, place, zone, rule)
         return PrayerDay(
             date,
             listOf(

@@ -336,6 +336,8 @@
     <string name="ps_gps_failed">تعذّر تحديد موقعك. اكتب مدينتك بدلاً من ذلك.</string>
     <string name="ps_times_title">أوقات اليوم</string>
     <string name="ps_times_hint">قدّم الوقت أو أخّره حتى 30 دقيقة.</string>
+    <string name="ps_source_leeds">الأوقات من جدول مكتب السيد السيستاني لمدينة ليدز (najaf.org)</string>
+    <string name="ps_source_calculated">محسوبة (الطريقة الجعفرية)</string>
     <string name="ps_no_place">حدّد مدينتك لترى أوقات صلاتك.</string>
     <string name="ps_earlier">أبكر بدقيقة</string>
     <string name="ps_later">أبعد بدقيقة</string>

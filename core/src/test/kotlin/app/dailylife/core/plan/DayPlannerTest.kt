@@ -33,10 +33,10 @@ class DayPlannerTest {
             items.map(::label),
         )
         val reading = items.filterIsInstance<TimelineItem.Planned>().first { it.block.kind == BlockKind.READING }
-        assertEquals(LocalTime.of(12, 44), reading.start.toLocalTime())
+        assertEquals(LocalTime.of(12, 43), reading.start.toLocalTime())
         assertEquals(reading.start.plusMinutes(30), reading.end)
         val cooking = items.filterIsInstance<TimelineItem.Planned>().first { it.block.kind == BlockKind.COOKING }
-        assertEquals(LocalTime.of(19, 11), cooking.start.toLocalTime())
+        assertEquals(LocalTime.of(19, 9), cooking.start.toLocalTime())
         assertTrue(items.filterIsInstance<TimelineItem.Planned>().none { it.afterDayEnd })
     }
 
@@ -50,10 +50,10 @@ class DayPlannerTest {
         val order = items.map(::label)
         assertTrue(order.indexOf("COOKING") > order.indexOf("NIGHT_READING"))
         assertFalse(planned.first { it.block.kind == BlockKind.COOKING }.afterDayEnd)
-        assertEquals(LocalTime.of(22, 39), planned.first { it.block.kind == BlockKind.COOKING }.start.toLocalTime())
+        assertEquals(LocalTime.of(22, 35), planned.first { it.block.kind == BlockKind.COOKING }.start.toLocalTime())
         val late = planned.first { it.block.id == "extra" }
         assertTrue(late.afterDayEnd)
-        assertEquals(LocalTime.of(23, 39), late.start.toLocalTime())
+        assertEquals(LocalTime.of(23, 35), late.start.toLocalTime())
         assertEquals("extra", planned.last().block.id)
     }
 

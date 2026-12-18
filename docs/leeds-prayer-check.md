@@ -1,5 +1,36 @@
 # Leeds prayer-time check and phone check
 
+## 0. Update, 18 December 2026 (Task 21): Leeds now uses the office timetable
+
+Sayed chose to use Sistani's office timetable for Leeds, so the app no longer calculates Leeds times. Within 25 km of Leeds (53.8008, −1.5491) on Europe/London time, the app reads the table from https://najaf.org/english/prayer/united-kingdom?ct=leeds (read 18 December 2026). Everywhere else it still calculates (Ja'fari method). The Prayer settings screen shows which one is in use.
+
+**How the table is used**
+- The page is a 2026 table in local clock time. The clock-change rows are found from the data (Noon jumps by 60 minutes): the clocks went forward on **29 March** (Noon 12:11 → 13:11) and back on **25 October** (Noon 12:50 → 11:50). So BST ran 29 March to 24 October, as in 2026.
+- Each BST row is stored as GMT (60 minutes subtracted). At run time the GMT time is converted to London time for the year asked, so 2027's own clock changes (28 March and 31 October 2027) are right.
+- Slots: Fajr = Dawn to Sunrise, Dhuhr/Asr = Noon to Sunset, Maghrib/Isha = Maghrib to the office's Midnight. Nudges move starts only, as before. 29 February uses the 28 February row. The app shows no Isha time, so the unpublished Isha is not needed.
+- The page's month headings sit after each table, not before it. The generator therefore takes the tables by position (January first) and checks each one has the right number of days and a date column 1, 2, 3…. The brief's values for 20 March, 21 June, 21 December and 30 October all match under this reading.
+
+**Comparison with the page, 2027 (app = Leeds slot starts with no nudges, local clock time)**
+
+| Date | | Fajr (Dawn) | Sunrise | Dhuhr (Noon) | Sunset | Maghrib | Midnight | Result |
+|---|---|---|---|---|---|---|---|---|
+| 20 Mar (GMT) | App | 04:52 | 06:09 | 12:13 | 18:19 | 18:39 | 23:35 | |
+| | Najaf | 04:52 | 06:09 | 12:13 | 18:19 | 18:39 | 23:35 | pass |
+| 21 Jun (BST) | App | 01:58 | 04:34 | 13:07 | 21:40 | 22:05 | 23:49 | |
+| | Najaf | 01:58 | 04:34 | 13:07 | 21:40 | 22:05 | 23:49 | pass |
+| 30 Oct (BST in 2027) | App | 06:43 | 08:01 | 12:49 | 17:37 | 17:57 | 00:10 (31 Oct) | |
+| | Najaf (GMT row +1 h) | 05:43 → 06:43 | 07:01 → 08:01 | 11:49 → 12:49 | 16:37 → 17:37 | 16:57 → 17:57 | 23:10 → 00:10 | pass |
+| 31 Oct (GMT) | App | 05:44 | 07:03 | 11:49 | 16:35 | 16:55 | 23:09 | |
+| | Najaf | 05:44 | 07:03 | 11:49 | 16:35 | 16:55 | 23:09 | pass |
+| 21 Dec (GMT) | App | 06:52 | 08:21 | 12:04 | 15:46 | 16:06 | 23:19 | |
+| | Najaf | 06:52 | 08:21 | 12:04 | 15:46 | 16:06 | 23:19 | pass |
+
+The 30 October row is the one that was pending: the 2026 page is already on GMT that day and 30 October 2027 is still BST, so the page's numbers are moved one hour on the clock. These values are pinned by tests in `LeedsTableTest`.
+
+The sections below are the earlier comparison against the calculated times, kept as the record of why the table was chosen.
+
+---
+
 ## 1. Prayer times: app against the Najaf office timetable
 
 **App settings:** Leeds (53.8008, −1.5491), Europe/London, Ja'fari method (Fajr 16°, Maghrib 4°, Isha 14°), high-latitude rule `ANGLE_BASED`, no nudges. App times were produced by running `PrayerCalculator.times` (the same code the Task 2 reference test uses) on 18 December 2026.
