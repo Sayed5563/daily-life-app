@@ -81,21 +81,13 @@ import app.dailylife.core.settings.Lang
 import app.dailylife.setup.PermissionGuide
 import app.dailylife.setup.appNotificationSettingsIntent
 import app.dailylife.ui.EmptyState
-import app.dailylife.ui.nav.FeatherActivity
-import app.dailylife.ui.nav.FeatherBookOpen
-import app.dailylife.ui.nav.FeatherBriefcase
 import app.dailylife.ui.nav.FeatherCheck
 import app.dailylife.ui.nav.FeatherClock
-import app.dailylife.ui.nav.FeatherCoffee
-import app.dailylife.ui.nav.FeatherDroplet
-import app.dailylife.ui.nav.FeatherHome
 import app.dailylife.ui.nav.FeatherHourglass
-import app.dailylife.ui.nav.FeatherMonitor
-import app.dailylife.ui.nav.FeatherMoon
 import app.dailylife.ui.nav.FeatherPlus
 import app.dailylife.ui.nav.FeatherStar
-import app.dailylife.ui.nav.FeatherUsers
 import app.dailylife.ui.theme.Border
+import app.dailylife.ui.theme.icon
 import app.dailylife.ui.theme.CardShadow
 import app.dailylife.ui.theme.HeaderShadow
 import app.dailylife.ui.theme.HeaderShape
@@ -165,19 +157,6 @@ fun slotName(slot: PrayerSlot): String = stringResource(
         PrayerSlot.MAGHRIB_ISHA -> R.string.slot_maghrib_isha
     },
 )
-
-private fun kindIcon(kind: BlockKind): ImageVector = when (kind) {
-    BlockKind.RUN -> FeatherActivity
-    BlockKind.SHOWER -> FeatherDroplet
-    BlockKind.STUDY, BlockKind.READING, BlockKind.NIGHT_READING -> FeatherBookOpen
-    BlockKind.WORK -> FeatherBriefcase
-    BlockKind.CLEANING -> FeatherHome
-    BlockKind.GAMING, BlockKind.FREE_TIME -> FeatherMonitor
-    BlockKind.COOKING -> FeatherCoffee
-    BlockKind.CENTRE -> FeatherMoon
-    BlockKind.FRIENDS -> FeatherUsers
-    BlockKind.CUSTOM -> FeatherClock
-}
 
 @Composable
 internal fun SheetButton(label: String, tag: String, filled: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
@@ -544,7 +523,7 @@ private fun BlockRow(item: TimelineItem.Planned, done: Boolean, onOpen: () -> Un
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(item.start.format(Clock24), Modifier.width(48.dp), style = MaterialTheme.typography.labelMedium, color = TextSecondary)
-        Icon(kindIcon(block.kind), null, tint = ActivityIcon, modifier = Modifier.size(18.dp).testTag("block_icon_${block.id}"))
+        Icon(block.kind.icon(), null, tint = ActivityIcon, modifier = Modifier.size(18.dp).testTag("block_icon_${block.id}"))
         Column(Modifier.weight(1f)) {
             Text(
                 blockName(block), style = MaterialTheme.typography.titleMedium,

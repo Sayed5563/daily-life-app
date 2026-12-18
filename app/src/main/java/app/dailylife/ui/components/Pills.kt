@@ -1,0 +1,50 @@
+package app.dailylife.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.dailylife.ui.motion.tap
+import app.dailylife.ui.theme.Area
+import app.dailylife.ui.theme.Ink
+
+private val PillShape = RoundedCornerShape(percent = 50)
+
+@Composable
+private fun Pill(text: String, fill: Color, content: Color, onClick: () -> Unit, modifier: Modifier, icon: ImageVector?) {
+    Row(
+        modifier.tap(onClick, role = Role.Button, focusShape = PillShape).clip(PillShape).background(fill, PillShape)
+            .heightIn(min = 48.dp).padding(horizontal = 20.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) Icon(icon, null, tint = content, modifier = Modifier.size(18.dp))
+        Text(text, color = content, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** Primary action: black pill, white text and icon. */
+@Composable
+fun PrimaryPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) =
+    Pill(text, Ink, Color.White, onClick, modifier, icon)
+
+/** Secondary action: pill tinted with the [area] colours. */
+@Composable
+fun SecondaryPill(text: String, area: Area, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) =
+    Pill(text, area.tint, area.strong, onClick, modifier, icon)

@@ -26,3 +26,9 @@ val ProgressTrack = Color(0xFFEEF2F5)
 // Read from the Subframe Me page: heat-map cells (level 3 is Slate, level 1 is TabSelected).
 val HeatMid = Color(0xFF7A88A6)
 val HeatEmpty = Color(0xFFF1F3F6)
+
+// New look A: page background and ink scale.
+val Canvas = Color(0xFFF2F3F7)
+val Ink = Color(0xFF14161C)
+val InkSecondary = Color(0xFF6B7280)
+val InkMuted = Color(0xFF9CA3AF)
