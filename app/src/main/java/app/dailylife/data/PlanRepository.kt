@@ -6,6 +6,7 @@ import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.plan.Templates
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 class PlanRepository(private val db: AppDatabase) {
@@ -17,8 +18,9 @@ class PlanRepository(private val db: AppDatabase) {
     }
 
     fun overrides(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, List<Block>>> =
-        dao.overrides(from.toString(), to.toString()).map { rows ->
-            rows.groupBy { LocalDate.parse(it.date) }.mapValues { (_, r) -> r.map { blockFromJson(it.blockJson) } }
+        combine(dao.overrideDays(from.toString(), to.toString()), dao.overrides(from.toString(), to.toString())) { days, rows ->
+            val byDate = rows.groupBy { it.date }
+            days.associate { d -> LocalDate.parse(d) to byDate[d].orEmpty().map { blockFromJson(it.blockJson) } }
         }
 
     suspend fun saveTemplate(t: DayTemplate, blocks: List<Block>) {

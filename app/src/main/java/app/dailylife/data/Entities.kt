@@ -12,6 +12,10 @@ data class TemplateBlockEntity(val template: String, val position: Int, val bloc
 @Entity(tableName = "override_blocks", primaryKeys = ["date", "position"])
 data class OverrideBlockEntity(val date: String, val position: Int, val blockJson: String)
 
+/** Marks a date as overridden, so an override with no blocks differs from no override at all. */
+@Entity(tableName = "override_days")
+data class OverrideDayEntity(@PrimaryKey val date: String)
+
 @Entity(tableName = "done_blocks", primaryKeys = ["date", "blockId"])
 data class DoneBlockEntity(val date: String, val blockId: String)
 

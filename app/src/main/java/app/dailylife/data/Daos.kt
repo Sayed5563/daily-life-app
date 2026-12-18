@@ -36,9 +36,16 @@ interface PlanDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOverrideBlocks(rows: List<OverrideBlockEntity>)
 
+    @Query("SELECT date FROM override_days WHERE date BETWEEN :from AND :to ORDER BY date")
+    fun overrideDays(from: String, to: String): Flow<List<String>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertOverrideDay(row: OverrideDayEntity)
+
     @Transaction
     suspend fun replaceOverride(date: String, rows: List<OverrideBlockEntity>) {
         clearOverride(date)
+        insertOverrideDay(OverrideDayEntity(date))
         insertOverrideBlocks(rows)
     }
 

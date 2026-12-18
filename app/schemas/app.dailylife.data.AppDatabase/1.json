@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "9a82a57da56d0e30e2c82c704929356c",
+    "identityHash": "566ca1e10a34f575259b1d8094882fb8",
     "entities": [
       {
         "tableName": "template_blocks",
@@ -65,6 +65,26 @@
           "columnNames": [
             "date",
             "position"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "override_days",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`date` TEXT NOT NULL, PRIMARY KEY(`date`))",
+        "fields": [
+          {
+            "fieldPath": "date",
+            "columnName": "date",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "date"
           ]
         },
         "indices": [],
@@ -452,7 +472,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9a82a57da56d0e30e2c82c704929356c')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '566ca1e10a34f575259b1d8094882fb8')"
     ]
   }
 }

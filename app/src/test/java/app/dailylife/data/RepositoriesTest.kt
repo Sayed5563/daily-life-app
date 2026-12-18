@@ -137,6 +137,16 @@ class RepositoriesTest {
     }
 
     @Test
+    fun emptyOverrideIsDistinctFromNoOverride() = runBlocking {
+        plan.saveOverride(day, emptyList())
+        assertEquals(mapOf(day to emptyList<Block>()), plan.overrides(day, day).first())
+        plan.saveOverride(day, listOf(block("a")))
+        assertEquals(mapOf(day to listOf(block("a"))), plan.overrides(day, day).first())
+        plan.saveOverride(day, emptyList())
+        assertEquals(mapOf(day to emptyList<Block>()), plan.overrides(day, day).first())
+    }
+
+    @Test
     fun doneBlocksToggle() = runBlocking {
         plan.setBlockDone(day, "a", true)
         plan.setBlockDone(day, "b", true)

@@ -5,7 +5,7 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [
-        TemplateBlockEntity::class, OverrideBlockEntity::class, DoneBlockEntity::class,
+        TemplateBlockEntity::class, OverrideBlockEntity::class, OverrideDayEntity::class, DoneBlockEntity::class,
         PrayerMarkEntity::class, LimitRecordEntity::class, ReadingEntity::class,
         ChallengeEntity::class, PracticeEntity::class, LockOffEntity::class,
         BookEntity::class, SkillEntity::class,
