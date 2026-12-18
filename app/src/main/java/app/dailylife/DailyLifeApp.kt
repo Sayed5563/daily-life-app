@@ -2,6 +2,7 @@ package app.dailylife
 
 import android.app.Application
 import android.util.Log
+import androidx.core.os.UserManagerCompat
 import kotlinx.coroutines.CancellationException
 import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.alarm.Notifications
@@ -26,7 +27,8 @@ open class DailyLifeApp : Application() {
         super.onCreate()
         container = createContainer()
         Notifications.createChannels(this)
-        if (rescheduleOnStart) appScope.launch {
+        // Before the first unlock after a restart (direct boot) settings cannot be read; the receivers use the copy.
+        if (rescheduleOnStart && UserManagerCompat.isUserUnlocked(this)) appScope.launch {
             try {
                 AlarmScheduler(this@DailyLifeApp, container).rescheduleAll()
             } catch (e: CancellationException) {

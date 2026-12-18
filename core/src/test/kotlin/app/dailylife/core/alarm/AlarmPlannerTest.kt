@@ -103,4 +103,31 @@ class AlarmPlannerTest {
         val bedtime = plan(now).byCode(120)
         assertEquals(Instant.parse("2027-10-31T23:00:00Z"), bedtime.at.toInstant())
     }
+
+    @Test
+    fun planAheadListsEveryOccurrenceInTheNext36Hours() {
+        val now = at("2027-03-20", "23:30")
+        val dayAfter = day("2027-03-22", "04:20", "12:13", "18:45")
+        val ahead = AlarmPlanner.planAhead(now, listOf(today, tomorrow, dayAfter), 15, lock, null)
+        val end = now.plusHours(36) // 11:30 on the 22nd
+        assertTrue(ahead.all { it.at.isAfter(now) && !it.at.isAfter(end) })
+        // Everything plan() would set now is included.
+        AlarmPlanner.plan(now, today, tomorrow, 15, lock, null).forEach { p ->
+            assertTrue(ahead.any { it.requestCode == p.requestCode && it.at == p.at }, "$p")
+        }
+        // And the occurrences after those: the 22nd's Fajr start and reminder, and two bedtimes.
+        assertEquals(listOf(at("2027-03-21", "04:22"), at("2027-03-22", "04:20")), ahead.filter { it.requestCode == 111 }.map { it.at })
+        assertEquals(listOf(at("2027-03-21", "04:07"), at("2027-03-22", "04:05")), ahead.filter { it.requestCode == 101 }.map { it.at })
+        assertEquals(listOf(at("2027-03-21", "23:00")), ahead.filter { it.requestCode == 120 }.map { it.at })
+        assertEquals(ahead.sortedBy { it.at.toInstant() }, ahead)
+    }
+
+    @Test
+    fun planAheadKeepsTheTimeLimitEndAndHonoursSwitches() {
+        val now = at("2027-03-20", "13:00")
+        val session = TimeLimitSession("b", Instant.parse("2027-03-20T12:30:00Z"), 60, false)
+        val ahead = AlarmPlanner.planAhead(now, listOf(today, tomorrow), 0, lock.copy(enabled = false), session)
+        assertEquals(listOf(130), ahead.filter { it.kind == AlarmKind.TimeLimitEnd }.map { it.requestCode })
+        assertTrue(ahead.none { it.kind is AlarmKind.PrayerReminder || it.kind == AlarmKind.Bedtime })
+    }
 }

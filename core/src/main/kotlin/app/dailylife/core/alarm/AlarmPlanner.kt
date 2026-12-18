@@ -71,4 +71,35 @@ object AlarmPlanner {
 
         return alarms.sortedBy { it.at.toInstant() }
     }
+
+    /**
+     * Every occurrence of every alarm in (now, now + [hours]], not just the next one per kind: the copy kept for a
+     * restart before the first unlock. [days] are consecutive prayer days starting with today's.
+     */
+    fun planAhead(
+        now: ZonedDateTime,
+        days: List<PrayerDay>,
+        reminderMinutes: Int,
+        lock: NightLockSettings,
+        activeLimit: TimeLimitSession?,
+        hours: Long = 36,
+    ): List<PlannedAlarm> {
+        val end = now.plusHours(hours)
+        val alarms = mutableListOf<PlannedAlarm>()
+        for (day in days) for (slot in PrayerSlot.entries) {
+            val start = day[slot].start
+            alarms += PlannedAlarm(startCode(slot), start, AlarmKind.PrayerStart(slot))
+            if (reminderMinutes > 0) {
+                alarms += PlannedAlarm(reminderCode(slot), start.minusMinutes(reminderMinutes.toLong()), AlarmKind.PrayerReminder(slot))
+            }
+        }
+        if (lock.enabled) {
+            for (i in 0..days.size) {
+                alarms += PlannedAlarm(BEDTIME_CODE, now.toLocalDate().plusDays(i.toLong()).atTime(lock.bedtime).atZone(now.zone), AlarmKind.Bedtime)
+            }
+        }
+        val ahead = alarms.filter { it.at.isAfter(now) && !it.at.isAfter(end) }
+        val limit = plan(now, days[0], days[1], reminderMinutes, lock, activeLimit).filter { it.kind == AlarmKind.TimeLimitEnd }
+        return (ahead + limit).sortedBy { it.at.toInstant() }
+    }
 }

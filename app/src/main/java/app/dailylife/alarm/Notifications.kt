@@ -60,25 +60,51 @@ object Notifications {
         },
     )
 
+    /** Title and text of a prayer reminder ("Maghrib & Isha in 15 minutes") or, when not [isReminder], of its start. */
+    fun prayerText(context: Context, slot: PrayerSlot, isReminder: Boolean, reminderMinutes: Int): Pair<String, String> {
+        val name = slotName(context, slot)
+        val text = if (isReminder) {
+            context.resources.getQuantityString(R.plurals.prayer_reminder_text, reminderMinutes, name, reminderMinutes)
+        } else {
+            context.getString(R.string.prayer_start_text)
+        }
+        return name to text
+    }
+
+    fun bedtimeText(context: Context): Pair<String, String> =
+        context.getString(R.string.bedtime_title) to context.getString(R.string.bedtime_text)
+
+    fun limitUpText(context: Context): Pair<String, String> =
+        context.getString(R.string.limit_up_title) to context.getString(R.string.limit_up_text)
+
     /** A prayer reminder ("Maghrib & Isha in 15 minutes") or, when not [isReminder], the start of the slot. */
     fun prayer(context: Context, id: Int, slot: PrayerSlot, isReminder: Boolean, reminderMinutes: Int) {
-        val name = slotName(context, slot)
-        val builder = base(context, CHANNEL_PRAYER, id)
-        if (isReminder) {
-            builder.setContentTitle(name)
-                .setContentText(context.resources.getQuantityString(R.plurals.prayer_reminder_text, reminderMinutes, name, reminderMinutes))
-        } else {
-            builder.setContentTitle(name).setContentText(context.getString(R.string.prayer_start_text))
+        val (title, text) = prayerText(context, slot, isReminder, reminderMinutes)
+        post(context, id, base(context, CHANNEL_PRAYER, id).setContentTitle(title).setContentText(text).build())
+    }
+
+    /**
+     * An alarm that fired before the phone was unlocked after a restart: the text was written out in advance (no
+     * settings can be read yet). Tapping opens the app once the phone is unlocked.
+     */
+    fun mirrored(context: Context, alarm: MirroredAlarm) {
+        val channel = when (alarm.kind) {
+            AlarmScheduler.KIND_BEDTIME -> CHANNEL_BEDTIME
+            AlarmScheduler.KIND_LIMIT -> CHANNEL_LIMIT
+            else -> CHANNEL_PRAYER
         }
-        post(context, id, builder.build())
+        val b = base(context, channel, alarm.code).setContentTitle(alarm.title).setContentText(alarm.text)
+        if (alarm.kind == AlarmScheduler.KIND_LIMIT) b.setCategory(NotificationCompat.CATEGORY_ALARM)
+        post(context, alarm.code, b.build())
     }
 
     /** "Time's up": heads-up plus a full-screen takeover where allowed; tapping it opens the same screen. */
     fun timeLimitUp(context: Context, id: Int) {
         val screen = timeUpIntent(context, id)
+        val (title, text) = limitUpText(context)
         val b = base(context, CHANNEL_LIMIT, id, screen)
-            .setContentTitle(context.getString(R.string.limit_up_title))
-            .setContentText(context.getString(R.string.limit_up_text))
+            .setContentTitle(title)
+            .setContentText(text)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setOnlyAlertOnce(true)
             .setFullScreenIntent(screen, true)
@@ -118,9 +144,10 @@ object Notifications {
 
     fun bedtime(context: Context, id: Int) {
         val open = openApp(context, id, ROUTE_READING)
+        val (title, text) = bedtimeText(context)
         val b = base(context, CHANNEL_BEDTIME, id, open)
-            .setContentTitle(context.getString(R.string.bedtime_title))
-            .setContentText(context.getString(R.string.bedtime_text))
+            .setContentTitle(title)
+            .setContentText(text)
             .setFullScreenIntent(open, true)
         post(context, id, b.build())
     }

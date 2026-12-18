@@ -44,6 +44,44 @@ class AlarmScheduler(private val context: Context, private val container: AppCon
 
         ALL_CODES.forEach(::cancel)
         planned.forEach(::set)
+
+        // The copy that re-arms alarms after a restart before the first unlock (R26).
+        val ahead = if (place != null) {
+            val days = (0L..2L).map { PrayerSchedule.day(now.toLocalDate().plusDays(it), place.coordinates, zone, settings.nudges, settings.highLat) }
+            AlarmPlanner.planAhead(now, days, settings.reminderMinutes, settings.lock, activeLimit)
+        } else {
+            AlarmPlanner.planAhead(now, listOf(today, tomorrow), 0, settings.lock, activeLimit)
+                .filter { it.kind == AlarmKind.Bedtime || it.kind == AlarmKind.TimeLimitEnd }
+        }
+        val mirrored = (planned + ahead.filter { it.kind != AlarmKind.TimeLimitEnd || it in planned })
+            .distinctBy { it.requestCode to it.at.toInstant() }
+            .map { mirror(it, settings.reminderMinutes) }
+        BootMirror(context).write(mirrored)
+    }
+
+    private fun mirror(alarm: PlannedAlarm, reminderMinutes: Int): MirroredAlarm {
+        val (kind, slot) = kindOf(alarm.kind)
+        val (title, text) = when (val k = alarm.kind) {
+            is AlarmKind.PrayerReminder -> Notifications.prayerText(context, k.slot, isReminder = true, reminderMinutes = reminderMinutes)
+            is AlarmKind.PrayerStart -> Notifications.prayerText(context, k.slot, isReminder = false, reminderMinutes = 0)
+            AlarmKind.Bedtime -> Notifications.bedtimeText(context)
+            AlarmKind.TimeLimitEnd -> Notifications.limitUpText(context)
+        }
+        return MirroredAlarm(alarm.at.toInstant().toEpochMilli(), kind, alarm.requestCode, slot?.name, title, text)
+    }
+
+    private fun kindOf(kind: AlarmKind): Pair<String, PrayerSlot?> = when (kind) {
+        is AlarmKind.PrayerReminder -> KIND_REMINDER to kind.slot
+        is AlarmKind.PrayerStart -> KIND_START to kind.slot
+        AlarmKind.Bedtime -> KIND_BEDTIME to null
+        AlarmKind.TimeLimitEnd -> KIND_LIMIT to null
+    }
+
+    /** Before the first unlock: arms, for each request code, the copy's first alarm after [after]. No settings read. */
+    fun armFromMirror(after: Long, codes: Set<Int>? = null) {
+        BootMirror(context).nextPerCode(after)
+            .filter { codes == null || it.code in codes }
+            .forEach { arm(it.code, it.at, it.kind, it.slot) }
     }
 
     // Without a place there are no real prayer times; the planner needs days, and its prayer alarms are filtered out.
@@ -61,21 +99,19 @@ class AlarmScheduler(private val context: Context, private val container: AppCon
     }
 
     private fun set(alarm: PlannedAlarm) {
-        val kind = alarm.kind
-        val intent = intentFor().putExtra(EXTRA_CODE, alarm.requestCode)
-        when (kind) {
-            is AlarmKind.PrayerReminder -> intent.putExtra(EXTRA_KIND, KIND_REMINDER).putExtra(EXTRA_SLOT, kind.slot.name)
-            is AlarmKind.PrayerStart -> intent.putExtra(EXTRA_KIND, KIND_START).putExtra(EXTRA_SLOT, kind.slot.name)
-            AlarmKind.Bedtime -> intent.putExtra(EXTRA_KIND, KIND_BEDTIME)
-            AlarmKind.TimeLimitEnd -> intent.putExtra(EXTRA_KIND, KIND_LIMIT)
-        }
+        val (kind, slot) = kindOf(alarm.kind)
+        arm(alarm.requestCode, alarm.at.toInstant().toEpochMilli(), kind, slot?.name)
+    }
+
+    private fun arm(code: Int, at: Long, kind: String, slot: String?) {
+        val intent = intentFor().putExtra(EXTRA_CODE, code).putExtra(EXTRA_KIND, kind).putExtra(EXTRA_AT, at)
+        if (slot != null) intent.putExtra(EXTRA_SLOT, slot)
         val pi = PendingIntent.getBroadcast(
-            context, alarm.requestCode, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            context, code, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val at = alarm.at.toInstant().toEpochMilli()
         runCatching {
-            if (kind == AlarmKind.TimeLimitEnd) {
-                val show = Notifications.openApp(context, alarm.requestCode)
+            if (kind == KIND_LIMIT) {
+                val show = Notifications.openApp(context, code)
                 alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), pi)
             } else if (canScheduleExact()) {
                 alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
@@ -84,9 +120,9 @@ class AlarmScheduler(private val context: Context, private val container: AppCon
             }
         }.onFailure { e ->
             // Missing exact-alarm access revoked mid-call: fall back rather than lose the reminder.
-            Log.w(TAG, "Setting alarm ${alarm.requestCode} failed; falling back to inexact", e)
+            Log.w(TAG, "Setting alarm $code failed; falling back to inexact", e)
             runCatching { alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) }
-                .onFailure { Log.e(TAG, "Fallback for alarm ${alarm.requestCode} failed", it) }
+                .onFailure { Log.e(TAG, "Fallback for alarm $code failed", it) }
         }
     }
 
@@ -100,6 +136,7 @@ class AlarmScheduler(private val context: Context, private val container: AppCon
         const val EXTRA_CODE = "code"
         const val EXTRA_KIND = "kind"
         const val EXTRA_SLOT = "slot"
+        const val EXTRA_AT = "at"
         const val KIND_REMINDER = "reminder"
         const val KIND_START = "start"
         const val KIND_BEDTIME = "bedtime"

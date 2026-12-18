@@ -3,6 +3,7 @@ package app.dailylife.alarm
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import androidx.core.os.UserManagerCompat
 import app.dailylife.DailyLifeApp
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.stats.LockOffEvent
@@ -49,7 +50,27 @@ internal fun BroadcastReceiver.runAsync(context: Context, block: suspend (DailyL
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != AlarmScheduler.ACTION_ALARM) return
+        if (!UserManagerCompat.isUserUnlocked(context)) {
+            handleBeforeUnlock(context, intent)
+            return
+        }
         runAsync(context) { handle(it, intent) }
+    }
+
+    /**
+     * Restarted and not yet unlocked: Room and DataStore cannot be read. Post the text written out in advance and
+     * arm the next copy of this alarm; the full re-plan happens at BOOT_COMPLETED after the unlock.
+     */
+    private fun handleBeforeUnlock(context: Context, intent: Intent) {
+        val app = context.applicationContext as DailyLifeApp
+        val code = intent.getIntExtra(AlarmScheduler.EXTRA_CODE, -1)
+        val at = intent.getLongExtra(AlarmScheduler.EXTRA_AT, -1L)
+        try {
+            BootMirror(app).find(code, at)?.let { Notifications.mirrored(app, it) }
+            AlarmScheduler(app, app.container).armFromMirror(maxOf(at, app.container.clock.millis()), setOf(code))
+        } catch (e: Exception) {
+            Log.e(TAG, "Handling alarm $code before unlock failed", e)
+        }
     }
 
     internal suspend fun handle(context: Context, intent: Intent) {
