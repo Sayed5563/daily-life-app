@@ -37,7 +37,7 @@ class AppNavTest {
 
         rule.onNodeWithTag("today_no_place").assertExists()
         rule.onAllNodesWithText("Grow").onFirst().performClick()
-        rule.onNodeWithTag("stub_grow").assertExists()
+        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("grow_screen")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

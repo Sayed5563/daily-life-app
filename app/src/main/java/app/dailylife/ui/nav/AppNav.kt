@@ -33,6 +33,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.dailylife.AppContainer
 import app.dailylife.DailyLifeApp
 import app.dailylife.core.lock.NightLock
+import app.dailylife.grow.GrowScreen
+import app.dailylife.grow.GrowViewModel
+import app.dailylife.grow.SkillScreen
+import androidx.lifecycle.createSavedStateHandle
 import app.dailylife.reading.NightReadingScreen
 import app.dailylife.reading.ReadingViewModel
 import androidx.compose.runtime.LaunchedEffect
@@ -76,6 +80,7 @@ import app.dailylife.ui.theme.TextSecondary
 object Routes {
     const val TODAY = "today"
     const val GROW = "grow"
+    const val SKILL = "grow/skill/{id}"
     const val ME = "me"
     const val READING = "reading"
     const val SETUP = "setup"
@@ -218,11 +223,27 @@ fun AppNav(request: RouteRequest? = null) {
                     nav.navigate(Routes.TODAY) { popUpTo(Routes.READING) { inclusive = true } }
                 }
             }
-            composable(Routes.GROW) { Stub(R.string.tab_grow, "stub_grow") }
+            composable(Routes.GROW) {
+                val vm = growViewModel(container)
+                GrowScreen(vm) { id -> nav.navigate("grow/skill/$id") }
+            }
+            composable(Routes.SKILL) { backStack ->
+                val vm = growViewModel(container)
+                SkillScreen(vm, backStack.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
+            }
             composable(Routes.ME) { Stub(R.string.tab_me, "stub_me") }
         }
     }
 }
+
+@Composable
+private fun growViewModel(container: AppContainer): GrowViewModel = viewModel(
+    factory = viewModelFactory {
+        initializer {
+            GrowViewModel(container.library, container.logs, container.settings, container.clock, createSavedStateHandle())
+        }
+    },
+)
 
 @Composable
 private fun Stub(@StringRes label: Int, tag: String) {
@@ -243,7 +264,7 @@ private fun BottomBar(current: String?, onSelect: (String) -> Unit) {
             horizontalArrangement = Arrangement.SpaceAround,
         ) {
             Tabs.forEach { tab ->
-                val selected = current == tab.route
+                val selected = current?.startsWith(tab.route) == true
                 Column(
                     Modifier
                         .semantics { role = Role.Tab; this.selected = selected }
