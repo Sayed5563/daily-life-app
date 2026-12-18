@@ -23,16 +23,35 @@ private fun family(resId: Int) = FontFamily(
     },
 )
 
-private val InterFamily = family(R.font.inter)
-private val InterTightFamily = family(R.font.inter_tight)
-private val CairoFamily = family(R.font.cairo)
+internal val InterFamily = family(R.font.inter)
+internal val InterTightFamily = family(R.font.inter_tight)
+internal val CairoFamily = family(R.font.cairo)
 
 fun dailyLifeTypography(lang: Lang): Typography {
     val heading = if (lang == Lang.AR) CairoFamily else InterTightFamily
     val body = if (lang == Lang.AR) CairoFamily else InterFamily
     fun s(f: FontFamily, size: Int, line: Int, w: Int) =
         TextStyle(fontFamily = f, fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(w), color = TextPrimary)
-    return Typography(
+    val base = Typography()
+    fun TextStyle.with(f: FontFamily) = copy(fontFamily = f)
+    val mapped = Typography(
+        displayLarge = base.displayLarge.with(heading),
+        displayMedium = base.displayMedium.with(heading),
+        displaySmall = base.displaySmall.with(heading),
+        headlineLarge = base.headlineLarge.with(heading),
+        headlineMedium = base.headlineMedium.with(heading),
+        headlineSmall = base.headlineSmall.with(heading),
+        titleLarge = base.titleLarge.with(heading),
+        titleMedium = base.titleMedium.with(heading),
+        titleSmall = base.titleSmall.with(heading),
+        bodyLarge = base.bodyLarge.with(body),
+        bodyMedium = base.bodyMedium.with(body),
+        bodySmall = base.bodySmall.with(body),
+        labelLarge = base.labelLarge.with(body),
+        labelMedium = base.labelMedium.with(body),
+        labelSmall = base.labelSmall.with(body),
+    )
+    return mapped.copy(
         displayLarge = s(heading, 64, 68, 400),
         headlineMedium = s(heading, 20, 28, 500),
         titleLarge = s(heading, 20, 28, 500),
