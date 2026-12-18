@@ -40,6 +40,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import java.time.ZonedDateTime
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.setup.SetupFlow
 import app.dailylife.setup.SetupViewModel
@@ -140,7 +142,8 @@ fun AppNav(request: RouteRequest? = null) {
             container.settings.setReadingShownNight(
                 NightLock.nightKey(ZonedDateTime.now(container.clock).toLocalDateTime(), container.settings.settings.first().lock),
             )
-            nav.navigate(Routes.READING) { launchSingleTop = true }
+            // The saved-settings reads above may resume on another thread; the controller needs the main one.
+            withContext(Dispatchers.Main) { nav.navigate(Routes.READING) { launchSingleTop = true } }
         }
     }
     Scaffold(

@@ -191,6 +191,37 @@ class NightReadingTest {
     }
 
     @Test
+    fun newIntentWhileRunningOpensReadingAndRecordsTheNight() {
+        app.clock.advance(Duration.ofHours(14).plusMinutes(50)) // 14:00, so it starts on Today
+        launch()
+        waitFor("today_no_place")
+        assertEquals(null, runBlocking { container.settings.readingShownNight.first() })
+
+        scenario!!.onActivity {
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(
+                it, Intent(app, MainActivity::class.java).putExtra("route", "reading"),
+            )
+        }
+        waitFor("reading_screen")
+        assertEquals(LocalDate.of(2027, 3, 21), runBlocking { container.settings.readingShownNight.first() })
+    }
+
+    @Test
+    fun timerPausesWhileActivityIsStopped() {
+        seedBook()
+        launch("reading")
+        waitFor("reading_book")
+        app.clock.advance(Duration.ofMinutes(10))
+        scenario!!.moveToState(androidx.lifecycle.Lifecycle.State.CREATED) // stopped
+        app.clock.advance(Duration.ofMinutes(30))
+        scenario!!.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        app.clock.advance(Duration.ofMinutes(5))
+        rule.onNodeWithTag("reading_save").performClick()
+        rule.waitUntil(5_000) { readingEntries().isNotEmpty() }
+        assertEquals(15, readingEntries().single().minutes)
+    }
+
+    @Test
     fun timerIgnoresTimeWhileStopped() {
         val timer = ReadingTimer(app.clock)
         timer.resume()
