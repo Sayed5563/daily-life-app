@@ -23,6 +23,32 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Release signing comes from environment variables, so no key ever lives in the repo.
+    // Without all four set, the release build is simply left unsigned.
+    val signingEnv = listOf("KEYSTORE_PATH", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
+        .associateWith { System.getenv(it) }
+    val canSign = signingEnv.values.all { !it.isNullOrBlank() }
+
+    signingConfigs {
+        if (canSign) {
+            create("release") {
+                storeFile = file(signingEnv.getValue("KEYSTORE_PATH")!!)
+                storePassword = signingEnv.getValue("KEYSTORE_PASSWORD")
+                keyAlias = signingEnv.getValue("KEY_ALIAS")
+                keyPassword = signingEnv.getValue("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (canSign) signingConfig = signingConfigs.getByName("release")
+        }
+    }
+
     buildFeatures {
         compose = true
     }
