@@ -126,6 +126,18 @@ class UndoDeleteTest {
     }
 
     @Test
+    fun twoQuickDeletesAreBothUndoneInTheirOriginalPlaces() {
+        showBlocks()
+        rule.onNodeWithTag("delete_b").performScrollTo().performClick()
+        // The next row moves under the finger at once; delete it straight away.
+        rule.onNodeWithTag("delete_c").performScrollTo().performClick()
+        eventually(::templates) { it.map { b -> b.id } == listOf("a") }
+        rule.onNodeWithTag("message_action").performClick()
+        eventually(::templates) { it.size == 3 }
+        assertEquals(blocks, templates())
+    }
+
+    @Test
     fun undoStillWorksAfterTheScreenIsLeft() {
         showBlocks()
         rule.onNodeWithTag("delete_b").performScrollTo().performClick()

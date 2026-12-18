@@ -38,7 +38,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** A message with an optional action, such as "Deleted" with "Undo". */
-class Message(val text: String, val actionLabel: String? = null, val onAction: (suspend () -> Unit)? = null)
+class Message(
+    val text: String, val actionLabel: String? = null, val onAction: (suspend () -> Unit)? = null,
+    /** Messages with the same key that arrive while one is showing share one action: nothing is ever left without its Undo. */
+    val mergeKey: String? = null,
+)
 
 /**
  * The app's one message host. It keeps the current message; [MessageHostView] draws it. The action runs in [scope]
@@ -48,10 +52,21 @@ class MessageHost(private val scope: CoroutineScope) {
     var current by mutableStateOf<Message?>(null)
         private set
 
-    fun show(message: Message) { current = message }
+    fun show(message: Message) {
+        val old = current
+        val oldAction = old?.onAction
+        val newAction = message.onAction
+        // A second delete while the first Undo is still showing: one Undo puts back both, newest first, so each lands
+        // in the place it was deleted from.
+        current = if (old != null && message.mergeKey != null && old.mergeKey == message.mergeKey && oldAction != null && newAction != null) {
+            Message(message.text, message.actionLabel, { newAction(); oldAction() }, message.mergeKey)
+        } else {
+            message
+        }
+    }
 
-    fun show(text: String, actionLabel: String? = null, onAction: (suspend () -> Unit)? = null) =
-        show(Message(text, actionLabel, onAction))
+    fun show(text: String, actionLabel: String? = null, mergeKey: String? = null, onAction: (suspend () -> Unit)? = null) =
+        show(Message(text, actionLabel, onAction, mergeKey))
 
     fun dismiss(message: Message) { if (current === message) current = null }
 

@@ -72,7 +72,7 @@ object Motion {
     const val PRESSED_SCALE = 0.96f
     const val PRESS_DOWN = 120
     const val COUNT = 300
-    const val STAGGER = 30
+    const val STAGGER = 20
     const val MAX_STAGGERED = 6
 
     /** How far a screen or card slides up as it fades in. */

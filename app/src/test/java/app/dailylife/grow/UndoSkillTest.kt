@@ -103,11 +103,46 @@ class UndoSkillTest {
     }
 
     @Test
+    fun doubleTappingDeleteGoesBackOnceAndUndoRestoresTheOriginalPlace() {
+        runBlocking { three.forEach { container.library.saveSkill(it) } }
+        val vm = vm()
+        var backs = 0
+        rule.setContent {
+            DailyLifeTheme(Lang.EN) {
+                val host = rememberMessageHost()
+                CompositionLocalProvider(LocalMessages provides host) {
+                    Box {
+                        SkillScreen(vm, "s2") { backs++ }
+                        MessageHostView(host, Modifier.align(Alignment.BottomCenter))
+                    }
+                }
+            }
+        }
+        waitFor("skill_delete")
+        rule.onNodeWithTag("skill_delete").performClick()
+        rule.onNodeWithTag("skill_delete").performClick()
+        eventually(::skills) { it.map { s -> s.id } == listOf("s1", "s3") }
+        rule.waitForIdle()
+        assertEquals("back runs once", 1, backs)
+        rule.onNodeWithTag("message_action").performClick()
+        eventually(::skills) { it.size == 3 }
+        assertEquals(three, skills())
+    }
+
+    @Test
+    fun deletingAnAlreadyDeletedSkillDoesNothing() {
+        val vm = vm()
+        runBlocking { three.forEach { container.library.saveSkill(it) } }
+        runBlocking { vm.deleteSkill(three[1]) }
+        assertEquals(null, runBlocking { vm.deleteSkill(three[1]) })
+    }
+
+    @Test
     fun undoNeverOverwritesASkillAddedInTheMeantime() {
         val vm = vm()
         runBlocking { three.forEach { container.library.saveSkill(it) } }
         // Delete the last one: its place is free again for the next skill added.
-        val gone = runBlocking { vm.deleteSkill(three[2]) }
+        val gone = runBlocking { vm.deleteSkill(three[2])!! }
         runBlocking { container.library.saveSkill(skill("s4")) }
         runBlocking { vm.restoreSkill(gone) }
         assertEquals(listOf("s1", "s2", "s4", "s3"), skills().map { it.id })

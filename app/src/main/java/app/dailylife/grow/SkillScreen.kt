@@ -4,6 +4,7 @@ import app.dailylife.ui.motion.Reveal
 import app.dailylife.ui.nav.FeatherTrash
 import app.dailylife.ui.motion.LocalMessages
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -65,6 +66,7 @@ fun SkillScreen(vm: GrowViewModel, skillId: String, onBack: () -> Unit) {
     val u = ui ?: return
     val skill = u.skills.firstOrNull { it.id == skillId }
     val scope = rememberCoroutineScope()
+    var deleting by remember { mutableStateOf(false) }
     val messages = LocalMessages.current
     val deletedText = stringResource(R.string.msg_deleted)
     val undoText = stringResource(R.string.msg_undo)
@@ -83,10 +85,15 @@ fun SkillScreen(vm: GrowViewModel, skillId: String, onBack: () -> Unit) {
                 FeatherTrash, contentDescription = stringResource(R.string.skill_delete), tint = TextSecondary,
                 modifier = Modifier.tap({
                     // Delete at once; "Deleted · Undo" for 5 s puts the skill back in the same place.
-                    scope.launch {
-                        val gone = vm.deleteSkill(skill)
-                        messages.show(deletedText, undoText) { vm.restoreSkill(gone) }
-                        onBack()
+                    if (!deleting) {
+                        deleting = true
+                        scope.launch {
+                            val gone = vm.deleteSkill(skill)
+                            if (gone != null) {
+                                messages.show(deletedText, undoText, mergeKey = "delete") { vm.restoreSkill(gone) }
+                                onBack()
+                            }
+                        }
                     }
                 }, focusShape = CircleShape).size(32.dp).clip(CircleShape).padding(4.dp).testTag("skill_delete"),
             )

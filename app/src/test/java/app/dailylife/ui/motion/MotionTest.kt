@@ -147,6 +147,14 @@ class MotionTest {
         assertEquals(2, clicks)
     }
 
+    @Test
+    fun staggerFinishesWithinAboutQuarterOfASecondAndTheLastItemStartsInTime() {
+        val lastStart = (Motion.MAX_STAGGERED - 1) * Motion.STAGGER
+        assertTrue("last item starts at $lastStart ms", lastStart <= 100)
+        assertTrue(lastStart + Motion.QUICK <= 250)
+        assertEquals(20, Motion.STAGGER)
+    }
+
     // ── Slow phones ────────────────────────────────────────────────────────────────────────
 
     private val ms = 1_000_000L

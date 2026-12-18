@@ -136,7 +136,7 @@ private fun TemplateBlocks(vm: MeViewModel, t: DayTemplate, onBack: () -> Unit) 
                         b, onEdit = { editingId = b.id },
                         onDelete = {
                             vm.deleteBlock(t, b.id)
-                            messages.show(deletedText, undoText) { vm.restoreBlock(t, b, index) }
+                            messages.show(deletedText, undoText, mergeKey = "delete") { vm.restoreBlock(t, b, index) }
                         },
                     )
                 }
