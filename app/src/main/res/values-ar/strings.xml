@@ -181,7 +181,7 @@
         <item quantity="other">%1$s بعد %2$d دقيقة</item>
     </plurals>
     <string name="limit_fallback_name">حدّ الوقت</string>
-    <string name="lock_service_description">يستخدم «حياتي اليومية» هذه الخدمة ليعرف متى يُفتح أحد التطبيقات التي اخترتها، مثل يوتيوب، في ساعات النوم، وليعرض شاشة هادئة تقترح عليك كتابك بدلًا منه. لا تقرأ الخدمة أي شيء على شاشتك، ولا يغادر شيء هاتفك.</string>
+    <string name="lock_service_description">يستخدم التطبيق هذه الخدمة ليعرف متى يُفتح أحد التطبيقات التي اخترتها، مثل يوتيوب، في ساعات النوم، وليعرض شاشة هادئة تقترح عليك كتابك بدلًا منه. لا تقرأ الخدمة أي شيء على شاشتك، ولا يغادر شيء هاتفك.</string>
     <string name="lock_block_title">%1$s يرتاح حتى %2$s</string>
     <string name="lock_block_subtitle">الوقت متأخر. كتابك بانتظارك.</string>
     <string name="lock_book_progress">الصفحة %1$d من %2$d</string>

@@ -74,10 +74,15 @@ class LockTest {
     private val app = ApplicationProvider.getApplicationContext<LockTestApp>()
     private val container get() = app.container
     private val clock get() = app.clock
-    @Before fun noFreeRunningTimer() { BlockActivity.autoTick = false }
+    @Before fun noFreeRunningTimer() {
+        BlockActivity.autoTick = false
+        BlockActivity.showing = false
+        install(YT, "com.example.other")
+    }
 
     @After fun cleanUp() {
         BlockActivity.autoTick = true
+        BlockActivity.showing = false
         runCatching { scenario?.close() }
         controllers.forEach { runCatching { it.destroy() } }
     }
@@ -91,7 +96,15 @@ class LockTest {
     private fun lockState() = runBlocking { container.settings.lockState.first() }
     private fun setLock(f: (LockState) -> LockState) = runBlocking { container.settings.updateLock(f) }
 
-    private fun event(pkg: String?) = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED).apply { packageName = pkg }
+    private fun event(pkg: String?, cls: String? = pkg?.let { "$it.MainScreen" }) =
+        AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED).apply { packageName = pkg; className = cls }
+
+    private val blockScreenClass = BlockActivity::class.java.name
+
+    /** Real apps have activities the package manager can resolve; system overlays do not. */
+    private fun install(vararg pkgs: String) = pkgs.forEach {
+        shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(it, "$it.MainScreen"))
+    }
 
     /** Settings and lock state are loaded off the main thread: give them a moment. */
     private fun eventually(what: String = "condition", check: () -> Boolean) {
@@ -152,7 +165,7 @@ class LockTest {
     @Test
     fun ownPackageAndNullPackageIgnored() {
         val s = service()
-        s.onAccessibilityEvent(event(app.packageName))
+        s.onAccessibilityEvent(event(app.packageName, MainActivity::class.java.name))
         s.onAccessibilityEvent(event(null))
         assertNull(shadowOf(app).nextStartedActivity)
     }
@@ -165,13 +178,68 @@ class LockTest {
     }
 
     @Test
-    fun blockScreenInFrontIsNotRelaunchedForRepeatedEvents() {
+    fun switchingFromBlockScreenStraightToYoutubeBlocksAgain() {
         val s = service()
         s.onAccessibilityEvent(event(YT))
         assertNotNull(shadowOf(app).nextStartedActivity)
-        s.onAccessibilityEvent(event(app.packageName)) // BlockActivity came to the front
+        s.onAccessibilityEvent(event(app.packageName, blockScreenClass))
+        clock.advance(Duration.ofSeconds(5)) // past the burst guard; BlockActivity is no longer resumed
+        s.onAccessibilityEvent(event(YT))
+        assertEquals(blockScreenClass, shadowOf(app).nextStartedActivity.component!!.className)
+    }
+
+    @Test
+    fun switchingFromMainActivityStraightToYoutubeBlocks() {
+        val s = service()
+        s.onAccessibilityEvent(event(app.packageName, MainActivity::class.java.name))
+        assertNull(shadowOf(app).nextStartedActivity)
+        s.onAccessibilityEvent(event(YT))
+        assertEquals(blockScreenClass, shadowOf(app).nextStartedActivity.component!!.className)
+    }
+
+    @Test
+    fun secondEventWithinBurstGuardDoesNotStartAnotherBlockScreen() {
+        val s = service()
+        s.onAccessibilityEvent(event(YT))
+        assertNotNull(shadowOf(app).nextStartedActivity)
+        clock.advance(Duration.ofMillis(1400))
         s.onAccessibilityEvent(event(YT))
         assertNull(shadowOf(app).nextStartedActivity)
+        clock.advance(Duration.ofMillis(200)) // 1600 ms after the launch
+        s.onAccessibilityEvent(event(YT))
+        assertNotNull(shadowOf(app).nextStartedActivity)
+    }
+
+    @Test
+    fun noSecondBlockScreenWhileBlockActivityIsShowing() {
+        val s = service()
+        BlockActivity.showing = true
+        s.onAccessibilityEvent(event(YT))
+        assertNull(shadowOf(app).nextStartedActivity)
+    }
+
+    @Test
+    fun systemWindowsDoNotMoveTheForegroundApp() {
+        setLock { it.copy(active = ActiveUnlock(YT, clock.instant().plus(Duration.ofMinutes(10)))) }
+        val s = service()
+        s.onAccessibilityEvent(event(YT))
+        s.onAccessibilityEvent(event("com.android.systemui", "com.android.systemui.volume.VolumeDialog")) // not an activity
+        s.onAccessibilityEvent(event("com.android.systemui", null))
+        assertNull(shadowOf(app).nextStartedActivity)
+        clock.advance(Duration.ofMinutes(10))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(10))
+        val started = shadowOf(app).nextStartedActivity
+        assertEquals(YT, started.getStringExtra("pkg"))
+    }
+
+    @Test
+    fun expiryRelocksAppUnderneathWhenBlockScreenWasLastWindowSeen() {
+        setLock { it.copy(active = ActiveUnlock(YT, clock.instant().plus(Duration.ofMinutes(10)))) }
+        val s = service()
+        s.onAccessibilityEvent(event(app.packageName, blockScreenClass)) // finished after the unlock; YT sent nothing
+        clock.advance(Duration.ofMinutes(10))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(10))
+        assertEquals(YT, shadowOf(app).nextStartedActivity.getStringExtra("pkg"))
     }
 
     @Test

@@ -162,6 +162,16 @@ class BlockActivity : AppCompatActivity() {
         wrong = false
     }
 
+    override fun onResume() {
+        super.onResume()
+        showing = true
+    }
+
+    override fun onPause() {
+        showing = false
+        super.onPause()
+    }
+
     override fun onStop() {
         cancelWait()
         super.onStop()
@@ -184,6 +194,8 @@ class BlockActivity : AppCompatActivity() {
     }
 
     companion object {
+        /** True while the block screen is the resumed screen; the service does not stack another on it. */
+        @Volatile internal var showing = false
         const val EXTRA_PKG = "pkg"
         const val EXTRA_LABEL = "label"
         /** Tests turn the timer off and call [tick] themselves; a free-running timer never lets Compose go idle. */

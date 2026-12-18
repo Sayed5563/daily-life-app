@@ -1,7 +1,9 @@
 package app.dailylife.lock
 
 import android.accessibilityservice.AccessibilityService
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
@@ -13,6 +15,7 @@ import app.dailylife.core.lock.NightLock
 import app.dailylife.core.lock.NightLockSettings
 import app.dailylife.core.settings.AppSettings
 import java.time.Duration
+import java.time.Instant
 import java.time.ZonedDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +40,9 @@ class LockService : AccessibilityService() {
     private var appSettings = AppSettings()
     private var state: LockState? = null
     private var lastForeground: String? = null
+    private var lastWasBlockScreen = false
+    private var lastLaunchPkg: String? = null
+    private var lastLaunchAt: Instant? = null
 
     private val relock = Runnable { recheck() }
 
@@ -63,11 +69,21 @@ class LockService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
-        val previous = lastForeground
+        // Only real app windows count: the volume panel, shade and keyboard are not "the app in front".
+        val className = event.className?.toString() ?: return
+        if (!isActivity(pkg, className)) return
         lastForeground = pkg
-        // Our own screens never trigger a block, and the block screen already in front is not re-launched.
-        if (pkg == packageName || previous == packageName) return
+        lastWasBlockScreen = pkg == packageName && className == BlockActivity::class.java.name
+        // Our own screens never trigger a block.
+        if (pkg == packageName) return
         blockIfNeeded(pkg)
+    }
+
+    private fun isActivity(pkg: String, className: String): Boolean = try {
+        packageManager.getActivityInfo(ComponentName(pkg, className), 0)
+        true
+    } catch (e: PackageManager.NameNotFoundException) {
+        false
     }
 
     override fun onInterrupt() = Unit
@@ -76,6 +92,12 @@ class LockService : AccessibilityService() {
         val s = settings ?: return
         val st = state ?: return
         if (NightLock.decide(pkg, lockNow(container, appSettings), s, st) is LockDecision.Block) {
+            // Do not pile screens up: not while the block screen is in front, nor twice for one app in a burst.
+            val now = container.clock.instant()
+            if (BlockActivity.showing) return
+            if (pkg == lastLaunchPkg && lastLaunchAt != null && Duration.between(lastLaunchAt, now) < RELAUNCH_GUARD) return
+            lastLaunchPkg = pkg
+            lastLaunchAt = now
             startActivity(
                 Intent(this, BlockActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -101,14 +123,19 @@ class LockService : AccessibilityService() {
 
     private fun recheck() {
         // The unlock has just expired: a locked app still in front gets the block screen again.
-        // If our own screen was the last window we saw, the app just unlocked is the one underneath.
-        val pkg = lastForeground?.takeIf { it != packageName } ?: state?.active?.pkg ?: return
-        blockIfNeeded(pkg)
+        // Finishing the block screen after an unlock may bring the app back without any event of its own,
+        // so when the block screen was the last window we saw, the app underneath is the unlocked one.
+        val pkg = if (lastWasBlockScreen) state?.active?.pkg else lastForeground?.takeIf { it != packageName }
+        blockIfNeeded(pkg ?: return)
     }
 
     override fun onDestroy() {
         handler.removeCallbacks(relock)
         scope.cancel()
         super.onDestroy()
+    }
+
+    private companion object {
+        val RELAUNCH_GUARD: Duration = Duration.ofMillis(1500)
     }
 }

@@ -161,7 +161,7 @@
         <item quantity="other">%1$s in %2$d minutes</item>
     </plurals>
     <string name="limit_fallback_name">Time limit</string>
-    <string name="lock_service_description">Daily Life uses this to notice when one of the apps you chose, such as YouTube, opens during your bedtime hours, and to show a calm screen that offers your book instead. It does not read anything on your screen, and nothing leaves your phone.</string>
+    <string name="lock_service_description">This app uses this service to notice when one of the apps you chose, such as YouTube, opens during your bedtime hours, and to show a calm screen that offers your book instead. It does not read anything on your screen, and nothing leaves your phone.</string>
     <string name="lock_block_title">%1$s is resting until %2$s</string>
     <string name="lock_block_subtitle">It\'s late. Your book is waiting.</string>
     <string name="lock_book_progress">Page %1$d of %2$d</string>
