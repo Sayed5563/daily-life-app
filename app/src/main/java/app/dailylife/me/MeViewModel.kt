@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.dailylife.core.lock.NightLock
+import app.dailylife.core.lock.NightLockSettings
 import app.dailylife.core.plan.Block
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.prayer.PrayerSchedule
@@ -27,6 +29,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
@@ -65,6 +68,8 @@ data class MeUi(
     val times: List<SlotLine>,
     /** Where today's [times] came from; null when no city is set. */
     val timesSource: PrayerSource? = null,
+    /** Inside the night-lock window: the wake time after which the lock may be weakened again; else null. */
+    val lockGuardedUntil: LocalTime? = null,
 )
 
 /** State and actions for the Me tab and its five settings screens. Every setting is saved as soon as it changes. */
@@ -104,6 +109,7 @@ class MeViewModel(
                     settings = s,
                     times = timesFor(s, today),
                     timesSource = s.place?.let { PrayerSchedule.day(today, it.coordinates, it.zone, s.nudges, s.highLat).source },
+                    lockGuardedUntil = s.lock.wake.takeIf { NightLock.changesGuarded(placeNow(s), s.lock) },
                 )
             }
         }
@@ -244,15 +250,34 @@ class MeViewModel(
         }
     }
 
-    fun setLockEnabled(on: Boolean) = saveAndReschedule { it.copy(lock = it.lock.copy(enabled = on)) }
+    fun setLockEnabled(on: Boolean) = saveLock { it.copy(enabled = on) }
 
-    fun setBedtime(t: LocalTime) = saveAndReschedule { it.copy(lock = it.lock.copy(bedtime = t)) }
+    fun setBedtime(t: LocalTime) = saveLock { it.copy(bedtime = t) }
 
-    fun setWake(t: LocalTime) = saveAndReschedule { it.copy(lock = it.lock.copy(wake = t)) }
+    fun setWake(t: LocalTime) = saveLock { it.copy(wake = t) }
 
-    fun toggleApp(pkg: String, on: Boolean) = saveAndReschedule {
-        it.copy(lock = it.lock.copy(lockedPackages = if (on) it.lock.lockedPackages + pkg else it.lock.lockedPackages - pkg))
+    fun toggleApp(pkg: String, on: Boolean) = saveLock {
+        it.copy(lockedPackages = if (on) it.lockedPackages + pkg else it.lockedPackages - pkg)
     }
+
+    /** Saves a night-lock change, unless it is inside the lock window and would weaken the lock (R23). */
+    private fun saveLock(f: (NightLockSettings) -> NightLockSettings) {
+        viewModelScope.launch {
+            var applied = false
+            settings.update { cur ->
+                val next = f(cur.lock)
+                if (NightLock.changesGuarded(placeNow(cur), cur.lock) && NightLock.weakens(cur.lock, next)) {
+                    cur
+                } else {
+                    applied = true
+                    cur.copy(lock = next)
+                }
+            }
+            if (applied) rescheduleSafely()
+        }
+    }
+
+    private fun placeNow(s: AppSettings): ZonedDateTime = ZonedDateTime.now(clock.withZone(s.place?.zone ?: clock.zone))
 
     // ── Language ───────────────────────────────────────────────────────────────────────────────
 

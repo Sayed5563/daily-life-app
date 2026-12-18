@@ -51,6 +51,7 @@ import app.dailylife.setup.FakeLocationFinder
 import app.dailylife.setup.Leeds
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.DayOfWeek
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -448,6 +449,63 @@ class MeTest {
         click("lock_enabled")
         eventually({ settings().lock.enabled }) { !it }
         eventually({ reschedules }) { it >= before + 4 }
+    }
+
+    // R23: inside the lock window nothing may weaken the lock; adding apps is still allowed.
+    @Test
+    fun lockCannotBeWeakenedAtNight() {
+        app.clock.advance(Duration.ofHours(12).plusMinutes(30)) // 23:30 BST
+        val vm = vm()
+        show(vm, "lock_settings") { LockSettingsScreen(it) {} }
+        waitFor("app_$TIKTOK")
+        rule.onNode(hasText("You can change this after 06:00")).assertExists()
+        rule.onNodeWithTag("lock_enabled").assertIsNotEnabled()
+        rule.onNodeWithTag("bedtime").assertIsNotEnabled()
+        rule.onNode(isToggleable() and hasAnyAncestor(hasTestTag("app_com.google.android.youtube"))).assertIsNotEnabled()
+        rule.onNode(isToggleable() and hasAnyAncestor(hasTestTag("app_$TIKTOK"))).assertIsEnabled()
+        val before = reschedules
+
+        // The view model refuses too, whatever the screen shows.
+        vm.setLockEnabled(false)
+        vm.setBedtime(LocalTime.of(23, 45))
+        vm.setWake(LocalTime.of(5, 0))
+        vm.toggleApp("com.google.android.youtube", false)
+        rule.onNode(isToggleable() and hasAnyAncestor(hasTestTag("app_$TIKTOK"))).performClick()
+        eventually({ settings().lock.lockedPackages }) { TIKTOK in it }
+        val lock = settings().lock
+        assertTrue(lock.enabled)
+        assertEquals(LocalTime.of(23, 0), lock.bedtime)
+        assertEquals(LocalTime.of(6, 0), lock.wake)
+        assertTrue("com.google.android.youtube" in lock.lockedPackages)
+        eventually({ reschedules }) { it == before + 1 }
+    }
+
+    @Test
+    @Config(qualifiers = "ar-w412dp-h1200dp")
+    fun lockNightNoteInArabic() {
+        app.clock.advance(Duration.ofHours(12).plusMinutes(30)) // 23:30 BST
+        show(vm(), "lock_settings") { LockSettingsScreen(it) {} }
+        waitFor("ls_guarded")
+        assertEquals("يمكنك تغيير هذا بعد 06:00", textOf("ls_guarded"))
+    }
+
+    @Test
+    fun lockCanBeLoosenedInTheDay() {
+        app.clock.advance(Duration.ofHours(3)) // 14:00 BST
+        val vm = vm()
+        show(vm, "lock_settings") { LockSettingsScreen(it) {} }
+        waitFor("app_$TIKTOK")
+        assertEquals(0, rule.onAllNodes(hasTestTag("ls_guarded")).fetchSemanticsNodes().size)
+        vm.setBedtime(LocalTime.of(23, 45))
+        vm.setWake(LocalTime.of(5, 0))
+        vm.toggleApp("com.google.android.youtube", false)
+        vm.toggleApp(TIKTOK, true)
+        vm.setLockEnabled(false)
+        eventually({ settings().lock.enabled }) { !it }
+        val lock = settings().lock
+        assertEquals(LocalTime.of(23, 45), lock.bedtime)
+        assertEquals(LocalTime.of(5, 0), lock.wake)
+        assertEquals(setOf(TIKTOK), lock.lockedPackages)
     }
 
     // ── Language and help ──────────────────────────────────────────────────────────────────────

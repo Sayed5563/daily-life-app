@@ -304,6 +304,7 @@
     <string name="me_template_empty">Empty</string>
     <string name="ls_enabled">Lock apps at night</string>
     <string name="ls_enabled_sub">Turn this off to stop the night lock.</string>
+    <string name="ls_guarded">You can change this after %1$s</string>
     <string name="lang_title">Language</string>
     <string name="help_guide_title">Permission guide</string>
     <string name="help_guide_sub">Check the switches the app needs.</string>

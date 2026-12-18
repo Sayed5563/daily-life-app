@@ -45,6 +45,22 @@ object NightLock {
         return if (today.isAfter(now)) today else now.toLocalDate().plusDays(1).atTime(s.bedtime).atZone(now.zone)
     }
 
+    /** True inside the window of an enabled lock: then no change may weaken it until wake. */
+    fun changesGuarded(now: ZonedDateTime, s: NightLockSettings): Boolean = s.enabled && inWindow(now.toLocalTime(), s)
+
+    /**
+     * True when [new] locks less than [old]: switched off, an app removed, or any minute of the old window no
+     * longer in the new one (a later bedtime or an earlier wake). Adding apps and widening the window are fine.
+     */
+    fun weakens(old: NightLockSettings, new: NightLockSettings): Boolean {
+        if (!old.enabled) return false
+        if (!new.enabled || !new.lockedPackages.containsAll(old.lockedPackages)) return true
+        return (0 until 24 * 60).any { m ->
+            val t = LocalTime.of(m / 60, m % 60)
+            inWindow(t, old) && !inWindow(t, new)
+        }
+    }
+
     /** The night a moment belongs to: times before wake count towards the previous date. */
     fun nightKey(t: LocalDateTime, s: NightLockSettings): LocalDate =
         if (t.toLocalTime() < s.wake) t.toLocalDate().minusDays(1) else t.toLocalDate()

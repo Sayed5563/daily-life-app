@@ -466,7 +466,10 @@ private fun NightStep(vm: SetupViewModel) {
 }
 
 @Composable
-internal fun TimeCard(modifier: Modifier, @StringRes label: Int, time: LocalTime, dark: Boolean, tag: String, onPick: (LocalTime) -> Unit) {
+internal fun TimeCard(
+    modifier: Modifier, @StringRes label: Int, time: LocalTime, dark: Boolean, tag: String,
+    enabled: Boolean = true, onPick: (LocalTime) -> Unit,
+) {
     val context = LocalContext.current
     val shape = RoundedCornerShape(16.dp)
     val fg = if (dark) Surface else TextPrimary
@@ -476,7 +479,7 @@ internal fun TimeCard(modifier: Modifier, @StringRes label: Int, time: LocalTime
             .clip(shape)
             .background(if (dark) Night else Surface)
             .border(if (dark) BorderStroke(0.dp, Night) else BorderStroke(1.dp, Border), shape)
-            .clickable {
+            .clickable(enabled = enabled) {
                 TimePickerDialog(context, { _, h, m -> onPick(LocalTime.of(h, m)) }, time.hour, time.minute, true).show()
             }
             .padding(horizontal = 20.dp, vertical = 16.dp)
@@ -493,7 +496,7 @@ internal fun TimeCard(modifier: Modifier, @StringRes label: Int, time: LocalTime
 }
 
 @Composable
-internal fun AppRow(app: AppEntry, on: Boolean, onChange: (Boolean) -> Unit) {
+internal fun AppRow(app: AppEntry, on: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).testTag("app_${app.pkg}"),
         verticalAlignment = Alignment.CenterVertically,
@@ -506,6 +509,7 @@ internal fun AppRow(app: AppEntry, on: Boolean, onChange: (Boolean) -> Unit) {
         Switch(
             checked = on,
             onCheckedChange = onChange,
+            enabled = enabled,
             colors = SwitchDefaults.colors(checkedTrackColor = Slate, checkedThumbColor = Surface, uncheckedTrackColor = Dot, uncheckedThumbColor = Surface, uncheckedBorderColor = Dot),
         )
     }

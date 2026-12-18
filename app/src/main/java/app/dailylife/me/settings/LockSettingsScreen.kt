@@ -33,6 +33,8 @@ import app.dailylife.ui.theme.Slate
 import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.TabSelected
 import app.dailylife.ui.theme.TextSecondary
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** Night lock: on/off, bedtime and wake time, and which apps lock (browsers are never offered). */
 @Composable
@@ -41,7 +43,15 @@ fun LockSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
     val state by vm.ui.collectAsState()
     val u = state ?: return
     val lock = u.settings.lock
+    // Inside the lock window nothing that weakens the lock can be changed (the view model refuses it too).
+    val guarded = u.lockGuardedUntil != null
     SettingsPage(stringResource(R.string.me_row_lock), "lock_settings", onBack) {
+        u.lockGuardedUntil?.let { wake ->
+            Text(
+                stringResource(R.string.ls_guarded, wake.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT))),
+                style = MaterialTheme.typography.bodyMedium, color = TextSecondary, modifier = Modifier.testTag("ls_guarded"),
+            )
+        }
         Card {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
@@ -49,15 +59,15 @@ fun LockSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
                     Text(stringResource(R.string.ls_enabled_sub), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                 }
                 Switch(
-                    checked = lock.enabled, onCheckedChange = vm::setLockEnabled,
+                    checked = lock.enabled, onCheckedChange = vm::setLockEnabled, enabled = !(guarded && lock.enabled),
                     colors = SwitchDefaults.colors(checkedTrackColor = Slate, checkedThumbColor = Surface, uncheckedTrackColor = TabSelected, uncheckedThumbColor = Surface, uncheckedBorderColor = TabSelected),
                     modifier = Modifier.testTag("lock_enabled"),
                 )
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TimeCard(Modifier.weight(1f), R.string.night_bedtime, lock.bedtime, dark = true, tag = "bedtime", onPick = vm::setBedtime)
-            TimeCard(Modifier.weight(1f), R.string.night_wake, lock.wake, dark = false, tag = "wake", onPick = vm::setWake)
+            TimeCard(Modifier.weight(1f), R.string.night_bedtime, lock.bedtime, dark = true, tag = "bedtime", enabled = !guarded, onPick = vm::setBedtime)
+            TimeCard(Modifier.weight(1f), R.string.night_wake, lock.wake, dark = false, tag = "wake", enabled = !guarded, onPick = vm::setWake)
         }
         Text(stringResource(R.string.night_apps), style = MaterialTheme.typography.labelLarge, color = TextSecondary)
         if (vm.apps.isEmpty()) {
@@ -66,7 +76,8 @@ fun LockSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
             val shape = RoundedCornerShape(16.dp)
             Column(Modifier.fillMaxWidth().clip(shape).background(Surface).border(1.dp, Border, shape)) {
                 vm.apps.forEachIndexed { i, app ->
-                    AppRow(app, app.pkg in lock.lockedPackages) { vm.toggleApp(app.pkg, it) }
+                    val on = app.pkg in lock.lockedPackages
+                    AppRow(app, on, enabled = !(guarded && on)) { vm.toggleApp(app.pkg, it) }
                     if (i < vm.apps.lastIndex) Box(Modifier.fillMaxWidth().height(1.dp).background(ProgressTrack))
                 }
             }

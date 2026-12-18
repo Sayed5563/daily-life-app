@@ -352,6 +352,7 @@
     <string name="me_template_empty">فارغ</string>
     <string name="ls_enabled">قفل التطبيقات ليلاً</string>
     <string name="ls_enabled_sub">أوقف هذا لإيقاف قفل الليل.</string>
+    <string name="ls_guarded">يمكنك تغيير هذا بعد %1$s</string>
     <string name="lang_title">اللغة</string>
     <string name="help_guide_title">دليل الأذونات</string>
     <string name="help_guide_sub">تحقّق من المفاتيح التي يحتاجها التطبيق.</string>

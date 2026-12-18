@@ -134,4 +134,31 @@ class NightLockTest {
         assertEquals(ZonedDateTime.of(2027, 3, 28, 23, 0, 0, 0, london), next)
         assertEquals(java.time.Instant.parse("2027-03-28T22:00:00Z"), next.toInstant())
     }
+
+    // --- R23: inside the window, nothing may weaken the lock ---
+
+    @Test fun guardOnlyInsideTheWindowOfAnEnabledLock() {
+        assertTrue(NightLock.changesGuarded(at(20, 23, 30), s))
+        assertTrue(NightLock.changesGuarded(at(21, 5, 59), s))
+        assertFalse(NightLock.changesGuarded(at(20, 14, 0), s))
+        assertFalse(NightLock.changesGuarded(at(20, 23, 30), s.copy(enabled = false)))
+    }
+
+    @Test fun weakeningChanges() {
+        assertTrue(NightLock.weakens(s, s.copy(enabled = false)))
+        assertTrue(NightLock.weakens(s, s.copy(lockedPackages = emptySet())))
+        assertTrue(NightLock.weakens(s, s.copy(bedtime = LocalTime.of(23, 15))))
+        assertTrue(NightLock.weakens(s, s.copy(bedtime = LocalTime.of(1, 0)))) // later, past midnight
+        assertTrue(NightLock.weakens(s, s.copy(wake = LocalTime.of(5, 0))))
+    }
+
+    @Test fun tighteningChanges() {
+        assertFalse(NightLock.weakens(s, s))
+        assertFalse(NightLock.weakens(s, s.copy(lockedPackages = s.lockedPackages + "com.example.game")))
+        assertFalse(NightLock.weakens(s, s.copy(bedtime = LocalTime.of(22, 0))))
+        assertFalse(NightLock.weakens(s, s.copy(wake = LocalTime.of(7, 0))))
+        assertFalse(NightLock.weakens(s.copy(enabled = false), s))
+        // A switched-off lock has nothing to weaken.
+        assertFalse(NightLock.weakens(s.copy(enabled = false), s.copy(enabled = false, bedtime = LocalTime.of(1, 0))))
+    }
 }
