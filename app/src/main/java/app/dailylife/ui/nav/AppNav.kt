@@ -19,6 +19,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import app.dailylife.limit.TimeLimitController
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
@@ -137,8 +142,16 @@ fun AppNav() {
                         }
                     },
                 )
-                // Task 15 supplies the time-limit start.
-                TodayScreen(vm, onSetCity = { nav.navigate(Routes.SETUP) })
+                val scope = rememberCoroutineScope()
+                val controller = remember { TimeLimitController(context, container) }
+                val activeLimit by container.settings.activeLimit.collectAsState(null)
+                TodayScreen(
+                    vm,
+                    onSetCity = { nav.navigate(Routes.SETUP) },
+                    onStartLimit = { block -> scope.launch { controller.start(block) } },
+                    onStopLimit = { scope.launch { controller.stop() } },
+                    activeLimit = activeLimit,
+                )
             }
             composable(Routes.GROW) { Stub(R.string.tab_grow, "stub_grow") }
             composable(Routes.ME) { Stub(R.string.tab_me, "stub_me") }

@@ -25,6 +25,7 @@ fun BlockSheet(
     name: String,
     isDone: Boolean,
     onStartLimit: (Block) -> Unit,
+    onStopLimit: () -> Unit = {},
     onToggleDone: () -> Unit,
     onEdit: () -> Unit,
     onRemove: () -> Unit,
@@ -36,8 +37,12 @@ fun BlockSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(name, style = MaterialTheme.typography.titleLarge)
-            // The button is always drawn when the block has a limit; starting it is wired up by the time-limit task.
-            if (block.timeLimitMinutes != null) {
+            if (LocalActiveLimit.current?.blockId == block.id) {
+                SheetButton(stringResource(R.string.sheet_stop_limit), "sheet_stop_limit", filled = true) {
+                    onStopLimit()
+                    onDismiss()
+                }
+            } else if (block.timeLimitMinutes != null) {
                 SheetButton(stringResource(R.string.sheet_start_limit), "sheet_start_limit", filled = true) {
                     onStartLimit(block)
                     onDismiss()

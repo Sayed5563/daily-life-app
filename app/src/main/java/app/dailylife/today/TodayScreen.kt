@@ -57,7 +57,10 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.dailylife.R
+import app.dailylife.core.limit.TimeLimitSession
 import app.dailylife.core.plan.Block
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import app.dailylife.core.plan.BlockKind
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.plan.TimelineItem
@@ -96,6 +99,11 @@ import java.time.ZonedDateTime
 import kotlinx.coroutines.delay
 
 private val Clock24 = DateTimeFormatter.ofPattern("HH:mm")
+/** The running time limit as Today shows it: which block, and whole minutes left. */
+data class ActiveLimitUi(val blockId: String, val minutesLeft: Int)
+
+val LocalActiveLimit = compositionLocalOf<ActiveLimitUi?> { null }
+
 private val LimitChipBg = Color(0xFFF3EDE1)
 private val LimitChipFg = Color(0xFF8A6D3B)
 private val CheckRing = Color(0xFFD1D5DB)
@@ -169,7 +177,13 @@ internal fun SheetButton(label: String, tag: String, filled: Boolean = false, en
  * task supplies the real behaviour. [onSetCity] opens setup's location step.
  */
 @Composable
-fun TodayScreen(vm: TodayViewModel, onSetCity: () -> Unit, onStartLimit: (Block) -> Unit = {}) {
+fun TodayScreen(
+    vm: TodayViewModel,
+    onSetCity: () -> Unit,
+    onStartLimit: (Block) -> Unit = {},
+    onStopLimit: () -> Unit = {},
+    activeLimit: TimeLimitSession? = null,
+) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     // Tick once a second, but only while the screen is on show.
     LaunchedEffect(lifecycle) {
@@ -190,7 +204,13 @@ fun TodayScreen(vm: TodayViewModel, onSetCity: () -> Unit, onStartLimit: (Block)
     when (val s = state) {
         null -> Box(Modifier.fillMaxSize().background(Ground))
         TodayState.NoPlace -> NoPlace(onSetCity)
-        is TodayState.Ready -> Ready(vm, s.ui, onStartLimit)
+        is TodayState.Ready -> {
+            val running = activeLimit?.let {
+                val left = Duration.between(s.ui.now.toInstant(), it.endsAt).toMillis().coerceAtLeast(0)
+                ActiveLimitUi(it.blockId, ((left + 59_999) / 60_000).toInt())
+            }
+            CompositionLocalProvider(LocalActiveLimit provides running) { Ready(vm, s.ui, onStartLimit, onStopLimit) }
+        }
     }
 }
 
@@ -207,7 +227,7 @@ private fun NoPlace(onSetCity: () -> Unit) {
 }
 
 @Composable
-private fun Ready(vm: TodayViewModel, ui: TodayUi, onStartLimit: (Block) -> Unit) {
+private fun Ready(vm: TodayViewModel, ui: TodayUi, onStartLimit: (Block) -> Unit, onStopLimit: () -> Unit) {
     val context = LocalContext.current
     val ask by vm.askPrayer.collectAsState()
     var selected by remember { mutableStateOf<Block?>(null) }
@@ -262,6 +282,7 @@ private fun Ready(vm: TodayViewModel, ui: TodayUi, onStartLimit: (Block) -> Unit
             name = blockName(block),
             isDone = block.id in ui.done,
             onStartLimit = onStartLimit,
+            onStopLimit = onStopLimit,
             onToggleDone = { vm.toggleDone(block) },
             onEdit = { editing = block; selected = null },
             onRemove = { vm.removeToday(block) },
@@ -487,7 +508,12 @@ private fun BlockRow(item: TimelineItem.Planned, done: Boolean, onOpen: () -> Un
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Icon(FeatherHourglass, null, tint = LimitChipFg, modifier = Modifier.size(13.dp))
-                Text(stringResource(R.string.today_minutes, limit), style = MaterialTheme.typography.labelMedium, color = LimitChipFg)
+                val running = LocalActiveLimit.current?.takeIf { it.blockId == block.id }
+                Text(
+                    if (running != null) stringResource(R.string.today_limit_left, running.minutesLeft)
+                    else stringResource(R.string.today_minutes, limit),
+                    modifier = if (running != null) Modifier.testTag("limit_left_${block.id}") else Modifier,
+                    style = MaterialTheme.typography.labelMedium, color = LimitChipFg)
             }
         }
         CheckCircle(done, Slate, Surface, CheckRing, Modifier.clickable(onClick = onToggle).testTag("check_${block.id}"))

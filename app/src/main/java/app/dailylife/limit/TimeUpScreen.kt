@@ -1,0 +1,79 @@
+package app.dailylife.limit
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.dailylife.R
+import app.dailylife.core.limit.TimeLimitSession
+import app.dailylife.ui.nav.FeatherHourglass
+import app.dailylife.ui.theme.Slate
+import app.dailylife.ui.theme.Surface
+import app.dailylife.ui.theme.TextPrimary
+
+private val SandBg = Color(0xFFF3EDE1)
+private val Gold = Color(0xFF8A6D3B)
+private val BodyBrown = Color(0xFF5F5440)
+
+/** Full-screen "Time's up" (Subframe page 3c): block name, minutes played, Stop, and one 15-minute extension. */
+@Composable
+fun TimeUpScreen(blockName: String, minutesPlayed: Int, session: TimeLimitSession, onStop: () -> Unit, onExtend: () -> Unit) {
+    Column(Modifier.fillMaxSize().background(SandBg).systemBarsPadding().testTag("time_up")) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.size(96.dp).clip(CircleShape).background(Surface), contentAlignment = Alignment.Center) {
+                Icon(FeatherHourglass, null, tint = Gold, modifier = Modifier.size(44.dp))
+            }
+            Text(
+                stringResource(R.string.limit_up_title), style = MaterialTheme.typography.headlineLarge,
+                color = TextPrimary, textAlign = TextAlign.Center,
+            )
+            Text(blockName, style = MaterialTheme.typography.titleMedium, color = Gold, textAlign = TextAlign.Center)
+            Text(
+                stringResource(R.string.limit_up_played, minutesPlayed), style = MaterialTheme.typography.bodyLarge,
+                color = BodyBrown, textAlign = TextAlign.Center,
+            )
+        }
+        Column(
+            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                Modifier.fillMaxWidth().clip(CircleShape).background(Slate).clickable(onClick = onStop)
+                    .padding(vertical = 16.dp).testTag("limit_stop"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(stringResource(R.string.limit_stop), style = MaterialTheme.typography.titleMedium, color = Surface)
+            }
+            if (!session.extended) {
+                Text(
+                    stringResource(R.string.limit_extend, TimeLimitSession.EXTENSION_MINUTES),
+                    style = MaterialTheme.typography.titleSmall, color = Gold,
+                    modifier = Modifier.clip(CircleShape).clickable(onClick = onExtend).padding(12.dp).testTag("limit_extend"),
+                )
+            }
+        }
+    }
+}

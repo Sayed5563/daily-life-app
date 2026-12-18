@@ -140,4 +140,11 @@
     <string name="add_save">Save</string>
     <string name="template_empty">empty</string>
     <string name="today_after_bedtime">After bedtime</string>
+    <string name="channel_limit_running">Time limit running</string>
+    <string name="limit_running_title">Time limit running</string>
+    <string name="limit_up_played">You played for %1$d minutes. Save your game and stand up.</string>
+    <string name="limit_stop">Done, I stopped</string>
+    <string name="limit_extend">%1$d more minutes (once only)</string>
+    <string name="sheet_stop_limit">Stop now</string>
+    <string name="today_limit_left">%1$d min left</string>
 </resources>

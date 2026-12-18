@@ -17,14 +17,19 @@ import androidx.core.content.ContextCompat
 import app.dailylife.MainActivity
 import app.dailylife.R
 import app.dailylife.core.prayer.PrayerSlot
+import app.dailylife.limit.TimeUpActivity
+import java.time.Instant
 
 object Notifications {
     const val CHANNEL_PRAYER = "prayer"
     const val CHANNEL_LIMIT = "limit"
+    const val CHANNEL_LIMIT_RUNNING = "limit_running"
     const val CHANNEL_BEDTIME = "bedtime"
     const val CHANNEL_WARNING = "warning"
 
     const val ID_LOCK_OFF_WARNING = 140
+    const val ID_LIMIT_UP = 130
+    const val ID_LIMIT_RUNNING = 131
     const val EXTRA_ROUTE = "route"
     const val ROUTE_READING = "reading"
 
@@ -37,6 +42,7 @@ object Notifications {
                 NotificationChannel(CHANNEL_PRAYER, context.getString(R.string.channel_prayer), NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(CHANNEL_LIMIT, context.getString(R.string.channel_limit), NotificationManager.IMPORTANCE_HIGH)
                     .apply { setSound(alarmSound, alarmAttrs) },
+                NotificationChannel(CHANNEL_LIMIT_RUNNING, context.getString(R.string.channel_limit_running), NotificationManager.IMPORTANCE_LOW),
                 NotificationChannel(CHANNEL_BEDTIME, context.getString(R.string.channel_bedtime), NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(CHANNEL_WARNING, context.getString(R.string.channel_warning), NotificationManager.IMPORTANCE_DEFAULT),
             ),
@@ -64,13 +70,46 @@ object Notifications {
         post(context, id, builder.build())
     }
 
+    /** "Time's up": heads-up plus a full-screen takeover where allowed; tapping it opens the same screen. */
     fun timeLimitUp(context: Context, id: Int) {
-        val b = base(context, CHANNEL_LIMIT, id)
+        val screen = timeUpIntent(context, id)
+        val b = base(context, CHANNEL_LIMIT, id, screen)
             .setContentTitle(context.getString(R.string.limit_up_title))
             .setContentText(context.getString(R.string.limit_up_text))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setOnlyAlertOnce(true)
+            .setFullScreenIntent(screen, true)
         post(context, id, b.build())
+    }
+
+    private fun timeUpIntent(context: Context, requestCode: Int): PendingIntent {
+        val intent = Intent(context, TimeUpActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        return PendingIntent.getActivity(context, requestCode, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    /** The silent, ongoing countdown shown while a time limit runs. */
+    fun limitRunning(context: Context, endsAt: Instant) {
+        val b = NotificationCompat.Builder(context, CHANNEL_LIMIT_RUNNING)
+            .setSmallIcon(android.R.drawable.ic_popup_reminder)
+            .setContentTitle(context.getString(R.string.limit_running_title))
+            .setContentIntent(openApp(context, ID_LIMIT_RUNNING))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setShowWhen(true)
+            .setWhen(endsAt.toEpochMilli())
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
+        post(context, ID_LIMIT_RUNNING, b.build())
+    }
+
+    fun cancelLimitRunning(context: Context) = cancel(context, ID_LIMIT_RUNNING)
+
+    fun cancelLimitUp(context: Context) = cancel(context, ID_LIMIT_UP)
+
+    private fun cancel(context: Context, id: Int) {
+        context.getSystemService(NotificationManager::class.java)?.cancel(id)
     }
 
     fun bedtime(context: Context, id: Int) {
