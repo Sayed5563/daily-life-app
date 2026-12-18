@@ -13,6 +13,7 @@ import app.dailylife.core.lock.LockState
 import app.dailylife.core.settings.AppSettings
 import java.io.File
 import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -69,6 +70,17 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         }
     }
 
+    /** The night whose night-reading screen has already opened by itself; it opens once per night. */
+    val readingShownNight: Flow<LocalDate?> = store.data.map { p ->
+        p[READING_SHOWN]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    }
+
+    suspend fun setReadingShownNight(night: LocalDate?) {
+        store.edit { p ->
+            if (night == null) p.remove(READING_SHOWN) else p[READING_SHOWN] = night.toString()
+        }
+    }
+
     private fun <T> decode(raw: String?, default: T, parse: (String) -> T): T =
         if (raw == null) default else runCatching { parse(raw) }.getOrDefault(default)
 
@@ -77,5 +89,6 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         val LOCK = stringPreferencesKey("lockState")
         val LIMIT = stringPreferencesKey("activeLimit")
         val LIMIT_NOTIFIED = longPreferencesKey("limitNotifiedEndsAt")
+        val READING_SHOWN = stringPreferencesKey("readingShownNight")
     }
 }

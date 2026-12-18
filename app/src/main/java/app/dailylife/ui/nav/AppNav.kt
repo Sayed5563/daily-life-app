@@ -30,7 +30,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.dailylife.AppContainer
 import app.dailylife.DailyLifeApp
+import app.dailylife.core.lock.NightLock
+import app.dailylife.reading.NightReadingScreen
+import app.dailylife.reading.ReadingViewModel
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import java.time.ZonedDateTime
 import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.setup.SetupFlow
 import app.dailylife.setup.SetupViewModel
@@ -83,20 +92,61 @@ private val Tabs = listOf(
     Tab(Routes.ME, R.string.tab_me, FeatherUser),
 )
 
+/** A request from outside (a notification, the block screen) to open a screen; each one is a new object. */
+class RouteRequest(val route: String)
+
+/**
+ * The first screen is decided once, from what is saved: setup if it is not done; night reading when asked for,
+ * or by itself once per night inside the bedtime window; otherwise Today.
+ */
+private suspend fun startRoute(container: AppContainer, request: RouteRequest?): String {
+    val s = container.settings.settings.first()
+    val now = ZonedDateTime.now(container.clock)
+    val night = NightLock.nightKey(now.toLocalDateTime(), s.lock)
+    val asked = request?.route == Routes.READING
+    val byItself = s.setupDone && NightLock.inWindow(now.toLocalTime(), s.lock) &&
+        container.settings.readingShownNight.first() != night
+    return when {
+        asked || byItself -> {
+            container.settings.setReadingShownNight(night)
+            Routes.READING
+        }
+        s.setupDone -> Routes.TODAY
+        else -> Routes.SETUP
+    }
+}
+
 @Composable
-fun AppNav() {
+fun AppNav(request: RouteRequest? = null) {
     val container = (LocalContext.current.applicationContext as DailyLifeApp).container
-    // The start screen is decided once, from what is saved; blank for the instant it takes to read it.
-    val setupDone by produceState<Boolean?>(null, container) { value = container.settings.settings.first().setupDone }
-    val done = setupDone ?: return Box(Modifier.fillMaxSize().background(Ground))
+    val latest by rememberUpdatedState(request)
+    // Blank for the instant it takes to read what is saved. The request that decided it is not acted on twice.
+    var handled by remember { mutableStateOf<RouteRequest?>(null) }
+    val start by produceState<String?>(null, container) {
+        val asked = latest
+        val route = startRoute(container, asked)
+        handled = asked
+        value = route
+    }
+    val first = start ?: return Box(Modifier.fillMaxSize().background(Ground))
 
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination?.route
+    // A later request (the app was already open) goes straight to night reading.
+    LaunchedEffect(request) {
+        if (request != null && request !== handled && request.route == Routes.READING) {
+            handled = request
+            container.settings.setReadingShownNight(
+                NightLock.nightKey(ZonedDateTime.now(container.clock).toLocalDateTime(), container.settings.settings.first().lock),
+            )
+            nav.navigate(Routes.READING) { launchSingleTop = true }
+        }
+    }
     Scaffold(
         containerColor = Ground,
         bottomBar = {
-            if (current != Routes.SETUP) BottomBar(current) { route ->
+            if (current != Routes.SETUP && current != Routes.READING) BottomBar(current) { route ->
                 nav.navigate(route) {
                     // Today is always the base of the tab stack, whether or not setup came first.
                     popUpTo(Routes.TODAY) { saveState = true }
@@ -106,7 +156,7 @@ fun AppNav() {
             }
         },
     ) { padding ->
-        NavHost(nav, startDestination = if (done) Routes.TODAY else Routes.SETUP, modifier = Modifier.padding(padding)) {
+        NavHost(nav, startDestination = first, modifier = Modifier.padding(padding)) {
             composable(Routes.SETUP) {
                 val context = LocalContext.current.applicationContext
                 val vm = viewModel<SetupViewModel>(
@@ -152,6 +202,18 @@ fun AppNav() {
                     onStopLimit = { scope.launch { controller.stop() } },
                     activeLimit = activeLimit,
                 )
+            }
+            composable(Routes.READING) {
+                val vm = viewModel<ReadingViewModel>(
+                    factory = viewModelFactory {
+                        initializer {
+                            ReadingViewModel(container.library, container.logs, container.settings, container.clock)
+                        }
+                    },
+                )
+                NightReadingScreen(vm, container.clock) {
+                    nav.navigate(Routes.TODAY) { popUpTo(Routes.READING) { inclusive = true } }
+                }
             }
             composable(Routes.GROW) { Stub(R.string.tab_grow, "stub_grow") }
             composable(Routes.ME) { Stub(R.string.tab_me, "stub_me") }
