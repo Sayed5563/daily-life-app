@@ -331,4 +331,9 @@
     <string name="msg_deleted">Deleted</string>
     <string name="msg_undo">Undo</string>
     <string name="skill_delete">Delete skill</string>
+    <string name="empty_today_title">Nothing planned yet</string>
+    <string name="empty_today_hint">Add a block to shape your day.</string>
+    <string name="empty_skills_title">No skills yet</string>
+    <string name="empty_history_title">No challenges yet</string>
+    <string name="empty_history_hint">Finish a daily challenge and it will show up here.</string>
 </resources>

@@ -1,0 +1,94 @@
+package app.dailylife.ui.theme
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/** The one corner scale: list rows and blocks, feature cards, hero panels, and the header's bottom edge. */
+object Corners {
+    val Row = 16.dp
+    val Feature = 20.dp
+    val Hero = 24.dp
+    val HeaderBottom = 28.dp
+}
+
+val RowShape = RoundedCornerShape(Corners.Row)
+val FeatureShape = RoundedCornerShape(Corners.Feature)
+val HeroShape = RoundedCornerShape(Corners.Hero)
+val HeaderShape = RoundedCornerShape(bottomStart = Corners.HeaderBottom, bottomEnd = Corners.HeaderBottom)
+
+/** Spacing scale from the polish spec. */
+object Spacing {
+    val Screen = 20.dp
+    val Section = 32.dp
+    val RowGap = 12.dp
+    val RowInnerV = 14.dp
+    val RowInnerH = 16.dp
+}
+
+/** A soft shadow: [elevation] plus the colours it is tinted with (Modifier.shadow approximates the two-layer CSS look). */
+class ShadowSpec(val elevation: Dp, val ambient: Color, val spot: Color)
+
+private val Ink = Color(0xFF1F2433)
+
+/** White cards: tight 1 dp layer (~4%) and a wider blur (~5-8%) from the ink colour. */
+val CardShadow = ShadowSpec(6.dp, Ink.copy(alpha = 0.04f), Ink.copy(alpha = 0.08f))
+/** Feature cards: slightly more lift. */
+val HeroShadow = ShadowSpec(10.dp, Ink.copy(alpha = 0.04f), Ink.copy(alpha = 0.10f))
+/** Slate rows and cards: tinted with Slate so they read as the anchors of the day. */
+val SlateShadow = ShadowSpec(8.dp, Ink.copy(alpha = 0.08f), Slate.copy(alpha = 0.30f))
+/** The Today header panel's shadow under its rounded bottom. */
+val HeaderShadow = ShadowSpec(12.dp, Ink.copy(alpha = 0.16f), Ink.copy(alpha = 0.24f))
+/** Soft Sand halo behind the Start button. */
+val SandHalo = ShadowSpec(8.dp, Sand.copy(alpha = 0.20f), Sand.copy(alpha = 0.40f))
+/** The bottom bar's shadow, cast upward instead of a top divider. */
+val BarShadow = ShadowSpec(10.dp, Ink.copy(alpha = 0.06f), Ink.copy(alpha = 0.10f))
+
+/** Static shadow (never animated, so Lite mode needs no special case). Apply before clip/background. */
+fun Modifier.softShadow(spec: ShadowSpec, shape: Shape): Modifier =
+    shadow(spec.elevation, shape, clip = false, ambientColor = spec.ambient, spotColor = spec.spot)
+
+/** Floating white card: shadow, clip, white fill, and no outline border. */
+fun Modifier.floatingCard(shape: Shape = RowShape, spec: ShadowSpec = CardShadow): Modifier =
+    softShadow(spec, shape).clip(shape).background(Surface)
+
+/** Dusk glow from the top-right (~25%) and Sand glow from the bottom-left (~12%) over a Slate fill, kept inside [shape]. */
+fun Modifier.slateGlows(shape: Shape): Modifier = drawBehind {
+    val r = size.width * 1.2f
+    val outline = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawBehind)) }
+    clipPath(outline) {
+        drawRect(
+            Brush.radialGradient(
+                0f to Dusk.copy(alpha = 0.25f), 0.55f to Color.Transparent,
+                center = Offset(size.width, 0f), radius = r,
+            ),
+        )
+        drawRect(
+            Brush.radialGradient(
+                0f to Sand.copy(alpha = 0.12f), 0.60f to Color.Transparent,
+                center = Offset(0f, size.height), radius = r,
+            ),
+        )
+    }
+}
+
+/** A soft shadow cast upward from the top edge (the bottom bar), drawn as a short fade instead of a divider line. */
+fun Modifier.upwardShadow(height: Dp = 14.dp, color: Color = Ink.copy(alpha = 0.08f)): Modifier = drawBehind {
+    val h = height.toPx()
+    drawRect(
+        Brush.verticalGradient(listOf(Color.Transparent, color), startY = -h, endY = 0f),
+        topLeft = Offset(0f, -h), size = androidx.compose.ui.geometry.Size(size.width, h),
+    )
+}
