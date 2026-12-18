@@ -423,7 +423,7 @@ private fun NowMarker(ui: TodayUi) {
 @Composable
 private fun Item(vm: TodayViewModel, ui: TodayUi, item: TimelineItem, onOpen: (Block) -> Unit) {
     when (item) {
-        is TimelineItem.Prayer -> RailRow(railColor(ui, item.start)) { PrayerRow(item, ui.prayed[item.slot.slot]) { vm.onPrayerTap(item.slot.slot) } }
+        is TimelineItem.Prayer -> RailRow(railColor(ui, item.start)) { PrayerRow(item, ui.prayed[item.slot.slot], available = !ui.now.isBefore(item.start)) { vm.onPrayerTap(item.slot.slot) } }
         is TimelineItem.Planned -> RailRow(railColor(ui, item.start)) {
             BlockRow(item, item.block.id in ui.done, onOpen = { onOpen(item.block) }, onToggle = { vm.toggleDone(item.block) })
         }
@@ -439,16 +439,21 @@ private fun CheckCircle(checked: Boolean, fill: Color, tick: Color, ring: Color,
 }
 
 @Composable
-private fun PrayerRow(item: TimelineItem.Prayer, onTime: Boolean?, onTap: () -> Unit) {
+private fun PrayerRow(item: TimelineItem.Prayer, onTime: Boolean?, available: Boolean, onTap: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Slate).clickable(onClick = onTap)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Slate).clickable(enabled = available, onClick = onTap)
             .padding(horizontal = 16.dp, vertical = 12.dp).testTag("prayer_${item.slot.slot.name}"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(item.start.format(Clock24), Modifier.width(48.dp), style = MaterialTheme.typography.labelMedium, color = SlateMuted)
         Text(slotName(item.slot.slot), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = Surface)
         // A prayer marked late shows in dusk rather than white.
-        CheckCircle(onTime != null, if (onTime == false) Dusk else Surface, if (onTime == false) Surface else Slate, Surface)
+        // Not yet started: the ring is dimmed and the row ignores taps.
+        CheckCircle(
+            onTime != null, if (onTime == false) Dusk else Surface, if (onTime == false) Surface else Slate,
+            if (available) Surface else Color(0x66FFFFFF),
+            Modifier.testTag("prayer_check_${item.slot.slot.name}"),
+        )
     }
 }
 

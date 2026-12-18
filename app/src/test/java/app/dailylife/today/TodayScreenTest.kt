@@ -150,6 +150,33 @@ class TodayScreenTest {
     }
 
     @Test
+    fun tapFuturePrayerDoesNothing() {
+        show()
+        rule.onNodeWithTag("prayer_MAGHRIB_ISHA").performClick()
+        rule.waitForIdle()
+        Thread.sleep(300)
+        rule.waitForIdle()
+        rule.onAllNodesWithText("Did you pray it on time?").assertCountEquals(0)
+        assertTrue(prayers().isEmpty())
+    }
+
+    @Test
+    fun everyDayBlockAlsoShowsTodayWhenTodayHasAnOverride() {
+        val reading = student(BlockKind.READING)
+        runBlocking { container.plan.saveOverride(Day, Templates.blocks(DayTemplate.STUDENT).filterNot { it.id == reading.id }) }
+        show()
+        rule.onNodeWithTag("add_block").performScrollTo().performClick()
+        sheetClick("kind_RUN")
+        sheetClick("when_after")
+        sheetClick("scope_every")
+        sheetClick("add_save")
+        val today = eventually({ runBlocking { container.plan.overrides(Day, Day).first()[Day] } }) { it?.any { b -> b.id == "new-block" } == true }!!
+        assertEquals(Templates.blocks(DayTemplate.STUDENT).size, today.size)
+        val template = runBlocking { container.plan.templateBlocks().first().getValue(DayTemplate.STUDENT) }
+        assertTrue(template.any { it.id == "new-block" })
+    }
+
+    @Test
     @Config(application = EveningTodayTestApp::class)
     fun tapPrayerAfterSlotAsks() {
         show()

@@ -30,7 +30,12 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.util.UUID
+import java.time.Duration
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -64,6 +69,7 @@ data class TodayUi(
     /** 0..1 of the way from the previous prayer to the next. */
     val progress: Float,
     val prayers: PrayerDay,
+    val hasOverride: Boolean,
 )
 
 sealed interface TodayState {
@@ -111,72 +117,80 @@ class TodayViewModel(
     /** Called when the app comes back to the front: settings may have changed. */
     fun recheckWarnings() { recheck.value += 1; tick() }
 
+    /** Depends only on the lock setting and [recheck]; the system calls run off the main thread. */
+    private fun warningsFlow(lockEnabled: Boolean): Flow<List<Warning>> = recheck.map {
+        val lockOn = checks.lockServiceOn()
+        when {
+            lockEnabled && !lockOn -> listOf(Warning.LOCK_OFF)
+            !checks.notificationsOn() || !lockOn || !checks.batteryOk() -> listOf(Warning.PERMISSIONS_MISSING)
+            else -> emptyList()
+        }
+    }.flowOn(Dispatchers.Default)
+
+    /** Everything that only changes when the plan, the logs or the date change; not per tick. */
+    private class DayData(
+        val place: Place,
+        val date: LocalDate,
+        val lang: Lang,
+        val bedtime: LocalTime,
+        val template: DayTemplate?,
+        val blocks: List<Block>,
+        val hasOverride: Boolean,
+        val items: List<TimelineItem>,
+        val done: Set<String>,
+        val prayed: Map<PrayerSlot, Boolean>,
+        val challenge: ChallengeIdea,
+        val challengeDone: Boolean,
+        val started: Boolean,
+        val prayers: PrayerDay,
+        val tomorrow: PrayerDay,
+    )
+
     val state: StateFlow<TodayState?> = settings.settings.flatMapLatest { s ->
-        val place = s.place ?: return@flatMapLatest kotlinx.coroutines.flow.flowOf(TodayState.NoPlace)
+        val place = s.place ?: return@flatMapLatest flowOf(TodayState.NoPlace)
         val zone = place.zone
         instant.map { ZonedDateTime.ofInstant(it, zone).toLocalDate() }.distinctUntilChanged().flatMapLatest { date ->
+            // A new day starts clean.
+            skip.value = 0
+            started.value = false
+            _askPrayer.value = null
+            val today = PrayerSchedule.day(date, place.coordinates, zone, s.nudges, s.highLat)
+            val tomorrow = PrayerSchedule.day(date.plusDays(1), place.coordinates, zone, s.nudges, s.highLat)
             val plans = combine(plan.templateBlocks(), plan.overrides(date, date), plan.doneBlockIds(date)) { t, o, d ->
                 Triple(t, o, d)
             }
-            val extras = combine(logs.logs(date.minusDays(RECENT_DAYS), date), skip, started, recheck) { l, k, st, _ ->
-                Triple(l, k, st)
+            val extras = combine(logs.logs(date.minusDays(RECENT_DAYS), date), skip, started) { l, k, st -> Triple(l, k, st) }
+            val data = combine(plans, extras) { (templates, overrides, done), (log, skipped, isStarted) ->
+                val blocks = DayPlanner.blocksFor(date, s.week, templates, overrides)
+                val recent = log.challenges.filter { it.done && it.date != date }.mapNotNull { it.ideaId }.toSet()
+                DayData(
+                    place = place, date = date, lang = s.lang, bedtime = s.lock.bedtime, template = s.week[date.dayOfWeek],
+                    blocks = blocks, hasOverride = overrides.containsKey(date),
+                    items = DayPlanner.timeline(blocks, today, zone, s.lock.bedtime),
+                    done = done,
+                    prayed = log.prayers.filter { it.date == date }.associate { it.slot to it.onTime },
+                    challenge = ChallengePicker.forDate(date, recent, skipped),
+                    challengeDone = log.challenges.any { it.date == date && it.done },
+                    started = isStarted, prayers = today, tomorrow = tomorrow,
+                )
             }
-            combine(plans, extras, instant) { (templates, overrides, done), (log, skipped, isStarted), inst ->
-                TodayState.Ready(build(s, place, date, ZonedDateTime.ofInstant(inst, zone), templates, overrides, done, log, skipped, isStarted))
+            combine(data, instant, warningsFlow(s.lock.enabled)) { d, inst, warnings ->
+                TodayState.Ready(compose(d, ZonedDateTime.ofInstant(inst, zone), warnings))
             }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private fun build(
-        s: AppSettings,
-        place: Place,
-        date: LocalDate,
-        now: ZonedDateTime,
-        templates: Map<DayTemplate, List<Block>>,
-        overrides: Map<LocalDate, List<Block>>,
-        done: Set<String>,
-        log: app.dailylife.core.stats.Logs,
-        skipped: Int,
-        isStarted: Boolean,
-    ): TodayUi {
-        val zone = place.zone
-        val blocks = DayPlanner.blocksFor(date, s.week, templates, overrides)
-        val today = PrayerSchedule.day(date, place.coordinates, zone, s.nudges, s.highLat)
-        val tomorrow = PrayerSchedule.day(date.plusDays(1), place.coordinates, zone, s.nudges, s.highLat)
-        val next = PrayerSchedule.next(now, today, tomorrow)
-        val previousStart = today.slots.map { it.start }.lastOrNull { !it.isAfter(now) } ?: date.atStartOfDay(zone)
-        val span = java.time.Duration.between(previousStart, next.at).toMillis().coerceAtLeast(1)
-        val progress = (java.time.Duration.between(previousStart, now).toMillis().toFloat() / span).coerceIn(0f, 1f)
-
-        val todaysEntry = log.challenges.firstOrNull { it.date == date }
-        val recent = log.challenges.filter { it.done && it.date != date }.mapNotNull { it.ideaId }.toSet()
-        val idea = ChallengePicker.forDate(date, recent, skipped)
-
-        val lockOff = s.lock.enabled && !checks.lockServiceOn()
-        val permsMissing = !checks.notificationsOn() || !checks.lockServiceOn() || !checks.batteryOk()
-        val warnings = when {
-            lockOff -> listOf(Warning.LOCK_OFF)
-            permsMissing -> listOf(Warning.PERMISSIONS_MISSING)
-            else -> emptyList()
-        }
+    /** The only per-tick work: now, the next prayer and the progress bar. */
+    private fun compose(d: DayData, now: ZonedDateTime, warnings: List<Warning>): TodayUi {
+        val next = PrayerSchedule.next(now, d.prayers, d.tomorrow)
+        val previousStart = d.prayers.slots.map { it.start }.lastOrNull { !it.isAfter(now) } ?: d.date.atStartOfDay(now.zone)
+        val span = Duration.between(previousStart, next.at).toMillis().coerceAtLeast(1)
+        val progress = (Duration.between(previousStart, now).toMillis().toFloat() / span).coerceIn(0f, 1f)
         return TodayUi(
-            next = next,
-            placeName = place.name,
-            items = DayPlanner.timeline(blocks, today, zone, s.lock.bedtime),
-            done = done,
-            prayed = log.prayers.filter { it.date == date }.associate { it.slot to it.onTime },
-            challenge = idea,
-            challengeDone = todaysEntry?.done == true,
-            now = now,
-            bedtime = s.lock.bedtime,
-            warnings = warnings,
-            date = date,
-            lang = s.lang,
-            template = s.week[date.dayOfWeek],
-            blocks = blocks,
-            challengeStarted = isStarted,
-            progress = progress,
-            prayers = today,
+            next = next, placeName = d.place.name, items = d.items, done = d.done, prayed = d.prayed,
+            challenge = d.challenge, challengeDone = d.challengeDone, now = now, bedtime = d.bedtime, warnings = warnings,
+            date = d.date, lang = d.lang, template = d.template, blocks = d.blocks, challengeStarted = d.started,
+            progress = progress, prayers = d.prayers, hasOverride = d.hasOverride,
         )
     }
 
@@ -184,7 +198,12 @@ class TodayViewModel(
 
     fun onPrayerTap(slot: PrayerSlot) {
         val u = ui ?: return
-        if (PrayerSchedule.isWithinSlot(u.prayers[slot], u.now)) mark(u.date, slot, true) else _askPrayer.value = slot
+        val s = u.prayers[slot]
+        when {
+            u.now.isBefore(s.start) -> Unit // not started yet: nothing to mark
+            PrayerSchedule.isWithinSlot(s, u.now) -> mark(u.date, slot, true)
+            else -> _askPrayer.value = slot
+        }
     }
 
     fun answerPrayer(onTime: Boolean) {
@@ -226,6 +245,8 @@ class TodayViewModel(
                     val template = u.template ?: return@launch
                     val current = plan.templateBlocks().first().getValue(template)
                     plan.saveTemplate(template, current + added)
+                    // Today has its own list, so the template change would not show here without this.
+                    if (u.hasOverride) plan.saveOverride(u.date, u.blocks + added)
                 }
             }
         }
