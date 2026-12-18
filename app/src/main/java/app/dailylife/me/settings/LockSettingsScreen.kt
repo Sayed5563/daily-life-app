@@ -27,7 +27,9 @@ import app.dailylife.R
 import app.dailylife.me.MeViewModel
 import app.dailylife.setup.AppRow
 import app.dailylife.setup.TimeCard
-import app.dailylife.ui.theme.Border
+import app.dailylife.ui.theme.CardShadow
+import app.dailylife.ui.theme.RowShape
+import app.dailylife.ui.theme.floatingCard
 import app.dailylife.ui.theme.ProgressTrack
 import app.dailylife.ui.theme.Slate
 import app.dailylife.ui.theme.Surface
@@ -73,8 +75,7 @@ fun LockSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
         if (vm.apps.isEmpty()) {
             Text(stringResource(R.string.night_no_apps), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
         } else {
-            val shape = RoundedCornerShape(16.dp)
-            Column(Modifier.fillMaxWidth().clip(shape).background(Surface).border(1.dp, Border, shape)) {
+            Column(Modifier.fillMaxWidth().floatingCard(RowShape, CardShadow)) {
                 vm.apps.forEachIndexed { i, app ->
                     val on = app.pkg in lock.lockedPackages
                     AppRow(app, on, enabled = !(guarded && on)) { vm.toggleApp(app.pkg, it) }

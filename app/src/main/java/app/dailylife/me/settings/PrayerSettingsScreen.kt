@@ -58,7 +58,10 @@ import app.dailylife.today.slotName
 import app.dailylife.ui.nav.FeatherMapPin
 import app.dailylife.ui.nav.FeatherMinus
 import app.dailylife.ui.nav.FeatherPlus
-import app.dailylife.ui.theme.Border
+import app.dailylife.ui.theme.Spacing
+import app.dailylife.ui.theme.CardShadow
+import app.dailylife.ui.theme.RowShape
+import app.dailylife.ui.theme.floatingCard
 import app.dailylife.ui.theme.Dusk
 import app.dailylife.ui.theme.Slate
 import app.dailylife.ui.theme.Surface
@@ -109,9 +112,8 @@ fun PrayerSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
 
 @Composable
 internal fun Card(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(Surface).border(1.dp, Border, shape).padding(16.dp),
+        Modifier.fillMaxWidth().floatingCard(RowShape, CardShadow).padding(Spacing.RowInnerH, Spacing.RowInnerV),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) { content() }
 }

@@ -28,6 +28,7 @@ import app.dailylife.R
 import app.dailylife.ui.motion.tap
 import app.dailylife.ui.nav.FeatherChevronLeft
 import app.dailylife.ui.theme.Ground
+import app.dailylife.ui.theme.Spacing
 import app.dailylife.ui.theme.TextPrimary
 
 /** The frame every settings screen shares: a back arrow, a title and a scrolling body. */
@@ -47,8 +48,8 @@ internal fun SettingsPage(title: String, tag: String, onBack: () -> Unit, conten
             Text(title, style = MaterialTheme.typography.titleLarge, color = TextPrimary)
         }
         Column(
-            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Spacing.Screen, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) { content() }
     }
 }

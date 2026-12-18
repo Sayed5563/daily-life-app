@@ -39,7 +39,9 @@ import app.dailylife.ui.motion.tap
 import app.dailylife.core.stats.Habit
 import app.dailylife.ui.nav.FeatherChevronLeft
 import app.dailylife.ui.nav.FeatherChevronRight
-import app.dailylife.ui.theme.Border
+import app.dailylife.ui.theme.FeatureShape
+import app.dailylife.ui.theme.HeroShadow
+import app.dailylife.ui.theme.floatingCard
 import app.dailylife.ui.theme.HeatEmpty
 import app.dailylife.ui.theme.HeatMid
 import app.dailylife.ui.theme.ProgressTrack
@@ -76,9 +78,8 @@ private fun habitName(h: Habit) = stringResource(
 @Composable
 internal fun HeatMap(u: MeUi, vm: MeViewModel) {
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
-    val shape = RoundedCornerShape(20.dp)
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(Surface).border(1.dp, Border, shape).padding(20.dp).testTag("heat_map"),
+        Modifier.fillMaxWidth().floatingCard(FeatureShape, HeroShadow).padding(20.dp).testTag("heat_map"),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

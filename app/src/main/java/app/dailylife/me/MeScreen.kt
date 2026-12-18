@@ -53,7 +53,13 @@ import app.dailylife.ui.nav.FeatherLifeBuoy
 import app.dailylife.ui.nav.FeatherMapPin
 import app.dailylife.ui.nav.FeatherMoon
 import app.dailylife.ui.nav.Routes
-import app.dailylife.ui.theme.Border
+import app.dailylife.ui.theme.CardShadow
+import app.dailylife.ui.theme.HeroShadow
+import app.dailylife.ui.theme.RowShape
+import app.dailylife.ui.theme.SlateShadow
+import app.dailylife.ui.theme.Spacing
+import app.dailylife.ui.theme.floatingCard
+import app.dailylife.ui.theme.softShadow
 import app.dailylife.ui.theme.Dusk
 import app.dailylife.ui.theme.DuskText
 import app.dailylife.ui.theme.ProgressTrack
@@ -113,7 +119,7 @@ fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
                 modifier = Modifier.padding(horizontal = 24.dp).testTag("me_lock_off"),
             )
         }
-        Box(Modifier.appearIn(1).padding(horizontal = 16.dp, vertical = 8.dp)) { HeatMap(u, vm) }
+        Box(Modifier.appearIn(1).padding(horizontal = Spacing.Screen, vertical = 8.dp)) { HeatMap(u, vm) }
         Box(Modifier.appearIn(2)) { SettingsList(u, onOpen) }
     }
     }
@@ -122,7 +128,7 @@ fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
 @Composable
 private fun WeekCards(u: MeUi) {
     val w = u.week
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         StatCard(Modifier.weight(1f), FeatherMoon, Sand, dark = true, "week_prayers", stringResource(R.string.me_prayers_on_time)) {
             AnimatedCount(w.prayersOnTime) { on -> Text("$on/${w.prayersTotal}", style = StatStyle, color = Surface) }
         }
@@ -158,9 +164,8 @@ private fun StatCard(
     caption: String,
     value: @Composable () -> Unit,
 ) {
-    val shape = RoundedCornerShape(16.dp)
     Column(
-        modifier.clip(shape).background(if (dark) Slate else Surface).border(if (dark) BorderStroke(0.dp, Slate) else BorderStroke(1.dp, Border), shape)
+        modifier.then(if (dark) Modifier.softShadow(SlateShadow, RowShape).clip(RowShape).background(Slate) else Modifier.floatingCard(RowShape, CardShadow))
             .padding(16.dp).testTag(tag),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -175,13 +180,12 @@ private fun SettingsList(u: MeUi, onOpen: (String) -> Unit) {
     val s = u.settings
     val todayTemplate = s.week[u.today.dayOfWeek]
     val lockTime = s.lock.bedtime.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT))
-    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(start = Spacing.Screen, end = Spacing.Screen, bottom = Spacing.Section), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             stringResource(R.string.me_settings), style = MaterialTheme.typography.labelLarge, color = TextSecondary,
             modifier = Modifier.padding(horizontal = 8.dp),
         )
-        val shape = RoundedCornerShape(16.dp)
-        Column(Modifier.fillMaxWidth().clip(shape).background(Surface).border(1.dp, Border, shape)) {
+        Column(Modifier.fillMaxWidth().floatingCard(RowShape, CardShadow)) {
             SettingsRow(FeatherMapPin, R.string.me_row_prayer, s.place?.name ?: stringResource(R.string.me_no_city), "row_prayer") { onOpen(Routes.SETTINGS_PRAYER) }
             SettingsRow(FeatherCalendarCheck, R.string.me_row_days, todayTemplate?.let { templateName(it) }.orEmpty(), "row_days") { onOpen(Routes.SETTINGS_DAYS) }
             SettingsRow(

@@ -51,7 +51,11 @@ import app.dailylife.today.blockName
 import app.dailylife.today.slotName
 import app.dailylife.ui.nav.FeatherChevronRight
 import app.dailylife.ui.nav.FeatherTrash
-import app.dailylife.ui.theme.Border
+import app.dailylife.ui.EmptyState
+import app.dailylife.ui.nav.FeatherClock
+import app.dailylife.ui.theme.CardShadow
+import app.dailylife.ui.theme.RowShape
+import app.dailylife.ui.theme.floatingCard
 import app.dailylife.ui.theme.Slate
 import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.TextDisabled
@@ -98,8 +102,7 @@ private fun WeekPicker(vm: MeViewModel, onBack: () -> Unit, onEdit: (DayTemplate
             }
         }
         Text(stringResource(R.string.days_edit_title), style = MaterialTheme.typography.titleMedium)
-        val shape = RoundedCornerShape(16.dp)
-        Column(Modifier.fillMaxWidth().clip(shape).background(Surface).border(1.dp, Border, shape)) {
+        Column(Modifier.fillMaxWidth().floatingCard(RowShape, CardShadow)) {
             DayTemplate.entries.forEach { t ->
                 Row(
                     Modifier.tap({ onEdit(t) }).fillMaxWidth().padding(16.dp).testTag("template_${t.name}"),
@@ -123,7 +126,7 @@ private fun TemplateBlocks(vm: MeViewModel, t: DayTemplate, onBack: () -> Unit) 
 
     SettingsPage(templateName(t), "template_blocks", onBack) {
         if (blocks.isEmpty()) {
-            Text(stringResource(R.string.days_empty_blocks), style = MaterialTheme.typography.bodyMedium, color = TextSecondary, modifier = Modifier.testTag("blocks_empty"))
+            EmptyState(FeatherClock, stringResource(R.string.days_empty_blocks), stringResource(R.string.empty_today_hint), tag = "blocks_empty")
         }
         // Delete is at once; "Deleted · Undo" stays for 5 s and puts the block back in the same place.
         val messages = LocalMessages.current
