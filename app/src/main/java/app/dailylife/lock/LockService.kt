@@ -1,12 +1,16 @@
 package app.dailylife.lock
 
 import android.accessibilityservice.AccessibilityService
+import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
+import androidx.core.content.ContextCompat
 import app.dailylife.AppContainer
 import app.dailylife.DailyLifeApp
 import app.dailylife.core.lock.LockDecision
@@ -47,23 +51,45 @@ class LockService : AccessibilityService() {
     private val relock = Runnable { recheck() }
 
     /** Looks again after a skipped event: the app is still in front and it is still night. */
-    private val skipped = Runnable { lastForeground?.takeIf { it != packageName }?.let { blockIfNeeded(it) } }
+    private val skipped = Runnable { recheckForeground() }
+
+    /** Bedtime has come: an app that was already open (Shorts scroll inside one window) is blocked now. */
+    private val bedtimeCheck = Runnable {
+        recheckForeground()
+        scheduleBedtime()
+    }
+
+    /** The bedtime delay does not run while the phone sleeps, so look again when the screen comes on. */
+    private val screenOn = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            recheckForeground()
+            scheduleBedtime()
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
         scope.launch {
             container.settings.settings.collect {
+                val old = settings
                 appSettings = it
                 settings = it.lock
                 scheduleRelock()
+                scheduleBedtime()
+                // First load, or a change that can lock the app in front (added app, new times, switched on).
+                if (old == null || old != it.lock) recheckForeground()
             }
         }
         scope.launch {
             container.settings.lockState.collect {
+                val first = state == null
                 state = it
                 scheduleRelock()
+                if (first) recheckForeground()
             }
         }
+        // System broadcasts still reach a not-exported receiver.
+        ContextCompat.registerReceiver(this, screenOn, IntentFilter(Intent.ACTION_SCREEN_ON), ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
     /** True once settings and lock state have been read; events before that are ignored. */
@@ -82,6 +108,11 @@ class LockService : AccessibilityService() {
         // Our own screens never trigger a block.
         if (pkg == packageName) return
         blockIfNeeded(pkg)
+    }
+
+    /** Runs the block decision again for the app last seen in front (never for our own screens). */
+    private fun recheckForeground() {
+        lastForeground?.takeIf { it != packageName }?.let { blockIfNeeded(it) }
     }
 
     private fun isActivity(pkg: String, className: String): Boolean = try {
@@ -131,6 +162,15 @@ class LockService : AccessibilityService() {
         handler.postDelayed(relock, delay)
     }
 
+    /** Looks again at the next bedtime instant; re-armed whenever settings change and after each check. */
+    private fun scheduleBedtime() {
+        handler.removeCallbacks(bedtimeCheck)
+        val s = settings ?: return
+        val now = lockNow(container, appSettings)
+        val delay = Duration.between(now, NightLock.nextBedtime(now, s)).toMillis().coerceAtLeast(0)
+        handler.postDelayed(bedtimeCheck, delay)
+    }
+
     private fun recheck() {
         // The unlock has just expired: a locked app still in front gets the block screen again.
         // Finishing the block screen after an unlock may bring the app back without any event of its own,
@@ -142,6 +182,8 @@ class LockService : AccessibilityService() {
     override fun onDestroy() {
         handler.removeCallbacks(relock)
         handler.removeCallbacks(skipped)
+        handler.removeCallbacks(bedtimeCheck)
+        runCatching { unregisterReceiver(screenOn) }
         scope.cancel()
         super.onDestroy()
     }

@@ -120,4 +120,18 @@ class NightLockTest {
         val typed = "I\u00A0choose\u2009to open\u3000YouTube\u202Fnow"
         assertNotNull(NightLock.submit(typed, "YouTube", Lang.EN, t.plusSeconds(70), s, waiting))
     }
+
+    @Test fun nextBedtimeIsTonightOrTomorrow() {
+        assertEquals(at(20, 23, 0), NightLock.nextBedtime(at(20, 22, 55), s))
+        assertEquals(at(21, 23, 0), NightLock.nextBedtime(at(20, 23, 0), s))
+        assertEquals(at(21, 23, 0), NightLock.nextBedtime(at(20, 23, 30), s))
+        assertEquals(at(21, 23, 0), NightLock.nextBedtime(at(21, 2, 0), s))
+    }
+
+    @Test fun nextBedtimeAcrossTheClockChange() {
+        // 28 March 2027: clocks go forward at 01:00 GMT, so 23:00 that evening is BST.
+        val next = NightLock.nextBedtime(at(28, 12, 0), s)
+        assertEquals(ZonedDateTime.of(2027, 3, 28, 23, 0, 0, 0, london), next)
+        assertEquals(java.time.Instant.parse("2027-03-28T22:00:00Z"), next.toInstant())
+    }
 }

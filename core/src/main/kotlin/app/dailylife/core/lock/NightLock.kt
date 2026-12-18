@@ -39,6 +39,12 @@ object NightLock {
         if (s.bedtime > s.wake) t >= s.bedtime || t < s.wake
         else t >= s.bedtime && t < s.wake
 
+    /** The first bedtime strictly after [now], on [now]'s wall clock (that day's offset). */
+    fun nextBedtime(now: ZonedDateTime, s: NightLockSettings): ZonedDateTime {
+        val today = now.toLocalDate().atTime(s.bedtime).atZone(now.zone)
+        return if (today.isAfter(now)) today else now.toLocalDate().plusDays(1).atTime(s.bedtime).atZone(now.zone)
+    }
+
     /** The night a moment belongs to: times before wake count towards the previous date. */
     fun nightKey(t: LocalDateTime, s: NightLockSettings): LocalDate =
         if (t.toLocalTime() < s.wake) t.toLocalDate().minusDays(1) else t.toLocalDate()

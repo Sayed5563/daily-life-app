@@ -302,6 +302,75 @@ class LockTest {
         assertEquals(YT, started.getStringExtra("pkg"))
     }
 
+    // --- C1: an app already in front when bedtime comes, or when settings change ---
+
+    @Test
+    fun appAlreadyInFrontAtBedtimeIsBlocked() {
+        clock.advance(Duration.ofMinutes(-35)) // 22:55
+        val s = service()
+        s.onAccessibilityEvent(event(YT))
+        assertNull("before bedtime YouTube is allowed", shadowOf(app).nextStartedActivity)
+        // Shorts keep scrolling inside one activity: no new window event arrives at 23:00.
+        clock.advance(Duration.ofMinutes(5))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(5))
+        val started = shadowOf(app).nextStartedActivity
+        assertNotNull("blocked at 23:00", started)
+        assertEquals(BlockActivity::class.java.name, started.component!!.className)
+        assertEquals(YT, started.getStringExtra("pkg"))
+    }
+
+    @Test
+    fun bedtimeCheckIsArmedAgainForTheNextNight() {
+        clock.advance(Duration.ofMinutes(-35)) // 22:55
+        val s = service()
+        s.onAccessibilityEvent(event("com.example.other"))
+        clock.advance(Duration.ofMinutes(5))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(5))
+        assertNull(shadowOf(app).nextStartedActivity)
+        // The next evening, YouTube is open before bedtime and stays open.
+        clock.advance(Duration.ofHours(23).plusMinutes(55)) // 22:55 on the 21st
+        s.onAccessibilityEvent(event(YT))
+        assertNull(shadowOf(app).nextStartedActivity)
+        clock.advance(Duration.ofMinutes(5))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofHours(24))
+        assertEquals(YT, shadowOf(app).nextStartedActivity?.getStringExtra("pkg"))
+    }
+
+    @Test
+    fun eventsBeforeSettingsLoadAreReevaluated() {
+        val controller = Robolectric.buildService(LockService::class.java).create().also { controllers += it }
+        val s = controller.get()
+        assertFalse("settings are read off the main thread, so not loaded yet", s.ready)
+        s.onAccessibilityEvent(event(YT))
+        eventually("service ready") { s.ready }
+        eventually("blocked once settings load") { shadowOf(app).peekNextStartedActivity() != null }
+        assertEquals(YT, shadowOf(app).nextStartedActivity.getStringExtra("pkg"))
+    }
+
+    @Test
+    fun addingTheForegroundAppToTheListBlocksIt() {
+        runBlocking { container.settings.update { it.copy(lock = it.lock.copy(lockedPackages = setOf("com.example.other"))) } }
+        val s = service()
+        s.onAccessibilityEvent(event(YT))
+        assertNull(shadowOf(app).nextStartedActivity)
+        runBlocking { container.settings.update { it.copy(lock = it.lock.copy(lockedPackages = setOf("com.example.other", YT))) } }
+        eventually("blocked after YouTube is added") { shadowOf(app).peekNextStartedActivity() != null }
+        assertEquals(YT, shadowOf(app).nextStartedActivity.getStringExtra("pkg"))
+    }
+
+    @Test
+    fun screenOnIntoALockedAppBlocksIt() {
+        // The handler's delay does not run while the phone sleeps, so screen-on looks again.
+        clock.advance(Duration.ofMinutes(-35)) // 22:55
+        val s = service()
+        s.onAccessibilityEvent(event(YT))
+        assertNull(shadowOf(app).nextStartedActivity)
+        clock.advance(Duration.ofMinutes(35)) // 23:30, but the handler has not caught up
+        app.sendBroadcast(Intent(Intent.ACTION_SCREEN_ON))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(YT, shadowOf(app).nextStartedActivity?.getStringExtra("pkg"))
+    }
+
     @Test
     fun serviceComponentMatchesWhatLockStatusChecks() {
         val info = app.packageManager.getServiceInfo(ComponentName(app, LockService::class.java), PackageManager.GET_META_DATA)
