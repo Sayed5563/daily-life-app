@@ -47,7 +47,19 @@ import app.dailylife.core.grow.Skill
 import app.dailylife.ui.nav.FeatherPlus
 import app.dailylife.ui.nav.FeatherSprout
 import app.dailylife.ui.nav.FeatherStar
-import app.dailylife.ui.theme.Border
+import app.dailylife.ui.EmptyState
+import app.dailylife.ui.nav.FeatherSprout as EmptySprout
+import app.dailylife.ui.theme.CardShadow
+import app.dailylife.ui.theme.FeatureShape
+import app.dailylife.ui.theme.HeroShadow
+import app.dailylife.ui.theme.HeroShape
+import app.dailylife.ui.theme.RowShape
+import app.dailylife.ui.theme.SandHalo
+import app.dailylife.ui.theme.SlateShadow
+import app.dailylife.ui.theme.Spacing
+import app.dailylife.ui.theme.floatingCard
+import app.dailylife.ui.theme.slateGlows
+import app.dailylife.ui.theme.softShadow
 import app.dailylife.ui.theme.ProgressTrack
 import app.dailylife.ui.theme.Night
 import app.dailylife.ui.theme.Sand
@@ -97,15 +109,15 @@ fun GrowScreen(vm: GrowViewModel, onOpenSkill: (String) -> Unit) {
 
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).testTag("grow_screen"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.RowGap),
     ) {
         Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.tab_grow), style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
             Text(stringResource(R.string.grow_subtitle), style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
         }
-        Box(Modifier.appearIn(0).padding(horizontal = 16.dp, vertical = 8.dp)) { ChallengeCard(u, vm) }
+        Box(Modifier.appearIn(0).padding(horizontal = Spacing.Screen, vertical = 8.dp)) { ChallengeCard(u, vm) }
 
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(Spacing.RowGap)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.grow_skills_title), style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                 Row(
@@ -117,13 +129,16 @@ fun GrowScreen(vm: GrowViewModel, onOpenSkill: (String) -> Unit) {
                 }
             }
             if (u.skills.isEmpty()) {
-                Text(stringResource(R.string.grow_no_skills), style = MaterialTheme.typography.bodyMedium, color = TextSecondary, modifier = Modifier.padding(horizontal = 8.dp))
+                EmptyState(
+                    EmptySprout, stringResource(R.string.empty_skills_title), stringResource(R.string.grow_no_skills),
+                    stringResource(R.string.grow_add_skill), "grow_empty",
+                ) { addingSkill = true }
             }
             u.skills.forEachIndexed { i, skill ->
                 key(skill.id) { SkillRow(skill, Modifier.appearIn(i + 1).slideInPlace()) { onOpenSkill(skill.id) } }
             }
         }
-        Box(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) { ChallengeHistory(u.history) }
+        Box(Modifier.padding(start = Spacing.Screen, end = Spacing.Screen, top = 16.dp, bottom = Spacing.Section)) { ChallengeHistory(u.history) }
     }
     if (addingSkill) AddSkillSheet(
         onSave = { vm.addSkill(it.name, it.steps) },
@@ -143,7 +158,7 @@ private fun ChallengeCard(u: GrowUi, vm: GrowViewModel) {
     val type = u.challenge.type
 
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Slate).padding(20.dp).testTag("grow_challenge_card"),
+        Modifier.fillMaxWidth().softShadow(SlateShadow, HeroShape).clip(HeroShape).background(Slate).slateGlows(HeroShape).padding(24.dp).testTag("grow_challenge_card"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -224,7 +239,7 @@ private fun ChallengeCard(u: GrowUi, vm: GrowViewModel) {
 private fun SandPill(label: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
     Text(
         label, style = MaterialTheme.typography.labelLarge, color = Night,
-        modifier = Modifier.tap(onClick, enabled = enabled, haptic = true, focusShape = CircleShape).clip(CircleShape).background(if (enabled) Sand else SlateMuted)
+        modifier = Modifier.tap(onClick, enabled = enabled, haptic = true, focusShape = CircleShape).then(if (enabled) Modifier.softShadow(SandHalo, CircleShape) else Modifier).clip(CircleShape).background(if (enabled) Sand else SlateMuted)
             .padding(horizontal = 20.dp, vertical = 10.dp).testTag(tag),
     )
 }
@@ -241,8 +256,7 @@ private fun LinkText(label: String, tag: String, onClick: () -> Unit) {
 private fun SkillRow(skill: Skill, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val (done, total) = skill.progress()
     Row(
-        modifier.tap(onClick).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Surface)
-            .border(BorderStroke(1.dp, Border), RoundedCornerShape(16.dp))
+        modifier.tap(onClick).fillMaxWidth().floatingCard(RowShape, CardShadow)
             .padding(horizontal = 20.dp, vertical = 16.dp).testTag("skill_row_${skill.id}"),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
     ) {

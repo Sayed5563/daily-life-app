@@ -50,6 +50,11 @@ import app.dailylife.core.grow.SkillStep
 import app.dailylife.ui.nav.FeatherCheck
 import app.dailylife.ui.nav.FeatherChevronLeft
 import app.dailylife.ui.theme.Border
+import app.dailylife.ui.theme.FeatureShape
+import app.dailylife.ui.theme.RowShape
+import app.dailylife.ui.theme.HeroShadow
+import app.dailylife.ui.theme.Spacing
+import app.dailylife.ui.theme.floatingCard
 import app.dailylife.ui.theme.Dusk
 import app.dailylife.ui.theme.DuskText
 import app.dailylife.ui.theme.DuskTint
@@ -72,9 +77,9 @@ fun SkillScreen(vm: GrowViewModel, skillId: String, onBack: () -> Unit) {
     val undoText = stringResource(R.string.msg_undo)
 
     Column(
-        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)
+        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.Screen, vertical = 16.dp)
             .testTag("skill_screen"),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -109,8 +114,7 @@ fun SkillScreen(vm: GrowViewModel, skillId: String, onBack: () -> Unit) {
         }
         val next = skill.nextStep()
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Surface)
-                .border(BorderStroke(1.dp, Border), RoundedCornerShape(20.dp)).padding(20.dp),
+            Modifier.fillMaxWidth().floatingCard(FeatureShape, HeroShadow).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             skill.steps.forEach { step ->
@@ -153,7 +157,7 @@ private fun NextNode(u: GrowUi, vm: GrowViewModel, skill: Skill, step: SkillStep
     val parsedMinutes = minutes.trim().toIntOrNull()?.takeIf { it > 0 }
 
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(DuskTint).padding(12.dp).testTag("step_next_${step.id}"),
+        Modifier.fillMaxWidth().clip(RowShape).background(DuskTint).border(1.dp, Dusk.copy(alpha = 0.15f), RowShape).padding(14.dp).testTag("step_next_${step.id}"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
