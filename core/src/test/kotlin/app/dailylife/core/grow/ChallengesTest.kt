@@ -55,4 +55,17 @@ class ChallengesTest {
     fun negativeSkipStillPicksAnIdea() {
         assertTrue(ChallengePicker.forDate(date, emptySet(), -3) in ChallengeIdeas.all)
     }
+
+    @Test
+    fun idPrefixMatchesType() {
+        val prefixes = mapOf(
+            ChallengeType.NEW to "new-",
+            ChallengeType.UNCOMFORTABLE to "unc-",
+            ChallengeType.UNEXPECTED to "unx-",
+        )
+        ChallengeIdeas.all.forEach {
+            assertTrue(it.id.startsWith(prefixes.getValue(it.type)), "${it.id} has the wrong prefix")
+            assertTrue(!it.id.removePrefix(prefixes.getValue(it.type)).let { rest -> rest.startsWith("new-") || rest.startsWith("unc-") || rest.startsWith("unx-") }, "${it.id} has a doubled prefix")
+        }
+    }
 }
