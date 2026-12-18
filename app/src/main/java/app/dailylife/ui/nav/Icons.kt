@@ -82,3 +82,132 @@ val FeatherChevronLeft: ImageVector = ImageVector.Builder("chevron-left", 24.dp,
         lineTo(15f, 6f)
     }
 }.build()
+
+/** Feather "plus". */
+val FeatherPlus: ImageVector = feather("plus") {
+    stroke { moveTo(12f, 5f); verticalLineTo(19f) }
+    stroke { moveTo(5f, 12f); horizontalLineTo(19f) }
+}
+
+/** Feather "star", used as the sparkle for the Daily challenge. */
+val FeatherStar: ImageVector = feather("star") {
+    stroke {
+        moveTo(12f, 2f); lineTo(15.09f, 8.26f); lineTo(22f, 9.27f); lineTo(17f, 14.14f)
+        lineTo(18.18f, 21.02f); lineTo(12f, 17.77f); lineTo(5.82f, 21.02f); lineTo(7f, 14.14f)
+        lineTo(2f, 9.27f); lineTo(8.91f, 8.26f); close()
+    }
+}
+
+/** Feather "hourglass" (time limit). */
+val FeatherHourglass: ImageVector = feather("hourglass") {
+    stroke { moveTo(5f, 22f); horizontalLineTo(19f) }
+    stroke { moveTo(5f, 2f); horizontalLineTo(19f) }
+    stroke { moveTo(17f, 22f); verticalLineTo(18f); lineTo(12f, 12f); lineTo(7f, 18f); verticalLineTo(22f) }
+    stroke { moveTo(7f, 2f); verticalLineTo(6f); lineTo(12f, 12f); lineTo(17f, 6f); verticalLineTo(2f) }
+}
+
+/** Feather "book-open". */
+val FeatherBookOpen: ImageVector = feather("book-open") {
+    stroke {
+        moveTo(2f, 3f); horizontalLineTo(8f); arcTo(4f, 4f, 0f, false, true, 12f, 7f); verticalLineTo(21f)
+        arcTo(3f, 3f, 0f, false, false, 9f, 18f); horizontalLineTo(2f); close()
+    }
+    stroke {
+        moveTo(22f, 3f); horizontalLineTo(16f); arcTo(4f, 4f, 0f, false, false, 12f, 7f); verticalLineTo(21f)
+        arcTo(3f, 3f, 0f, false, true, 15f, 18f); horizontalLineTo(22f); close()
+    }
+}
+
+/** Feather "activity". */
+val FeatherActivity: ImageVector = feather("activity") {
+    stroke { moveTo(22f, 12f); horizontalLineTo(18f); lineTo(15f, 21f); lineTo(9f, 3f); lineTo(6f, 12f); horizontalLineTo(2f) }
+}
+
+/** Feather "droplet". */
+val FeatherDroplet: ImageVector = feather("droplet") {
+    stroke {
+        moveTo(12f, 2.69f); lineTo(17.66f, 8.35f)
+        arcTo(8f, 8f, 0f, true, true, 6.34f, 8.35f); close()
+    }
+}
+
+/** Feather "briefcase". */
+val FeatherBriefcase: ImageVector = feather("briefcase") {
+    stroke {
+        moveTo(4f, 7f); horizontalLineTo(20f)
+        arcTo(2f, 2f, 0f, false, true, 22f, 9f); verticalLineTo(19f)
+        arcTo(2f, 2f, 0f, false, true, 20f, 21f); horizontalLineTo(4f)
+        arcTo(2f, 2f, 0f, false, true, 2f, 19f); verticalLineTo(9f)
+        arcTo(2f, 2f, 0f, false, true, 4f, 7f); close()
+    }
+    stroke {
+        moveTo(16f, 21f); verticalLineTo(5f)
+        arcTo(2f, 2f, 0f, false, false, 14f, 3f); horizontalLineTo(10f)
+        arcTo(2f, 2f, 0f, false, false, 8f, 5f); verticalLineTo(21f)
+    }
+}
+
+/** Feather "monitor". */
+val FeatherMonitor: ImageVector = feather("monitor") {
+    stroke {
+        moveTo(4f, 3f); horizontalLineTo(20f)
+        arcTo(2f, 2f, 0f, false, true, 22f, 5f); verticalLineTo(15f)
+        arcTo(2f, 2f, 0f, false, true, 20f, 17f); horizontalLineTo(4f)
+        arcTo(2f, 2f, 0f, false, true, 2f, 15f); verticalLineTo(5f)
+        arcTo(2f, 2f, 0f, false, true, 4f, 3f); close()
+    }
+    stroke { moveTo(8f, 21f); horizontalLineTo(16f) }
+    stroke { moveTo(12f, 17f); verticalLineTo(21f) }
+}
+
+/** Feather "users". */
+val FeatherUsers: ImageVector = feather("users") {
+    stroke {
+        moveTo(17f, 21f); verticalLineTo(19f)
+        arcTo(4f, 4f, 0f, false, false, 13f, 15f); horizontalLineTo(5f)
+        arcTo(4f, 4f, 0f, false, false, 1f, 19f); verticalLineTo(21f)
+    }
+    stroke {
+        moveTo(13f, 7f)
+        arcTo(4f, 4f, 0f, true, true, 5f, 7f)
+        arcTo(4f, 4f, 0f, true, true, 13f, 7f); close()
+    }
+}
+
+/** Feather "home". */
+val FeatherHome: ImageVector = feather("home") {
+    stroke {
+        moveTo(3f, 9f); lineTo(12f, 2f); lineTo(21f, 9f); verticalLineTo(20f)
+        arcTo(2f, 2f, 0f, false, true, 19f, 22f); horizontalLineTo(5f)
+        arcTo(2f, 2f, 0f, false, true, 3f, 20f); close()
+    }
+}
+
+/** Feather "moon". */
+val FeatherMoon: ImageVector = feather("moon") {
+    stroke {
+        moveTo(21f, 12.79f)
+        arcTo(9f, 9f, 0f, true, true, 11.21f, 3f)
+        arcTo(7f, 7f, 0f, false, false, 21f, 12.79f); close()
+    }
+}
+
+/** Feather "coffee". */
+val FeatherCoffee: ImageVector = feather("coffee") {
+    stroke { moveTo(18f, 8f); horizontalLineTo(19f); arcTo(4f, 4f, 0f, false, true, 19f, 16f); horizontalLineTo(18f) }
+    stroke {
+        moveTo(2f, 8f); horizontalLineTo(18f); verticalLineTo(17f)
+        arcTo(4f, 4f, 0f, false, true, 14f, 21f); horizontalLineTo(6f)
+        arcTo(4f, 4f, 0f, false, true, 2f, 17f); close()
+    }
+}
+
+/** Feather "clock". */
+val FeatherClock: ImageVector = feather("clock") {
+    stroke {
+        moveTo(22f, 12f)
+        arcTo(10f, 10f, 0f, true, true, 2f, 12f)
+        arcTo(10f, 10f, 0f, true, true, 22f, 12f); close()
+    }
+    stroke { moveTo(12f, 6f); verticalLineTo(12f); lineTo(16f, 14f) }
+}

@@ -71,7 +71,7 @@ class SetupFlowTest {
         rule.waitUntil(5_000) { rule.onAllTags("app_com.google.android.youtube") }
         tap("continue")
         tap("perm_later", scroll = true)
-        rule.waitUntil(10_000) { rule.onAllTags("stub_today") }
+        rule.waitUntil(10_000) { rule.onAllTags("countdown") }
 
         val s = runBlocking { app.container.settings.settings.first() }
         assertEquals(Lang.AR, s.lang)

@@ -57,11 +57,11 @@ import app.dailylife.ui.theme.TextSecondary
 
 private val Soft = androidx.compose.ui.graphics.Color(0xFFEEF2F5)
 
-private fun notificationsGranted(c: Context) =
+internal fun notificationsGranted(c: Context) =
     Build.VERSION.SDK_INT < 33 ||
         ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-private fun batteryAllowed(c: Context) =
+internal fun batteryAllowed(c: Context) =
     c.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(c.packageName) == true
 
 /**

@@ -29,13 +29,13 @@ class AppNavTest {
 
     @Test
     fun showsThreeTabs() {
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("stub_today")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
         // Each tab name appears in the bar; the selected tab's stub repeats it.
         rule.onAllNodesWithText("Today").onFirst().assertExists()
         rule.onAllNodesWithText("Grow").assertCountEquals(1)
         rule.onAllNodesWithText("Me").assertCountEquals(1)
 
-        rule.onNodeWithTag("stub_today").assertExists()
+        rule.onNodeWithTag("today_no_place").assertExists()
         rule.onAllNodesWithText("Grow").onFirst().performClick()
         rule.onNodeWithTag("stub_grow").assertExists()
     }
@@ -43,7 +43,7 @@ class AppNavTest {
     @Test
     @Config(qualifiers = "ar")
     fun arabicIsRightToLeft() {
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("stub_today")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithText("اليوم").onFirst().assertExists()
 
         var direction: LayoutDirection? = null

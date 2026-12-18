@@ -29,6 +29,9 @@ import app.dailylife.DailyLifeApp
 import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.setup.SetupFlow
 import app.dailylife.setup.SetupViewModel
+import app.dailylife.today.SystemChecks
+import app.dailylife.today.TodayScreen
+import app.dailylife.today.TodayViewModel
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -119,7 +122,24 @@ fun AppNav() {
                     nav.navigate(Routes.TODAY) { popUpTo(Routes.SETUP) { inclusive = true } }
                 }
             }
-            composable(Routes.TODAY) { Stub(R.string.tab_today, "stub_today") }
+            composable(Routes.TODAY) {
+                val context = LocalContext.current.applicationContext
+                val vm = viewModel<TodayViewModel>(
+                    factory = viewModelFactory {
+                        initializer {
+                            TodayViewModel(
+                                settings = container.settings,
+                                plan = container.plan,
+                                logs = container.logs,
+                                clock = container.clock,
+                                checks = SystemChecks.android(context),
+                            )
+                        }
+                    },
+                )
+                // Task 15 supplies the time-limit start.
+                TodayScreen(vm, onSetCity = { nav.navigate(Routes.SETUP) })
+            }
             composable(Routes.GROW) { Stub(R.string.tab_grow, "stub_grow") }
             composable(Routes.ME) { Stub(R.string.tab_me, "stub_me") }
         }
