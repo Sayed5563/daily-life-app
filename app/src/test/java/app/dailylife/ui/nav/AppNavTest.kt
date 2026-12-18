@@ -10,6 +10,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.activity.compose.setContent
 import app.dailylife.MainActivity
+import app.dailylife.setup.SetupDoneTestApp
+import androidx.compose.ui.test.hasTestTag
 import app.dailylife.core.settings.Lang
 import app.dailylife.ui.theme.DailyLifeTheme
 import org.junit.Assert.assertEquals
@@ -20,13 +22,14 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], application = SetupDoneTestApp::class)
 class AppNavTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun showsThreeTabs() {
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("stub_today")).fetchSemanticsNodes().isNotEmpty() }
         // Each tab name appears in the bar; the selected tab's stub repeats it.
         rule.onAllNodesWithText("Today").onFirst().assertExists()
         rule.onAllNodesWithText("Grow").assertCountEquals(1)
@@ -40,6 +43,7 @@ class AppNavTest {
     @Test
     @Config(qualifiers = "ar")
     fun arabicIsRightToLeft() {
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("stub_today")).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithText("اليوم").onFirst().assertExists()
 
         var direction: LayoutDirection? = null

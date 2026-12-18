@@ -20,6 +20,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import app.dailylife.DailyLifeApp
+import app.dailylife.alarm.AlarmScheduler
+import app.dailylife.setup.SetupFlow
+import app.dailylife.setup.SetupViewModel
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,7 +41,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -68,22 +77,48 @@ private val Tabs = listOf(
 
 @Composable
 fun AppNav() {
+    val container = (LocalContext.current.applicationContext as DailyLifeApp).container
+    // The start screen is decided once, from what is saved; blank for the instant it takes to read it.
+    val setupDone by produceState<Boolean?>(null, container) { value = container.settings.settings.first().setupDone }
+    val done = setupDone ?: return Box(Modifier.fillMaxSize().background(Ground))
+
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination?.route
     Scaffold(
         containerColor = Ground,
         bottomBar = {
-            BottomBar(current) { route ->
+            if (current != Routes.SETUP) BottomBar(current) { route ->
                 nav.navigate(route) {
-                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                    // Today is always the base of the tab stack, whether or not setup came first.
+                    popUpTo(Routes.TODAY) { saveState = true }
                     launchSingleTop = true
                     restoreState = true
                 }
             }
         },
     ) { padding ->
-        NavHost(nav, startDestination = Routes.TODAY, modifier = Modifier.padding(padding)) {
+        NavHost(nav, startDestination = if (done) Routes.TODAY else Routes.SETUP, modifier = Modifier.padding(padding)) {
+            composable(Routes.SETUP) {
+                val context = LocalContext.current.applicationContext
+                val vm = viewModel<SetupViewModel>(
+                    factory = viewModelFactory {
+                        initializer {
+                            SetupViewModel(
+                                finder = container.locationFinder,
+                                loadApps = container.installedApps,
+                                settings = container.settings,
+                                plan = container.plan,
+                                reschedule = { AlarmScheduler(context, container).rescheduleAll() },
+                                clock = container.clock,
+                            )
+                        }
+                    },
+                )
+                SetupFlow(vm) {
+                    nav.navigate(Routes.TODAY) { popUpTo(Routes.SETUP) { inclusive = true } }
+                }
+            }
             composable(Routes.TODAY) { Stub(R.string.tab_today, "stub_today") }
             composable(Routes.GROW) { Stub(R.string.tab_grow, "stub_grow") }
             composable(Routes.ME) { Stub(R.string.tab_me, "stub_me") }

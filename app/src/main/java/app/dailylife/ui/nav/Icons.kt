@@ -64,3 +64,21 @@ val FeatherUser: ImageVector = feather("user") {
         arcTo(4f, 4f, 0f, true, true, 12f, 3f); close()
     }
 }
+
+/** Feather "check". */
+val FeatherCheck: ImageVector = feather("check") {
+    stroke {
+        moveTo(20f, 6f)
+        lineTo(9f, 17f)
+        lineTo(4f, 12f)
+    }
+}
+
+/** Feather "chevron-left"; flips in right-to-left layouts so it always points back. */
+val FeatherChevronLeft: ImageVector = ImageVector.Builder("chevron-left", 24.dp, 24.dp, 24f, 24f, autoMirror = true).apply {
+    stroke {
+        moveTo(15f, 18f)
+        lineTo(9f, 12f)
+        lineTo(15f, 6f)
+    }
+}.build()
