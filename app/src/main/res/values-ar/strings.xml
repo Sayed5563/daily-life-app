@@ -80,4 +80,11 @@
     <string name="perm_samsung_steps">الإعدادات › البطارية › حدود استخدام الخلفية › التطبيقات التي لا تنام › أضف %1$s</string>
     <string name="perm_done">تم</string>
     <string name="perm_later">سأفعل ذلك لاحقاً</string>
+    <string name="day_mark_student">ط</string>
+    <string name="day_mark_worker">م</string>
+    <string name="day_mark_weekend">ع</string>
+    <string name="day_mark_empty">+</string>
+    <string name="perm_lock_step4">إذا كان المفتاح رمادياً: اضغط «فتح معلومات التطبيق»، ثم ⋮ في الأعلى، ثم «السماح بالإعدادات المقيّدة»</string>
+    <string name="perm_open_app_info">فتح معلومات التطبيق</string>
+    <string name="perm_samsung_open">فتح إعدادات البطارية</string>
 </resources>

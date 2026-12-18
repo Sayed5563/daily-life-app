@@ -23,6 +23,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -64,6 +65,8 @@ class SetupViewModel(
     var finishing by mutableStateOf(false); private set
 
     private var locateStarted = false
+    private var locateJob: Job? = null
+    private var searchJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -102,7 +105,7 @@ class SetupViewModel(
             showSearch = true
             return
         }
-        viewModelScope.launch {
+        locateJob = viewModelScope.launch {
             locating = true
             val found = try {
                 finder.current()
@@ -120,6 +123,11 @@ class SetupViewModel(
     /** The user said no to the location permission, or chose to type instead. */
     fun typeCity() {
         locateStarted = true
+        // A late GPS answer or a stuck search must not undo what the user types.
+        locateJob?.cancel()
+        searchJob?.cancel()
+        locating = false
+        searching = false
         showSearch = true
         place = null
         preview = emptyList()
@@ -133,7 +141,9 @@ class SetupViewModel(
     fun search() {
         val text = query.trim()
         if (text.isEmpty() || searching) return
-        viewModelScope.launch {
+        locateJob?.cancel()
+        locating = false
+        searchJob = viewModelScope.launch {
             searching = true
             notFound = false
             val found = try {

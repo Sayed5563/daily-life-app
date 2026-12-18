@@ -123,6 +123,10 @@ fun PermissionGuide(onDone: () -> Unit) {
                 NumberedStep(1, stringResource(R.string.perm_lock_step1))
                 NumberedStep(2, stringResource(R.string.perm_lock_step2, appName))
                 NumberedStep(3, stringResource(R.string.perm_lock_step3))
+                if (Build.VERSION.SDK_INT >= 33) {
+                    // Phones refuse accessibility for apps installed from a file until this is allowed.
+                    NumberedStep(4, stringResource(R.string.perm_lock_step4))
+                }
                 // A small picture of the switch to look for.
                 Row(
                     Modifier
@@ -146,6 +150,14 @@ fun PermissionGuide(onDone: () -> Unit) {
             ActionButton(stringResource(R.string.perm_open_settings), "perm_lock_action") {
                 context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
+            if (Build.VERSION.SDK_INT >= 33) {
+                ActionButton(stringResource(R.string.perm_open_app_info), "perm_lock_app_info") {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
+            }
         }
         PermissionCard(
             tag = "perm_battery",
@@ -160,15 +172,18 @@ fun PermissionGuide(onDone: () -> Unit) {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
             }
-            if (Build.MANUFACTURER.equals("samsung", ignoreCase = true)) {
-                Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Ground).padding(16.dp).testTag("perm_samsung"),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(stringResource(R.string.perm_samsung_title), style = MaterialTheme.typography.labelLarge)
-                    Text(
-                        stringResource(R.string.perm_samsung_steps, appName),
-                        style = MaterialTheme.typography.bodyMedium,
+        }
+        // Samsung's "Never sleeping apps" is a separate list that Android cannot report on, so this stays visible.
+        if (Build.MANUFACTURER.equals("samsung", ignoreCase = true)) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Surface).padding(16.dp).testTag("perm_samsung"),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(stringResource(R.string.perm_samsung_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.perm_samsung_steps, appName), style = MaterialTheme.typography.bodyMedium)
+                ActionButton(stringResource(R.string.perm_samsung_open), "perm_samsung_action") {
+                    context.startActivity(
+                        Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 }
             }

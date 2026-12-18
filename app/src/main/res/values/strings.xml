@@ -76,4 +76,11 @@
     <string name="perm_samsung_steps">Settings › Battery › Background usage limits › Never sleeping apps › add %1$s</string>
     <string name="perm_done">Done</string>
     <string name="perm_later">Do this later</string>
+    <string name="day_mark_student">S</string>
+    <string name="day_mark_worker">W</string>
+    <string name="day_mark_weekend">E</string>
+    <string name="day_mark_empty">+</string>
+    <string name="perm_lock_step4">If the switch is grey: tap Open app info, then ⋮ at the top, then Allow restricted settings</string>
+    <string name="perm_open_app_info">Open app info</string>
+    <string name="perm_samsung_open">Open battery settings</string>
 </resources>

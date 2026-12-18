@@ -86,7 +86,13 @@ class AndroidLocationFinder(context: Context) : LocationFinder {
         ) { location -> if (cont.isActive) cont.resume(location) }
     }
 
-    private suspend fun reverse(lat: Double, lng: Double): Address? {
+    private suspend fun reverse(lat: Double, lng: Double): Address? =
+        withTimeoutOrNull(LOCATE_TIMEOUT_MS) { reverseUnbounded(lat, lng) }
+
+    private suspend fun forward(text: String): Address? =
+        withTimeoutOrNull(LOCATE_TIMEOUT_MS) { forwardUnbounded(text) }
+
+    private suspend fun reverseUnbounded(lat: Double, lng: Double): Address? {
         if (!Geocoder.isPresent()) return null
         val geocoder = Geocoder(context, Locale.getDefault())
         return if (Build.VERSION.SDK_INT >= 33) {
@@ -113,7 +119,7 @@ class AndroidLocationFinder(context: Context) : LocationFinder {
         }
     }
 
-    private suspend fun forward(text: String): Address? {
+    private suspend fun forwardUnbounded(text: String): Address? {
         if (!Geocoder.isPresent()) return null
         val geocoder = Geocoder(context, Locale.getDefault())
         return if (Build.VERSION.SDK_INT >= 33) {

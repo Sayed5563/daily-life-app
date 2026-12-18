@@ -380,15 +380,15 @@ private class DayOption(
     @StringRes val name: Int,
     @StringRes val desc: Int?,
     val tint: Color,
-    val mark: String,
+    @StringRes val mark: Int,
     val markColor: Color,
 )
 
 private val DayOptions = listOf(
-    DayOption(DayTemplate.STUDENT, "day_student", R.string.day_student, R.string.day_student_desc, TabSelected, "S", Slate),
-    DayOption(DayTemplate.WORKER, "day_worker", R.string.day_worker, R.string.day_worker_desc, Color(0xFFF3EDE1), "W", Color(0xFF8A6D3B)),
-    DayOption(DayTemplate.WEEKEND, "day_weekend", R.string.day_weekend, R.string.day_weekend_desc, Color(0xFFF6E3DA), "E", Dusk),
-    DayOption(DayTemplate.EMPTY, "day_empty", R.string.day_empty, null, Soft, "+", TextSecondary),
+    DayOption(DayTemplate.STUDENT, "day_student", R.string.day_student, R.string.day_student_desc, TabSelected, R.string.day_mark_student, Slate),
+    DayOption(DayTemplate.WORKER, "day_worker", R.string.day_worker, R.string.day_worker_desc, Color(0xFFF3EDE1), R.string.day_mark_worker, Color(0xFF8A6D3B)),
+    DayOption(DayTemplate.WEEKEND, "day_weekend", R.string.day_weekend, R.string.day_weekend_desc, Color(0xFFF6E3DA), R.string.day_mark_weekend, Dusk),
+    DayOption(DayTemplate.EMPTY, "day_empty", R.string.day_empty, null, Soft, R.string.day_mark_empty, TextSecondary),
 )
 
 @StringRes
@@ -417,7 +417,7 @@ private fun DayStep(vm: SetupViewModel) {
             ChoiceCard(vm.day == o.template, o.tag, { vm.chooseDay(o.template) }, dashed = o.template == DayTemplate.EMPTY) { m ->
                 Row(m, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(o.tint), contentAlignment = Alignment.Center) {
-                        Text(o.mark, style = MaterialTheme.typography.titleLarge, color = o.markColor)
+                        Text(stringResource(o.mark), style = MaterialTheme.typography.titleLarge, color = o.markColor)
                     }
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(o.name), style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
