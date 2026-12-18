@@ -1,5 +1,10 @@
 package app.dailylife.grow
 
+import app.dailylife.ui.motion.Reveal
+import app.dailylife.ui.nav.FeatherTrash
+import app.dailylife.ui.motion.LocalMessages
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,6 +43,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.core.grow.Skill
 import app.dailylife.core.grow.SkillStep
 import app.dailylife.ui.nav.FeatherCheck
@@ -58,16 +64,33 @@ fun SkillScreen(vm: GrowViewModel, skillId: String, onBack: () -> Unit) {
     val ui by vm.state.collectAsState()
     val u = ui ?: return
     val skill = u.skills.firstOrNull { it.id == skillId }
+    val scope = rememberCoroutineScope()
+    val messages = LocalMessages.current
+    val deletedText = stringResource(R.string.msg_deleted)
+    val undoText = stringResource(R.string.msg_undo)
 
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)
             .testTag("skill_screen"),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Icon(
-            FeatherChevronLeft, contentDescription = stringResource(R.string.setup_back), tint = Slate,
-            modifier = Modifier.size(32.dp).clip(CircleShape).clickable(onClick = onBack).padding(4.dp).testTag("skill_back"),
-        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                FeatherChevronLeft, contentDescription = stringResource(R.string.setup_back), tint = Slate,
+                modifier = Modifier.tap(onBack, focusShape = CircleShape).size(32.dp).clip(CircleShape).padding(4.dp).testTag("skill_back"),
+            )
+            if (skill != null) Icon(
+                FeatherTrash, contentDescription = stringResource(R.string.skill_delete), tint = TextSecondary,
+                modifier = Modifier.tap({
+                    // Delete at once; "Deleted · Undo" for 5 s puts the skill back in the same place.
+                    scope.launch {
+                        val gone = vm.deleteSkill(skill)
+                        messages.show(deletedText, undoText) { vm.restoreSkill(gone) }
+                        onBack()
+                    }
+                }, focusShape = CircleShape).size(32.dp).clip(CircleShape).padding(4.dp).testTag("skill_delete"),
+            )
+        }
         if (skill == null) {
             Text(stringResource(R.string.skill_not_found), style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
             return@Column
@@ -134,7 +157,7 @@ private fun NextNode(u: GrowUi, vm: GrowViewModel, skill: Skill, step: SkillStep
             }
             GrowPill(stringResource(R.string.skill_practise), "step_practise") { practising = !practising }
         }
-        if (practising) {
+        Reveal(practising) {
             OutlinedTextField(
                 value = minutes, onValueChange = { minutes = it }, singleLine = true,
                 label = { Text(stringResource(R.string.skill_minutes_label)) },
@@ -159,7 +182,7 @@ private fun NextNode(u: GrowUi, vm: GrowViewModel, skill: Skill, step: SkillStep
         if (!u.todayDone) {
             Text(
                 stringResource(R.string.skill_use_as_challenge), style = MaterialTheme.typography.labelLarge, color = Slate,
-                modifier = Modifier.clip(CircleShape).clickable { vm.useStepAsChallenge(step) }.padding(vertical = 6.dp).testTag("step_use"),
+                modifier = Modifier.tap({ vm.useStepAsChallenge(step) }, focusShape = CircleShape).clip(CircleShape).padding(vertical = 6.dp).testTag("step_use"),
             )
         }
     }

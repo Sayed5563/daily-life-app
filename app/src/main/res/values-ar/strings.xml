@@ -376,4 +376,7 @@
     <string name="help_why_accessibility">خدمة إتاحة الاستخدام: ليعرف قفل الليل أي تطبيق مفتوح. ولا تقرأ شيئًا غيره.</string>
     <string name="help_fonts_title">الخطوط والتراخيص</string>
     <string name="help_fonts_text">تُستخدم الخطوط Inter وInter Tight وCairo بموجب رخصة SIL للخطوط المفتوحة 1.1. والنصوص الكاملة للتراخيص مرفقة مع التطبيق.</string>
+    <string name="msg_deleted">تم الحذف</string>
+    <string name="msg_undo">تراجع</string>
+    <string name="skill_delete">حذف المهارة</string>
 </resources>

@@ -1,5 +1,11 @@
 package app.dailylife.me.settings
 
+import app.dailylife.ui.motion.slideInPlace
+import app.dailylife.ui.motion.appearIn
+import app.dailylife.ui.motion.LocalMessages
+import androidx.compose.runtime.key
+import app.dailylife.ui.motion.PillChip
+import app.dailylife.ui.motion.PillGroup
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,6 +40,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.core.plan.Anchor
 import app.dailylife.core.plan.Block
 import app.dailylife.core.plan.DayTemplate
@@ -78,15 +85,14 @@ private fun WeekPicker(vm: MeViewModel, onBack: () -> Unit, onEdit: (DayTemplate
             val chosen = u.settings.week[day]
             Card {
                 Text(day.getDisplayName(TextStyle.FULL, locale), style = MaterialTheme.typography.titleMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DayTemplate.entries.forEach { t ->
-                        FilterChip(
-                            selected = chosen == t,
-                            onClick = { vm.setDayTemplate(day, t) },
-                            label = { Text(templateName(t)) },
-                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Slate, selectedLabelColor = Surface),
-                            modifier = Modifier.testTag("day_${day.name}_${t.name}"),
-                        )
+                PillGroup(selected = chosen, pillColor = Slate, cornerRadius = 8.dp) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DayTemplate.entries.forEach { t ->
+                            PillChip(
+                                key = t, selected = chosen == t, onSelect = { vm.setDayTemplate(day, t) }, label = templateName(t),
+                                tag = "day_${day.name}_${t.name}", selectedLabel = Surface, unselectedLabel = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
@@ -96,7 +102,7 @@ private fun WeekPicker(vm: MeViewModel, onBack: () -> Unit, onEdit: (DayTemplate
         Column(Modifier.fillMaxWidth().clip(shape).background(Surface).border(1.dp, Border, shape)) {
             DayTemplate.entries.forEach { t ->
                 Row(
-                    Modifier.fillMaxWidth().clickable { onEdit(t) }.padding(16.dp).testTag("template_${t.name}"),
+                    Modifier.tap({ onEdit(t) }).fillMaxWidth().padding(16.dp).testTag("template_${t.name}"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(templateName(t), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -119,7 +125,23 @@ private fun TemplateBlocks(vm: MeViewModel, t: DayTemplate, onBack: () -> Unit) 
         if (blocks.isEmpty()) {
             Text(stringResource(R.string.days_empty_blocks), style = MaterialTheme.typography.bodyMedium, color = TextSecondary, modifier = Modifier.testTag("blocks_empty"))
         }
-        blocks.forEach { b -> BlockRow(b, onEdit = { editingId = b.id }, onDelete = { vm.deleteBlock(t, b.id) }) }
+        // Delete is at once; "Deleted · Undo" stays for 5 s and puts the block back in the same place.
+        val messages = LocalMessages.current
+        val deletedText = stringResource(R.string.msg_deleted)
+        val undoText = stringResource(R.string.msg_undo)
+        blocks.forEachIndexed { index, b ->
+            key(b.id) {
+                Box(Modifier.appearIn(index).slideInPlace()) {
+                    BlockRow(
+                        b, onEdit = { editingId = b.id },
+                        onDelete = {
+                            vm.deleteBlock(t, b.id)
+                            messages.show(deletedText, undoText) { vm.restoreBlock(t, b, index) }
+                        },
+                    )
+                }
+            }
+        }
         PillButton(stringResource(R.string.today_add_block), "add_template_block", Modifier.fillMaxWidth()) { adding = true }
     }
     if (adding) AddBlockSheet(
@@ -140,7 +162,7 @@ private fun BlockRow(b: Block, onEdit: () -> Unit, onDelete: () -> Unit) {
     }
     Card {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f).clickable(onClick = onEdit).testTag("block_${b.id}")) {
+            Column(Modifier.tap(onEdit).weight(1f).testTag("block_${b.id}")) {
                 Text(blockName(b), style = MaterialTheme.typography.titleMedium)
                 Text(
                     "$when_ · " + stringResource(R.string.today_minutes, b.durationMinutes),
@@ -148,7 +170,7 @@ private fun BlockRow(b: Block, onEdit: () -> Unit, onDelete: () -> Unit) {
                 )
             }
             Box(
-                Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onDelete).testTag("delete_${b.id}"),
+                Modifier.tap(onDelete, focusShape = CircleShape).size(40.dp).clip(CircleShape).testTag("delete_${b.id}"),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(FeatherTrash, contentDescription = stringResource(R.string.days_delete), tint = TextSecondary, modifier = Modifier.size(20.dp))

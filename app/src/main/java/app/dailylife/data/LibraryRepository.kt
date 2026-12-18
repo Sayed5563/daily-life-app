@@ -23,4 +23,9 @@ class LibraryRepository(db: AppDatabase) {
     suspend fun saveSkill(s: Skill) = dao.insertSkill(SkillEntity(s.id, s.name, stepsToJson(s.steps)))
 
     suspend fun deleteSkill(id: String) = dao.deleteSkill(id)
+
+    /** The skill's place in the list, kept before a delete so [restoreSkill] can put it back exactly. */
+    suspend fun slotOf(id: String): Long? = dao.slotOf(id)
+
+    suspend fun restoreSkill(s: Skill, slot: Long?) = dao.restoreSkill(SkillEntity(s.id, s.name, stepsToJson(s.steps)), slot)
 }

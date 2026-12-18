@@ -237,6 +237,17 @@ class MeViewModel(
 
     fun deleteBlock(t: DayTemplate, id: String) = editTemplate(t) { current -> current.filter { it.id != id } }
 
+    /** Undo of [deleteBlock]: puts [block] back with its own id at [index] (or last if the list is now shorter). */
+    suspend fun restoreBlock(t: DayTemplate, block: Block, index: Int) {
+        templateLock.withLock {
+            val current = plan.templateBlocks().first()[t].orEmpty()
+            if (current.none { it.id == block.id }) {
+                plan.saveTemplate(t, current.toMutableList().also { it.add(index.coerceIn(0, it.size), block) })
+            }
+        }
+        rescheduleSafely()
+    }
+
     /** Read-modify-write of one template, one edit at a time, from what is stored (not a possibly stale screen copy). */
     private fun editTemplate(t: DayTemplate, f: (List<Block>) -> List<Block>) {
         viewModelScope.launch {
