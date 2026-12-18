@@ -76,13 +76,13 @@ class LockTest {
     private val clock get() = app.clock
     @Before fun noFreeRunningTimer() {
         BlockActivity.autoTick = false
-        BlockActivity.showing = false
+        BlockActivity.showingFor = null
         install(YT, "com.example.other")
     }
 
     @After fun cleanUp() {
         BlockActivity.autoTick = true
-        BlockActivity.showing = false
+        BlockActivity.showingFor = null
         runCatching { scenario?.close() }
         controllers.forEach { runCatching { it.destroy() } }
     }
@@ -211,11 +211,58 @@ class LockTest {
     }
 
     @Test
-    fun noSecondBlockScreenWhileBlockActivityIsShowing() {
+    fun noSecondBlockScreenWhileBlockActivityIsShowingForThatApp() {
         val s = service()
-        BlockActivity.showing = true
+        BlockActivity.showingFor = YT
         s.onAccessibilityEvent(event(YT))
         assertNull(shadowOf(app).nextStartedActivity)
+    }
+
+    @Test
+    fun blockScreenShowingForAnotherAppStillBlocks() {
+        runBlocking { container.settings.update { it.copy(lock = it.lock.copy(lockedPackages = setOf(YT, "com.example.other"))) } }
+        val s = service()
+        BlockActivity.showingFor = YT
+        s.onAccessibilityEvent(event("com.example.other"))
+        assertEquals("com.example.other", shadowOf(app).nextStartedActivity.getStringExtra("pkg"))
+    }
+
+    @Test
+    fun skippedEventIsRecheckedWhileTheAppStaysInFront() {
+        val s = service()
+        s.onAccessibilityEvent(event(YT))
+        assertNotNull(shadowOf(app).nextStartedActivity)
+        clock.advance(Duration.ofSeconds(1))
+        s.onAccessibilityEvent(event(YT)) // inside the burst guard: skipped
+        assertNull(shadowOf(app).nextStartedActivity)
+        clock.advance(Duration.ofSeconds(2))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertEquals(YT, shadowOf(app).nextStartedActivity.getStringExtra("pkg"))
+    }
+
+    @Test
+    fun skippedRecheckDoesNothingOnceAnotherAppIsInFront() {
+        val s = service()
+        s.onAccessibilityEvent(event(YT))
+        assertNotNull(shadowOf(app).nextStartedActivity)
+        clock.advance(Duration.ofSeconds(1))
+        s.onAccessibilityEvent(event(YT))
+        s.onAccessibilityEvent(event("com.example.other"))
+        clock.advance(Duration.ofSeconds(2))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertNull(shadowOf(app).nextStartedActivity)
+    }
+
+    @Test
+    fun lockedAppEventWithUnresolvableClassStillBlocks() {
+        service().onAccessibilityEvent(event(YT, "android.widget.FrameLayout"))
+        assertEquals(YT, shadowOf(app).nextStartedActivity.getStringExtra("pkg"))
+    }
+
+    @Test
+    fun lockedAppEventWithNoClassStillBlocks() {
+        service().onAccessibilityEvent(event(YT, null))
+        assertEquals(YT, shadowOf(app).nextStartedActivity.getStringExtra("pkg"))
     }
 
     @Test

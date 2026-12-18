@@ -46,6 +46,9 @@ class LockService : AccessibilityService() {
 
     private val relock = Runnable { recheck() }
 
+    /** Looks again after a skipped event: the app is still in front and it is still night. */
+    private val skipped = Runnable { lastForeground?.takeIf { it != packageName }?.let { blockIfNeeded(it) } }
+
     override fun onCreate() {
         super.onCreate()
         scope.launch {
@@ -69,9 +72,11 @@ class LockService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
-        // Only real app windows count: the volume panel, shade and keyboard are not "the app in front".
-        val className = event.className?.toString() ?: return
-        if (!isActivity(pkg, className)) return
+        val className = event.className?.toString()
+        // A locked app always counts, whatever its window class (fail closed). For other packages only real
+        // app windows count: the volume panel, shade and keyboard are not "the app in front".
+        val locked = settings?.lockedPackages?.contains(pkg) == true
+        if (!locked && (className == null || !isActivity(pkg, className))) return
         lastForeground = pkg
         lastWasBlockScreen = pkg == packageName && className == BlockActivity::class.java.name
         // Our own screens never trigger a block.
@@ -94,8 +99,13 @@ class LockService : AccessibilityService() {
         if (NightLock.decide(pkg, lockNow(container, appSettings), s, st) is LockDecision.Block) {
             // Do not pile screens up: not while the block screen is in front, nor twice for one app in a burst.
             val now = container.clock.instant()
-            if (BlockActivity.showing) return
-            if (pkg == lastLaunchPkg && lastLaunchAt != null && Duration.between(lastLaunchAt, now) < RELAUNCH_GUARD) return
+            val inBurst = pkg == lastLaunchPkg && lastLaunchAt != null && Duration.between(lastLaunchAt, now) < RELAUNCH_GUARD
+            if (BlockActivity.showingFor == pkg || inBurst) {
+                // Skipped, but never forgotten: if the app is still in front a moment later, look again.
+                handler.removeCallbacks(skipped)
+                handler.postDelayed(skipped, SKIP_RECHECK_MS)
+                return
+            }
             lastLaunchPkg = pkg
             lastLaunchAt = now
             startActivity(
@@ -131,11 +141,13 @@ class LockService : AccessibilityService() {
 
     override fun onDestroy() {
         handler.removeCallbacks(relock)
+        handler.removeCallbacks(skipped)
         scope.cancel()
         super.onDestroy()
     }
 
     private companion object {
         val RELAUNCH_GUARD: Duration = Duration.ofMillis(1500)
+        const val SKIP_RECHECK_MS = 1600L
     }
 }

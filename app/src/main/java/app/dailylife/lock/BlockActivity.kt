@@ -86,6 +86,7 @@ class BlockActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         readExtras(intent)
+        if (showingFor != null) showingFor = pkg
         cancelWait()
     }
 
@@ -164,11 +165,11 @@ class BlockActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        showing = true
+        showingFor = pkg
     }
 
     override fun onPause() {
-        showing = false
+        showingFor = null
         super.onPause()
     }
 
@@ -194,8 +195,8 @@ class BlockActivity : AppCompatActivity() {
     }
 
     companion object {
-        /** True while the block screen is the resumed screen; the service does not stack another on it. */
-        @Volatile internal var showing = false
+        /** The package the block screen is resumed for, or null; the service does not stack another on it. */
+        @Volatile internal var showingFor: String? = null
         const val EXTRA_PKG = "pkg"
         const val EXTRA_LABEL = "label"
         /** Tests turn the timer off and call [tick] themselves; a free-running timer never lets Compose go idle. */
