@@ -146,9 +146,39 @@
     <string name="today_after_bedtime">بعد وقت النوم</string>
     <string name="channel_limit_running">حدّ الوقت جارٍ</string>
     <string name="limit_running_title">حدّ الوقت جارٍ</string>
-    <string name="limit_up_played">لعبتَ %1$d دقيقة. احفظ لعبتك وقم من مكانك.</string>
     <string name="limit_stop">تم، توقفت</string>
-    <string name="limit_extend">%1$d دقيقة أخرى (مرة واحدة فقط)</string>
     <string name="sheet_stop_limit">أوقف الآن</string>
-    <string name="today_limit_left">باقي %1$d د</string>
+    <plurals name="limit_up_played">
+        <item quantity="zero">لعبتَ %1$d دقيقة. احفظ لعبتك وقم من مكانك.</item>
+        <item quantity="one">لعبتَ دقيقة واحدة. احفظ لعبتك وقم من مكانك.</item>
+        <item quantity="two">لعبتَ دقيقتين. احفظ لعبتك وقم من مكانك.</item>
+        <item quantity="few">لعبتَ %1$d دقائق. احفظ لعبتك وقم من مكانك.</item>
+        <item quantity="many">لعبتَ %1$d دقيقة. احفظ لعبتك وقم من مكانك.</item>
+        <item quantity="other">لعبتَ %1$d دقيقة. احفظ لعبتك وقم من مكانك.</item>
+    </plurals>
+    <plurals name="today_limit_left">
+        <item quantity="zero">باقي %1$d د</item>
+        <item quantity="one">باقي دقيقة</item>
+        <item quantity="two">باقي دقيقتان</item>
+        <item quantity="few">باقي %1$d دقائق</item>
+        <item quantity="many">باقي %1$d دقيقة</item>
+        <item quantity="other">باقي %1$d دقيقة</item>
+    </plurals>
+    <plurals name="limit_extend">
+        <item quantity="zero">%1$d دقيقة أخرى (مرة واحدة فقط)</item>
+        <item quantity="one">دقيقة أخرى (مرة واحدة فقط)</item>
+        <item quantity="two">دقيقتان أخريان (مرة واحدة فقط)</item>
+        <item quantity="few">%1$d دقائق أخرى (مرة واحدة فقط)</item>
+        <item quantity="many">%1$d دقيقة أخرى (مرة واحدة فقط)</item>
+        <item quantity="other">%1$d دقيقة أخرى (مرة واحدة فقط)</item>
+    </plurals>
+    <plurals name="limit_next_prayer">
+        <item quantity="zero">%1$s بعد %2$d دقيقة</item>
+        <item quantity="one">%1$s بعد دقيقة</item>
+        <item quantity="two">%1$s بعد دقيقتين</item>
+        <item quantity="few">%1$s بعد %2$d دقائق</item>
+        <item quantity="many">%1$s بعد %2$d دقيقة</item>
+        <item quantity="other">%1$s بعد %2$d دقيقة</item>
+    </plurals>
+    <string name="limit_fallback_name">حدّ الوقت</string>
 </resources>

@@ -142,9 +142,23 @@
     <string name="today_after_bedtime">After bedtime</string>
     <string name="channel_limit_running">Time limit running</string>
     <string name="limit_running_title">Time limit running</string>
-    <string name="limit_up_played">You played for %1$d minutes. Save your game and stand up.</string>
     <string name="limit_stop">Done, I stopped</string>
-    <string name="limit_extend">%1$d more minutes (once only)</string>
     <string name="sheet_stop_limit">Stop now</string>
-    <string name="today_limit_left">%1$d min left</string>
+    <plurals name="limit_up_played">
+        <item quantity="one">You played for %1$d minute. Save your game and stand up.</item>
+        <item quantity="other">You played for %1$d minutes. Save your game and stand up.</item>
+    </plurals>
+    <plurals name="today_limit_left">
+        <item quantity="one">%1$d min left</item>
+        <item quantity="other">%1$d min left</item>
+    </plurals>
+    <plurals name="limit_extend">
+        <item quantity="one">%1$d more minute (once only)</item>
+        <item quantity="other">%1$d more minutes (once only)</item>
+    </plurals>
+    <plurals name="limit_next_prayer">
+        <item quantity="one">%1$s in %2$d minute</item>
+        <item quantity="other">%1$s in %2$d minutes</item>
+    </plurals>
+    <string name="limit_fallback_name">Time limit</string>
 </resources>

@@ -25,7 +25,7 @@ fun BlockSheet(
     name: String,
     isDone: Boolean,
     onStartLimit: (Block) -> Unit,
-    onStopLimit: () -> Unit = {},
+    onStopLimit: () -> Unit,
     onToggleDone: () -> Unit,
     onEdit: () -> Unit,
     onRemove: () -> Unit,

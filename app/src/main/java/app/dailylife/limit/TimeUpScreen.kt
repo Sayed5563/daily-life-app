@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,12 +21,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
 import app.dailylife.core.limit.TimeLimitSession
+import app.dailylife.core.prayer.NextPrayer
+import app.dailylife.today.slotName
 import app.dailylife.ui.nav.FeatherHourglass
+import app.dailylife.ui.nav.FeatherMoon
 import app.dailylife.ui.theme.Slate
 import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.TextPrimary
@@ -36,7 +41,15 @@ private val BodyBrown = Color(0xFF5F5440)
 
 /** Full-screen "Time's up" (Subframe page 3c): block name, minutes played, Stop, and one 15-minute extension. */
 @Composable
-fun TimeUpScreen(blockName: String, minutesPlayed: Int, session: TimeLimitSession, onStop: () -> Unit, onExtend: () -> Unit) {
+fun TimeUpScreen(
+    blockName: String,
+    minutesPlayed: Int,
+    session: TimeLimitSession,
+    nextPrayer: NextPrayer?,
+    now: java.time.ZonedDateTime,
+    onStop: () -> Unit,
+    onExtend: () -> Unit,
+) {
     Column(Modifier.fillMaxSize().background(SandBg).systemBarsPadding().testTag("time_up")) {
         Column(
             Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp),
@@ -52,9 +65,22 @@ fun TimeUpScreen(blockName: String, minutesPlayed: Int, session: TimeLimitSessio
             )
             Text(blockName, style = MaterialTheme.typography.titleMedium, color = Gold, textAlign = TextAlign.Center)
             Text(
-                stringResource(R.string.limit_up_played, minutesPlayed), style = MaterialTheme.typography.bodyLarge,
+                pluralStringResource(R.plurals.limit_up_played, minutesPlayed, minutesPlayed), style = MaterialTheme.typography.bodyLarge,
                 color = BodyBrown, textAlign = TextAlign.Center,
             )
+            nextPrayer?.let {
+                val minutes = java.time.Duration.between(now, it.at).toMinutes().toInt().coerceAtLeast(0)
+                Row(
+                    Modifier.clip(CircleShape).background(Surface).padding(horizontal = 16.dp, vertical = 8.dp).testTag("limit_next_prayer"),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(FeatherMoon, null, tint = Slate, modifier = Modifier.size(16.dp))
+                    Text(
+                        pluralStringResource(R.plurals.limit_next_prayer, minutes, slotName(it.slot), minutes),
+                        style = MaterialTheme.typography.labelLarge, color = Slate,
+                    )
+                }
+            }
         }
         Column(
             Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
@@ -69,7 +95,7 @@ fun TimeUpScreen(blockName: String, minutesPlayed: Int, session: TimeLimitSessio
             }
             if (!session.extended) {
                 Text(
-                    stringResource(R.string.limit_extend, TimeLimitSession.EXTENSION_MINUTES),
+                    pluralStringResource(R.plurals.limit_extend, TimeLimitSession.EXTENSION_MINUTES, TimeLimitSession.EXTENSION_MINUTES),
                     style = MaterialTheme.typography.titleSmall, color = Gold,
                     modifier = Modifier.clip(CircleShape).clickable(onClick = onExtend).padding(12.dp).testTag("limit_extend"),
                 )

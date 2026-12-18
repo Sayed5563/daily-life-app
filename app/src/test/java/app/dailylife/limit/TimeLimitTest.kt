@@ -20,6 +20,7 @@ import app.dailylife.core.settings.Lang
 import app.dailylife.today.TodayTestApp
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.LocalDate
+import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -75,7 +76,7 @@ class TimeLimitTest {
         runBlocking { controller.start(gaming) }
         val first = session()!!
         fun show() = rule.setContent {
-            DailyLifeTheme(Lang.EN) { TimeUpScreen("Gaming", 45, session()!!, onStop = {}, onExtend = { runBlocking { controller.extend() } }) }
+            DailyLifeTheme(Lang.EN) { TimeUpScreen("Gaming", 45, session()!!, null, ZonedDateTime.now(container.clock), onStop = {}, onExtend = { runBlocking { controller.extend() } }) }
         }
         show()
         rule.onNodeWithText("15 more minutes (once only)").assertIsDisplayed()
@@ -90,7 +91,7 @@ class TimeLimitTest {
     fun extendedSessionNoLongerOffersExtension() {
         rule.setContent {
             DailyLifeTheme(Lang.EN) {
-                TimeUpScreen("Gaming", 45, TimeLimitSession("b", container.clock.instant(), 120, extended = true), onStop = {}, onExtend = {})
+                TimeUpScreen("Gaming", 45, TimeLimitSession("b", container.clock.instant(), 120, extended = true), null, ZonedDateTime.now(container.clock), onStop = {}, onExtend = {})
             }
         }
         rule.onNodeWithTag("limit_extend").assertDoesNotExist()
@@ -124,7 +125,16 @@ class TimeLimitTest {
 
     @Test
     fun alarmSoundUsesAlarmStream() {
+        // The attributes AlarmSound hands to MediaPlayer.setAudioAttributes.
         assertEquals(AudioAttributes.USAGE_ALARM, AlarmSound.ATTRIBUTES.usage)
+    }
+
+    @Test
+    fun limitChannelRingsOnAlarmStream() {
+        val channel = context.getSystemService(NotificationManager::class.java).getNotificationChannel(Notifications.CHANNEL_LIMIT)
+        assertEquals(AudioAttributes.USAGE_ALARM, channel.audioAttributes.usage)
+        assertNotNull(channel.sound)
+        assertTrue(channel.shouldVibrate())
     }
 
     @Test
@@ -132,16 +142,91 @@ class TimeLimitTest {
         Notifications.timeLimitUp(context, 130)
         val n = shadowOf(context.getSystemService(NotificationManager::class.java)).getNotification(130)
         assertNotNull(n.fullScreenIntent)
+        assertTrue(n.flags and android.app.Notification.FLAG_INSISTENT != 0)
+    }
+
+    private class FakePlayer : AlarmPlayer {
+        var starts = 0
+        var stops = 0
+        override fun start() { starts++ }
+        override fun stop() { stops++ }
+    }
+
+    private fun idleUntil(ok: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (!ok()) {
+            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied after 5000 ms" }
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            Thread.yield()
+        }
+    }
+
+    private fun open(player: FakePlayer): TimeUpActivity {
+        TimeUpActivity.playerFactory = { player }
+        return org.robolectric.Robolectric.buildActivity(TimeUpActivity::class.java).setup().get()
+    }
+
+    private fun startSession(extended: Boolean = false) = runBlocking {
+        container.settings.setActiveLimit(TimeLimitSession(gaming.id, container.clock.instant().minusSeconds(120 * 60), 120, extended))
     }
 
     @Test
     fun timeUpActivityFinishesWithoutSession() {
-        val activity = org.robolectric.Robolectric.buildActivity(TimeUpActivity::class.java).setup().get()
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        rule.waitForIdle()
-        Thread.sleep(300)
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        assertTrue(activity.isFinishing)
+        val player = FakePlayer()
+        val activity = open(player)
+        idleUntil { activity.isFinishing }
+        assertEquals(0, player.starts)
+    }
+
+    @Test
+    fun stopSilencesSoundAndEndsSession() {
+        startSession()
+        val player = FakePlayer()
+        val activity = open(player)
+        idleUntil { player.starts == 1 }
+        activity.stopTapped()
+        idleUntil { activity.isFinishing }
+        assertEquals(1, player.stops)
+        assertNull(session())
+    }
+
+    @Test
+    fun extendSilencesSoundAndMovesEnd() {
+        startSession()
+        val player = FakePlayer()
+        val activity = open(player)
+        idleUntil { player.starts == 1 }
+        activity.extendTapped()
+        idleUntil { activity.isFinishing }
+        assertEquals(1, player.stops)
+        assertTrue(session()!!.extended)
+    }
+
+    @Test
+    fun destroyingTheActivitySilencesSound() {
+        startSession()
+        val player = FakePlayer()
+        val controllerOfActivity = org.robolectric.Robolectric.buildActivity(TimeUpActivity::class.java)
+        TimeUpActivity.playerFactory = { player }
+        controllerOfActivity.setup()
+        idleUntil { player.starts == 1 }
+        controllerOfActivity.destroy()
+        assertEquals(1, player.stops)
+    }
+
+    @Test
+    fun secondTimeUpRefreshesSessionAndKeepsOneSound() {
+        startSession()
+        val player = FakePlayer()
+        val ctl = org.robolectric.Robolectric.buildActivity(TimeUpActivity::class.java)
+        TimeUpActivity.playerFactory = { player }
+        ctl.setup()
+        idleUntil { player.starts == 1 }
+        runBlocking { container.settings.setActiveLimit(null) }
+        ctl.newIntent(android.content.Intent())
+        idleUntil { ctl.get().isFinishing }
+        assertEquals(1, player.starts)
+        assertEquals(1, player.stops)
     }
 
     @Test
@@ -155,5 +240,19 @@ class TimeLimitTest {
         rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("limit_left_${gaming.id}", useUnmergedTree = true).assertExists()
         rule.onNodeWithText("20 min left", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun timeUpShowsNextPrayerPill() {
+        val now = ZonedDateTime.now(container.clock)
+        val next = app.dailylife.core.prayer.NextPrayer(
+            app.dailylife.core.prayer.PrayerSlot.MAGHRIB_ISHA, now.plusMinutes(33), java.time.Duration.ofMinutes(33),
+        )
+        rule.setContent {
+            DailyLifeTheme(Lang.EN) {
+                TimeUpScreen("Gaming", 45, TimeLimitSession("b", now.toInstant(), 120), next, now, onStop = {}, onExtend = {})
+            }
+        }
+        rule.onNodeWithText("Maghrib & Isha in 33 minutes").assertIsDisplayed()
     }
 }

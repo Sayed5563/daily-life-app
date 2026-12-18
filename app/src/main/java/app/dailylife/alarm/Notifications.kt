@@ -8,8 +8,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.media.AudioAttributes
-import android.media.RingtoneManager
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -17,6 +15,7 @@ import androidx.core.content.ContextCompat
 import app.dailylife.MainActivity
 import app.dailylife.R
 import app.dailylife.core.prayer.PrayerSlot
+import app.dailylife.limit.AlarmSound
 import app.dailylife.limit.TimeUpActivity
 import java.time.Instant
 
@@ -35,13 +34,17 @@ object Notifications {
 
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
-        val alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-        val alarmAttrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
+        val alarmSound = AlarmSound.alarmUri()
+        val alarmAttrs = AlarmSound.ATTRIBUTES
         nm.createNotificationChannels(
             listOf(
                 NotificationChannel(CHANNEL_PRAYER, context.getString(R.string.channel_prayer), NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(CHANNEL_LIMIT, context.getString(R.string.channel_limit), NotificationManager.IMPORTANCE_HIGH)
-                    .apply { setSound(alarmSound, alarmAttrs) },
+                    .apply {
+                        setSound(alarmSound, alarmAttrs)
+                        enableVibration(true)
+                        vibrationPattern = longArrayOf(0, 800, 600)
+                    },
                 NotificationChannel(CHANNEL_LIMIT_RUNNING, context.getString(R.string.channel_limit_running), NotificationManager.IMPORTANCE_LOW),
                 NotificationChannel(CHANNEL_BEDTIME, context.getString(R.string.channel_bedtime), NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(CHANNEL_WARNING, context.getString(R.string.channel_warning), NotificationManager.IMPORTANCE_DEFAULT),
@@ -79,7 +82,8 @@ object Notifications {
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setOnlyAlertOnce(true)
             .setFullScreenIntent(screen, true)
-        post(context, id, b.build())
+        // Rings until tapped when the phone is in use and the full screen cannot take over.
+        post(context, id, b.build().apply { flags = flags or Notification.FLAG_INSISTENT })
     }
 
     private fun timeUpIntent(context: Context, requestCode: Int): PendingIntent {

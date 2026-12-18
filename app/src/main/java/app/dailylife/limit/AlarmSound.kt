@@ -4,20 +4,22 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
-import android.os.Build
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import android.util.Log
 
-/** Loops the alarm ringtone on the alarm stream and vibrates until [stop]. */
-class AlarmSound(private val context: Context) {
+/** Something that can ring until stopped; tests swap in a fake. */
+interface AlarmPlayer {
+    fun start()
+    fun stop()
+}
+
+/** Loops the default alarm ringtone on the alarm stream. Vibration comes from the notification channel, not here. */
+class AlarmSound(private val context: Context) : AlarmPlayer {
     private var player: MediaPlayer? = null
 
-    fun start() {
+    override fun start() {
+        if (player != null) return
         try {
-            val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            val uri = alarmUri()
             if (uri != null) {
                 player = MediaPlayer().apply {
                     setAudioAttributes(ATTRIBUTES)
@@ -29,26 +31,25 @@ class AlarmSound(private val context: Context) {
             }
         } catch (e: Exception) {
             Log.e("AlarmSound", "Could not play the alarm sound", e)
+            runCatching { player?.release() }
+            player = null
         }
-        vibrator()?.vibrate(VibrationEffect.createWaveform(PATTERN, 0))
     }
 
-    fun stop() {
+    override fun stop() {
         runCatching { player?.stop() }
         runCatching { player?.release() }
         player = null
-        vibrator()?.cancel()
     }
-
-    private fun vibrator(): Vibrator? =
-        if (Build.VERSION.SDK_INT >= 31) context.getSystemService(VibratorManager::class.java)?.defaultVibrator
-        else @Suppress("DEPRECATION") context.getSystemService(Vibrator::class.java)
 
     companion object {
         val ATTRIBUTES: AudioAttributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
-        private val PATTERN = longArrayOf(0, 800, 600)
+
+        /** The default alarm ringtone, or the default notification sound if there is none. */
+        fun alarmUri() = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
     }
 }

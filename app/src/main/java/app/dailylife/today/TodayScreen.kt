@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -173,8 +174,8 @@ internal fun SheetButton(label: String, tag: String, filled: Boolean = false, en
 }
 
 /**
- * The day as a vertical timeline. [onStartLimit] is called for a block that has a time limit; the time-limit
- * task supplies the real behaviour. [onSetCity] opens setup's location step.
+ * The day as a vertical timeline. [onStartLimit] and [onStopLimit] start and stop a block's time limit;
+ * [activeLimit] is the one running now. [onSetCity] opens setup's location step.
  */
 @Composable
 fun TodayScreen(
@@ -510,7 +511,7 @@ private fun BlockRow(item: TimelineItem.Planned, done: Boolean, onOpen: () -> Un
                 Icon(FeatherHourglass, null, tint = LimitChipFg, modifier = Modifier.size(13.dp))
                 val running = LocalActiveLimit.current?.takeIf { it.blockId == block.id }
                 Text(
-                    if (running != null) stringResource(R.string.today_limit_left, running.minutesLeft)
+                    if (running != null) pluralStringResource(R.plurals.today_limit_left, running.minutesLeft, running.minutesLeft)
                     else stringResource(R.string.today_minutes, limit),
                     modifier = if (running != null) Modifier.testTag("limit_left_${block.id}") else Modifier,
                     style = MaterialTheme.typography.labelMedium, color = LimitChipFg)
