@@ -1,5 +1,12 @@
 package app.dailylife.setup
 
+import androidx.compose.ui.unit.Dp
+import app.dailylife.ui.motion.PillLayout
+import app.dailylife.ui.motion.PillStyle
+import app.dailylife.ui.motion.PillSelector
+import app.dailylife.ui.motion.buttonFeel
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import android.Manifest
 import android.app.TimePickerDialog
 import android.content.pm.PackageManager
@@ -57,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.Lang
@@ -129,7 +137,7 @@ private fun TopBar(stepNumber: Int, onBack: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Box(
-            Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onBack).testTag("back"),
+            Modifier.tap(onBack, focusShape = CircleShape).size(48.dp).clip(CircleShape).testTag("back"),
             contentAlignment = Alignment.Center,
         ) {
             Icon(FeatherChevronLeft, contentDescription = stringResource(R.string.setup_back), tint = TextPrimary)
@@ -183,10 +191,12 @@ private fun Footer(vm: SetupViewModel) {
                 )
             }
         }
+        val source = remember { MutableInteractionSource() }
         Button(
             onClick = onClick,
             enabled = enabled,
-            modifier = Modifier.fillMaxWidth().testTag("continue"),
+            interactionSource = source,
+            modifier = Modifier.buttonFeel(source, enabled).fillMaxWidth().testTag("continue"),
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
                 containerColor = Slate,
@@ -221,16 +231,26 @@ internal fun ChoiceCard(
     dashed: Boolean = false,
     content: @Composable (Modifier) -> Unit,
 ) {
+    ChoiceBody(selected, dashed, ring = true, modifier = Modifier.tap(onClick).testTag(tag), content = content)
+}
+
+/** The look of a [ChoiceCard]. With [ring] false the selected outline is drawn by a sliding pill instead. */
+@Composable
+private fun ChoiceBody(
+    selected: Boolean,
+    dashed: Boolean = false,
+    ring: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable (Modifier) -> Unit,
+) {
     val shape = RoundedCornerShape(16.dp)
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .clip(shape)
             .background(if (dashed) Ground else Surface)
-            .border(if (selected) BorderStroke(2.dp, Slate) else BorderStroke(1.dp, if (dashed) Dot else Border), shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 16.dp)
-            .testTag(tag),
+            .border(if (selected && ring) BorderStroke(2.dp, Slate) else BorderStroke(1.dp, if (dashed) Dot else Border), shape)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -241,6 +261,23 @@ internal fun ChoiceCard(
             }
         } else {
             Box(Modifier.size(24.dp).border(2.dp, Dot, CircleShape))
+        }
+    }
+}
+
+/** English / Arabic as two choice rows; one outline slides to the chosen row. */
+@Composable
+internal fun LanguageChoices(selected: Lang, spacing: Dp, onChoose: (Lang) -> Unit) {
+    PillSelector(
+        options = Lang.entries, selected = selected, onSelect = onChoose,
+        pillColor = Slate, cornerRadius = 16.dp, style = PillStyle.Ring, layout = PillLayout.Column,
+        arrangement = Arrangement.spacedBy(spacing), tag = { if (it == Lang.EN) "lang_en" else "lang_ar" },
+    ) { lang, isSelected ->
+        ChoiceBody(isSelected, ring = false) { m ->
+            Text(
+                stringResource(if (lang == Lang.EN) R.string.language_english else R.string.language_arabic),
+                style = MaterialTheme.typography.titleLarge, modifier = m,
+            )
         }
     }
 }
@@ -257,12 +294,7 @@ private fun LanguageStep(vm: SetupViewModel) {
             style = MaterialTheme.typography.titleMedium,
             color = TextPrimary,
         )
-        ChoiceCard(chosen == Lang.EN, "lang_en", { vm.chooseLanguage(Lang.EN); setAppLanguage(Lang.EN) }) { m ->
-            Text(stringResource(R.string.language_english), style = MaterialTheme.typography.titleLarge, modifier = m)
-        }
-        ChoiceCard(chosen == Lang.AR, "lang_ar", { vm.chooseLanguage(Lang.AR); setAppLanguage(Lang.AR) }) { m ->
-            Text(stringResource(R.string.language_arabic), style = MaterialTheme.typography.titleLarge, modifier = m)
-        }
+        LanguageChoices(chosen, 12.dp) { vm.chooseLanguage(it); setAppLanguage(it) }
     }
 }
 
@@ -297,7 +329,7 @@ private fun LocationStep(vm: SetupViewModel) {
                 stringResource(R.string.loc_change_city),
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
                 color = Slate,
-                modifier = Modifier.clickable(onClick = vm::typeCity).padding(vertical = 8.dp).testTag("change_city"),
+                modifier = Modifier.tap(vm::typeCity).padding(vertical = 8.dp).testTag("change_city"),
             )
         }
     }
@@ -359,10 +391,12 @@ private fun CitySearch(vm: SetupViewModel) {
                 modifier = Modifier.testTag("city_not_found"),
             )
         }
+        val searchSource = remember { MutableInteractionSource() }
         Button(
             onClick = vm::search,
             enabled = vm.query.isNotBlank() && !vm.searching,
-            modifier = Modifier.fillMaxWidth().testTag("city_search"),
+            interactionSource = searchSource,
+            modifier = Modifier.buttonFeel(searchSource, vm.query.isNotBlank() && !vm.searching).fillMaxWidth().testTag("city_search"),
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(containerColor = TabSelected, contentColor = Slate),
             contentPadding = PaddingValues(vertical = 14.dp),
@@ -475,13 +509,13 @@ internal fun TimeCard(
     val fg = if (dark) Surface else TextPrimary
     val sub = if (dark) SlateMuted else TextSecondary
     Column(
-        modifier
+        modifier.tap({
+                TimePickerDialog(context, { _, h, m -> onPick(LocalTime.of(h, m)) }, time.hour, time.minute, true).show()
+            }, enabled = enabled)
             .clip(shape)
             .background(if (dark) Night else Surface)
             .border(if (dark) BorderStroke(0.dp, Night) else BorderStroke(1.dp, Border), shape)
-            .clickable(enabled = enabled) {
-                TimePickerDialog(context, { _, h, m -> onPick(LocalTime.of(h, m)) }, time.hour, time.minute, true).show()
-            }
+            
             .padding(horizontal = 20.dp, vertical = 16.dp)
             .testTag(tag),
         verticalArrangement = Arrangement.spacedBy(4.dp),

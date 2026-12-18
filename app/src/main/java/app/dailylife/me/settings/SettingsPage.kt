@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.ui.nav.FeatherChevronLeft
 import app.dailylife.ui.theme.Ground
 import app.dailylife.ui.theme.TextPrimary
@@ -38,7 +39,7 @@ internal fun SettingsPage(title: String, tag: String, onBack: () -> Unit, conten
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Box(
-                Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onBack).testTag("back"),
+                Modifier.tap(onBack, focusShape = CircleShape).size(48.dp).clip(CircleShape).testTag("back"),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(FeatherChevronLeft, contentDescription = stringResource(R.string.setup_back), tint = TextPrimary)

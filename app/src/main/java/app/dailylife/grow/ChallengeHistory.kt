@@ -1,5 +1,8 @@
 package app.dailylife.grow
 
+import androidx.compose.runtime.key
+import app.dailylife.ui.motion.slideInPlace
+import app.dailylife.ui.motion.appearIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,9 +33,9 @@ fun ChallengeHistory(entries: List<ChallengeEntry>) {
             Text(stringResource(R.string.history_empty), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
         }
         val format = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
-        entries.forEach { e ->
+        entries.forEachIndexed { i, e -> key(e.date) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("history_item"),
+                Modifier.appearIn(i).slideInPlace().fillMaxWidth().padding(horizontal = 4.dp).testTag("history_item"),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(e.date.format(format), style = MaterialTheme.typography.labelMedium, color = TextSecondary)
@@ -43,6 +46,6 @@ fun ChallengeHistory(entries: List<ChallengeEntry>) {
                     color = if (e.done) Slate else TextDisabled,
                 )
             }
-        }
+        } }
     }
 }

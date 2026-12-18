@@ -1,5 +1,8 @@
 package app.dailylife.me
 
+import app.dailylife.ui.motion.AnimatedCount
+import app.dailylife.ui.motion.PillSelector
+import app.dailylife.ui.motion.pillContentColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,6 +35,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.core.stats.Habit
 import app.dailylife.ui.nav.FeatherChevronLeft
 import app.dailylife.ui.nav.FeatherChevronRight
@@ -88,15 +92,18 @@ internal fun HeatMap(u: MeUi, vm: MeViewModel) {
         }
         val streak = u.streaks[u.habit] ?: 0
         if (streak > 0) {
-            Text(
-                "🔥 " + pluralStringResource(R.plurals.me_streak, streak, streak),
-                style = MaterialTheme.typography.labelMedium, color = TextSecondary,
-                modifier = Modifier.testTag("heat_streak"),
-            )
+            AnimatedCount(streak) { shown ->
+                Text(
+                    "🔥 " + pluralStringResource(R.plurals.me_streak, shown, shown),
+                    style = MaterialTheme.typography.labelMedium, color = TextSecondary,
+                    modifier = Modifier.testTag("heat_streak"),
+                )
+            }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Habit.entries.forEach { h -> HabitChip(h, h == u.habit, u.streaks[h] ?: 0) { vm.chooseHabit(h) } }
-        }
+        PillSelector(
+            options = Habit.entries, selected = u.habit, onSelect = vm::chooseHabit,
+            pillColor = Slate, cornerRadius = 50.dp, trackColor = ProgressTrack, tag = { "heat_chip_${it.name}" },
+        ) { h, selected -> HabitChip(h, selected, u.streaks[h] ?: 0) }
         Grid(u, locale)
         Legend()
     }
@@ -105,7 +112,7 @@ internal fun HeatMap(u: MeUi, vm: MeViewModel) {
 @Composable
 private fun ArrowButton(icon: ImageVector, label: Int, tag: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.size(40.dp).clip(CircleShape).clickable(enabled = enabled, onClick = onClick).testTag(tag),
+        Modifier.tap(onClick, enabled = enabled, focusShape = CircleShape).size(40.dp).clip(CircleShape).testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = stringResource(label), tint = if (enabled) TextPrimary else TextDisabled)
@@ -113,19 +120,20 @@ private fun ArrowButton(icon: ImageVector, label: Int, tag: String, enabled: Boo
 }
 
 @Composable
-private fun HabitChip(h: Habit, selected: Boolean, streak: Int, onClick: () -> Unit) {
+private fun HabitChip(h: Habit, selected: Boolean, streak: Int) {
     Row(
-        Modifier.clip(CircleShape).background(if (selected) Slate else ProgressTrack).clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp).testTag("heat_chip_${h.name}"),
+        Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(habitName(h), style = MaterialTheme.typography.labelMedium, color = if (selected) Surface else TextSecondary)
+        Text(habitName(h), style = MaterialTheme.typography.labelMedium, color = pillContentColor(selected, Surface, TextSecondary))
         if (streak > 0) {
-            Text(
-                streak.toString(), style = MaterialTheme.typography.labelSmall, color = if (selected) Slate else Surface,
-                modifier = Modifier.clip(CircleShape).background(if (selected) Surface else HeatMid).padding(horizontal = 6.dp)
-                    .testTag("streak_${h.name}"),
-            )
+            AnimatedCount(streak) { shown ->
+                Text(
+                    shown.toString(), style = MaterialTheme.typography.labelSmall, color = pillContentColor(selected, Slate, Surface),
+                    modifier = Modifier.clip(CircleShape).background(pillContentColor(selected, Surface, HeatMid)).padding(horizontal = 6.dp)
+                        .testTag("streak_${h.name}"),
+                )
+            }
         }
     }
 }

@@ -1,5 +1,14 @@
 package app.dailylife.today
 
+import app.dailylife.ui.motion.ScreenSkeleton
+import app.dailylife.ui.motion.LoadingGate
+import androidx.compose.runtime.key
+import app.dailylife.ui.motion.slideInPlace
+import app.dailylife.ui.motion.appearIn
+import app.dailylife.ui.motion.PillSelector
+import app.dailylife.ui.motion.pillContentColor
+import app.dailylife.ui.motion.buttonFeel
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
@@ -58,6 +67,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.grow.formatCountdown
 import app.dailylife.core.limit.TimeLimitSession
 import app.dailylife.core.plan.Block
@@ -159,10 +169,12 @@ private fun kindIcon(kind: BlockKind): ImageVector = when (kind) {
 
 @Composable
 internal fun SheetButton(label: String, tag: String, filled: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().testTag(tag),
+        interactionSource = source,
+        modifier = Modifier.buttonFeel(source, enabled).fillMaxWidth().testTag(tag),
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = if (filled) Slate else Surface,
@@ -205,8 +217,10 @@ fun TodayScreen(
     }
 
     val state by vm.state.collectAsState()
+    // Placeholder shapes show at once; the content cross-fades in over them when it is ready.
+    LoadingGate(state != null, placeholder = { Box(Modifier.fillMaxSize().background(Ground)) { ScreenSkeleton() } }) {
     when (val s = state) {
-        null -> Box(Modifier.fillMaxSize().background(Ground))
+        null -> Unit
         TodayState.NoPlace -> NoPlace(onSetCity)
         is TodayState.Ready -> {
             val running = activeLimit?.let {
@@ -215,6 +229,7 @@ fun TodayScreen(
             }
             CompositionLocalProvider(LocalActiveLimit provides running) { Ready(vm, s.ui, onStartLimit, onStopLimit, onOpenPrayerSettings) }
         }
+    }
     }
 }
 
@@ -256,8 +271,8 @@ private fun Ready(
         }
         Timeline(vm, ui, onOpen = { selected = it })
         Row(
-            Modifier.fillMaxWidth().padding(start = 56.dp, top = 8.dp, bottom = 24.dp)
-                .clickable { adding = true }.padding(vertical = 8.dp).testTag("add_block"),
+            Modifier.tap({ adding = true }).fillMaxWidth().padding(start = 56.dp, top = 8.dp, bottom = 24.dp)
+                .padding(vertical = 8.dp).testTag("add_block"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(FeatherPlus, null, tint = Slate, modifier = Modifier.size(16.dp))
@@ -342,9 +357,17 @@ private fun Header(ui: TodayUi, onLanguage: (Lang) -> Unit) {
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.today_title, date), style = MaterialTheme.typography.titleLarge, color = Surface)
-            Row(Modifier.clip(CircleShape).background(Color(0x1FFFFFFF)).padding(2.dp)) {
-                LangPill(stringResource(R.string.lang_en), ui.lang == Lang.EN, "lang_en") { onLanguage(Lang.EN) }
-                LangPill(stringResource(R.string.lang_ar), ui.lang == Lang.AR, "lang_ar") { onLanguage(Lang.AR) }
+            PillSelector(
+                options = Lang.entries, selected = ui.lang, onSelect = onLanguage, pillColor = Surface, cornerRadius = 50.dp,
+                modifier = Modifier.clip(CircleShape).background(Color(0x1FFFFFFF)).padding(2.dp),
+                arrangement = Arrangement.spacedBy(0.dp), tag = { if (it == Lang.EN) "lang_en" else "lang_ar" },
+            ) { lang, selected ->
+                Text(
+                    stringResource(if (lang == Lang.EN) R.string.lang_en else R.string.lang_ar),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = pillContentColor(selected, Slate, SlateMuted),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                )
             }
         }
         Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -366,17 +389,6 @@ private fun Header(ui: TodayUi, onLanguage: (Lang) -> Unit) {
             }
         }
     }
-}
-
-@Composable
-private fun LangPill(label: String, selected: Boolean, tag: String, onClick: () -> Unit) {
-    Text(
-        label,
-        style = MaterialTheme.typography.labelMedium,
-        color = if (selected) Slate else SlateMuted,
-        modifier = Modifier.clip(CircleShape).background(if (selected) Surface else Color.Transparent)
-            .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 4.dp).testTag(tag),
-    )
 }
 
 @Composable
@@ -409,8 +421,8 @@ private fun railColor(ui: TodayUi, start: ZonedDateTime): Color {
 }
 
 @Composable
-private fun RailRow(color: Color, content: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+private fun RailRow(color: Color, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Row(modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         Box(Modifier.width(56.dp).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
             Box(Modifier.width(4.dp).fillMaxHeight().background(color))
         }
@@ -423,10 +435,18 @@ private fun Timeline(vm: TodayViewModel, ui: TodayUi, onOpen: (Block) -> Unit) {
     // Everything that has started is above the "Now" marker; the Daily challenge sits right at it.
     val split = ui.items.indexOfFirst { it.start.isAfter(ui.now) }.let { if (it < 0) ui.items.size else it }
     Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-        ui.items.take(split).forEach { Item(vm, ui, it, onOpen) }
-        RailRow(RailDawn) { ChallengeCard(vm, ui) }
-        NowMarker(ui)
-        ui.items.drop(split).forEach { Item(vm, ui, it, onOpen) }
+        // One keyed list, so an item that starts (and so passes the "Now" marker) keeps its place and is not rebuilt.
+        ui.items.forEachIndexed { i, item ->
+            if (i == split) {
+                key("challenge") { RailRow(RailDawn) { ChallengeCard(vm, ui) } }
+                key("now") { NowMarker(ui) }
+            }
+            key(item.motionKey()) { Item(vm, ui, item, onOpen, Modifier.appearIn(i).slideInPlace()) }
+        }
+        if (split >= ui.items.size) {
+            key("challenge") { RailRow(RailDawn) { ChallengeCard(vm, ui) } }
+            key("now") { NowMarker(ui) }
+        }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(56.dp), contentAlignment = Alignment.Center) { Box(Modifier.size(12.dp).clip(CircleShape).background(Night)) }
             Text(
@@ -450,10 +470,16 @@ private fun NowMarker(ui: TodayUi) {
 }
 
 @Composable
-private fun Item(vm: TodayViewModel, ui: TodayUi, item: TimelineItem, onOpen: (Block) -> Unit) {
+private fun TimelineItem.motionKey(): String = when (this) {
+    is TimelineItem.Prayer -> "prayer_${slot.slot.name}"
+    is TimelineItem.Planned -> "block_${block.id}"
+}
+
+@Composable
+private fun Item(vm: TodayViewModel, ui: TodayUi, item: TimelineItem, onOpen: (Block) -> Unit, modifier: Modifier = Modifier) {
     when (item) {
-        is TimelineItem.Prayer -> RailRow(railColor(ui, item.start)) { PrayerRow(item, ui.prayed[item.slot.slot], available = !ui.now.isBefore(item.start)) { vm.onPrayerTap(item.slot.slot) } }
-        is TimelineItem.Planned -> RailRow(railColor(ui, item.start)) {
+        is TimelineItem.Prayer -> RailRow(railColor(ui, item.start), modifier) { PrayerRow(item, ui.prayed[item.slot.slot], available = !ui.now.isBefore(item.start)) { vm.onPrayerTap(item.slot.slot) } }
+        is TimelineItem.Planned -> RailRow(railColor(ui, item.start), modifier) {
             BlockRow(item, item.block.id in ui.done, onOpen = { onOpen(item.block) }, onToggle = { vm.toggleDone(item.block) })
         }
     }
@@ -470,7 +496,7 @@ private fun CheckCircle(checked: Boolean, fill: Color, tick: Color, ring: Color,
 @Composable
 private fun PrayerRow(item: TimelineItem.Prayer, onTime: Boolean?, available: Boolean, onTap: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Slate).clickable(enabled = available, onClick = onTap)
+        Modifier.tap(onTap, enabled = available, haptic = true).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Slate)
             .padding(horizontal = 16.dp, vertical = 12.dp).testTag("prayer_${item.slot.slot.name}"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -496,8 +522,8 @@ private fun BlockRow(item: TimelineItem.Planned, done: Boolean, onOpen: () -> Un
         else -> stringResource(R.string.today_minutes, minutes)
     }
     Row(
-        Modifier.fillMaxWidth().alpha(if (item.afterDayEnd) 0.6f else 1f).clip(RoundedCornerShape(12.dp)).background(Surface)
-            .clickable(onClick = onOpen).padding(horizontal = 16.dp, vertical = 12.dp).testTag("block_${block.id}"),
+        Modifier.tap(onOpen).fillMaxWidth().alpha(if (item.afterDayEnd) 0.6f else 1f).clip(RoundedCornerShape(12.dp)).background(Surface)
+            .padding(horizontal = 16.dp, vertical = 12.dp).testTag("block_${block.id}"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(item.start.format(Clock24), Modifier.width(48.dp), style = MaterialTheme.typography.labelMedium, color = TextSecondary)
@@ -524,7 +550,7 @@ private fun BlockRow(item: TimelineItem.Planned, done: Boolean, onOpen: () -> Un
                     style = MaterialTheme.typography.labelMedium, color = LimitChipFg)
             }
         }
-        CheckCircle(done, Slate, Surface, CheckRing, Modifier.clickable(onClick = onToggle).testTag("check_${block.id}"))
+        CheckCircle(done, Slate, Surface, CheckRing, Modifier.tap(onToggle, haptic = true, focusShape = CircleShape).testTag("check_${block.id}"))
     }
 }
 
@@ -564,7 +590,7 @@ private fun ChallengeCard(vm: TodayViewModel, ui: TodayUi) {
             }
             if (ui.challenge.entry == null) Text(
                 stringResource(R.string.challenge_another), style = MaterialTheme.typography.labelLarge, color = TextSecondary,
-                modifier = Modifier.clip(CircleShape).clickable(onClick = vm::anotherIdea).padding(horizontal = 12.dp, vertical = 8.dp)
+                modifier = Modifier.tap(vm::anotherIdea, focusShape = CircleShape).clip(CircleShape).padding(horizontal = 12.dp, vertical = 8.dp)
                     .testTag("challenge_another"),
             )
         }
@@ -575,7 +601,7 @@ private fun ChallengeCard(vm: TodayViewModel, ui: TodayUi) {
 private fun Pill(label: String, tag: String, onClick: () -> Unit) {
     Text(
         label, style = MaterialTheme.typography.labelLarge, color = Surface,
-        modifier = Modifier.clip(CircleShape).background(Slate).clickable(onClick = onClick)
+        modifier = Modifier.tap(onClick, haptic = true, focusShape = CircleShape).clip(CircleShape).background(Slate)
             .padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
     )
 }

@@ -1,5 +1,8 @@
 package app.dailylife.today
 
+import app.dailylife.ui.motion.Reveal
+import app.dailylife.ui.motion.PillChip
+import app.dailylife.ui.motion.PillGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -71,6 +74,11 @@ fun AddBlockSheet(
     var limitText by remember { mutableStateOf(initial?.timeLimitMinutes?.toString() ?: "30") }
     var scope by remember { mutableStateOf(SaveScope.ONLY_TODAY) }
 
+    // The chips keep Material's own colours; the pill that slides under them uses the same container colour.
+    val chipPill = MaterialTheme.colorScheme.secondaryContainer
+    val chipOn = MaterialTheme.colorScheme.onSecondaryContainer
+    val chipOff = MaterialTheme.colorScheme.onSurfaceVariant
+
     val time = parseTime(timeText)
     val after = afterText.trim().toIntOrNull()?.takeIf { it >= 0 }
     val duration = durationText.trim().toIntOrNull()?.takeIf { it > 0 }
@@ -92,17 +100,14 @@ fun AddBlockSheet(
                 stringResource(if (initial == null) R.string.add_title else R.string.edit_title),
                 style = MaterialTheme.typography.titleLarge,
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                BlockKind.entries.forEach { k ->
-                    FilterChip(
-                        selected = kind == k,
-                        onClick = { kind = k },
-                        label = { Text(kindName(k)) },
-                        modifier = Modifier.testTag("kind_${k.name}"),
-                    )
+            PillGroup(kind, chipPill, 8.dp) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BlockKind.entries.forEach { k ->
+                        PillChip(k, kind == k, { kind = k }, kindName(k), "kind_${k.name}", chipOn, chipOff)
+                    }
                 }
             }
-            if (kind == BlockKind.CUSTOM) {
+            Reveal(kind == BlockKind.CUSTOM) {
                 OutlinedTextField(
                     value = name, onValueChange = { name = it }, singleLine = true,
                     label = { Text(stringResource(R.string.add_custom_name)) },
@@ -110,14 +115,18 @@ fun AddBlockSheet(
                 )
             }
             Text(stringResource(R.string.add_when), style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(!afterPrayer, { afterPrayer = false }, { Text(stringResource(R.string.add_at_time)) }, Modifier.testTag("when_clock"))
-                FilterChip(afterPrayer, { afterPrayer = true }, { Text(stringResource(R.string.add_after_prayer)) }, Modifier.testTag("when_after"))
+            PillGroup(afterPrayer, chipPill, 8.dp) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PillChip(false, !afterPrayer, { afterPrayer = false }, stringResource(R.string.add_at_time), "when_clock", chipOn, chipOff)
+                    PillChip(true, afterPrayer, { afterPrayer = true }, stringResource(R.string.add_after_prayer), "when_after", chipOn, chipOff)
+                }
             }
             if (afterPrayer) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PrayerSlot.entries.forEach { s ->
-                        FilterChip(slot == s, { slot = s }, { Text(slotName(s)) }, Modifier.testTag("slot_${s.name}"))
+                PillGroup(slot, chipPill, 8.dp) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PrayerSlot.entries.forEach { s ->
+                            PillChip(s, slot == s, { slot = s }, slotName(s), "slot_${s.name}", chipOn, chipOff)
+                        }
                     }
                 }
                 NumberField(afterText, { afterText = it }, stringResource(R.string.add_minutes_after), "add_after_minutes", after != null)
@@ -134,19 +143,21 @@ fun AddBlockSheet(
                 Text(stringResource(R.string.add_limit), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Switch(limitOn, { limitOn = it }, Modifier.testTag("add_limit_switch"))
             }
-            if (limitOn) {
+            Reveal(limitOn) {
                 NumberField(limitText, { limitText = it }, stringResource(R.string.add_limit_minutes), "add_limit_minutes", limit != null)
             }
             if (initial == null && showScope) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        scope == SaveScope.ONLY_TODAY, { scope = SaveScope.ONLY_TODAY },
-                        { Text(stringResource(R.string.add_only_today)) }, Modifier.testTag("scope_today"),
-                    )
-                    FilterChip(
-                        scope == SaveScope.EVERY_TEMPLATE_DAY, { scope = SaveScope.EVERY_TEMPLATE_DAY },
-                        { Text(everyLabel) }, Modifier.testTag("scope_every"),
-                    )
+                PillGroup(scope, chipPill, 8.dp) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PillChip(
+                            SaveScope.ONLY_TODAY, scope == SaveScope.ONLY_TODAY, { scope = SaveScope.ONLY_TODAY },
+                            stringResource(R.string.add_only_today), "scope_today", chipOn, chipOff,
+                        )
+                        PillChip(
+                            SaveScope.EVERY_TEMPLATE_DAY, scope == SaveScope.EVERY_TEMPLATE_DAY, { scope = SaveScope.EVERY_TEMPLATE_DAY },
+                            everyLabel, "scope_every", chipOn, chipOff,
+                        )
+                    }
                 }
             }
             SheetButton(stringResource(R.string.add_save), "add_save", filled = true, enabled = valid) {

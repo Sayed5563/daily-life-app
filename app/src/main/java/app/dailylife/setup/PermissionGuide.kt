@@ -1,5 +1,7 @@
 package app.dailylife.setup
 
+import app.dailylife.ui.motion.buttonFeel
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -49,6 +51,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.lock.isLockServiceEnabled
 import app.dailylife.ui.nav.FeatherCheck
 import app.dailylife.ui.theme.Border
@@ -216,9 +219,11 @@ fun PermissionGuide(onDone: () -> Unit) {
 
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (allDone) {
+                val doneSource = remember { MutableInteractionSource() }
                 Button(
                     onClick = onDone,
-                    modifier = Modifier.fillMaxWidth().testTag("perm_done"),
+                    interactionSource = doneSource,
+                    modifier = Modifier.buttonFeel(doneSource).fillMaxWidth().testTag("perm_done"),
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = Slate, contentColor = Surface),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 16.dp),
@@ -228,7 +233,7 @@ fun PermissionGuide(onDone: () -> Unit) {
                     stringResource(R.string.perm_later),
                     style = MaterialTheme.typography.labelMedium,
                     color = TextSecondary,
-                    modifier = Modifier.clickable(onClick = onDone).padding(12.dp).testTag("perm_later"),
+                    modifier = Modifier.tap(onDone).padding(12.dp).testTag("perm_later"),
                 )
             }
         }
@@ -302,9 +307,11 @@ private fun FakeSwitch() {
 
 @Composable
 private fun ActionButton(label: String, tag: String, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().testTag(tag),
+        interactionSource = source,
+        modifier = Modifier.buttonFeel(source).fillMaxWidth().testTag(tag),
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(containerColor = Slate, contentColor = Surface),
         border = BorderStroke(0.dp, Border),

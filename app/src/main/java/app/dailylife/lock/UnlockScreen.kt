@@ -1,5 +1,9 @@
 package app.dailylife.lock
 
+import app.dailylife.ui.motion.appearIn
+import app.dailylife.ui.motion.buttonFeel
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.core.lock.NightLock
 import app.dailylife.ui.nav.FeatherX
 import app.dailylife.ui.theme.Night
@@ -66,14 +71,14 @@ fun UnlockScreen(
     onClose: () -> Unit,
     onReadInstead: () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().background(Night).systemBarsPadding().testTag("lock_unlock_screen")) {
+    Column(Modifier.appearIn(0, rise = false).fillMaxSize().background(Night).systemBarsPadding().testTag("lock_unlock_screen")) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 FeatherX, stringResource(R.string.lock_close), tint = SlateMuted,
-                modifier = Modifier.size(28.dp).clip(CircleShape).clickable(onClick = onClose).padding(3.dp).testTag("lock_close"),
+                modifier = Modifier.tap(onClose, focusShape = CircleShape).size(28.dp).clip(CircleShape).padding(3.dp).testTag("lock_close"),
             )
             Text(
                 unlocksLeftText(unlocksLeft), style = MaterialTheme.typography.labelMedium, color = SlateMuted,
@@ -143,8 +148,10 @@ fun UnlockScreen(
                     modifier = Modifier.testTag("lock_wrong"),
                 )
             }
+            val source = remember { MutableInteractionSource() }
             Button(
-                onClick = onSubmit, enabled = canSubmit, modifier = Modifier.fillMaxWidth().testTag("lock_submit"),
+                onClick = onSubmit, enabled = canSubmit, interactionSource = source,
+                modifier = Modifier.buttonFeel(source, canSubmit).fillMaxWidth().testTag("lock_submit"),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Slate, contentColor = Color.White,
                     disabledContainerColor = FieldBg, disabledContentColor = FieldHint,

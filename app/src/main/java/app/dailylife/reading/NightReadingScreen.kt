@@ -52,6 +52,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.data.Book
 import app.dailylife.lock.NightLink
 import app.dailylife.lock.NightText
@@ -127,7 +128,7 @@ fun NightReadingScreen(vm: ReadingViewModel, clock: Clock, onClose: () -> Unit) 
         ) {
             Icon(
                 FeatherX, stringResource(R.string.reading_close), tint = SlateMuted,
-                modifier = Modifier.size(28.dp).clip(CircleShape).clickable(onClick = onClose).padding(2.dp).testTag("reading_close"),
+                modifier = Modifier.tap(onClose, focusShape = CircleShape).size(28.dp).clip(CircleShape).padding(2.dp).testTag("reading_close"),
             )
             Text(
                 stringResource(R.string.reading_header, clockText),
@@ -169,7 +170,7 @@ private fun EmptyState(modifier: Modifier, onAdd: () -> Unit) {
         verticalArrangement = Arrangement.Center,
     ) {
         Row(
-            Modifier.fillMaxWidth().clip(CircleShape).background(Sand).clickable(onClick = onAdd)
+            Modifier.tap(onAdd, focusShape = CircleShape).fillMaxWidth().clip(CircleShape).background(Sand)
                 .padding(vertical = 16.dp).testTag("reading_add_book"),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
@@ -221,7 +222,7 @@ private fun ReadingBody(
             Text(
                 stringResource(R.string.reading_change_book),
                 style = MaterialTheme.typography.labelLarge, color = NightLink,
-                modifier = Modifier.clip(CircleShape).clickable(onClick = onChangeBook).padding(horizontal = 12.dp, vertical = 8.dp)
+                modifier = Modifier.tap(onChangeBook, focusShape = CircleShape).clip(CircleShape).padding(horizontal = 12.dp, vertical = 8.dp)
                     .testTag("reading_change_book"),
             )
         }
@@ -257,7 +258,7 @@ private fun ReadingBody(
                 }
             }
             Box(
-                Modifier.fillMaxWidth().clip(CircleShape).background(Sand).clickable(onClick = onSave)
+                Modifier.tap(onSave, haptic = true, focusShape = CircleShape).fillMaxWidth().clip(CircleShape).background(Sand)
                     .padding(vertical = 16.dp).testTag("reading_save"),
                 contentAlignment = Alignment.Center,
             ) {
@@ -270,7 +271,7 @@ private fun ReadingBody(
 @Composable
 private fun StepButton(description: String, tag: String, onClick: () -> Unit, content: @Composable () -> Unit) {
     Box(
-        Modifier.size(44.dp).clip(CircleShape).background(SlateRail).clickable(onClick = onClick)
+        Modifier.tap(onClick, focusShape = CircleShape).size(44.dp).clip(CircleShape).background(SlateRail)
             .semantics { contentDescription = description }.testTag(tag),
         contentAlignment = Alignment.Center,
     ) { content() }

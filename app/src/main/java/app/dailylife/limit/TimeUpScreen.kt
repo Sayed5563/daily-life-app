@@ -1,5 +1,6 @@
 package app.dailylife.limit
 
+import app.dailylife.ui.motion.appearIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.core.limit.TimeLimitSession
 import app.dailylife.core.prayer.NextPrayer
 import app.dailylife.today.slotName
@@ -50,7 +52,7 @@ fun TimeUpScreen(
     onStop: () -> Unit,
     onExtend: () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().background(SandBg).systemBarsPadding().testTag("time_up")) {
+    Column(Modifier.appearIn(0, rise = false).fillMaxSize().background(SandBg).systemBarsPadding().testTag("time_up")) {
         Column(
             Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
@@ -87,7 +89,7 @@ fun TimeUpScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
-                Modifier.fillMaxWidth().clip(CircleShape).background(Slate).clickable(onClick = onStop)
+                Modifier.tap(onStop, haptic = true, focusShape = CircleShape).fillMaxWidth().clip(CircleShape).background(Slate)
                     .padding(vertical = 16.dp).testTag("limit_stop"),
                 contentAlignment = Alignment.Center,
             ) {
@@ -97,7 +99,7 @@ fun TimeUpScreen(
                 Text(
                     pluralStringResource(R.plurals.limit_extend, TimeLimitSession.EXTENSION_MINUTES, TimeLimitSession.EXTENSION_MINUTES),
                     style = MaterialTheme.typography.titleSmall, color = Gold,
-                    modifier = Modifier.clip(CircleShape).clickable(onClick = onExtend).padding(12.dp).testTag("limit_extend"),
+                    modifier = Modifier.tap(onExtend, haptic = true, focusShape = CircleShape).clip(CircleShape).padding(12.dp).testTag("limit_extend"),
                 )
             }
         }

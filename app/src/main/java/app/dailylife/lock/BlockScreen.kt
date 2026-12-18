@@ -1,5 +1,6 @@
 package app.dailylife.lock
 
+import app.dailylife.ui.motion.appearIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.data.Book
 import app.dailylife.ui.nav.FeatherBookOpen
 import app.dailylife.ui.nav.FeatherMoon
@@ -53,7 +55,7 @@ fun BlockScreen(
     onReadInstead: () -> Unit,
     onUnlock: () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().background(Night).systemBarsPadding().testTag("lock_block")) {
+    Column(Modifier.appearIn(0, rise = false).fillMaxSize().background(Night).systemBarsPadding().testTag("lock_block")) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -101,7 +103,7 @@ fun BlockScreen(
                 Text(
                     stringResource(R.string.lock_still_want),
                     style = MaterialTheme.typography.labelLarge, color = NightLink,
-                    modifier = Modifier.clip(CircleShape).clickable(onClick = onUnlock).padding(12.dp).testTag("lock_unlock"),
+                    modifier = Modifier.tap(onUnlock, focusShape = CircleShape).clip(CircleShape).padding(12.dp).testTag("lock_unlock"),
                 )
             } else {
                 Text(
@@ -117,7 +119,7 @@ fun BlockScreen(
 @Composable
 internal fun ReadInsteadButton(text: String, onClick: () -> Unit, tag: String) {
     Row(
-        Modifier.fillMaxWidth().clip(CircleShape).background(Sand).clickable(onClick = onClick)
+        Modifier.tap(onClick, focusShape = CircleShape).fillMaxWidth().clip(CircleShape).background(Sand)
             .padding(vertical = 16.dp).testTag(tag),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,

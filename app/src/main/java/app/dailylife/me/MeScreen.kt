@@ -1,5 +1,8 @@
 package app.dailylife.me
 
+import app.dailylife.ui.motion.LoadingGate
+import app.dailylife.ui.motion.appearIn
+import app.dailylife.ui.motion.AnimatedCount
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,6 +41,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.dailylife.R
+import app.dailylife.ui.motion.tap
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.settings.Lang
 import app.dailylife.ui.nav.FeatherBookOpen
@@ -85,7 +89,8 @@ internal fun templateName(t: DayTemplate): String = stringResource(
 @Composable
 fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
     val state by vm.ui.collectAsState()
-    val u = state ?: return
+    LoadingGate(state != null) {
+    val u = state ?: return@LoadingGate
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     val dayMonth = DateTimeFormatter.ofPattern("d MMM", locale)
 
@@ -100,7 +105,7 @@ fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
                 style = MaterialTheme.typography.bodyLarge, color = TextSecondary,
             )
         }
-        WeekCards(u)
+        Box(Modifier.appearIn(0)) { WeekCards(u) }
         if (u.week.lockOffCount > 0) {
             Text(
                 pluralStringResource(R.plurals.me_lock_off, u.week.lockOffCount, u.week.lockOffCount),
@@ -108,8 +113,9 @@ fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
                 modifier = Modifier.padding(horizontal = 24.dp).testTag("me_lock_off"),
             )
         }
-        Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { HeatMap(u, vm) }
-        SettingsList(u, onOpen)
+        Box(Modifier.appearIn(1).padding(horizontal = 16.dp, vertical = 8.dp)) { HeatMap(u, vm) }
+        Box(Modifier.appearIn(2)) { SettingsList(u, onOpen) }
+    }
     }
 }
 
@@ -118,21 +124,23 @@ private fun WeekCards(u: MeUi) {
     val w = u.week
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         StatCard(Modifier.weight(1f), FeatherMoon, Sand, dark = true, "week_prayers", stringResource(R.string.me_prayers_on_time)) {
-            Text("${w.prayersOnTime}/${w.prayersTotal}", style = StatStyle, color = Surface)
+            AnimatedCount(w.prayersOnTime) { on -> Text("$on/${w.prayersTotal}", style = StatStyle, color = Surface) }
         }
         StatCard(Modifier.weight(1.3f), FeatherHourglass, DuskText, dark = false, "week_time", stringResource(R.string.me_gaming)) {
-            val used = duration(w.limitUsedMinutes)
             val planned = stringResource(R.string.me_of_planned, duration(w.limitPlannedMinutes))
-            Text(
-                buildAnnotatedString {
-                    append(used)
-                    withStyle(SpanStyle(fontSize = 13.sp, color = TextSecondary)) { append(" $planned") }
-                },
-                style = StatStyle, color = TextPrimary,
-            )
+            AnimatedCount(w.limitUsedMinutes) { minutes ->
+                val used = duration(minutes)
+                Text(
+                    buildAnnotatedString {
+                        append(used)
+                        withStyle(SpanStyle(fontSize = 13.sp, color = TextSecondary)) { append(" $planned") }
+                    },
+                    style = StatStyle, color = TextPrimary,
+                )
+            }
         }
         StatCard(Modifier.weight(1f), FeatherBookOpen, Dusk, dark = false, "week_pages", stringResource(R.string.me_pages)) {
-            Text(w.pages.toString(), style = StatStyle, color = TextPrimary)
+            AnimatedCount(w.pages) { pages -> Text(pages.toString(), style = StatStyle, color = TextPrimary) }
         }
     }
 }
@@ -193,7 +201,7 @@ private fun SettingsList(u: MeUi, onOpen: (String) -> Unit) {
 
 @Composable
 private fun SettingsRow(icon: ImageVector, label: Int, value: String, tag: String, last: Boolean = false, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).testTag(tag)) {
+    Column(Modifier.tap(onClick).fillMaxWidth().testTag(tag)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
