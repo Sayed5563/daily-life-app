@@ -48,6 +48,10 @@ class TimeUpActivity : AppCompatActivity() {
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         controller = TimeLimitController(this, container)
+        // Back does nothing: the way out is Stop or the one extension.
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = Unit
+        })
 
         setContent {
             val language = LocalConfiguration.current.locales[0].language

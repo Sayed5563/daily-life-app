@@ -89,7 +89,7 @@ class TodayScreenTest {
     private fun show(checks: SystemChecks = AllOn, onStartLimit: (app.dailylife.core.plan.Block) -> Unit = {}) {
         val c = container
         val vm = TodayViewModel(c.settings, c.plan, c.logs, c.clock, checks, newId = { "new-block" })
-        rule.setContent { DailyLifeTheme(Lang.EN) { TodayScreen(vm, onSetCity = {}, onStartLimit = onStartLimit) } }
+        rule.setContent { DailyLifeTheme(Lang.EN) { TodayScreen(vm, onSetCity = {}, onStartLimit = onStartLimit, onStopLimit = {}) } }
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
     }
 
@@ -326,7 +326,7 @@ class TodayScreenTest {
     fun noPlaceShowsMessage() {
         val c = container
         val vm = TodayViewModel(c.settings, c.plan, c.logs, c.clock, AllOn)
-        rule.setContent { DailyLifeTheme(Lang.EN) { TodayScreen(vm, onSetCity = {}) } }
+        rule.setContent { DailyLifeTheme(Lang.EN) { TodayScreen(vm, onSetCity = {}, onStopLimit = {}) } }
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("today_set_city").assertExists()
     }

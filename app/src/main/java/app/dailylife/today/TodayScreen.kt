@@ -182,7 +182,7 @@ fun TodayScreen(
     vm: TodayViewModel,
     onSetCity: () -> Unit,
     onStartLimit: (Block) -> Unit = {},
-    onStopLimit: () -> Unit = {},
+    onStopLimit: () -> Unit,
     activeLimit: TimeLimitSession? = null,
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle

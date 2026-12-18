@@ -235,7 +235,7 @@ class TimeLimitTest {
         val vm = app.dailylife.today.TodayViewModel(c.settings, c.plan, c.logs, c.clock, app.dailylife.today.SystemChecks({ true }, { true }, { true }))
         val running = TimeLimitSession(gaming.id, c.clock.instant().minusSeconds(60 * 100), 120)
         rule.setContent {
-            DailyLifeTheme(Lang.EN) { app.dailylife.today.TodayScreen(vm, onSetCity = {}, activeLimit = running) }
+            DailyLifeTheme(Lang.EN) { app.dailylife.today.TodayScreen(vm, onSetCity = {}, onStopLimit = {}, activeLimit = running) }
         }
         rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("limit_left_${gaming.id}", useUnmergedTree = true).assertExists()
@@ -254,5 +254,18 @@ class TimeLimitTest {
             }
         }
         rule.onNodeWithText("Maghrib & Isha in 33 minutes").assertIsDisplayed()
+    }
+
+    @Test
+    fun backDoesNothingOnTimeUp() {
+        startSession()
+        val player = FakePlayer()
+        val activity = open(player)
+        idleUntil { player.starts == 1 }
+        activity.onBackPressedDispatcher.onBackPressed()
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertFalse(activity.isFinishing)
+        assertEquals(0, player.stops)
+        assertNotNull(session())
     }
 }
