@@ -111,8 +111,8 @@ object Routes {
 private class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector)
 
 private val Tabs = listOf(
-    Tab(Routes.TODAY, R.string.tab_today, FeatherCalendarCheck),
-    Tab(Routes.GROW, R.string.tab_grow, FeatherSprout),
+    Tab(Routes.TODAY, R.string.tab_today, FeatherHome),
+    Tab(Routes.GROW, R.string.tab_grow, FeatherTarget),
     Tab(Routes.ME, R.string.tab_me, FeatherUser),
 )
 

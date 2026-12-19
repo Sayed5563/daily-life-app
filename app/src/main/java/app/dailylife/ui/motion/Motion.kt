@@ -54,7 +54,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.dailylife.ui.theme.ProgressTrack
-import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.Area
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -189,7 +189,7 @@ fun Modifier.keyboardFocusRing(source: MutableInteractionSource, shape: Shape = 
         if (focused && keyboard) {
             val corner = if (shape == CircleShape) size.minDimension / 2f else 12.dp.toPx()
             drawRoundRect(
-                color = Ink, style = Stroke(2.dp.toPx()), cornerRadius = CornerRadius(corner),
+                color = Area.PRAYER.strong, style = Stroke(2.dp.toPx()), cornerRadius = CornerRadius(corner),
                 topLeft = androidx.compose.ui.geometry.Offset(1.dp.toPx(), 1.dp.toPx()),
                 size = Size(size.width - 2.dp.toPx(), size.height - 2.dp.toPx()),
             )
