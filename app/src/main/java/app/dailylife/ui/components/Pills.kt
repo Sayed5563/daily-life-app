@@ -27,9 +27,9 @@ import app.dailylife.ui.theme.Ink
 private val PillShape = RoundedCornerShape(percent = 50)
 
 @Composable
-private fun Pill(text: String, fill: Color, content: Color, onClick: () -> Unit, modifier: Modifier, icon: ImageVector?) {
+private fun Pill(text: String, fill: Color, content: Color, onClick: () -> Unit, modifier: Modifier, icon: ImageVector?, haptic: Boolean) {
     Row(
-        modifier.tap(onClick, role = Role.Button, focusShape = PillShape).clip(PillShape).background(fill, PillShape)
+        modifier.tap(onClick, haptic = haptic, role = Role.Button, focusShape = PillShape).clip(PillShape).background(fill, PillShape)
             .heightIn(min = 48.dp).padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
@@ -41,10 +41,10 @@ private fun Pill(text: String, fill: Color, content: Color, onClick: () -> Unit,
 
 /** Primary action: black pill, white text and icon. */
 @Composable
-fun PrimaryPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) =
-    Pill(text, Ink, Color.White, onClick, modifier, icon)
+fun PrimaryPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, haptic: Boolean = false) =
+    Pill(text, Ink, Color.White, onClick, modifier, icon, haptic)
 
 /** Secondary action: pill tinted with the [area] colours. */
 @Composable
-fun SecondaryPill(text: String, area: Area, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) =
-    Pill(text, area.tint, area.strong, onClick, modifier, icon)
+fun SecondaryPill(text: String, area: Area, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, haptic: Boolean = false) =
+    Pill(text, area.tint, area.strong, onClick, modifier, icon, haptic)

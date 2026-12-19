@@ -55,6 +55,7 @@ import kotlinx.coroutines.withContext
 import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.setup.SetupFlow
 import app.dailylife.setup.SetupViewModel
+import app.dailylife.today.FullDayScreen
 import app.dailylife.today.SystemChecks
 import app.dailylife.today.TodayScreen
 import app.dailylife.today.TodayViewModel
@@ -102,6 +103,7 @@ import app.dailylife.ui.theme.TextSecondary
 
 object Routes {
     const val TODAY = "today"
+    const val TODAY_FULL = "today/full"
     const val GROW = "grow"
     const val SKILL = "grow/skill/{id}"
     const val ME = "me"
@@ -184,7 +186,9 @@ fun AppNav(request: RouteRequest? = null) {
         snackbarHost = { MessageHostView(messages) },
         bottomBar = {
             if (current != Routes.SETUP && current != Routes.READING) BottomBar(current) { route ->
-                nav.navigate(route) {
+                // From Full day the Today tab just steps back to the dashboard.
+                if (route == Routes.TODAY && current == Routes.TODAY_FULL) nav.popBackStack(Routes.TODAY, inclusive = false)
+                else nav.navigate(route) {
                     // Today is always the base of the tab stack, whether or not setup came first.
                     popUpTo(Routes.TODAY) { saveState = true }
                     launchSingleTop = true
@@ -222,31 +226,27 @@ fun AppNav(request: RouteRequest? = null) {
                 }
             }
             composable(Routes.TODAY) {
-                val context = LocalContext.current.applicationContext
-                val vm = viewModel<TodayViewModel>(
-                    factory = viewModelFactory {
-                        initializer {
-                            TodayViewModel(
-                                settings = container.settings,
-                                plan = container.plan,
-                                logs = container.logs,
-                                clock = container.clock,
-                                session = container.challengeSession,
-                                checks = SystemChecks.android(context),
-                            )
-                        }
-                    },
-                )
-                val scope = rememberCoroutineScope()
-                val controller = remember { TimeLimitController(context, container) }
-                val activeLimit by container.settings.activeLimit.collectAsState(null)
+                val vm = todayViewModel(container)
                 TodayScreen(
                     vm,
                     onSetCity = { nav.navigate(Routes.SETUP) },
+                    onOpenPrayerSettings = { nav.navigate(Routes.SETTINGS_PRAYER) },
+                    onOpenFullDay = { nav.navigate(Routes.TODAY_FULL) { launchSingleTop = true } },
+                )
+            }
+            composable(Routes.TODAY_FULL) { backStack ->
+                val context = LocalContext.current.applicationContext
+                // The same view model as Today, so done marks and prayer answers are shared.
+                val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
+                val scope = rememberCoroutineScope()
+                val controller = remember { TimeLimitController(context, container) }
+                val activeLimit by container.settings.activeLimit.collectAsState(null)
+                FullDayScreen(
+                    vm,
+                    onBack = { nav.popBackStack() },
                     onStartLimit = { block -> scope.launch { controller.start(block) } },
                     onStopLimit = { scope.launch { controller.stop() } },
                     activeLimit = activeLimit,
-                    onOpenPrayerSettings = { nav.navigate(Routes.SETTINGS_PRAYER) },
                 )
             }
             composable(Routes.READING) {
@@ -278,6 +278,29 @@ fun AppNav(request: RouteRequest? = null) {
         }
     }
     }
+}
+
+@Composable
+private fun todayViewModel(
+    container: AppContainer,
+    owner: androidx.lifecycle.ViewModelStoreOwner = androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner.current!!,
+): TodayViewModel {
+    val context = LocalContext.current.applicationContext
+    return viewModel(
+        owner,
+        factory = viewModelFactory {
+            initializer {
+                TodayViewModel(
+                    settings = container.settings,
+                    plan = container.plan,
+                    logs = container.logs,
+                    clock = container.clock,
+                    session = container.challengeSession,
+                    checks = SystemChecks.android(context),
+                )
+            }
+        },
+    )
 }
 
 @Composable

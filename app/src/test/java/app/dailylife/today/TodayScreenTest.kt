@@ -1,7 +1,10 @@
 package app.dailylife.today
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -90,14 +93,13 @@ class TodayScreenTest {
 
     private fun show(
         checks: SystemChecks = AllOn,
-        onStartLimit: (app.dailylife.core.plan.Block) -> Unit = {},
         onOpenPrayerSettings: () -> Unit = {},
     ) {
         val c = container
         val vm = TodayViewModel(c.settings, c.plan, c.logs, c.clock, c.challengeSession, checks, newId = { "new-block" })
         rule.setContent {
             DailyLifeTheme(Lang.EN) {
-                TodayScreen(vm, onSetCity = {}, onStartLimit = onStartLimit, onStopLimit = {}, onOpenPrayerSettings = onOpenPrayerSettings)
+                TodayScreen(vm, onSetCity = {}, onOpenPrayerSettings = onOpenPrayerSettings)
             }
         }
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
@@ -128,83 +130,63 @@ class TodayScreenTest {
     @Test
     fun headerCountsDownToMaghrib() {
         show()
-        rule.onAllNodesWithText("Next · Maghrib & Isha").assertCountAtLeastOne()
+        rule.onAllNodesWithText("Next prayer · Maghrib & Isha").assertCountAtLeastOne()
         rule.onAllNodesWithText("18:39", substring = true).assertCountAtLeastOne()
         val countdown = rule.onNodeWithTag("countdown").fetchSemanticsNode().config
         val text = countdown[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
         assertTrue("countdown was $text", text.startsWith("4:5"))
     }
 
+    private fun tags(prefix: String, exclude: String? = null) =
+        rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("tag starts with $prefix") {
+            val t = it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)
+            t != null && t.startsWith(prefix) && (exclude == null || !t.startsWith(exclude))
+        })
+
     @Test
-    fun itemsInTimelineOrder() {
+    fun dashboardShowsHeroAndFourTiles() {
         show()
-        val blocks = Templates.blocks(DayTemplate.STUDENT)
-        fun block(k: BlockKind) = "block_${blocks.first { it.kind == k }.id}"
-        val order = listOf(
-            "prayer_FAJR", block(BlockKind.RUN), block(BlockKind.SHOWER), block(BlockKind.STUDY), "prayer_DHUHR_ASR",
-            block(BlockKind.READING), "now_marker", block(BlockKind.GAMING), "prayer_MAGHRIB_ISHA", block(BlockKind.COOKING),
-            block(BlockKind.FRIENDS), block(BlockKind.NIGHT_READING), "day_ends",
-        )
-        val tops = order.map { top(it) }
-        assertEquals("tops $tops", tops.sorted(), tops)
-        assertEquals(tops.distinct(), tops)
-        rule.onNodeWithText("Day ends · 23:00").assertExists()
+        for (tag in listOf("today_hero", "tile_prayers", "tile_focus", "tile_gaming", "tile_reading")) {
+            rule.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
+        }
+        rule.onNodeWithTag("tile_prayers").assertTextContains("0 / 3")
+        rule.onNodeWithTag("tile_reading").assertTextContains("0 pages")
     }
 
     @Test
-    fun tapPrayerInsideSlotMarksOnTime() {
+    fun prayersTileCountsMarks() {
         show()
-        rule.onNodeWithTag("prayer_DHUHR_ASR").performClick()
-        val marks = eventually(::prayers) { it.isNotEmpty() }
-        assertEquals(listOf(PrayerMark(Day, PrayerSlot.DHUHR_ASR, true)), marks)
+        rule.onNodeWithTag("prayer_DHUHR_ASR").performScrollTo().performClick()
+        rule.waitUntil(5_000) {
+            runCatching { rule.onNodeWithTag("tile_prayers").assertTextContains("1 / 3") }.isSuccess
+        }
     }
 
     @Test
-    fun tapFuturePrayerDoesNothing() {
+    fun upNextShowsAtMostThreeRows() {
         show()
-        rule.onNodeWithTag("prayer_MAGHRIB_ISHA").performClick()
-        rule.waitForIdle()
-        Thread.sleep(300)
-        rule.waitForIdle()
-        rule.onAllNodesWithText("Did you pray it on time?").assertCountEquals(0)
-        assertTrue(prayers().isEmpty())
+        rule.onNodeWithTag("up_next").performScrollTo().assertExists()
+        val rows = tags("block_").fetchSemanticsNodes().size + tags("prayer_", exclude = "prayer_check_").fetchSemanticsNodes().size
+        assertTrue("rows $rows", rows in 1..3)
     }
 
     @Test
-    fun everyDayBlockAlsoShowsTodayWhenTodayHasAnOverride() {
-        val reading = student(BlockKind.READING)
-        runBlocking { container.plan.saveOverride(Day, Templates.blocks(DayTemplate.STUDENT).filterNot { it.id == reading.id }) }
+    fun upNextDoneCircleTogglesBlock() {
         show()
-        rule.onNodeWithTag("add_block").performScrollTo().performClick()
-        sheetClick("kind_RUN")
-        sheetClick("when_after")
-        sheetClick("scope_every")
-        sheetClick("add_save")
-        val today = eventually({ runBlocking { container.plan.overrides(Day, Day).first()[Day] } }) { it?.any { b -> b.id == "new-block" } == true }!!
-        assertEquals(Templates.blocks(DayTemplate.STUDENT).size, today.size)
-        val template = runBlocking { container.plan.templateBlocks().first().getValue(DayTemplate.STUDENT) }
-        assertTrue(template.any { it.id == "new-block" })
+        val check = tags("check_").fetchSemanticsNodes().first().config[androidx.compose.ui.semantics.SemanticsProperties.TestTag]
+        val id = check.removePrefix("check_")
+        rule.onNodeWithTag(check).performScrollTo().performClick()
+        eventually({ runBlocking { container.plan.doneBlockIds(Day).first() } }) { id in it }
     }
 
     @Test
     @Config(application = EveningTodayTestApp::class)
-    fun tapPrayerAfterSlotAsks() {
+    fun eveningShowsDayDone() {
+        runBlocking { container.plan.saveOverride(Day, emptyList()) }
         show()
-        rule.onNodeWithTag("prayer_DHUHR_ASR").performClick()
-        rule.onNodeWithText("Did you pray it on time?").assertExists()
-        rule.onNodeWithTag("prayer_no").performClick()
-        val marks = eventually(::prayers) { it.isNotEmpty() }
-        assertEquals(listOf(PrayerMark(Day, PrayerSlot.DHUHR_ASR, false)), marks)
-    }
-
-    @Test
-    fun checkBlockTogglesDone() {
-        show()
-        val reading = student(BlockKind.READING)
-        rule.onNodeWithTag("check_${reading.id}").performClick()
-        eventually({ runBlocking { container.plan.doneBlockIds(Day).first() } }) { reading.id in it }
-        rule.onNodeWithTag("check_${reading.id}").performClick()
-        eventually({ runBlocking { container.plan.doneBlockIds(Day).first() } }) { reading.id !in it }
+        rule.onNodeWithTag("prayer_MAGHRIB_ISHA").performScrollTo().performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("day_done")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Tomorrow's Fajr at", substring = true).assertExists()
     }
 
     @Test
@@ -249,71 +231,6 @@ class TodayScreenTest {
         show()
         rule.onNodeWithText("Call my uncle").assertExists()
         rule.onAllNodesWithTag("challenge_another").assertCountEquals(0)
-    }
-
-    @Test
-    fun addBlockOnlyToday() {
-        show()
-        rule.onNodeWithTag("add_block").performScrollTo().performClick()
-        rule.onNodeWithTag("add_save").assertIsNotEnabled()
-        rule.onNodeWithTag("add_name").performTextInput("Visit grandma")
-        rule.onNodeWithTag("add_time").performTextInput("16:00")
-        rule.onNodeWithTag("add_duration").performTextClearance()
-        rule.onNodeWithTag("add_duration").performTextInput("0")
-        rule.onNodeWithTag("add_save").assertIsNotEnabled()
-        rule.onNodeWithTag("add_duration").performTextClearance()
-        rule.onNodeWithTag("add_duration").performTextInput("60")
-        rule.onNodeWithTag("add_save").assertIsEnabled()
-        sheetClick("add_save")
-
-        val saved = eventually({ runBlocking { container.plan.overrides(Day, Day).first()[Day] } }) { it != null }!!
-        val expected = Templates.blocks(DayTemplate.STUDENT)
-        assertEquals(expected, saved.take(expected.size))
-        val added = saved.last()
-        assertEquals("new-block", added.id)
-        assertEquals("Visit grandma", added.customTitle)
-        assertEquals(Anchor.Clock(LocalTime.of(16, 0)), added.anchor)
-        assertEquals(60, added.durationMinutes)
-        assertEquals(expected.size + 1, saved.size)
-    }
-
-    @Test
-    fun addBlockEveryDayAppendsToTemplate() {
-        show()
-        rule.onNodeWithTag("add_block").performScrollTo().performClick()
-        sheetClick("kind_RUN")
-        sheetClick("when_after")
-        sheetClick("scope_every")
-        sheetClick("add_save")
-        val saved = eventually({ runBlocking { container.plan.templateBlocks().first().getValue(DayTemplate.STUDENT) } }) {
-            it.size == Templates.blocks(DayTemplate.STUDENT).size + 1
-        }
-        assertEquals(Anchor.AfterPrayer(PrayerSlot.DHUHR_ASR, 30), saved.last().anchor)
-        assertEquals(BlockKind.RUN, saved.last().kind)
-    }
-
-    @Test
-    fun removeForTodayStoresOverrideWithoutBlock() {
-        show()
-        val reading = student(BlockKind.READING)
-        rule.onNodeWithTag("block_${reading.id}").performScrollTo().performClick()
-        sheetClick("sheet_remove")
-        val saved = eventually({ runBlocking { container.plan.overrides(Day, Day).first()[Day] } }) { it != null }!!
-        assertEquals(Templates.blocks(DayTemplate.STUDENT).filterNot { it.id == reading.id }, saved)
-    }
-
-    @Test
-    fun blockSheetStartLimitOnlyForLimitedBlocks() {
-        var started: String? = null
-        show(onStartLimit = { started = it.id })
-        val reading = student(BlockKind.READING)
-        rule.onNodeWithTag("block_${reading.id}").performScrollTo().performClick()
-        rule.onAllNodes(hasTestTag("sheet_start_limit")).assertCountEquals(0)
-        sheetClick("sheet_toggle_done")
-        val gaming = student(BlockKind.GAMING)
-        rule.onNodeWithTag("block_${gaming.id}").performScrollTo().performClick()
-        sheetClick("sheet_start_limit")
-        assertEquals(gaming.id, started)
     }
 
     @Test
@@ -367,7 +284,7 @@ class TodayScreenTest {
     fun noPlaceShowsMessage() {
         val c = container
         val vm = TodayViewModel(c.settings, c.plan, c.logs, c.clock, c.challengeSession, AllOn)
-        rule.setContent { DailyLifeTheme(Lang.EN) { TodayScreen(vm, onSetCity = {}, onStopLimit = {}) } }
+        rule.setContent { DailyLifeTheme(Lang.EN) { TodayScreen(vm, onSetCity = {}) } }
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("today_set_city").assertExists()
     }

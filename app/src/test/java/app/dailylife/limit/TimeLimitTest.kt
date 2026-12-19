@@ -235,9 +235,9 @@ class TimeLimitTest {
         val vm = app.dailylife.today.TodayViewModel(c.settings, c.plan, c.logs, c.clock, c.challengeSession, app.dailylife.today.SystemChecks({ true }, { true }, { true }))
         val running = TimeLimitSession(gaming.id, c.clock.instant().minusSeconds(60 * 100), 120)
         rule.setContent {
-            DailyLifeTheme(Lang.EN) { app.dailylife.today.TodayScreen(vm, onSetCity = {}, onStopLimit = {}, activeLimit = running) }
+            DailyLifeTheme(Lang.EN) { app.dailylife.today.FullDayScreen(vm, onBack = {}, activeLimit = running) }
         }
-        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("now_marker")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("limit_left_${gaming.id}", useUnmergedTree = true).assertExists()
         rule.onNodeWithText("20 min left", useUnmergedTree = true).assertExists()
     }

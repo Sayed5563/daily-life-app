@@ -1,6 +1,7 @@
 package app.dailylife.today
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -40,7 +41,7 @@ class HapticTapsTest {
         rule.setContent {
             DailyLifeTheme(Lang.EN) {
                 CompositionLocalProvider(LocalHaptic provides haptic) {
-                    TodayScreen(vm, onSetCity = {}, onStopLimit = {})
+                    TodayScreen(vm, onSetCity = {})
                 }
             }
         }
@@ -59,15 +60,18 @@ class HapticTapsTest {
     @Test
     fun markingABlockDoneTicks() {
         show()
-        val study = Templates.blocks(DayTemplate.STUDENT).first { it.kind == BlockKind.STUDY }
-        tap("check_${study.id}")
+        // The first block still ahead is in "Up next".
+        val check = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("check circle") {
+            it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("check_") == true
+        }).fetchSemanticsNodes().first().config[androidx.compose.ui.semantics.SemanticsProperties.TestTag]
+        tap(check)
         assertEquals(1, haptic.ticks)
     }
 
     @Test
     fun tappingAPrayerTicks() {
         show()
-        tap("prayer_FAJR")
+        tap("prayer_DHUHR_ASR")
         assertEquals(1, haptic.ticks)
     }
 

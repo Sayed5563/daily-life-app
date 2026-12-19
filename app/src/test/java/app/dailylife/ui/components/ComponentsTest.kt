@@ -48,7 +48,8 @@ class ComponentsTest {
         }
         rule.onNodeWithTag("t").assertExists()
         rule.onAllNodesWithTagCount("t_bar", 0)
-        rule.onNodeWithTag("u_bar").assertExists()
+        // The tile is one merged TalkBack node, so the bar is only in the unmerged tree.
+        rule.onNodeWithTag("u_bar", useUnmergedTree = true).assertExists()
     }
 
     @Test fun primaryPillClicks() {
@@ -66,6 +67,6 @@ class ComponentsTest {
     }
 
     private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithTagCount(tag: String, n: Int) {
-        assertEquals(n, onAllNodesWithTag(tag).fetchSemanticsNodes().size)
+        assertEquals(n, onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().size)
     }
 }

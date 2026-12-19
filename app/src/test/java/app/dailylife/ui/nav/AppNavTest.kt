@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.activity.compose.setContent
@@ -70,5 +71,26 @@ class AppNavTest {
         }
         rule.waitForIdle()
         assertEquals(LayoutDirection.Rtl, direction)
+    }
+
+    @Test
+    @Config(application = app.dailylife.today.TodayTestApp::class)
+    fun fullDayKeepsTodayTabSelected() {
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_hero")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("full_day_link").performScrollTo().performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("full_day")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("tab_today").assertIsSelected()
+        rule.onNodeWithTag("tab_grow").assertIsNotSelected()
+    }
+
+    @Test
+    @Config(application = app.dailylife.today.TodayTestApp::class)
+    fun fullDayLinkOpensTimelineAndBackReturns() {
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_hero")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("full_day_link").performScrollTo().performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("full_day")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("tab_today").assertExists()
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_hero")).fetchSemanticsNodes().isNotEmpty() }
     }
 }

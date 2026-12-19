@@ -19,12 +19,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.InkSecondary
+import app.dailylife.ui.theme.statNumber
 
 /** A dashboard tile: icon circle, label, big value, optional [extra] line and a progress bar ([progress] == null hides the bar). */
 @Composable
@@ -39,11 +41,12 @@ fun StatTile(
     extraColor: Color = InkSecondary,
     tag: String? = null,
 ) {
-    AppCard(modifier.let { if (tag != null) it.testTag(tag) else it }) {
+    // One TalkBack item per tile: the merged node carries the tag and reads label, value and extra together.
+    AppCard(modifier.let { if (tag != null) it.testTag(tag) else it }.semantics(mergeDescendants = true) {}) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             IconCircle(icon, area, size = 36.dp)
             Text(label, color = InkSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium)
-            Text(value, color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium)
+            Text(value, color = Ink, style = MaterialTheme.typography.statNumber)
             if (extra != null) {
                 Text(extra, color = extraColor, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium)
             }
