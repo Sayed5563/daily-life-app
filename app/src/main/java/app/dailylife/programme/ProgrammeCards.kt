@@ -17,6 +17,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -51,6 +55,7 @@ import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
+import app.dailylife.ui.theme.OnHeroFaint
 import app.dailylife.ui.theme.OnHeroMuted
 import app.dailylife.ui.theme.OnHeroSoft
 import app.dailylife.ui.theme.RowShapeA
@@ -122,7 +127,7 @@ fun DotStrip(runId: String, dots: List<DotState>, modifier: Modifier = Modifier)
                 DotState.DONE -> Modifier.background(OnHero, shape)
                 DotState.MISSED -> Modifier.background(OnHeroSoft, shape)
                 DotState.TODAY -> Modifier.border(2.dp, OnHero, shape)
-                DotState.FUTURE -> Modifier.background(OnHero.copy(alpha = 0.1f), shape)
+                DotState.FUTURE -> Modifier.background(OnHeroFaint, shape)
             }
             Box(
                 Modifier.weight(1f).height(12.dp).then(look)
@@ -233,6 +238,13 @@ fun ProgrammesSections(
     onOpenStart: (String) -> Unit,
 ) {
     val ui by vm.ui.collectAsState()
+    // Coming back to the app (maybe days later) recomputes the day numbers.
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner, vm) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) vm.refresh() }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
     var topicName by rememberSaveable { mutableStateOf<String?>(null) }
     val topic = ui.topics.firstOrNull { it.name == topicName }
     val shown = if (topic == null) ui.library else ui.library.filter { it.topic == topic }

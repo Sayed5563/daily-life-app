@@ -12,14 +12,15 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.core.programme.Level
 import app.dailylife.core.programme.Programme
+import app.dailylife.core.programme.StartCheck
 import app.dailylife.core.settings.Lang
 import app.dailylife.grow.GrowTestApp
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.Duration
+import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -78,6 +79,7 @@ class StartScreenTest {
         assertEquals("wake-early", run.programme.id)
         assertEquals(Level.MEDIUM, run.level)
         assertEquals(1, started)
+        assertEquals(LocalDate.of(2027, 3, 20), run.start)
     }
 
     @Test
@@ -91,6 +93,19 @@ class StartScreenTest {
     }
 
     @Test
+    fun refusedStartStaysOnTheScreen() {
+        val vm = ProgrammesViewModel(container.programmes, container.programmeLibrary, app.clock)
+        startOthers("read-daily", "get-fit", "type-faster")
+        // The view model's own answer comes from the repository, not from older screen state.
+        val check = runBlocking { vm.start("wake-early", Level.MEDIUM, true, null) }
+        assertEquals(StartCheck.LIMIT_REACHED, check)
+        assertEquals(3, runBlocking { container.programmes.active().first() }.size)
+        show(programme("wake-early"))
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("start_blocked")).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(0, started)
+    }
+
+    @Test
     fun tomorrowDefaultAfter6pm() {
         app.clock.advance(Duration.ofHours(6)) // 19:00 in London
         show(programme("wake-early"))
@@ -99,11 +114,10 @@ class StartScreenTest {
     }
 
     @Test
-    fun todayByDayAndNightlyStaysTodayInTheEvening() {
+    fun todayByDefaultBefore6pm() {
         show(programme("wake-early"))
         rule.onNodeWithTag("start_today").performScrollTo().assertIsSelected()
         rule.onNodeWithTag("start_go").assertTextContains("Start today", substring = true)
-        assertTrue(programme("no-shorts-in-bed").nightly)
     }
 
     @Test

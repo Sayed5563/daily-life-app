@@ -22,6 +22,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -77,6 +80,9 @@ fun StartScreen(
     val arabic = isArabic()
     val check = ProgrammeRules.canStart(programme.id, ui.active.map { it.programme.id })
     var started by rememberSaveable { mutableStateOf(false) }
+    var starting by remember { mutableStateOf(false) }
+    var refused by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val existing = ui.active.firstOrNull { it.programme.id == programme.id }
     LaunchedEffect(existing?.runId, started) { if (existing != null && !started) onOpenRun(existing.runId) }
 
@@ -143,7 +149,7 @@ fun StartScreen(
             stringResource(R.string.start_badge_rule, ProgrammeRules.badgeNeeded(programme.days), programme.days),
             fontSize = 13.sp, color = InkSecondary,
         )
-        if (check == StartCheck.LIMIT_REACHED) {
+        if (check == StartCheck.LIMIT_REACHED || refused) {
             Text(stringResource(R.string.start_blocked), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Ink, modifier = Modifier.testTag("start_blocked"))
         }
         PrimaryPill(
@@ -155,15 +161,28 @@ fun StartScreen(
                 },
             ),
             onClick = {
-                val r = if (reminder == NO_REMINDER) null else LocalTime.of(reminder / 60, reminder % 60)
-                if (vm.start(programme.id, level, today, r) == StartCheck.OK) {
-                    started = true
-                    onStarted()
+                if (!starting) {
+                    starting = true
+                    val r = if (reminder == NO_REMINDER) null else LocalTime.of(reminder / 60, reminder % 60)
+                    scope.launch {
+                        when (vm.start(programme.id, level, today, r)) {
+                            StartCheck.OK -> {
+                                started = true
+                                onStarted()
+                            }
+                            StartCheck.LIMIT_REACHED -> {
+                                refused = true
+                                starting = false
+                            }
+                            // Already running: the effect above opens that run.
+                            StartCheck.ALREADY_ACTIVE -> starting = false
+                        }
+                    }
                 }
             },
             modifier = Modifier.fillMaxWidth().testTag("start_go"),
             haptic = true,
-            enabled = check == StartCheck.OK,
+            enabled = check == StartCheck.OK && !refused,
         )
     }
 }

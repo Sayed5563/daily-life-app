@@ -26,6 +26,9 @@ val InkMuted = Color(0xFF9CA3AF)
 val OnHero = Color.White
 val OnHeroSoft = Color.White.copy(alpha = 0.2f)
 
+/** The faintest white on a hero card: days still to come in the programme strip. */
+val OnHeroFaint = Color.White.copy(alpha = 0.1f)
+
 /** Secondary text on a hero card: white, softened for hierarchy but still readable on the area fill. */
 val OnHeroMuted = Color.White.copy(alpha = 0.85f)
 

@@ -42,9 +42,11 @@ class GrowProgrammesTest {
         container.programmes.start(container.programmeLibrary.programme(id)!!, Level.MEDIUM, today, null).getOrThrow()
     }
 
+    private lateinit var programmesVm: ProgrammesViewModel
+
     private fun show(lang: Lang = Lang.EN, waitFor: String = "grow_screen") {
         val grow = GrowViewModel(container.library, container.logs, container.settings, app.clock, container.challengeSession, newId = { "id" })
-        val programmes = ProgrammesViewModel(container.programmes, container.programmeLibrary, app.clock)
+        val programmes = ProgrammesViewModel(container.programmes, container.programmeLibrary, app.clock).also { programmesVm = it }
         rule.setContent { DailyLifeTheme(lang) { GrowScreen(grow, programmes = programmes, onOpenSkill = {}) } }
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag(waitFor), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }
@@ -74,6 +76,18 @@ class GrowProgrammesTest {
         rule.onAllNodesWithTag("dot_today", useUnmergedTree = true).assertCountEquals(1)
         rule.onAllNodesWithTag("dot_future", useUnmergedTree = true).assertCountEquals(run.programme.days - 3)
         rule.onNodeWithTag("programme_chip_${run.id}", useUnmergedTree = true).assertTextContains("Day 3 of ${run.programme.days}")
+    }
+
+    @Test
+    fun refreshRecomputesTheDayAfterDaysAway() {
+        val run = start("wake-early")
+        show(waitFor = "programme_dots_${run.id}")
+        rule.onNodeWithTag("programme_chip_${run.id}", useUnmergedTree = true).assertTextContains("Day 1 of ${run.programme.days}")
+        app.clock.advance(Duration.ofDays(2))
+        rule.runOnIdle { programmesVm.refresh() }
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("dot_missed", useUnmergedTree = true).fetchSemanticsNodes().size == 2 }
+        rule.onNodeWithTag("programme_chip_${run.id}", useUnmergedTree = true).assertTextContains("Day 3 of ${run.programme.days}")
+        rule.onAllNodesWithTag("dot_today", useUnmergedTree = true).assertCountEquals(1)
     }
 
     @Test
