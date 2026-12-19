@@ -1,5 +1,7 @@
 package app.dailylife.programme
 
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.Dispatchers
@@ -24,13 +26,27 @@ object LibraryFetcher {
                 useCaches = false
             }
             if (connection.responseCode != HttpURLConnection.HTTP_OK) return@withContext null
-            val bytes = connection.inputStream.use { it.readNBytes(MAX_BYTES + 1) }
-            if (bytes.size > MAX_BYTES) null else String(bytes, Charsets.UTF_8)
+            connection.inputStream.use { readBounded(it, MAX_BYTES) }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             null
         } finally {
             connection?.disconnect()
         }
+    }
+
+    /** Reads [input] as UTF-8 text; null if it holds more than [maxBytes] bytes. Avoids API 33 stream helpers. */
+    internal fun readBounded(input: InputStream, maxBytes: Int): String? {
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(8 * 1024)
+        var total = 0
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) break
+            total += n
+            if (total > maxBytes) return null
+            out.write(buffer, 0, n)
+        }
+        return String(out.toByteArray(), Charsets.UTF_8)
     }
 }
