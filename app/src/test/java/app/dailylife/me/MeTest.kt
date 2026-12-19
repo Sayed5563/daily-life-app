@@ -192,6 +192,29 @@ class MeTest {
     }
 
     @Test
+    fun lastWeekLineComparesLikeForLikeMidWeek() {
+        // Today is Thursday: only last Mon-Thu counts, so Friday's three marks are left out.
+        runBlocking {
+            for (slot in PrayerSlot.entries) {
+                container.logs.markPrayer(PrayerMark(LocalDate.of(2027, 10, 4), slot, onTime = true))
+                container.logs.markPrayer(PrayerMark(LocalDate.of(2027, 10, 8), slot, onTime = true))
+            }
+        }
+        seedPrayers(LocalDate.of(2027, 10, 11), 5)
+        showMe()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("2 more than last week")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun lastWeekLineHiddenWhenOnlyLaterDaysOfLastWeekHaveData() {
+        runBlocking { for (slot in PrayerSlot.entries) container.logs.markPrayer(PrayerMark(LocalDate.of(2027, 10, 8), slot, onTime = true)) }
+        seedPrayers(LocalDate.of(2027, 10, 11), 5)
+        showMe()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("5 / 21")).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(0, rule.onAllNodes(hasTestTag("week_vs_last")).fetchSemanticsNodes().size)
+    }
+
+    @Test
     fun lastWeekLineHiddenWithoutData() {
         seedPrayers(LocalDate.of(2027, 10, 11), 5)
         showMe()

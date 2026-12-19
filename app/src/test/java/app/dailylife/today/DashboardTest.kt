@@ -77,7 +77,9 @@ class DashboardTest {
         assertEquals(45, a.gamingUsedMin)
         assertEquals(15, a.gamingLeftMin)
         assertEquals(0, a.gamingOverMin)
-        val b = tiles(blocks, limits = listOf(date to record("g", 50, 20)))
+        // The core counts overtime inside used: 70 minutes used of 60 is 10 over.
+        val b = tiles(blocks, limits = listOf(date to record("g", 70, 10)))
+        assertEquals(70, b.gamingUsedMin)
         assertEquals(0, b.gamingLeftMin)
         assertEquals(10, b.gamingOverMin)
     }

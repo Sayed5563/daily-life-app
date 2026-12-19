@@ -2,6 +2,8 @@ package app.dailylife.today
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
@@ -32,6 +34,7 @@ import app.dailylife.core.prayer.Coordinates
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.settings.Place
+import app.dailylife.core.limit.TimeLimitRecord
 import app.dailylife.core.stats.PrayerMark
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.Clock
@@ -58,13 +61,16 @@ private val LeedsLondon = Place("Leeds", Coordinates(53.8008, -1.5491), London)
 open class TodayTestApp : DailyLifeApp() {
     protected open val clock: Clock = Clock.fixed(Instant.parse("2027-03-20T13:42:00Z"), London)
     protected open val withPlace = true
+    protected open val template = DayTemplate.STUDENT
+    protected open val lang = Lang.EN
     override fun createContainer(): AppContainer = AppContainer(this, clock).also { c ->
         runBlocking {
             c.settings.update {
                 it.copy(
                     setupDone = true,
                     place = if (withPlace) LeedsLondon else null,
-                    week = DayOfWeek.entries.associateWith { DayTemplate.STUDENT },
+                    week = DayOfWeek.entries.associateWith { template },
+                    lang = lang,
                 )
             }
             c.plan.seedIfEmpty()
@@ -75,6 +81,14 @@ open class TodayTestApp : DailyLifeApp() {
 
 class EveningTodayTestApp : TodayTestApp() {
     override val clock: Clock = Clock.fixed(Instant.parse("2027-03-20T19:00:00Z"), London)
+}
+
+class EmptyDayTodayTestApp : TodayTestApp() {
+    override val template = DayTemplate.EMPTY
+}
+
+class ArabicTodayTestApp : TodayTestApp() {
+    override val lang = Lang.AR
 }
 
 class NoPlaceTodayTestApp : TodayTestApp() {
@@ -94,11 +108,14 @@ class TodayScreenTest {
     private fun show(
         checks: SystemChecks = AllOn,
         onOpenPrayerSettings: () -> Unit = {},
+        lang: Lang = Lang.EN,
+        onDirection: (LayoutDirection) -> Unit = {},
     ) {
         val c = container
         val vm = TodayViewModel(c.settings, c.plan, c.logs, c.clock, c.challengeSession, checks, newId = { "new-block" })
         rule.setContent {
-            DailyLifeTheme(Lang.EN) {
+            DailyLifeTheme(lang) {
+                onDirection(LocalLayoutDirection.current)
                 TodayScreen(vm, onSetCity = {}, onOpenPrayerSettings = onOpenPrayerSettings)
             }
         }
@@ -164,10 +181,45 @@ class TodayScreenTest {
 
     @Test
     fun upNextShowsAtMostThreeRows() {
+        // Student day at 13:42: Dhuhr/Asr is under way, then reading, gaming, Maghrib/Isha, cooking ... are still ahead.
         show()
         rule.onNodeWithTag("up_next").performScrollTo().assertExists()
         val rows = tags("block_").fetchSemanticsNodes().size + tags("prayer_", exclude = "prayer_check_").fetchSemanticsNodes().size
-        assertTrue("rows $rows", rows in 1..3)
+        assertEquals(3, rows)
+    }
+
+    @Test
+    @Config(application = EmptyDayTodayTestApp::class)
+    fun emptyDayShowsNoGamingAndNoFocusBar() {
+        show()
+        rule.onNodeWithTag("tile_gaming").performScrollTo().assertTextContains("No gaming planned", substring = true)
+        rule.onAllNodes(hasTestTag("tile_gaming_bar"), useUnmergedTree = true).assertCountEquals(0)
+        rule.onNodeWithTag("tile_focus").assertTextContains("0 min", substring = true)
+        rule.onAllNodes(hasTestTag("tile_focus_bar"), useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun gamingOverTheAllowanceShowsZeroLeftAndTheExcess() {
+        // Used already includes the overtime: 130 of the 120 allowed minutes.
+        runBlocking {
+            container.logs.addLimit(Day, TimeLimitRecord(student(BlockKind.GAMING).id, Instant.parse("2027-03-20T14:00:00Z"), 120, 130, 10))
+        }
+        show()
+        rule.onNodeWithTag("tile_gaming").performScrollTo()
+        eventually({ runCatching { rule.onNodeWithTag("tile_gaming").assertTextContains("+10 over", substring = true) }.isSuccess }) { it }
+        rule.onNodeWithTag("tile_gaming").assertTextContains("0 min left", substring = true)
+    }
+
+    @Test
+    @Config(qualifiers = "ar-w412dp-h1200dp", application = ArabicTodayTestApp::class)
+    fun arabicDashboardUsesArabicLabelsRightToLeft() {
+        var direction: LayoutDirection? = null
+        show(lang = Lang.AR, onDirection = { direction = it })
+        rule.onNodeWithTag("tile_focus").performScrollTo().assertTextContains("التركيز", substring = true)
+        rule.onNodeWithTag("tile_gaming").performScrollTo().assertTextContains("الألعاب", substring = true)
+        assertEquals(LayoutDirection.Rtl, direction)
+        // Right to left: the first tile of a row (prayers) sits to the right of the second (focus).
+        assertTrue(rule.onNodeWithTag("tile_prayers").getUnclippedBoundsInRoot().left > rule.onNodeWithTag("tile_focus").getUnclippedBoundsInRoot().left)
     }
 
     @Test

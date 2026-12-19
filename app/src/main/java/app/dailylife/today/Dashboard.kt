@@ -12,7 +12,11 @@ import java.time.ZonedDateTime
 /** Pages a day of reading aims for; the Reading tile's ring fills towards this. */
 const val READING_TARGET_PAGES = 20
 
-/** The numbers the Today dashboard tiles draw. All derived values are safe on an empty day. */
+/**
+ * The numbers the Today dashboard tiles draw. All derived values are safe on an empty day.
+ * Gaming used is the sum of the records' used minutes; the core already counts overtime inside used
+ * (overtime = used - limit), so it is not added again.
+ */
 data class Tiles(
     val prayersMarked: Int,
     val prayerSlots: Int,
@@ -42,7 +46,7 @@ fun tilesFor(
         prayerSlots = prayerSlots,
         focusDoneMin = focus.filter { it.id in done }.sumOf { it.durationMinutes },
         focusPlannedMin = focus.sumOf { it.durationMinutes },
-        gamingUsedMin = limits.filter { it.first == date }.sumOf { it.second.usedMinutes + it.second.overtimeMinutes },
+        gamingUsedMin = limits.filter { it.first == date }.sumOf { it.second.usedMinutes },
         gamingAllowanceMin = blocks.sumOf { it.timeLimitMinutes ?: 0 },
         readingPagesToday = reading.filter { it.date == date }.sumOf { it.pages },
     )
