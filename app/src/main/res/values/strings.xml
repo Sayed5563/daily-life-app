@@ -287,6 +287,10 @@
         <item quantity="one">%1$d-day streak</item>
         <item quantity="other">%1$d-day streak</item>
     </plurals>
+    <string name="me_hero_title">Prayers on time</string>
+    <string name="me_vs_more">%1$d more than last week</string>
+    <string name="me_vs_fewer">%1$d fewer than last week</string>
+    <string name="me_vs_same">Same as last week</string>
     <string name="habit_prayers">Prayers</string>
     <string name="habit_reading">Reading</string>
     <string name="habit_challenge">Challenge</string>

@@ -61,6 +61,8 @@ data class MeUi(
     val weekStart: LocalDate,
     val weekEnd: LocalDate,
     val week: WeekStats,
+    /** Prayers on time in the week before [weekStart]; null when none were on time (nothing to compare with). */
+    val prayersOnTimeLastWeek: Int? = null,
     val habit: Habit,
     val month: YearMonth,
     val isCurrentMonth: Boolean,
@@ -105,6 +107,7 @@ class MeViewModel(
                     weekStart = weekStart,
                     weekEnd = weekStart.plusDays(6),
                     week = Stats.week(weekStart, l, zone),
+                    prayersOnTimeLastWeek = Stats.week(weekStart.minusWeeks(1), l, zone).prayersOnTime.takeIf { it > 0 },
                     habit = h,
                     month = m,
                     isCurrentMonth = m >= YearMonth.from(today),

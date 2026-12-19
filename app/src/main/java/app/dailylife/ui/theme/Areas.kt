@@ -1,6 +1,7 @@
 package app.dailylife.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.dailylife.core.plan.BlockKind
 import app.dailylife.ui.nav.FeatherActivity
@@ -24,6 +25,14 @@ enum class Area(val strong: Color, val tint: Color) {
     CYAN(Color(0xFF0891B2), Color(0xFFCFFAFE)),
     AMBER(Color(0xFFB45309), Color(0xFFFEF3C7)),
     SLATE(Color(0xFF4B5563), Color(0xFFE5E7EB)),
+}
+
+/** Heat-map cell colour for [level] 0..3: a faint tint when empty, then steps from the tint up to [Area.strong]. */
+fun Area.heatLevel(level: Int): Color = when (level) {
+    1 -> lerp(tint, strong, 0.35f)
+    2 -> lerp(tint, strong, 0.7f)
+    3 -> strong
+    else -> tint.copy(alpha = 0.5f)
 }
 
 /** Lighter prayer indigo pair, for accents on the indigo hero card. */

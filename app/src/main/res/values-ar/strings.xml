@@ -335,6 +335,10 @@
         <item quantity="many">%1$d يومًا متتاليًا</item>
         <item quantity="other">%1$d يوم متتالٍ</item>
     </plurals>
+    <string name="me_hero_title">الصلوات في وقتها</string>
+    <string name="me_vs_more">أكثر بـ %1$d من الأسبوع الماضي</string>
+    <string name="me_vs_fewer">أقل بـ %1$d من الأسبوع الماضي</string>
+    <string name="me_vs_same">مثل الأسبوع الماضي</string>
     <string name="habit_prayers">الصلاة</string>
     <string name="habit_reading">القراءة</string>
     <string name="habit_challenge">التحدي</string>
