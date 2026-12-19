@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathBuilder
+import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 import app.dailylife.ui.theme.IconStroke
@@ -314,4 +315,41 @@ val FeatherZap: ImageVector = feather("zap") {
 val FeatherSettings: ImageVector = feather("settings") {
     stroke { moveTo(12f, 9f); arcTo(3f, 3f, 0f, true, true, 12f, 15f); arcTo(3f, 3f, 0f, true, true, 12f, 9f); close() }
     stroke { moveTo(10.57f, 4.94f); lineTo(10.85f, 2.47f); lineTo(13.15f, 2.47f); lineTo(13.43f, 4.94f); lineTo(15.98f, 6.00f); lineTo(17.93f, 4.45f); lineTo(19.55f, 6.07f); lineTo(18.00f, 8.02f); lineTo(19.06f, 10.57f); lineTo(21.53f, 10.85f); lineTo(21.53f, 13.15f); lineTo(19.06f, 13.43f); lineTo(18.00f, 15.98f); lineTo(19.55f, 17.93f); lineTo(17.93f, 19.55f); lineTo(15.98f, 18.00f); lineTo(13.43f, 19.06f); lineTo(13.15f, 21.53f); lineTo(10.85f, 21.53f); lineTo(10.57f, 19.06f); lineTo(8.02f, 18.00f); lineTo(6.07f, 19.55f); lineTo(4.45f, 17.93f); lineTo(6.00f, 15.98f); lineTo(4.94f, 13.43f); lineTo(2.47f, 13.15f); lineTo(2.47f, 10.85f); lineTo(4.94f, 10.57f); lineTo(6.00f, 8.02f); lineTo(4.45f, 6.07f); lineTo(6.07f, 4.45f); lineTo(8.02f, 6.00f);  close() }
+}
+
+private fun ImageVector.Builder.strokeSvg(d: String) = addPath(
+    pathData = addPathNodes(d),
+    stroke = SolidColor(IconStroke),
+    strokeLineWidth = 2f,
+    strokeLineCap = StrokeCap.Round,
+    strokeLineJoin = StrokeJoin.Round,
+)
+
+/** Feather "sun". */
+val FeatherSun: ImageVector = feather("sun") {
+    strokeSvg("M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12Z")
+    strokeSvg("M12 1V3M12 21V23M4.22 4.22L5.64 5.64M18.36 18.36L19.78 19.78M1 12H3M21 12H23M4.22 19.78L5.64 18.36M18.36 5.64L19.78 4.22")
+}
+
+/** Feather "smartphone". */
+val FeatherSmartphone: ImageVector = feather("smartphone") {
+    strokeSvg("M7 2H17A2 2 0 0 1 19 4V20A2 2 0 0 1 17 22H7A2 2 0 0 1 5 20V4A2 2 0 0 1 7 2Z")
+    strokeSvg("M12 18H12.01")
+}
+
+/** Feather "phone-call". */
+val FeatherPhoneCall: ImageVector = feather("phone-call") {
+    strokeSvg(
+        "M15.05 5A5 5 0 0 1 19 8.95M15.05 1A9 9 0 0 1 23 8.94M22 16.92V19.92A2 2 0 0 1 19.82 21.92" +
+            "A19.79 19.79 0 0 1 11.19 18.85A19.5 19.5 0 0 1 5.19 12.85A19.79 19.79 0 0 1 2.12 4.18" +
+            "A2 2 0 0 1 4.11 2H7.11A2 2 0 0 1 9.11 3.72A12.84 12.84 0 0 0 9.81 6.53" +
+            "A2 2 0 0 1 9.36 8.64L8.09 9.91A16 16 0 0 0 14.09 15.91L15.36 14.64A2 2 0 0 1 17.47 14.19" +
+            "A12.84 12.84 0 0 0 20.28 14.89A2 2 0 0 1 22 16.92Z",
+    )
+}
+
+/** Feather "keyboard" (the icon set has none; this is the common outline). */
+val FeatherKeyboard: ImageVector = feather("keyboard") {
+    strokeSvg("M4 4H20A2 2 0 0 1 22 6V18A2 2 0 0 1 20 20H4A2 2 0 0 1 2 18V6A2 2 0 0 1 4 4Z")
+    strokeSvg("M6 8H6.01M10 8H10.01M14 8H14.01M18 8H18.01M6 12H6.01M10 12H10.01M14 12H14.01M18 12H18.01M7 16H17")
 }

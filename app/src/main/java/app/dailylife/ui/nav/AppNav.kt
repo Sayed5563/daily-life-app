@@ -34,6 +34,9 @@ import app.dailylife.grow.GrowScreen
 import app.dailylife.grow.GrowViewModel
 import app.dailylife.grow.SkillScreen
 import app.dailylife.me.MeScreen
+import app.dailylife.programme.ProgrammesViewModel
+import app.dailylife.programme.StartScreen
+import app.dailylife.ui.theme.Spacing
 import app.dailylife.me.MeViewModel
 import app.dailylife.me.settings.DaysScreen
 import app.dailylife.me.settings.HelpScreen
@@ -98,6 +101,9 @@ object Routes {
     const val TODAY_FULL = "today/full"
     const val GROW = "grow"
     const val SKILL = "grow/skill/{id}"
+    const val PROGRAMME_START = "grow/programme/start/{id}"
+    const val PROGRAMME = "grow/programme/{runId}"
+    const val PROGRAMME_FINISHED = "grow/programme/finished/{runId}"
     const val ME = "me"
     const val READING = "reading"
     const val SETUP = "setup"
@@ -255,8 +261,33 @@ fun AppNav(request: RouteRequest? = null) {
             }
             composable(Routes.GROW) {
                 val vm = growViewModel(container)
-                GrowScreen(vm) { id -> nav.navigate("grow/skill/$id") }
+                GrowScreen(
+                    vm,
+                    programmes = programmesViewModel(container),
+                    onOpenRun = { id -> nav.navigate("grow/programme/$id") },
+                    onOpenStart = { id -> nav.navigate("grow/programme/start/$id") },
+                    onOpenSkill = { id -> nav.navigate("grow/skill/$id") },
+                )
             }
+            composable(Routes.PROGRAMME_START) { backStack ->
+                val id = backStack.arguments?.getString("id").orEmpty()
+                val programme = container.programmeLibrary.programme(id)
+                if (programme == null) {
+                    LaunchedEffect(id) { nav.popBackStack() }
+                } else {
+                    StartScreen(
+                        programme, programmesViewModel(container), container.clock,
+                        onBack = { nav.popBackStack() },
+                        onOpenRun = { runId ->
+                            nav.navigate("grow/programme/$runId") { popUpTo(Routes.PROGRAMME_START) { inclusive = true } }
+                        },
+                        onStarted = { nav.popBackStack() },
+                    )
+                }
+            }
+            // Task 6 replaces these two placeholders with the Programme page and the Finished screen.
+            composable(Routes.PROGRAMME) { Text(stringResource(R.string.programme_placeholder), Modifier.padding(Spacing.Screen)) }
+            composable(Routes.PROGRAMME_FINISHED) { Text(stringResource(R.string.programme_placeholder), Modifier.padding(Spacing.Screen)) }
             composable(Routes.SKILL) { backStack ->
                 val vm = growViewModel(container)
                 SkillScreen(vm, backStack.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
@@ -301,6 +332,13 @@ private fun growViewModel(container: AppContainer): GrowViewModel = viewModel(
         initializer {
             GrowViewModel(container.library, container.logs, container.settings, container.clock, container.challengeSession)
         }
+    },
+)
+
+@Composable
+private fun programmesViewModel(container: AppContainer): ProgrammesViewModel = viewModel(
+    factory = viewModelFactory {
+        initializer { ProgrammesViewModel(container.programmes, container.programmeLibrary, container.clock) }
     },
 )
 
