@@ -35,6 +35,7 @@ import app.dailylife.grow.GrowViewModel
 import app.dailylife.grow.SkillScreen
 import app.dailylife.me.MeScreen
 import app.dailylife.programme.FinishedScreen
+import app.dailylife.programme.HistoryScreen
 import app.dailylife.programme.ProgrammeScreen
 import app.dailylife.programme.ProgrammeViewModel
 import app.dailylife.programme.ProgrammesViewModel
@@ -48,7 +49,11 @@ import app.dailylife.me.settings.LockSettingsScreen
 import app.dailylife.me.settings.PrayerSettingsScreen
 import app.dailylife.reading.NightReadingScreen
 import app.dailylife.reading.ReadingViewModel
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import java.time.ZonedDateTime
@@ -109,6 +114,7 @@ object Routes {
     const val PROGRAMME = "grow/programme/{runId}"
     const val PROGRAMME_FINISHED = "grow/programme/finished/{runId}"
     const val ME = "me"
+    const val PROGRAMME_HISTORY = "me/programmes"
     const val READING = "reading"
     const val SETUP = "setup"
     const val SETTINGS_PRAYER = "settings/prayer"
@@ -162,6 +168,8 @@ fun AppNav(request: RouteRequest? = null) {
         handled = asked
         value = route
     }
+    // One for the whole app: Today cards, Grow, Me badges and the to-front finish check all share it.
+    val programmes = programmesViewModel(container)
     val first = start ?: return Box(Modifier.fillMaxSize().background(Canvas))
 
     val nav = rememberNavController()
@@ -185,6 +193,22 @@ fun AppNav(request: RouteRequest? = null) {
             programmeHandled = request
             withContext(Dispatchers.Main) { nav.navigate(request.route) { launchSingleTop = true } }
         }
+    }
+    // App to front: finish every run whose last day has passed (also when it was several days ago).
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner, programmes) {
+        val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_START) programmes.refresh() }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    // Any finished run whose Finished screen has not been shown opens it, one at a time: the screen marks the run seen,
+    // and the next one opens once the person leaves it. Setup, night reading and the run's own page are left alone.
+    val pendingFinish by programmes.pendingFinish.collectAsState()
+    LaunchedEffect(pendingFinish, current) {
+        val id = pendingFinish ?: return@LaunchedEffect
+        val skip = current == null || current == Routes.SETUP || current == Routes.READING || current == Routes.PROGRAMME_FINISHED ||
+            (current == Routes.PROGRAMME && entry?.arguments?.getString("runId") == id)
+        if (!skip) withContext(Dispatchers.Main) { nav.navigate("grow/programme/finished/$id") }
     }
     val messages = rememberMessageHost()
     val motion = LocalMotion.current
@@ -242,6 +266,8 @@ fun AppNav(request: RouteRequest? = null) {
                     onSetCity = { nav.navigate(Routes.SETUP) },
                     onOpenPrayerSettings = { nav.navigate(Routes.SETTINGS_PRAYER) },
                     onOpenFullDay = { nav.navigate(Routes.TODAY_FULL) { launchSingleTop = true } },
+                    programmes = programmes,
+                    onOpenRun = { id -> nav.navigate("grow/programme/$id") },
                 )
             }
             composable(Routes.TODAY_FULL) { backStack ->
@@ -275,7 +301,7 @@ fun AppNav(request: RouteRequest? = null) {
                 val vm = growViewModel(container)
                 GrowScreen(
                     vm,
-                    programmes = programmesViewModel(container),
+                    programmes = programmes,
                     onOpenRun = { id -> nav.navigate("grow/programme/$id") },
                     onOpenStart = { id -> nav.navigate("grow/programme/start/$id") },
                     onOpenSkill = { id -> nav.navigate("grow/skill/$id") },
@@ -288,7 +314,7 @@ fun AppNav(request: RouteRequest? = null) {
                     LaunchedEffect(id) { nav.popBackStack() }
                 } else {
                     StartScreen(
-                        programme, programmesViewModel(container), container.clock,
+                        programme, programmes, container.clock,
                         onBack = { nav.popBackStack() },
                         onOpenRun = { runId ->
                             nav.navigate("grow/programme/$runId") { popUpTo(Routes.PROGRAMME_START) { inclusive = true } }
@@ -321,7 +347,15 @@ fun AppNav(request: RouteRequest? = null) {
                 val vm = growViewModel(container)
                 SkillScreen(vm, backStack.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
             }
-            composable(Routes.ME) { MeScreen(meViewModel(container)) { nav.navigate(it) } }
+            composable(Routes.ME) { MeScreen(meViewModel(container), onOpen = { nav.navigate(it) }, programmes = programmes) }
+            composable(Routes.PROGRAMME_HISTORY) {
+                HistoryScreen(
+                    programmes, onBack = { nav.popBackStack() },
+                    onOpen = { runId, finished ->
+                        nav.navigate(if (finished) "grow/programme/finished/$runId" else "grow/programme/$runId")
+                    },
+                )
+            }
             composable(Routes.SETTINGS_PRAYER) { PrayerSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
             composable(Routes.SETTINGS_DAYS) { DaysScreen(meViewModel(container)) { nav.popBackStack() } }
             composable(Routes.SETTINGS_LOCK) { LockSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
@@ -367,7 +401,7 @@ private fun growViewModel(container: AppContainer): GrowViewModel = viewModel(
 @Composable
 private fun programmesViewModel(container: AppContainer): ProgrammesViewModel = viewModel(
     factory = viewModelFactory {
-        initializer { ProgrammesViewModel(container.programmes, container.programmeLibrary, container.clock) }
+        initializer { ProgrammesViewModel(container.programmes, container.programmeLibrary, container.clock, container.photos) }
     },
 )
 

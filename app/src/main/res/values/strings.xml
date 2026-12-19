@@ -450,4 +450,12 @@
     <string name="finished_try_level">Try %1$s level</string>
     <string name="finished_again">Do it again</string>
     <string name="finished_back">Back to Grow</string>
+    <string name="me_badges_title">Badges</string>
+    <string name="me_badges_empty">Finish a programme to earn your first badge.</string>
+    <string name="me_badges_all">All programmes</string>
+    <string name="programme_history_title">All programmes</string>
+    <string name="programme_history_empty">Finished and stopped programmes will show here.</string>
+    <string name="programme_history_finished">Finished · %1$d of %2$d days done</string>
+    <string name="programme_history_stopped">Stopped on day %1$d · %2$d done</string>
+    <string name="programme_history_stopped_early">Stopped before it started</string>
 </resources>

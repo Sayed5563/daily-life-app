@@ -47,6 +47,8 @@ import app.dailylife.R
 import app.dailylife.core.plan.TimelineItem
 import app.dailylife.core.settings.Lang
 import app.dailylife.grow.formatCountdown
+import app.dailylife.programme.ProgrammeTodayCards
+import app.dailylife.programme.ProgrammesViewModel
 import app.dailylife.setup.PermissionGuide
 import app.dailylife.setup.appNotificationSettingsIntent
 import app.dailylife.ui.components.AppCard
@@ -98,6 +100,8 @@ fun TodayScreen(
     onSetCity: () -> Unit,
     onOpenPrayerSettings: () -> Unit = {},
     onOpenFullDay: () -> Unit = {},
+    programmes: ProgrammesViewModel? = null,
+    onOpenRun: (String) -> Unit = {},
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     TodayTicker(vm)
@@ -113,7 +117,7 @@ fun TodayScreen(
         when (val s = state) {
             null -> Unit
             TodayState.NoPlace -> NoPlace(onSetCity)
-            is TodayState.Ready -> Dashboard(vm, s.ui, onOpenPrayerSettings, onOpenFullDay)
+            is TodayState.Ready -> Dashboard(vm, s.ui, onOpenPrayerSettings, onOpenFullDay, programmes, onOpenRun)
         }
     }
 }
@@ -131,7 +135,10 @@ private fun NoPlace(onSetCity: () -> Unit) {
 }
 
 @Composable
-private fun Dashboard(vm: TodayViewModel, ui: TodayUi, onOpenPrayerSettings: () -> Unit, onOpenFullDay: () -> Unit) {
+private fun Dashboard(
+    vm: TodayViewModel, ui: TodayUi, onOpenPrayerSettings: () -> Unit, onOpenFullDay: () -> Unit,
+    programmes: ProgrammesViewModel?, onOpenRun: (String) -> Unit,
+) {
     val context = LocalContext.current
     var guide by remember { mutableStateOf(false) }
 
@@ -154,7 +161,8 @@ private fun Dashboard(vm: TodayViewModel, ui: TodayUi, onOpenPrayerSettings: () 
         NextPrayerHero(ui, Modifier.padding(top = 16.dp).appearIn(1))
         Tiles(ui.tiles, Modifier.padding(top = 12.dp).appearIn(2))
         ChallengeCard(vm, ui, Modifier.padding(top = 16.dp).appearIn(3))
-        UpNextSection(vm, ui, onOpenFullDay, Modifier.padding(top = Spacing.Section).appearIn(4))
+        if (programmes != null) ProgrammeTodayCards(programmes, onOpenRun, Modifier.padding(top = 12.dp).appearIn(4))
+        UpNextSection(vm, ui, onOpenFullDay, Modifier.padding(top = Spacing.Section).appearIn(5))
         Box(Modifier.height(Spacing.Section))
     }
 

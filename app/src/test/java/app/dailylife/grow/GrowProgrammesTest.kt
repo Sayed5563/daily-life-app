@@ -46,7 +46,7 @@ class GrowProgrammesTest {
 
     private fun show(lang: Lang = Lang.EN, waitFor: String = "grow_screen") {
         val grow = GrowViewModel(container.library, container.logs, container.settings, app.clock, container.challengeSession, newId = { "id" })
-        val programmes = ProgrammesViewModel(container.programmes, container.programmeLibrary, app.clock).also { programmesVm = it }
+        val programmes = ProgrammesViewModel(container.programmes, container.programmeLibrary, app.clock, container.photos).also { programmesVm = it }
         rule.setContent { DailyLifeTheme(lang) { GrowScreen(grow, programmes = programmes, onOpenSkill = {}) } }
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag(waitFor), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }

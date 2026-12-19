@@ -506,4 +506,12 @@
     <string name="finished_try_level">جرّب المستوى: %1$s</string>
     <string name="finished_again">أعده من جديد</string>
     <string name="finished_back">العودة إلى تطوّر</string>
+    <string name="me_badges_title">الأوسمة</string>
+    <string name="me_badges_empty">أنهِ برنامجاً لتحصل على أول وسام.</string>
+    <string name="me_badges_all">كل البرامج</string>
+    <string name="programme_history_title">كل البرامج</string>
+    <string name="programme_history_empty">ستظهر هنا البرامج المنتهية والمتوقفة.</string>
+    <string name="programme_history_finished">انتهى · تم %1$d من %2$d يوماً</string>
+    <string name="programme_history_stopped">توقف في اليوم %1$d · تم %2$d</string>
+    <string name="programme_history_stopped_early">توقف قبل أن يبدأ</string>
 </resources>

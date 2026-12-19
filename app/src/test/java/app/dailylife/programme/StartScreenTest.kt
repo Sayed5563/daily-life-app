@@ -41,7 +41,7 @@ class StartScreenTest {
     private var started = 0
 
     private fun show(p: Programme) {
-        val vm = ProgrammesViewModel(container.programmes, container.programmeLibrary, app.clock)
+        val vm = ProgrammesViewModel(container.programmes, container.programmeLibrary, app.clock, container.photos)
         rule.setContent {
             DailyLifeTheme(Lang.EN) { StartScreen(p, vm, app.clock, onBack = {}, onOpenRun = {}, onStarted = { started++ }) }
         }
@@ -94,7 +94,7 @@ class StartScreenTest {
 
     @Test
     fun refusedStartStaysOnTheScreen() {
-        val vm = ProgrammesViewModel(container.programmes, container.programmeLibrary, app.clock)
+        val vm = ProgrammesViewModel(container.programmes, container.programmeLibrary, app.clock, container.photos)
         startOthers("read-daily", "get-fit", "type-faster")
         // The view model's own answer comes from the repository, not from older screen state.
         val check = runBlocking { vm.start("wake-early", Level.MEDIUM, true, null) }

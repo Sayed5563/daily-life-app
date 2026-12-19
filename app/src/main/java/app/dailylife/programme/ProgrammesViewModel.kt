@@ -10,13 +10,18 @@ import app.dailylife.core.programme.Text
 import app.dailylife.core.programme.Topic
 import java.time.Clock
 import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -31,6 +36,18 @@ data class ActiveCard(
     val progress: ProgrammeRules.Progress,
     val task: Text?,
     val dots: List<DotState>,
+    /** Today's saved note and photo, for the note prompt; null before or after the run's days. */
+    val todayNote: String? = null,
+    val todayPhoto: String? = null,
+)
+
+/** One finished or stopped run, for the badges card and the history list. */
+data class HistoryItem(
+    val run: Run,
+    val doneCount: Int,
+    val earned: Boolean,
+    /** The last day the run counted: its final day when finished, the stop day when stopped. */
+    val endDate: LocalDate,
 )
 
 data class ProgrammesUi(
@@ -44,13 +61,36 @@ class ProgrammesViewModel(
     private val repo: ProgrammeRepository,
     private val library: LibraryStore,
     private val clock: Clock,
+    val photos: PhotoStore,
 ) : ViewModel() {
     private val tick = MutableStateFlow(0)
 
-    /** Recomputes day numbers from the clock; call when the screen comes back to the front. */
-    fun refresh() { tick.value++ }
+    /**
+     * Recomputes day numbers from the clock and finishes every run whose last day has passed; call when the app or a
+     * screen comes back to the front. Finished runs then show up in [pendingFinish].
+     */
+    fun refresh() {
+        tick.value++
+        finishDue()
+    }
+
+    /**
+     * Finishes due runs, then re-reads the runs from the database. The re-read matters: a change made before a flow's
+     * first read has settled can be missed by it, and the finish screen must not depend on that timing.
+     */
+    private fun finishDue() {
+        viewModelScope.launch {
+            repo.finishDue()
+            tick.value++
+        }
+    }
+
+    /** Every run, read afresh each time [tick] changes. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val runs: Flow<List<Run>> = tick.flatMapLatest { repo.runs() }
 
     init {
+        finishDue()
         // Also recompute when the programme day turns over (04:00) while the screen is open.
         viewModelScope.launch {
             while (true) {
@@ -63,13 +103,14 @@ class ProgrammesViewModel(
         }
     }
 
-    val ui: StateFlow<ProgrammesUi> = combine(repo.active(), library.programmes, tick) { runs, programmes, _ ->
+    val ui: StateFlow<ProgrammesUi> = combine(runs.map { list -> list.filter { it.state == RunState.ACTIVE } }, library.programmes, tick) { runs, programmes, _ ->
         val today = ProgrammeRules.programmeDate(ZonedDateTime.now(clock))
         val cards = runs.sortedBy { it.start }.map { run ->
             val p = run.programme
             val doneDays = run.days.values.filter { it.done }.map { it.day }.toSet()
             val progress = ProgrammeRules.progress(p.days, run.start, doneDays, today)
             val showTask = !progress.notStarted && !progress.over
+            val record = if (showTask) run.days[progress.day] else null
             ActiveCard(
                 runId = run.id,
                 programme = p,
@@ -77,10 +118,30 @@ class ProgrammesViewModel(
                 progress = progress,
                 task = if (showTask) ProgrammeRules.task(p, run.level, progress.day).first else null,
                 dots = dots(p.days, doneDays, progress),
+                todayNote = record?.note,
+                todayPhoto = record?.photo,
             )
         }
         ProgrammesUi(cards, programmes, Topic.values().filter { t -> programmes.any { it.topic == t } })
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ProgrammesUi(emptyList(), library.programmes.value, emptyList()))
+
+    /** Finished and stopped runs, newest first. Runs are never deleted, so this only grows. */
+    val history: StateFlow<List<HistoryItem>> = runs.map { runs ->
+        runs.filter { it.state != RunState.ACTIVE }.sortedWith(compareByDescending<Run> { it.start }.thenByDescending { it.id }).map { r ->
+            val p = r.programme
+            val done = r.days.values.count { it.done && it.day in 1..p.days }
+            val last = if (r.state == RunState.FINISHED) p.days else (r.stoppedDay ?: 0).coerceAtLeast(1)
+            HistoryItem(r, done, r.state == RunState.FINISHED && done >= ProgrammeRules.badgeNeeded(p.days), r.start.plusDays((last - 1).toLong()))
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /**
+     * The run whose Finished screen should open next: any finished run not yet seen, oldest first (not only the ones
+     * the latest [refresh] just finished). Null when there is none. The Finished screen marks a run seen.
+     */
+    val pendingFinish: StateFlow<String?> = runs.map { runs ->
+        runs.filter { it.state == RunState.FINISHED && !it.finishSeen }.minWithOrNull(compareBy<Run> { it.start }.thenBy { it.id })?.id
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /**
      * Starts a run and waits for the repository's answer: [StartCheck.OK] only if the run now exists. The repository
@@ -94,6 +155,15 @@ class ProgrammesViewModel(
 
     fun setDone(runId: String, done: Boolean) {
         viewModelScope.launch { repo.setDone(runId, done) }
+    }
+
+    /** Saves today's note and photo, deleting a photo that was replaced or removed. */
+    fun saveNote(runId: String, note: String?, photo: String?) {
+        val old = ui.value.active.firstOrNull { it.runId == runId }?.todayPhoto
+        viewModelScope.launch {
+            repo.saveNote(runId, note?.trim()?.ifEmpty { null }, photo)
+            if (old != null && old != photo) photos.delete(old)
+        }
     }
 
     private fun dots(days: Int, doneDays: Set<Int>, p: ProgrammeRules.Progress): List<DotState> =

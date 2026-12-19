@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import app.dailylife.R
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.settings.Lang
+import app.dailylife.programme.ProgrammesViewModel
 import app.dailylife.ui.components.AppCard
 import app.dailylife.ui.components.HeroCard
 import app.dailylife.ui.components.IconCircle
@@ -87,7 +88,7 @@ internal fun templateName(t: DayTemplate): String = stringResource(
 
 /** Me tab: this week at a glance (prayers hero, gaming and reading tiles), the habit month grid, then the settings list. */
 @Composable
-fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
+fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit, programmes: ProgrammesViewModel? = null) {
     val state by vm.ui.collectAsState()
     LoadingGate(state != null) {
     val u = state ?: return@LoadingGate
@@ -123,7 +124,8 @@ fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
             }
         }
         Box(Modifier.appearIn(1).padding(horizontal = Spacing.Screen)) { HeatMap(u, vm) }
-        Box(Modifier.appearIn(2)) { SettingsList(u, onOpen) }
+        if (programmes != null) Box(Modifier.appearIn(2)) { BadgesCard(programmes) { onOpen(Routes.PROGRAMME_HISTORY) } }
+        Box(Modifier.appearIn(3)) { SettingsList(u, onOpen) }
     }
     }
 }
