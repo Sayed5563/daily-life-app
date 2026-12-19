@@ -34,6 +34,9 @@ import app.dailylife.grow.GrowScreen
 import app.dailylife.grow.GrowViewModel
 import app.dailylife.grow.SkillScreen
 import app.dailylife.me.MeScreen
+import app.dailylife.programme.FinishedScreen
+import app.dailylife.programme.ProgrammeScreen
+import app.dailylife.programme.ProgrammeViewModel
 import app.dailylife.programme.ProgrammesViewModel
 import app.dailylife.programme.StartScreen
 import app.dailylife.ui.theme.Spacing
@@ -183,7 +186,7 @@ fun AppNav(request: RouteRequest? = null) {
         containerColor = Canvas,
         snackbarHost = { MessageHostView(messages) },
         bottomBar = {
-            if (current != Routes.SETUP && current != Routes.READING) BottomBar(current) { route ->
+            if (current != Routes.SETUP && current != Routes.READING && current != Routes.PROGRAMME_FINISHED) BottomBar(current) { route ->
                 // From Full day the Today tab just steps back to the dashboard.
                 if (route == Routes.TODAY && current == Routes.TODAY_FULL) nav.popBackStack(Routes.TODAY, inclusive = false)
                 else nav.navigate(route) {
@@ -285,9 +288,26 @@ fun AppNav(request: RouteRequest? = null) {
                     )
                 }
             }
-            // Task 6 replaces these two placeholders with the Programme page and the Finished screen.
-            composable(Routes.PROGRAMME) { Text(stringResource(R.string.programme_placeholder), Modifier.padding(Spacing.Screen)) }
-            composable(Routes.PROGRAMME_FINISHED) { Text(stringResource(R.string.programme_placeholder), Modifier.padding(Spacing.Screen)) }
+            composable(Routes.PROGRAMME) { backStack ->
+                val runId = backStack.arguments?.getString("runId").orEmpty()
+                ProgrammeScreen(
+                    programmeViewModel(container, runId),
+                    onBack = { nav.popBackStack() },
+                    onFinished = {
+                        nav.navigate("grow/programme/finished/$runId") { popUpTo(Routes.PROGRAMME) { inclusive = true } }
+                    },
+                )
+            }
+            composable(Routes.PROGRAMME_FINISHED) { backStack ->
+                val runId = backStack.arguments?.getString("runId").orEmpty()
+                FinishedScreen(
+                    programmeViewModel(container, runId),
+                    onBack = { nav.popBackStack() },
+                    onOpenRun = { id ->
+                        nav.navigate("grow/programme/$id") { popUpTo(Routes.PROGRAMME_FINISHED) { inclusive = true } }
+                    },
+                )
+            }
             composable(Routes.SKILL) { backStack ->
                 val vm = growViewModel(container)
                 SkillScreen(vm, backStack.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
@@ -339,6 +359,14 @@ private fun growViewModel(container: AppContainer): GrowViewModel = viewModel(
 private fun programmesViewModel(container: AppContainer): ProgrammesViewModel = viewModel(
     factory = viewModelFactory {
         initializer { ProgrammesViewModel(container.programmes, container.programmeLibrary, container.clock) }
+    },
+)
+
+@Composable
+private fun programmeViewModel(container: AppContainer, runId: String): ProgrammeViewModel = viewModel(
+    key = "programme-$runId",
+    factory = viewModelFactory {
+        initializer { ProgrammeViewModel(runId, container.programmes, container.photos, container.clock) }
     },
 )
 

@@ -9,6 +9,7 @@ import app.dailylife.data.LogRepository
 import app.dailylife.data.MIGRATION_1_2
 import app.dailylife.programme.LibraryFetcher
 import app.dailylife.programme.LibraryStore
+import app.dailylife.programme.PhotoStore
 import app.dailylife.programme.ProgrammeRepository
 import app.dailylife.data.PlanRepository
 import app.dailylife.data.SettingsStore
@@ -37,6 +38,8 @@ class AppContainer(
     val logs: LogRepository by lazy { LogRepository(db, clock.zone) }
     val library: LibraryRepository by lazy { LibraryRepository(db) }
     val programmes: ProgrammeRepository by lazy { ProgrammeRepository(db, clock) { UUID.randomUUID().toString() } }
+
+    val photos: PhotoStore by lazy { PhotoStore(appContext.filesDir) }
 
     val programmeLibrary: LibraryStore by lazy { LibraryStore(appContext, LibraryFetcher::get, clock) }
 
