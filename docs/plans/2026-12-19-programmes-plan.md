@@ -14,7 +14,7 @@
 
 - No religious content in programmes or ideas; remove challenge ideas `dua` and `memorise-verse`.
 - Nothing personal leaves the phone; the only network call is GET of the public library.
-- Library base URL: `https://raw.githubusercontent.com/Sayed5563/daily-life-content/main/` (`index.json`, `programmes/<id>.json`). Bundled copy in `app/src/main/assets/content/` with the same layout.
+- Library base URL: `https://raw.githubusercontent.com/Sayed5563/daily-life-app/main/app/src/main/assets/content/` (`index.json`, `programmes/<id>.json`). Bundled copy in `app/src/main/assets/content/` with the same layout.
 - Content `schema` = 1. Programme `days` ∈ {7, 14, 30}. Topics, fixed order: sleep, screens, body, mind, skills, people.
 - Programme day = 04:00 to 03:59 next morning, local time. Day 1 = start date. Only the current programme day can be ticked/un-ticked; no back-filling.
 - Badge needed = ceil(0.8 × D): 7 → 6, 14 → 12, 30 → 24.
@@ -160,7 +160,7 @@
     - `val programmes: StateFlow<List<Programme>>` — bundled (assets) ∪ cached (`filesDir/content/`), merged by `ContentJson.merge`
     - `suspend fun refreshIfDue(): Boolean` — skips if last success < 24 h ago; fetches `index.json`, then each entry whose version > known; validates; writes valid files atomically (temp + rename); updates last-fetch time only on a successful index read; returns true if anything changed
     - `fun programme(id: String): Programme?`
-  - `object LibraryFetcher { const val BASE = "https://raw.githubusercontent.com/Sayed5563/daily-life-content/main/"; suspend fun get(url: String): String? }` — `HttpURLConnection`, 10 s timeouts, null on any failure or non-200, runs on `Dispatchers.IO`.
+  - `object LibraryFetcher { const val BASE = "https://raw.githubusercontent.com/Sayed5563/daily-life-app/main/app/src/main/assets/content/"; suspend fun get(url: String): String? }` — `HttpURLConnection`, 10 s timeouts, null on any failure or non-200, runs on `Dispatchers.IO`.
 - [ ] **Step 1: Failing tests** (`LibraryStoreTest`, Robolectric, fake `fetch` map):
   - `bundledShownWithoutNetwork` (fetch returns null → 8 programmes).
   - `newerVersionReplacesBundled`; `newProgrammeAdded` (9 programmes).
@@ -267,4 +267,4 @@
 
 ### After all tasks (controller, not a subagent task)
 
-Publish the library: copy `app/src/main/assets/content/` (index.json + programmes/) into the public repository `Sayed5563/daily-life-content` at the root, commit, push to `main`. Sayed creates that repository; if it can't be pushed from this session, the app still works from the bundled set and the push waits.
+Publish the library: nothing to copy. The app repo is public, and the library is served straight from `app/src/main/assets/content/` on `main`, so merging this branch to `main` publishes it. Check after merge that `https://raw.githubusercontent.com/Sayed5563/daily-life-app/main/app/src/main/assets/content/index.json` returns 200.

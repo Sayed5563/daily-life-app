@@ -107,9 +107,12 @@ from here ("All programmes").
 
 ## Content format (public library + bundled copy)
 
-- Library = a **public** GitHub repository, `Sayed5563/daily-life-content`
-  (Sayed creates it; the app code repo stays private). Files served from
-  `https://raw.githubusercontent.com/Sayed5563/daily-life-content/main/…`.
+- Library = the bundled folder `app/src/main/assets/content/` in the app repo
+  `Sayed5563/daily-life-app`, which Sayed made **public** (decided 2026-12-19,
+  instead of a separate content repo). Files served from
+  `https://raw.githubusercontent.com/Sayed5563/daily-life-app/main/app/src/main/assets/content/…`.
+  Updating content online = committing changes to that folder on `main`; the
+  next build bundles the same files.
 - `index.json`: `{ "schema": 1, "programmes": [ { "id", "version", "file" } ] }`.
 - `programmes/<id>.json`: id, version, topic (sleep|screens|body|mind|skills|people),
   area colour key (one of the app's areas), icon key, days (7|14|30),
