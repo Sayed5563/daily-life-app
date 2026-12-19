@@ -4,12 +4,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.dailylife.core.plan.BlockKind
+import app.dailylife.core.programme.Programme
+import app.dailylife.core.programme.Topic
 import app.dailylife.ui.nav.FeatherActivity
 import app.dailylife.ui.nav.FeatherBookOpen
 import app.dailylife.ui.nav.FeatherBriefcase
 import app.dailylife.ui.nav.FeatherClock
 import app.dailylife.ui.nav.FeatherCoffee
 import app.dailylife.ui.nav.FeatherDroplet
+import app.dailylife.ui.nav.FeatherKeyboard
+import app.dailylife.ui.nav.FeatherPhoneCall
+import app.dailylife.ui.nav.FeatherSmartphone
+import app.dailylife.ui.nav.FeatherSprout
+import app.dailylife.ui.nav.FeatherSun
 import app.dailylife.ui.nav.FeatherHome
 import app.dailylife.ui.nav.FeatherMonitor
 import app.dailylife.ui.nav.FeatherMoon
@@ -59,4 +66,41 @@ fun BlockKind.icon(): ImageVector = when (this) {
     BlockKind.CENTRE -> FeatherMoon
     BlockKind.FRIENDS -> FeatherUsers
     BlockKind.CUSTOM -> FeatherClock
+}
+
+private fun Topic?.defaultArea(): Area = when (this) {
+    Topic.SLEEP -> Area.PRAYER
+    Topic.SCREENS -> Area.FOCUS
+    Topic.BODY -> Area.CYAN
+    Topic.MIND -> Area.READING
+    Topic.SKILLS -> Area.GROW
+    Topic.PEOPLE -> Area.AMBER
+    null -> Area.SLATE
+}
+
+private fun Topic?.defaultIcon(): ImageVector = when (this) {
+    Topic.SLEEP -> FeatherMoon
+    Topic.SCREENS -> FeatherSmartphone
+    Topic.BODY -> FeatherActivity
+    Topic.MIND -> FeatherBookOpen
+    Topic.SKILLS -> FeatherSprout
+    Topic.PEOPLE -> FeatherUsers
+    null -> FeatherClock
+}
+
+/** The area named by the content's area key; an unknown or missing key falls back to the topic's colour (no topic: slate). */
+fun Programme.areaOf(): Area =
+    Area.entries.firstOrNull { it.name.equals(area, ignoreCase = true) } ?: topic.defaultArea()
+
+/** The icon named by the content's icon key; an unknown or missing key falls back to the topic's icon. */
+fun Programme.iconOf(): ImageVector = when (icon?.lowercase()) {
+    "sun" -> FeatherSun
+    "phone", "phone-off" -> FeatherSmartphone
+    "phone-call" -> FeatherPhoneCall
+    "gamepad" -> FeatherMonitor
+    "book" -> FeatherBookOpen
+    "run" -> FeatherActivity
+    "water" -> FeatherDroplet
+    "keyboard" -> FeatherKeyboard
+    else -> topic.defaultIcon()
 }

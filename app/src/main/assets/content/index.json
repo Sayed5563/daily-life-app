@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "programmes": [
+    {
+      "id": "wake-early",
+      "version": 1,
+      "file": "programmes/wake-early.json"
+    },
+    {
+      "id": "no-shorts-in-bed",
+      "version": 1,
+      "file": "programmes/no-shorts-in-bed.json"
+    },
+    {
+      "id": "gaming-in-slot",
+      "version": 1,
+      "file": "programmes/gaming-in-slot.json"
+    },
+    {
+      "id": "read-daily",
+      "version": 1,
+      "file": "programmes/read-daily.json"
+    },
+    {
+      "id": "get-fit",
+      "version": 1,
+      "file": "programmes/get-fit.json"
+    },
+    {
+      "id": "water-and-sleep",
+      "version": 1,
+      "file": "programmes/water-and-sleep.json"
+    },
+    {
+      "id": "type-faster",
+      "version": 1,
+      "file": "programmes/type-faster.json"
+    },
+    {
+      "id": "call-family",
+      "version": 1,
+      "file": "programmes/call-family.json"
+    }
+  ]
+}

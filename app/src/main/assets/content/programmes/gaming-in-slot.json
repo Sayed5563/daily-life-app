@@ -1,0 +1,240 @@
+{
+  "id": "gaming-in-slot",
+  "version": 1,
+  "topic": "screens",
+  "area": "gaming",
+  "icon": "gamepad",
+  "days": 14,
+  "nightly": false,
+  "reminder": "21:00",
+  "title": {
+    "en": "Gaming only in its slot",
+    "ar": "الألعاب في وقتها المحدد فقط"
+  },
+  "why": {
+    "en": "Gaming is fine when you choose when it happens. For 14 days you give it one fixed slot, so it stops leaking into study time, sleep and meals.",
+    "ar": "الألعاب لا بأس بها حين تختار أنت وقتها. خلال 14 يومًا تمنحها وقتًا ثابتًا واحدًا، فلا تتسرّب إلى الدراسة والنوم والوجبات."
+  },
+  "badgeName": {
+    "en": "In control",
+    "ar": "ممسك بزمامه"
+  },
+  "levels": {
+    "easy": {
+      "target": {
+        "en": "play only in your chosen slot, up to 2 hours",
+        "ar": "العب في وقتك المحدد فقط، بحد أقصى ساعتين"
+      }
+    },
+    "medium": {
+      "target": {
+        "en": "play only in your chosen slot, up to 90 minutes",
+        "ar": "العب في وقتك المحدد فقط، بحد أقصى ساعة ونصف"
+      }
+    },
+    "hard": {
+      "target": {
+        "en": "play only in your chosen slot, up to 1 hour",
+        "ar": "العب في وقتك المحدد فقط، بحد أقصى ساعة"
+      }
+    }
+  },
+  "dayList": [
+    {
+      "task": {
+        "en": "Today: {target}. Choose your slot now, for example 7 to 9 pm, and write it on a note by your screen.",
+        "ar": "اليوم: {target}. اختر وقتك الآن، مثلًا من السابعة إلى التاسعة مساءً، واكتبه على ورقة قرب شاشتك."
+      },
+      "why": {
+        "en": "A slot you chose beforehand is a decision you only make once. Without it you decide again every time you feel like playing.",
+        "ar": "الوقت الذي تحدّده مسبقًا قرار تتخذه مرة واحدة. وبدونه تعيد القرار في كل مرة تشتهي فيها اللعب."
+      },
+      "tip": {
+        "en": "Pick a time after your study and after dinner, never right before bed.",
+        "ar": "اختر وقتًا بعد الدراسة والعشاء، وليس قبل النوم مباشرة."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Set a timer on your phone or console when you start, and stop when it rings.",
+        "ar": "اليوم: {target}. شغّل مؤقّتًا على هاتفك أو جهازك عند البدء، وتوقّف حين يرنّ."
+      },
+      "why": {
+        "en": "Time disappears while you play. A timer is an outside voice that does not get carried away.",
+        "ar": "الوقت يضيع أثناء اللعب. المؤقّت صوت خارجي لا ينجرف مثلك."
+      },
+      "tip": {
+        "en": "Place the timer where you can hear it, not inside the game's own settings.",
+        "ar": "ضع المؤقّت حيث تسمعه، وليس في إعدادات اللعبة نفسها."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Finish study or homework first, then game. Write what you finished on a note before you start.",
+        "ar": "اليوم: {target}. أنهِ الدراسة أو الواجب أولًا ثم العب. اكتب ما أنجزته قبل أن تبدأ."
+      },
+      "why": {
+        "en": "Gaming becomes a reward instead of an escape, and you enjoy it more with nothing hanging over you.",
+        "ar": "تصبح اللعبة مكافأة بدل أن تكون هروبًا، وتستمتع بها أكثر حين لا يعلّق فوقك شيء."
+      },
+      "tip": {
+        "en": "If you cannot finish everything, set a minimum, such as one hour of focused work.",
+        "ar": "إن لم تستطع إنهاء كل شيء فحدّد حدًّا أدنى، كساعة عمل مركّز."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Turn off game notifications and invitations outside your slot.",
+        "ar": "اليوم: {target}. أوقف إشعارات الألعاب والدعوات خارج وقتك المحدد."
+      },
+      "why": {
+        "en": "Most unplanned sessions begin with a ping. If you do not see it, you do not have to resist it.",
+        "ar": "أغلب الجلسات غير المخطط لها تبدأ بإشعار. وما لا تراه لا تضطر لمقاومته."
+      },
+      "tip": {
+        "en": "Tell your usual friends your slot so they know when to invite you.",
+        "ar": "أخبر أصدقاءك المعتادين بوقتك ليعرفوا متى يدعونك."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Before you play, decide what you will do: a match, a level, or a quest. Stop when it is done.",
+        "ar": "اليوم: {target}. قبل أن تلعب حدّد ما ستفعله: مباراة أو مرحلة أو مهمة. وتوقّف حين تنتهي منها."
+      },
+      "why": {
+        "en": "A goal gives the session an end. Open-ended play is where hours disappear.",
+        "ar": "الهدف يمنح الجلسة نهاية. اللعب المفتوح هو حيث تختفي الساعات."
+      },
+      "tip": {
+        "en": "End on a natural break, such as after a win or a loading screen, not mid-fight.",
+        "ar": "انتهِ عند توقف طبيعي كبعد فوز أو شاشة تحميل، لا في منتصف معركة."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Stand up and stretch for two minutes the moment your slot ends.",
+        "ar": "اليوم: {target}. قم وتمدّد دقيقتين فور انتهاء وقتك."
+      },
+      "why": {
+        "en": "A physical break makes the switch from game to the rest of your evening easier and rests your eyes and back.",
+        "ar": "الاستراحة الجسدية تسهّل الانتقال من اللعبة إلى بقية مساءك وتريح عينيك وظهرك."
+      },
+      "tip": {
+        "en": "Look at something far away for 20 seconds to rest your eyes.",
+        "ar": "انظر إلى شيء بعيد عشرين ثانية لتريح عينيك."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Halfway. Work out how many hours you used to game and how many you have now.",
+        "ar": "اليوم: {target}. وصلت إلى المنتصف. احسب كم ساعة كنت تلعب وكم تلعب الآن."
+      },
+      "why": {
+        "en": "Seeing the number turns a vague feeling into a fact you can act on.",
+        "ar": "رؤية الرقم تحوّل شعورًا غامضًا إلى حقيقة تستطيع التصرّف على أساسها."
+      },
+      "tip": {
+        "en": "Your phone's screen-time page shows the real figures. Use those, not a guess.",
+        "ar": "صفحة وقت الشاشة في هاتفك تعرض الأرقام الحقيقية، فاعتمد عليها لا على التخمين."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. If you are tempted outside your slot, write down the time and go for a ten-minute walk.",
+        "ar": "اليوم: {target}. إن راودتك اللعبة خارج وقتها فدوّن الوقت وامشِ عشر دقائق."
+      },
+      "why": {
+        "en": "Cravings rise and fall in a few minutes. A walk lets the urge pass without a fight.",
+        "ar": "الرغبة تعلو وتهبط خلال دقائق. المشي يتيح لها أن تمرّ دون صراع."
+      },
+      "tip": {
+        "en": "Keep a note of when the urge comes. You may spot a pattern, such as boredom after lunch.",
+        "ar": "دوّن وقت ظهور الرغبة، فقد تلاحظ نمطًا، كالملل بعد الغداء."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Play with a friend or family member in your slot, and talk while you play.",
+        "ar": "اليوم: {target}. العب مع صديق أو أحد أفراد العائلة في وقتك، وتحدّثا أثناء اللعب."
+      },
+      "why": {
+        "en": "Social gaming is the part worth keeping. It connects you to people instead of swallowing the evening alone.",
+        "ar": "اللعب الاجتماعي هو الجزء الذي يستحق البقاء. فهو يصلك بالناس بدل أن يبتلع المساء وحدك."
+      },
+      "tip": {
+        "en": "Choose games with natural endings, such as short matches.",
+        "ar": "اختر ألعابًا لها نهايات طبيعية، كالمباريات القصيرة."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Do one thing offline in the hour after your slot: cook, exercise, or tidy your desk.",
+        "ar": "اليوم: {target}. افعل شيئًا واحدًا بعيدًا عن الشاشة في الساعة التي تلي وقتك: اطبخ أو تمرّن أو رتّب مكتبك."
+      },
+      "why": {
+        "en": "What you do right after gaming decides whether you slide into a second session.",
+        "ar": "ما تفعله بعد اللعب مباشرة يقرر إن كنت ستنزلق إلى جلسة ثانية."
+      },
+      "tip": {
+        "en": "Prepare the activity in advance so you can start without thinking.",
+        "ar": "جهّز النشاط مسبقًا لتبدأه دون تفكير."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Remove one game from your device that you only play out of habit.",
+        "ar": "اليوم: {target}. احذف من جهازك لعبة واحدة لا تلعبها إلا بدافع العادة."
+      },
+      "why": {
+        "en": "Fewer games means fewer reasons to open the device. You can always install it again.",
+        "ar": "ألعاب أقل تعني أسبابًا أقل لفتح الجهاز. ويمكنك دائمًا تثبيتها من جديد."
+      },
+      "tip": {
+        "en": "Choose the one you feel least happy after playing.",
+        "ar": "اختر اللعبة التي تشعر بأقل سعادة بعد اللعب بها."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Put your controller or headset away in a drawer once your slot is over.",
+        "ar": "اليوم: {target}. ضع يد التحكّم أو سمّاعة الرأس في درج بعد انتهاء وقتك."
+      },
+      "why": {
+        "en": "Out of sight really does help. Taking it out again needs a decision, and that is a good moment to think.",
+        "ar": "ما يغيب عن النظر يخفّ ضغطه فعلًا. وإخراجه من جديد يحتاج قرارًا، وهذه فرصة للتفكير."
+      },
+      "tip": {
+        "en": "Use a drawer or box, not just a shelf.",
+        "ar": "استخدم درجًا أو صندوقًا، لا رفًّا مكشوفًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Plan next week's slots in your calendar, including one rest day with no gaming at all.",
+        "ar": "اليوم: {target}. خطّط لأوقات الأسبوع القادم في تقويمك، مع يوم راحة كامل بلا ألعاب."
+      },
+      "why": {
+        "en": "Planning the week keeps gaming as part of your schedule instead of the thing that takes it over.",
+        "ar": "التخطيط للأسبوع يبقي اللعب جزءًا من جدولك بدل أن يستولي عليه."
+      },
+      "tip": {
+        "en": "Put the slots on busy days at the shorter end.",
+        "ar": "اجعل الأوقات في الأيام المزدحمة في الجانب الأقصر."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Last day. Write the rule you will keep after this: when, how long, and what comes first.",
+        "ar": "اليوم: {target}. اليوم الأخير. اكتب القاعدة التي ستحافظ عليها بعد هذا: متى وكم وما الذي يأتي أولًا."
+      },
+      "why": {
+        "en": "You have proved you can stay within a limit. Your own written rule helps you keep it.",
+        "ar": "لقد أثبتّ أنك قادر على الالتزام بحد معيّن. قاعدتك المكتوبة تساعدك على الاستمرار."
+      },
+      "tip": {
+        "en": "Put the note where you used to put your slot reminder.",
+        "ar": "ضع الورقة حيث كنت تضع تذكير وقتك."
+      }
+    }
+  ]
+}

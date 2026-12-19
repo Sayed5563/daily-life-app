@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,13 +33,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.dailylife.R
 import app.dailylife.core.grow.ChallengeType
 import app.dailylife.core.grow.Skill
+import app.dailylife.programme.ProgrammesSections
+import app.dailylife.programme.ProgrammesViewModel
 import app.dailylife.ui.EmptyState
 import app.dailylife.ui.components.AppCard
 import app.dailylife.ui.components.GlassPill
@@ -81,7 +86,13 @@ private fun typeLabel(type: ChallengeType) = when (type) {
 
 /** Grow tab: the Daily challenge hero, My skills and past challenges. */
 @Composable
-fun GrowScreen(vm: GrowViewModel, onOpenSkill: (String) -> Unit) {
+fun GrowScreen(
+    vm: GrowViewModel,
+    programmes: ProgrammesViewModel? = null,
+    onOpenRun: (String) -> Unit = {},
+    onOpenStart: (String) -> Unit = {},
+    onOpenSkill: (String) -> Unit,
+) {
     val ui by vm.state.collectAsState()
     if (GrowTicker.auto) LaunchedEffect(Unit) {
         while (true) {
@@ -102,8 +113,9 @@ fun GrowScreen(vm: GrowViewModel, onOpenSkill: (String) -> Unit) {
             Text(stringResource(R.string.tab_grow), style = MaterialTheme.typography.screenTitle, color = Ink)
             Text(stringResource(R.string.grow_subtitle), style = MaterialTheme.typography.bodyLarge, color = InkSecondary)
         }
-        Box(Modifier.appearIn(0).padding(horizontal = Spacing.Screen)) { ChallengeCard(u, vm) }
+        if (programmes == null) Box(Modifier.appearIn(0).padding(horizontal = Spacing.Screen)) { ChallengeCard(u, vm) }
         }
+        if (programmes != null) ProgrammesSections(programmes, onOpenRun, onOpenStart)
 
         Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen), verticalArrangement = Arrangement.spacedBy(Spacing.RowGap)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -120,12 +132,37 @@ fun GrowScreen(vm: GrowViewModel, onOpenSkill: (String) -> Unit) {
                 key(skill.id) { SkillCard(skill, Modifier.appearIn(i + 1).slideInPlace()) { onOpenSkill(skill.id) } }
             }
         }
+        if (programmes != null) Box(Modifier.padding(horizontal = Spacing.Screen)) { QuickIdea(u, vm) }
         Box(Modifier.padding(start = Spacing.Screen, end = Spacing.Screen, bottom = Spacing.Section)) { ChallengeHistory(u.history) }
     }
     if (addingSkill) AddSkillSheet(
         onSave = { vm.addSkill(it.name, it.steps) },
         onDismiss = { addingSkill = false },
     )
+    }
+}
+
+/** The daily idea as a small green line; "Do it" opens the full challenge card, which stays open once the idea is under way. */
+@Composable
+private fun QuickIdea(u: GrowUi, vm: GrowViewModel) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    if (open || u.entry != null || u.remaining != null) {
+        ChallengeCard(u, vm)
+        return
+    }
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        Modifier.fillMaxWidth().clip(shape).background(Area.GROW.tint, shape).padding(16.dp).testTag("quick_idea"),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(R.string.grow_quick_idea, u.challenge.text(u.lang)), fontSize = 14.sp, color = Ink,
+            modifier = Modifier.weight(1f).testTag("quick_idea_text"),
+        )
+        Text(
+            stringResource(R.string.grow_do_it), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Area.GROW.strong,
+            modifier = Modifier.tap({ open = true }, role = Role.Button).padding(8.dp).testTag("quick_idea_do"),
+        )
     }
 }
 

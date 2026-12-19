@@ -1,0 +1,240 @@
+{
+  "id": "call-family",
+  "version": 1,
+  "topic": "people",
+  "area": "reading",
+  "icon": "phone-call",
+  "days": 14,
+  "nightly": false,
+  "reminder": "21:00",
+  "title": {
+    "en": "Call family or a friend",
+    "ar": "اتصل بأهلك أو صديق"
+  },
+  "why": {
+    "en": "Relationships are kept alive by small, regular contact. Over 14 days you reach out to someone each day, in ways that get warmer and more personal.",
+    "ar": "العلاقات تبقى حيّة بتواصل صغير ومنتظم. خلال 14 يومًا تتواصل مع شخص كل يوم بطرق تزداد دفئًا وشخصية."
+  },
+  "badgeName": {
+    "en": "Staying close",
+    "ar": "قريب منهم"
+  },
+  "levels": {
+    "easy": {
+      "target": {
+        "en": "a message",
+        "ar": "رسالة"
+      }
+    },
+    "medium": {
+      "target": {
+        "en": "a call of 5 minutes or more",
+        "ar": "مكالمة لا تقل عن خمس دقائق"
+      }
+    },
+    "hard": {
+      "target": {
+        "en": "a call of 15 minutes or more",
+        "ar": "مكالمة لا تقل عن خمس عشرة دقيقة"
+      }
+    }
+  },
+  "dayList": [
+    {
+      "task": {
+        "en": "Write a list of five people you care about but have not spoken to lately, then contact the first one. Aim for: {target}.",
+        "ar": "اكتب قائمة بخمسة أشخاص تهتم بهم ولم تتحدث معهم مؤخرًا، ثم تواصل مع أولهم. الهدف: {target}."
+      },
+      "why": {
+        "en": "It is easy to lose touch without noticing. Writing the names down makes the whole programme possible.",
+        "ar": "من السهل أن تنقطع الصلة دون أن تنتبه. كتابة الأسماء هي ما يجعل البرنامج ممكنًا."
+      },
+      "tip": {
+        "en": "Include a grandparent, a cousin, an old school friend and someone from university.",
+        "ar": "أدرج جدًّا أو جدّة وابن عم وصديقًا قديمًا من المدرسة وزميلًا من الجامعة."
+      }
+    },
+    {
+      "task": {
+        "en": "Pick the next person on your list, ask how they are, and then really listen to the answer. Aim for: {target}.",
+        "ar": "اختر الشخص التالي في قائمتك واسأله عن حاله، ثم أصغِ جيدًا إلى جوابه. الهدف: {target}."
+      },
+      "why": {
+        "en": "People notice when you listen. A question and real attention mean more than a long speech.",
+        "ar": "الناس يلاحظون إصغاءك. سؤال واهتمام حقيقي يعنيان أكثر من خطاب طويل."
+      },
+      "tip": {
+        "en": "Ask a follow-up question about something they said.",
+        "ar": "اطرح سؤالًا إضافيًا عن شيء قالوه."
+      }
+    },
+    {
+      "task": {
+        "en": "Contact a family member you have not spoken to in over a week. Aim for: {target}.",
+        "ar": "تواصل مع أحد أفراد أسرتك لم تحدّثه منذ أكثر من أسبوع. الهدف: {target}."
+      },
+      "why": {
+        "en": "Family often assume you are too busy. A call tells them they are on your mind.",
+        "ar": "الأهل يفترضون غالبًا أنك مشغول. المكالمة تخبرهم أنهم في بالك."
+      },
+      "tip": {
+        "en": "Call at a time when they are usually free, like the early evening.",
+        "ar": "اتصل في وقت يكونون فيه عادةً متفرّغين، كأوائل المساء."
+      }
+    },
+    {
+      "task": {
+        "en": "Tell someone about your day: share one good moment and ask for theirs. Aim for: {target}.",
+        "ar": "احكِ لشخص عن يومك: شاركه لحظة جميلة واسأله عن لحظته. الهدف: {target}."
+      },
+      "why": {
+        "en": "Sharing something small and real makes a conversation feel natural, and it invites them to share too.",
+        "ar": "مشاركة شيء صغير وحقيقي تجعل الحديث طبيعيًا وتدعوهم إلى المشاركة أيضًا."
+      },
+      "tip": {
+        "en": "If you are on a call, smile as you speak. It really does come through.",
+        "ar": "إن كنت تتصل فابتسم وأنت تتكلم، فهذا ينتقل فعلًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Contact a friend you have not seen for a while and suggest meeting up. Aim for: {target}.",
+        "ar": "تواصل مع صديق لم تلتقِ به منذ مدة واقترح عليه أن تلتقيا. الهدف: {target}."
+      },
+      "why": {
+        "en": "Plans turn a good intention into a real meeting. Without a date it drifts.",
+        "ar": "الموعد يحوّل النية الطيبة إلى لقاء حقيقي، وبدونه تضيع."
+      },
+      "tip": {
+        "en": "Suggest something specific, such as a walk or tea on Saturday.",
+        "ar": "اقترح شيئًا محددًا كمشي أو شاي يوم السبت."
+      }
+    },
+    {
+      "task": {
+        "en": "Thank someone for something they did for you, and say exactly what it was. Aim for: {target}.",
+        "ar": "اشكر شخصًا على شيء فعله لأجلك، وقل بالضبط ما هو. الهدف: {target}."
+      },
+      "why": {
+        "en": "Specific thanks is rare and memorable, and it makes them want to keep helping you.",
+        "ar": "الشكر المحدد نادر ولا يُنسى، ويجعلهم يرغبون في مساعدتك أكثر."
+      },
+      "tip": {
+        "en": "Start with 'I remember when you…' and finish with how it helped.",
+        "ar": "ابدأ بـ«أتذكّر حين…» واختم بكيف أفادك ذلك."
+      }
+    },
+    {
+      "task": {
+        "en": "A week in. Contact the family member you speak to least and ask them about their week. Aim for: {target}.",
+        "ar": "مضى أسبوع. تواصل مع أقل أفراد الأسرة تواصلًا معك واسألهم عن أسبوعهم. الهدف: {target}."
+      },
+      "why": {
+        "en": "The people you speak to least are often the ones who most appreciate hearing from you.",
+        "ar": "الأشخاص الذين تكلّمهم أقل هم غالبًا الأكثر تقديرًا لأن تسأل عنهم."
+      },
+      "tip": {
+        "en": "Do not worry about having something to say. Asking is enough.",
+        "ar": "لا تقلق من أنه ليس لديك ما تقوله، فالسؤال يكفي."
+      }
+    },
+    {
+      "task": {
+        "en": "Share a photo or a memory from the past with someone who was part of it, and say why it came to mind. Aim for: {target}.",
+        "ar": "شارك صورة أو ذكرى من الماضي مع شخص كان جزءًا منها، وأخبره لماذا خطرت لك. الهدف: {target}."
+      },
+      "why": {
+        "en": "Shared memories bring people close quickly and give you something real to talk about.",
+        "ar": "الذكريات المشتركة تقرّب الناس بسرعة وتمنحك ما تتحدثان عنه."
+      },
+      "tip": {
+        "en": "Look through your old photos or ask a relative whether they have any.",
+        "ar": "تصفّح صورك القديمة أو اسأل أحد أقاربك إن كانت لديه صور."
+      }
+    },
+    {
+      "task": {
+        "en": "Ask an older relative one question about their younger years, such as what an ordinary day was like at your age, then read or listen to the whole answer before replying. Aim for: {target}.",
+        "ar": "اسأل قريبًا أكبر سنًا سؤالًا واحدًا عن سنوات شبابه، كيف كان يومه العادي في مثل عمرك مثلًا، ثم اقرأ الجواب كاملًا أو استمع إليه قبل أن ترد. الهدف: {target}."
+      },
+      "why": {
+        "en": "Stories are a gift you can only receive while people are here to tell them. They also bring you closer.",
+        "ar": "القصص هدية لا تُتلقّى إلا ما دام أصحابها حاضرين ليرووها. وهي تقرّبك منهم أيضًا."
+      },
+      "tip": {
+        "en": "A message works too: send the question and ask them to reply when they have time.",
+        "ar": "الرسالة تفي بالغرض أيضًا: أرسل السؤال واطلب منه الرد حين يتسع وقته."
+      }
+    },
+    {
+      "task": {
+        "en": "Check in on a friend who has been quiet or going through something difficult. Aim for: {target}.",
+        "ar": "اطمئن على صديق كان هادئًا أو يمرّ بوقت صعب. الهدف: {target}."
+      },
+      "why": {
+        "en": "A short 'thinking of you' can matter more than you imagine to someone who is struggling.",
+        "ar": "رسالة قصيرة «أفكّر بك» قد تعني لمن يعاني أكثر مما تتخيّل."
+      },
+      "tip": {
+        "en": "You do not need advice. Just say you are there and ask if they want to talk.",
+        "ar": "لا تحتاج إلى نصيحة. قل إنك موجود واسأل إن كان يريد الحديث."
+      }
+    },
+    {
+      "task": {
+        "en": "Give one person your full attention for the whole exchange: reply properly, with no scrolling in between. Aim for: {target}.",
+        "ar": "امنح شخصًا واحدًا انتباهك الكامل طوال الحديث: رُدّ ردًّا وافيًا دون تصفّح بين الرسائل. الهدف: {target}."
+      },
+      "why": {
+        "en": "Full attention is the most valuable thing you can give. The other person can always tell.",
+        "ar": "الانتباه الكامل أثمن ما تقدّمه، والطرف الآخر يشعر به دائمًا."
+      },
+      "tip": {
+        "en": "If you are calling, take a walk while you talk so your hands and eyes are free.",
+        "ar": "إن كنت تتصل فامشِ أثناء الحديث لتبقى يداك وعيناك بعيدتين عن الشاشة."
+      }
+    },
+    {
+      "task": {
+        "en": "Invite someone to share a meal, a walk or a study session this week, and fix the day. Aim for: {target}.",
+        "ar": "ادعُ شخصًا إلى وجبة أو مشي أو جلسة دراسة هذا الأسبوع وحدّد اليوم. الهدف: {target}."
+      },
+      "why": {
+        "en": "Time together in person keeps a bond stronger than any number of messages.",
+        "ar": "الوقت معًا وجهًا لوجه يقوّي الرابط أكثر من أي عدد من الرسائل."
+      },
+      "tip": {
+        "en": "Put it in your calendar straight away so it does not slip.",
+        "ar": "سجّله في تقويمك فورًا حتى لا يُنسى."
+      }
+    },
+    {
+      "task": {
+        "en": "Contact the person from your list you were most nervous about reaching out to. Aim for: {target}.",
+        "ar": "تواصل مع الشخص الذي كنت أكثر ترددًا في الاتصال به من قائمتك. الهدف: {target}."
+      },
+      "why": {
+        "en": "The hardest message is often the most welcome. A short, honest hello is enough to restart a friendship.",
+        "ar": "أصعب رسالة غالبًا ما تكون الأكثر ترحيبًا. تحية صادقة قصيرة تكفي لتعيد الصداقة."
+      },
+      "tip": {
+        "en": "Say 'I have been meaning to get in touch and I am sorry it has been so long.'",
+        "ar": "قل «كنت أنوي التواصل معك وأعتذر لأن المدة طالت»."
+      }
+    },
+    {
+      "task": {
+        "en": "Last day. Choose a regular weekly slot to stay in touch with the person who matters most, and put it in your calendar. Aim for: {target}.",
+        "ar": "اليوم الأخير. اختر موعدًا أسبوعيًا ثابتًا للتواصل مع أهمّ شخص في حياتك وسجّله في تقويمك. الهدف: {target}."
+      },
+      "why": {
+        "en": "A fixed slot turns a good fortnight into a lasting habit of staying close.",
+        "ar": "الموعد الثابت يحوّل أسبوعين جيدين إلى عادة دائمة في البقاء قريبًا."
+      },
+      "tip": {
+        "en": "Pick the same day and time each week, and tell them about it.",
+        "ar": "اختر اليوم والوقت نفسيهما كل أسبوع وأخبرهم به."
+      }
+    }
+  ]
+}

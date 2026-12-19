@@ -155,3 +155,36 @@ interface LibraryDao {
         if (slot != null && slotTaken(slot) == 0) insertSkillAt(slot, row.id, row.name, row.stepsJson) else insertSkill(row)
     }
 }
+
+@Dao
+interface ProgrammeDao {
+    @Query("SELECT * FROM programme_runs ORDER BY createdAt DESC, id DESC")
+    fun runs(): Flow<List<ProgrammeRunEntity>>
+
+    @Query("SELECT * FROM programme_days ORDER BY runId, day")
+    fun days(): Flow<List<ProgrammeDayEntity>>
+
+    @Query("SELECT * FROM programme_runs WHERE state = 'ACTIVE'")
+    suspend fun activeRuns(): List<ProgrammeRunEntity>
+
+    @Query("SELECT * FROM programme_runs WHERE id = :id")
+    suspend fun run(id: String): ProgrammeRunEntity?
+
+    @Query("SELECT * FROM programme_days WHERE runId = :runId AND day = :day")
+    suspend fun day(runId: String, day: Int): ProgrammeDayEntity?
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertRun(run: ProgrammeRunEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertDay(day: ProgrammeDayEntity)
+
+    @Query("UPDATE programme_runs SET state = :state, stoppedDay = :stoppedDay WHERE id = :id")
+    suspend fun setState(id: String, state: String, stoppedDay: Int?)
+
+    @Query("UPDATE programme_runs SET finishSeen = 1 WHERE id = :id")
+    suspend fun markFinishSeen(id: String)
+
+    @Query("UPDATE programme_runs SET reminderMinutes = :minutes WHERE id = :id")
+    suspend fun setReminder(id: String, minutes: Int?)
+}

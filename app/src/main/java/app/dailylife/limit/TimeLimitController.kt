@@ -41,7 +41,7 @@ class TimeLimitController(private val context: Context, private val container: A
         val now = container.clock.instant()
         val record = session.finish(now)
         val zone: ZoneId = settings.settings.first().place?.zone ?: container.clock.zone
-        container.logs.addLimit(LocalDate.ofInstant(now, zone), record)
+        container.logs.addLimit(now.atZone(zone).toLocalDate(), record)
         settings.setActiveLimit(null)
         settings.setLimitNotifiedEndsAt(null)
         Notifications.cancelLimitRunning(context)

@@ -1,0 +1,240 @@
+{
+  "id": "wake-early",
+  "version": 1,
+  "topic": "sleep",
+  "area": "amber",
+  "icon": "sun",
+  "days": 14,
+  "nightly": false,
+  "reminder": "21:00",
+  "title": {
+    "en": "Wake up early",
+    "ar": "الاستيقاظ المبكر"
+  },
+  "why": {
+    "en": "A steady early wake-up gives you calm, unhurried mornings and the best hours of the day for study. In 14 days you build the habit with small, practical steps.",
+    "ar": "الاستيقاظ المبكر المنتظم يمنحك صباحًا هادئًا غير متعجّل وأفضل ساعات اليوم للدراسة. في 14 يومًا تبني العادة بخطوات صغيرة وعملية."
+  },
+  "badgeName": {
+    "en": "Early riser",
+    "ar": "المبكّر"
+  },
+  "levels": {
+    "easy": {
+      "target": {
+        "en": "up by 7:30 am",
+        "ar": "الاستيقاظ قبل 7:30 صباحًا"
+      }
+    },
+    "medium": {
+      "target": {
+        "en": "up by 6:45 am",
+        "ar": "الاستيقاظ قبل 6:45 صباحًا"
+      }
+    },
+    "hard": {
+      "target": {
+        "en": "up by 6:00 am",
+        "ar": "الاستيقاظ قبل 6:00 صباحًا"
+      }
+    }
+  },
+  "dayList": [
+    {
+      "task": {
+        "en": "Goal: {target}. Put your alarm across the room tonight so you have to stand up to switch it off.",
+        "ar": "الهدف: {target}. ضع المنبّه الليلة في آخر الغرفة حتى تضطر إلى القيام لإيقافه."
+      },
+      "why": {
+        "en": "Standing up is the hardest part of waking early. An alarm you must walk to ends the argument with your bed.",
+        "ar": "القيام من السرير هو أصعب خطوة في الاستيقاظ المبكر. المنبّه البعيد ينهي الجدال مع السرير."
+      },
+      "tip": {
+        "en": "Use one alarm only. Several alarms teach you to ignore all of them.",
+        "ar": "اكتفِ بمنبّه واحد، فتعدّد المنبّهات يعلّمك تجاهلها كلها."
+      }
+    },
+    {
+      "task": {
+        "en": "Goal: {target}. As soon as you are up, drink a full glass of water before you touch your phone.",
+        "ar": "الهدف: {target}. فور استيقاظك اشرب كوب ماء كاملًا قبل أن تلمس هاتفك."
+      },
+      "why": {
+        "en": "Your body has gone hours without water. A glass wakes you gently and keeps your hands busy instead of scrolling.",
+        "ar": "جسمك قضى ساعات دون ماء. الكوب يوقظك بلطف ويشغل يديك عن التصفّح."
+      },
+      "tip": {
+        "en": "Fill the glass before you sleep and leave it next to the alarm.",
+        "ar": "املأ الكوب قبل النوم واتركه بجانب المنبّه."
+      }
+    },
+    {
+      "task": {
+        "en": "Goal: {target}. Open the curtains or step outside for two minutes of daylight.",
+        "ar": "الهدف: {target}. افتح الستائر أو اخرج دقيقتين لترى ضوء النهار."
+      },
+      "why": {
+        "en": "Morning light tells your body clock the day has started, so you feel sleepy at a sensible hour tonight.",
+        "ar": "ضوء الصباح يخبر ساعتك الداخلية أن اليوم بدأ، فتشعر بالنعاس في وقت مناسب مساءً."
+      },
+      "tip": {
+        "en": "On a grey day, switch on every light in the room instead.",
+        "ar": "إن كان الجو غائمًا فأشعل كل أضواء الغرفة."
+      }
+    },
+    {
+      "task": {
+        "en": "Goal: {target}. Make your bed before you do anything else.",
+        "ar": "الهدف: {target}. رتّب سريرك قبل أن تفعل أي شيء آخر."
+      },
+      "why": {
+        "en": "A small finished job in the first minute gives you momentum, and a made bed is harder to climb back into.",
+        "ar": "إنجاز صغير في أول دقيقة يمنحك زخمًا، والسرير المرتّب يصعب الرجوع إليه."
+      },
+      "tip": {
+        "en": "Pull the cover flat and straighten the pillow. Thirty seconds is enough.",
+        "ar": "اشدد الغطاء وعدّل الوسادة. ثلاثون ثانية تكفي."
+      }
+    },
+    {
+      "task": {
+        "en": "Goal: {target}. Write the one thing that matters most today on a note and stick it on your wall.",
+        "ar": "الهدف: {target}. اكتب أهم أمر في يومك على ورقة والصقها على الجدار."
+      },
+      "why": {
+        "en": "A reason to be up beats willpower. Knowing what you are getting up for helps most when the alarm rings.",
+        "ar": "وجود سبب للنهوض أقوى من قوة الإرادة. معرفتك لماذا تستيقظ تفيدك أكثر لحظة رنين المنبّه."
+      },
+      "tip": {
+        "en": "Be specific: 'finish the lab report introduction', not 'study'.",
+        "ar": "كن محددًا: «أنهي مقدمة تقرير المختبر» وليس «أدرس»."
+      }
+    },
+    {
+      "task": {
+        "en": "Goal: {target}. Choose tonight's bedtime, set a reminder 30 minutes before it, and stick to it.",
+        "ar": "الهدف: {target}. حدّد موعد نومك الليلة، وضع تذكيرًا قبله بثلاثين دقيقة، والتزم به."
+      },
+      "why": {
+        "en": "Waking early only works if you sleep early. Seven or eight hours is the aim, so work backwards from your alarm.",
+        "ar": "الاستيقاظ المبكر لا ينجح دون نوم مبكر. الهدف سبع أو ثماني ساعات، فاحسب رجوعًا من وقت المنبّه."
+      },
+      "tip": {
+        "en": "Dim the lights and put your charger outside arm's reach when the reminder goes.",
+        "ar": "اخفض الإضاءة وضع الشاحن بعيدًا عن متناول يدك عند التذكير."
+      }
+    },
+    {
+      "task": {
+        "en": "Goal: {target}. A week in. Treat yourself to a breakfast you really like within 20 minutes of getting up.",
+        "ar": "الهدف: {target}. أسبوع مضى. كافئ نفسك بفطور تحبه خلال عشرين دقيقة من استيقاظك."
+      },
+      "why": {
+        "en": "Rewarding the early start teaches your brain to look forward to it, and that is what makes a habit last.",
+        "ar": "مكافأة البداية المبكرة تعلّم دماغك أن يترقّبها، وهذا ما يجعل العادة تدوم."
+      },
+      "tip": {
+        "en": "Keep it simple: eggs, fruit and yoghurt, or whatever you enjoy and can make in ten minutes.",
+        "ar": "اجعله بسيطًا: بيض أو فاكهة وزبادي أو ما تحب وتحضّره في عشر دقائق."
+      }
+    },
+    {
+      "task": {
+        "en": "Goal: {target}. Spend your first 30 minutes on your hardest task, before checking any messages.",
+        "ar": "الهدف: {target}. اقضِ أول ثلاثين دقيقة في أصعب مهامك قبل أن تفتح أي رسالة."
+      },
+      "why": {
+        "en": "Early mornings are quiet and your mind is fresh. The hardest task done first makes the rest of the day lighter.",
+        "ar": "الصباح هادئ وذهنك صافٍ. إنجاز أصعب مهمة أولًا يخفّف بقية اليوم."
+      },
+      "tip": {
+        "en": "Close the chat apps the night before so they are not the first thing you see.",
+        "ar": "أغلق تطبيقات المحادثة في الليلة السابقة حتى لا تكون أول ما تراه."
+      }
+    },
+    {
+      "task": {
+        "en": "Goal: {target}. Go for a ten-minute walk within an hour of getting up.",
+        "ar": "الهدف: {target}. امشِ عشر دقائق خلال ساعة من استيقاظك."
+      },
+      "why": {
+        "en": "Movement and daylight together are the quickest way to clear morning grogginess, and they lift your mood.",
+        "ar": "الحركة مع ضوء النهار أسرع طريقة لطرد الخمول الصباحي، وهي ترفع المزاج."
+      },
+      "tip": {
+        "en": "Walk to a shop for bread or fruit so the walk has a purpose.",
+        "ar": "امشِ إلى دكان لشراء خبز أو فاكهة ليكون للمشي غاية."
+      }
+    },
+    {
+      "task": {
+        "en": "Goal: {target}. When the alarm rings, count 5-4-3-2-1 and stand up on zero, with no snooze.",
+        "ar": "الهدف: {target}. عندما يرنّ المنبّه عدّ تنازليًا من خمسة إلى واحد وقم عند الصفر، دون غفوة."
+      },
+      "why": {
+        "en": "The urge to stay in bed passes within a few seconds if you act first. A count gives you a clear moment to move.",
+        "ar": "رغبة البقاء في السرير تزول بعد ثوانٍ إن تحرّكت أولًا. العدّ يمنحك لحظة واضحة للحركة."
+      },
+      "tip": {
+        "en": "Count out loud. It is harder to ignore your own voice.",
+        "ar": "عدّ بصوت مسموع، فمن الأصعب أن تتجاهل صوتك."
+      }
+    },
+    {
+      "task": {
+        "en": "Goal: {target}. Eat breakfast sitting down at a table, with no screen in front of you.",
+        "ar": "الهدف: {target}. تناول فطورك جالسًا إلى طاولة دون شاشة أمامك."
+      },
+      "why": {
+        "en": "A calm ten minutes before the day starts makes the morning feel longer and less rushed.",
+        "ar": "عشر دقائق هادئة قبل بدء اليوم تجعل الصباح أطول وأقل استعجالًا."
+      },
+      "tip": {
+        "en": "Put your phone in another room while you eat.",
+        "ar": "ضع هاتفك في غرفة أخرى أثناء الأكل."
+      }
+    },
+    {
+      "task": {
+        "en": "Goal: {target}. At 3 pm, write one line on how your energy feels compared with before this programme.",
+        "ar": "الهدف: {target}. عند الثالثة عصرًا اكتب سطرًا واحدًا عن مستوى طاقتك مقارنةً بما قبل البرنامج."
+      },
+      "why": {
+        "en": "Noticing the benefits yourself is more convincing than any advice. It shows whether the early start is paying off.",
+        "ar": "ملاحظتك الفوائد بنفسك أقنع من أي نصيحة. فهي تُظهر إن كان الاستيقاظ المبكر يثمر."
+      },
+      "tip": {
+        "en": "Use your notes app: the date and a score out of ten is enough.",
+        "ar": "استخدم تطبيق الملاحظات: التاريخ ودرجة من عشرة تكفي."
+      }
+    },
+    {
+      "task": {
+        "en": "Goal: {target}. Even if you went to bed late, get up at the same time as every other day.",
+        "ar": "الهدف: {target}. حتى لو نمت متأخرًا قم في الوقت نفسه كسائر الأيام."
+      },
+      "why": {
+        "en": "A steady wake-up time holds the rhythm together. Sleeping in to catch up undoes your progress.",
+        "ar": "ثبات وقت الاستيقاظ هو ما يحفظ الإيقاع. التعويض بالنوم الطويل يهدم ما بنيته."
+      },
+      "tip": {
+        "en": "If you are tired later, take a 20-minute nap before 3 pm, not a long lie-in.",
+        "ar": "إن شعرت بالتعب لاحقًا فخذ قيلولة عشرين دقيقة قبل الثالثة عصرًا، لا نومًا طويلًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Goal: {target}. Last day. Write down what changed over 14 days and decide the wake-up time you will keep.",
+        "ar": "الهدف: {target}. اليوم الأخير. اكتب ما تغيّر خلال 14 يومًا وحدّد وقت الاستيقاظ الذي ستحافظ عليه."
+      },
+      "why": {
+        "en": "Choosing your own time turns a challenge into a habit that belongs to you.",
+        "ar": "اختيارك الوقت بنفسك يحوّل التحدّي إلى عادة تخصّك."
+      },
+      "tip": {
+        "en": "Pick a time you can keep on weekends too, give or take thirty minutes.",
+        "ar": "اختر وقتًا تستطيع الالتزام به في العطلة أيضًا، بفارق نصف ساعة على الأكثر."
+      }
+    }
+  ]
+}

@@ -76,7 +76,7 @@ class GrowTest {
 
     private fun showGrow(vm: GrowViewModel = vm(), onOpen: (String) -> Unit = {}): GrowViewModel {
         shown = vm
-        rule.setContent { DailyLifeTheme(Lang.EN) { GrowScreen(vm, onOpen) } }
+        rule.setContent { DailyLifeTheme(Lang.EN) { GrowScreen(vm, onOpenSkill = onOpen) } }
         waitFor("challenge_text")
         return vm
     }

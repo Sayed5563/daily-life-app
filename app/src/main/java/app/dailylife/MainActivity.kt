@@ -8,12 +8,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.lifecycle.lifecycleScope
 import app.dailylife.alarm.Notifications
 import app.dailylife.core.settings.Lang
 import app.dailylife.ui.motion.MotionWatcher
 import app.dailylife.ui.nav.AppNav
 import app.dailylife.ui.nav.RouteRequest
 import app.dailylife.ui.theme.DailyLifeTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     private var request by mutableStateOf<RouteRequest?>(null)
@@ -22,6 +25,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // A recreated activity (rotation) has already acted on its intent; only a fresh launch asks for a route.
         if (savedInstanceState == null) request = requestFrom(intent)
+        // Start building the programme library off the main thread while the first screen draws.
+        lifecycleScope.launch(Dispatchers.IO) { (application as DailyLifeApp).container.programmeLibrary }
         // Frame watching: on a slow phone the extra effects switch themselves off.
         MotionWatcher.attach(this)
         setContent {
@@ -30,6 +35,13 @@ class MainActivity : AppCompatActivity() {
                 AppNav(request)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // App to front: refresh the programme library if the last check is over a day old (silent on any failure).
+        // The first access builds the library (reads and parses its files), so it happens off the main thread.
+        lifecycleScope.launch(Dispatchers.IO) { (application as DailyLifeApp).container.programmeLibrary.refreshIfDue() }
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -2,10 +2,16 @@ package app.dailylife
 
 import android.content.Context
 import androidx.room.Room
+import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.data.AppDatabase
 import app.dailylife.grow.ChallengeSession
 import app.dailylife.data.LibraryRepository
 import app.dailylife.data.LogRepository
+import app.dailylife.data.MIGRATION_1_2
+import app.dailylife.programme.LibraryFetcher
+import app.dailylife.programme.LibraryStore
+import app.dailylife.programme.PhotoStore
+import app.dailylife.programme.ProgrammeRepository
 import app.dailylife.data.PlanRepository
 import app.dailylife.data.SettingsStore
 import app.dailylife.setup.AndroidLocationFinder
@@ -13,6 +19,7 @@ import app.dailylife.setup.AppEntry
 import app.dailylife.setup.LocationFinder
 import app.dailylife.setup.lockableApps
 import java.time.Clock
+import java.util.UUID
 
 /** Manual dependency container; everything is created on first use. */
 class AppContainer(
@@ -24,11 +31,22 @@ class AppContainer(
 ) {
     private val appContext = context.applicationContext
 
-    val db: AppDatabase by lazy { Room.databaseBuilder(appContext, AppDatabase::class.java, "daily-life.db").build() }
+    val db: AppDatabase by lazy { Room.databaseBuilder(appContext, AppDatabase::class.java, "daily-life.db")
+            .addMigrations(MIGRATION_1_2)
+            .build() }
     val settings: SettingsStore by lazy { SettingsStore(appContext) }
     val plan: PlanRepository by lazy { PlanRepository(db) }
     val logs: LogRepository by lazy { LogRepository(db, clock.zone) }
     val library: LibraryRepository by lazy { LibraryRepository(db) }
+    val programmes: ProgrammeRepository by lazy {
+        ProgrammeRepository(db, clock) { UUID.randomUUID().toString() }
+            // The repository knows nothing about alarms; every change re-plans them, reminders included.
+            .also { repo -> repo.onChanged = { AlarmScheduler(appContext, this).rescheduleAll() } }
+    }
+
+    val photos: PhotoStore by lazy { PhotoStore(appContext.filesDir) }
+
+    val programmeLibrary: LibraryStore by lazy { LibraryStore(appContext, LibraryFetcher::get, clock) }
 
     /** The skip count and start time of today's challenge, shared by the Today and Grow tabs. */
     val challengeSession: ChallengeSession by lazy { ChallengeSession(clock) }

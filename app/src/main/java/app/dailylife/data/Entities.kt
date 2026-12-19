@@ -78,3 +78,32 @@ data class BookEntity(
 
 @Entity(tableName = "skills")
 data class SkillEntity(@PrimaryKey val id: String, val name: String, val stepsJson: String)
+
+/** A started programme. [snapshotJson] is the programme as it was at start; later library updates never touch it. */
+@Entity(tableName = "programme_runs")
+data class ProgrammeRunEntity(
+    @PrimaryKey val id: String,
+    val programmeId: String,
+    val level: String,
+    val startDate: Long,
+    val reminderMinutes: Int?,
+    val state: String,
+    val stoppedDay: Int?,
+    val finishSeen: Boolean,
+    val snapshotJson: String,
+    val createdAt: Long,
+)
+
+@Entity(
+    tableName = "programme_days",
+    primaryKeys = ["runId", "day"],
+    indices = [Index(value = ["runId"])],
+)
+data class ProgrammeDayEntity(
+    val runId: String,
+    val day: Int,
+    val date: Long,
+    val done: Boolean,
+    val note: String?,
+    val photo: String?,
+)

@@ -1,0 +1,240 @@
+{
+  "id": "water-and-sleep",
+  "version": 1,
+  "topic": "sleep",
+  "area": "cyan",
+  "icon": "water",
+  "days": 14,
+  "nightly": true,
+  "reminder": "22:30",
+  "title": {
+    "en": "Water and sleep on time",
+    "ar": "الماء والنوم في وقته"
+  },
+  "why": {
+    "en": "Two simple habits do most of the work for your energy: enough water through the day and a regular bedtime. For 14 days you do both and notice the difference.",
+    "ar": "عادتان بسيطتان تصنعان معظم طاقتك: ماء كافٍ على مدار اليوم ونوم في وقت منتظم. خلال 14 يومًا تلتزم بهما وتلاحظ الفرق."
+  },
+  "badgeName": {
+    "en": "Well rested",
+    "ar": "مرتاح البال"
+  },
+  "levels": {
+    "easy": {
+      "target": {
+        "en": "6 glasses of water and in bed by midnight",
+        "ar": "ستة أكواب ماء والنوم قبل منتصف الليل"
+      }
+    },
+    "medium": {
+      "target": {
+        "en": "8 glasses of water and in bed by 11:30 pm",
+        "ar": "ثمانية أكواب ماء والنوم قبل 11:30 مساءً"
+      }
+    },
+    "hard": {
+      "target": {
+        "en": "8 glasses of water and in bed by 11 pm",
+        "ar": "ثمانية أكواب ماء والنوم قبل 11:00 مساءً"
+      }
+    }
+  },
+  "dayList": [
+    {
+      "task": {
+        "en": "Today: {target}. Fill a large bottle in the morning and use it to count your glasses.",
+        "ar": "اليوم: {target}. املأ زجاجة كبيرة صباحًا واستخدمها لعدّ أكوابك."
+      },
+      "why": {
+        "en": "A bottle you can see makes drinking easy and shows your progress at a glance.",
+        "ar": "الزجاجة الظاهرة تسهّل الشرب وتريك تقدّمك بنظرة واحدة."
+      },
+      "tip": {
+        "en": "A one-litre bottle emptied twice is about eight glasses.",
+        "ar": "زجاجة بسعة لتر تُفرغها مرتين تعادل نحو ثمانية أكواب."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Drink a glass of water as soon as you wake up, before tea or coffee.",
+        "ar": "اليوم: {target}. اشرب كوب ماء فور استيقاظك قبل الشاي أو القهوة."
+      },
+      "why": {
+        "en": "You lose water while you sleep. Starting the day with a glass is the easiest early win.",
+        "ar": "تفقد الماء أثناء النوم. بدء يومك بكوب هو أسهل إنجاز مبكر."
+      },
+      "tip": {
+        "en": "Put the glass beside your bed the night before.",
+        "ar": "ضع الكوب بجانب سريرك في الليلة السابقة."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Set three phone reminders to drink, such as 10 am, 2 pm and 6 pm.",
+        "ar": "اليوم: {target}. اضبط ثلاثة تذكيرات على هاتفك للشرب، مثل العاشرة صباحًا والثانية والسادسة مساءً."
+      },
+      "why": {
+        "en": "Thirst is easy to ignore when you are busy. Reminders turn drinking into routine.",
+        "ar": "العطش يسهل تجاهله حين تنشغل. التذكيرات تحوّل الشرب إلى روتين."
+      },
+      "tip": {
+        "en": "Link each reminder to something you do anyway, like leaving a lecture.",
+        "ar": "اربط كل تذكير بشيء تفعله أصلًا، كالخروج من محاضرة."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Drink a glass of water before every meal.",
+        "ar": "اليوم: {target}. اشرب كوب ماء قبل كل وجبة."
+      },
+      "why": {
+        "en": "It spreads your water through the day and also helps you notice when you are really full.",
+        "ar": "يوزّع الماء على اليوم ويساعدك على إدراك متى تشبع فعلًا."
+      },
+      "tip": {
+        "en": "Three meals, three glasses. That is nearly half your target done.",
+        "ar": "ثلاث وجبات وثلاثة أكواب، وهذا قرابة نصف هدفك."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Choose a fixed bedtime and write it on a note by your bed.",
+        "ar": "اليوم: {target}. اختر موعد نوم ثابتًا واكتبه على ورقة بجانب سريرك."
+      },
+      "why": {
+        "en": "A regular bedtime sets your body clock, so you fall asleep more easily and wake more refreshed.",
+        "ar": "موعد النوم المنتظم يضبط ساعتك الداخلية فتنام أسهل وتستيقظ أنشط."
+      },
+      "tip": {
+        "en": "Choose a time you can keep even on busy days.",
+        "ar": "اختر وقتًا تستطيع الالتزام به حتى في الأيام المزدحمة."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Stop drinking caffeine after 3 pm, and have water or herbal tea instead.",
+        "ar": "اليوم: {target}. توقّف عن المنبّهات كالقهوة بعد الثالثة عصرًا، واشرب ماءً أو شايًا عشبيًا."
+      },
+      "why": {
+        "en": "Caffeine stays in your body for hours and can quietly delay your sleep.",
+        "ar": "الكافيين يبقى في جسمك ساعات ويؤخّر نومك بصمت."
+      },
+      "tip": {
+        "en": "Count energy drinks and cola too.",
+        "ar": "احسب مشروبات الطاقة والكولا أيضًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. A week in. Notice your urine colour: pale yellow means you are well hydrated.",
+        "ar": "اليوم: {target}. مضى أسبوع. لاحظ لون البول: الأصفر الفاتح يعني أنك مرتوٍ جيدًا."
+      },
+      "why": {
+        "en": "It is a simple, free signal that tells you whether you are drinking enough.",
+        "ar": "إشارة بسيطة ومجانية تخبرك إن كنت تشرب كفايتك."
+      },
+      "tip": {
+        "en": "Darker than straw colour? Add an extra glass this afternoon.",
+        "ar": "أغمق من لون القش؟ أضف كوبًا هذا العصر."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Dim the lights in your room an hour before bed.",
+        "ar": "اليوم: {target}. اخفض إضاءة غرفتك قبل النوم بساعة."
+      },
+      "why": {
+        "en": "Dim, warm light tells your brain that night is here and helps it start making sleep chemicals.",
+        "ar": "الضوء الخافت الدافئ يخبر دماغك أن الليل حلّ ويساعده على إفراز مواد النوم."
+      },
+      "tip": {
+        "en": "Use a lamp instead of the ceiling light.",
+        "ar": "استخدم مصباحًا جانبيًا بدل ضوء السقف."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Add a slice of lemon, cucumber or mint to your water if plain water feels dull.",
+        "ar": "اليوم: {target}. أضف شريحة ليمون أو خيار أو نعناعًا إلى مائك إن بدا لك عاديًا."
+      },
+      "why": {
+        "en": "A little flavour makes it easier to drink more without sugar.",
+        "ar": "قليل من النكهة يسهّل شرب المزيد دون سكر."
+      },
+      "tip": {
+        "en": "Keep a jug in the fridge so it is cold and ready.",
+        "ar": "احتفظ بإبريق في الثلاجة ليكون باردًا وجاهزًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Do a ten-minute wind-down before bed: stretch, wash, and tidy your desk.",
+        "ar": "اليوم: {target}. اجعل آخر عشر دقائق قبل النوم هادئة: تمدّد واغسل وجهك ورتّب مكتبك."
+      },
+      "why": {
+        "en": "A repeated routine becomes a signal. After a few nights your body starts getting sleepy on cue.",
+        "ar": "الروتين المتكرر يتحوّل إلى إشارة. بعد ليالٍ قليلة يبدأ جسمك بالنعاس عند موعده."
+      },
+      "tip": {
+        "en": "Do the same steps in the same order every night.",
+        "ar": "افعل الخطوات نفسها بالترتيب نفسه كل ليلة."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Take your water bottle with you to every lecture or errand.",
+        "ar": "اليوم: {target}. خذ زجاجتك معك إلى كل محاضرة أو مشوار."
+      },
+      "why": {
+        "en": "Water you carry is water you drink. It is one of the best habits for getting your total up.",
+        "ar": "الماء الذي تحمله هو الماء الذي تشربه. وهذه من أفضل العادات لرفع مجموعك."
+      },
+      "tip": {
+        "en": "A bottle you like the look of is more likely to be used.",
+        "ar": "الزجاجة التي يعجبك شكلها يزداد احتمال استخدامها."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Keep your room cool, dark and quiet tonight. Open a window a little and close the curtains.",
+        "ar": "اليوم: {target}. اجعل غرفتك الليلة باردة ومظلمة وهادئة. افتح النافذة قليلًا وأغلق الستائر."
+      },
+      "why": {
+        "en": "A cool, dark room helps you fall asleep and stay asleep through the night.",
+        "ar": "الغرفة الباردة المظلمة تساعدك على النوم والبقاء نائمًا طوال الليل."
+      },
+      "tip": {
+        "en": "Cover small glowing lights with tape.",
+        "ar": "غطِّ الأضواء الصغيرة المتوهّجة بشريط لاصق."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Do not drink large amounts in the hour before bed. Take your last big glass at least an hour earlier.",
+        "ar": "اليوم: {target}. لا تشرب كميات كبيرة في الساعة التي تسبق النوم، وخذ آخر كوب كبير قبلها بساعة على الأقل."
+      },
+      "why": {
+        "en": "You get the water you need without waking in the night for the bathroom.",
+        "ar": "تحصل على الماء الذي تحتاجه دون أن تستيقظ ليلًا للحمّام."
+      },
+      "tip": {
+        "en": "Front-load your glasses earlier in the day to make it easy.",
+        "ar": "قدّم أكوابك في أول اليوم ليكون الأمر سهلًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Last day. Write what changed in 14 days and the water and bedtime habit you will keep.",
+        "ar": "اليوم: {target}. اليوم الأخير. اكتب ما تغيّر خلال 14 يومًا وعادتي الماء والنوم اللتين ستبقيهما."
+      },
+      "why": {
+        "en": "Choosing what to keep makes the change yours rather than a one-off challenge.",
+        "ar": "اختيارك ما تحافظ عليه يجعل التغيير لك لا مجرد تحدٍّ عابر."
+      },
+      "tip": {
+        "en": "Even keeping the glass on waking and a fixed bedtime is a great result.",
+        "ar": "حتى الإبقاء على كوب الاستيقاظ وموعد النوم الثابت نتيجة رائعة."
+      }
+    }
+  ]
+}

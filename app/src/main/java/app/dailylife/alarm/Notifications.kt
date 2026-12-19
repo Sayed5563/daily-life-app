@@ -17,7 +17,10 @@ import app.dailylife.R
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.limit.AlarmSound
 import app.dailylife.limit.TimeUpActivity
+import app.dailylife.core.programme.ProgrammeRules
+import app.dailylife.programme.Run
 import java.time.Instant
+import java.time.LocalDate
 
 object Notifications {
     const val CHANNEL_PRAYER = "prayer"
@@ -25,6 +28,11 @@ object Notifications {
     const val CHANNEL_LIMIT_RUNNING = "limit_running"
     const val CHANNEL_BEDTIME = "bedtime"
     const val CHANNEL_WARNING = "warning"
+    const val CHANNEL_PROGRAMME = "programme"
+
+    /** Programme reminders use ids 150 to 152, one per active run. */
+    const val ID_PROGRAMME_FIRST = 150
+    const val PROGRAMME_ROUTE_PREFIX = "grow/programme/"
 
     const val ID_LOCK_OFF_WARNING = 140
     const val ID_LIMIT_UP = 130
@@ -48,6 +56,7 @@ object Notifications {
                 NotificationChannel(CHANNEL_LIMIT_RUNNING, context.getString(R.string.channel_limit_running), NotificationManager.IMPORTANCE_LOW),
                 NotificationChannel(CHANNEL_BEDTIME, context.getString(R.string.channel_bedtime), NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(CHANNEL_WARNING, context.getString(R.string.channel_warning), NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(CHANNEL_PROGRAMME, context.getString(R.string.channel_programme), NotificationManager.IMPORTANCE_DEFAULT),
             ),
         )
     }
@@ -91,11 +100,28 @@ object Notifications {
         val channel = when (alarm.kind) {
             AlarmScheduler.KIND_BEDTIME -> CHANNEL_BEDTIME
             AlarmScheduler.KIND_LIMIT -> CHANNEL_LIMIT
+            AlarmScheduler.KIND_PROGRAMME -> CHANNEL_PROGRAMME
             else -> CHANNEL_PRAYER
         }
         val b = base(context, channel, alarm.code).setContentTitle(alarm.title).setContentText(alarm.text)
         if (alarm.kind == AlarmScheduler.KIND_LIMIT) b.setCategory(NotificationCompat.CATEGORY_ALARM)
         post(context, alarm.code, b.build())
+    }
+
+    /** Programme title, and "Day 3 of 7: <today's task>" for the programme day [date], in the phone's language. */
+    fun programmeText(context: Context, run: Run, date: LocalDate): Pair<String, String> {
+        val arabic = context.resources.configuration.locales[0].language == "ar"
+        val day = ProgrammeRules.dayNumber(run.start, date).coerceIn(1, run.programme.days)
+        val task = ProgrammeRules.task(run.programme, run.level, day).first.of(arabic)
+        return run.programme.title.of(arabic) to context.getString(R.string.programme_reminder_text, day, run.programme.days, task)
+    }
+
+    /** The daily programme reminder; tapping it opens the programme page. [index] is the run's position (0 to 2). */
+    fun programme(context: Context, index: Int, run: Run, date: LocalDate) {
+        val id = ID_PROGRAMME_FIRST + index
+        val (title, text) = programmeText(context, run, date)
+        val open = openApp(context, id, PROGRAMME_ROUTE_PREFIX + run.id)
+        post(context, id, base(context, CHANNEL_PROGRAMME, id, open).setContentTitle(title).setContentText(text).build())
     }
 
     /** "Time's up": heads-up plus a full-screen takeover where allowed; tapping it opens the same screen. */

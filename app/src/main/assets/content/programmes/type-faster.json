@@ -1,0 +1,240 @@
+{
+  "id": "type-faster",
+  "version": 1,
+  "topic": "skills",
+  "area": "focus",
+  "icon": "keyboard",
+  "days": 14,
+  "nightly": false,
+  "reminder": "21:00",
+  "title": {
+    "en": "Learn to type faster",
+    "ar": "تعلّم الكتابة بسرعة"
+  },
+  "why": {
+    "en": "Typing quickly and accurately saves hours across your degree. Short daily practice for 14 days is enough to see a real jump in speed.",
+    "ar": "الكتابة السريعة الدقيقة توفّر ساعات خلال دراستك الجامعية. تدريب يومي قصير لمدة 14 يومًا يكفي لتلمس قفزة حقيقية في السرعة."
+  },
+  "badgeName": {
+    "en": "Fast fingers",
+    "ar": "أصابع سريعة"
+  },
+  "levels": {
+    "easy": {
+      "target": {
+        "en": "10 minutes of practice",
+        "ar": "عشر دقائق من التدريب"
+      }
+    },
+    "medium": {
+      "target": {
+        "en": "15 minutes of practice",
+        "ar": "خمس عشرة دقيقة من التدريب"
+      }
+    },
+    "hard": {
+      "target": {
+        "en": "25 minutes of practice",
+        "ar": "خمس وعشرون دقيقة من التدريب"
+      }
+    }
+  },
+  "dayList": [
+    {
+      "task": {
+        "en": "Take a one-minute typing test on a free site such as Monkeytype or Keybr and write down your speed and accuracy. Then do {target}.",
+        "ar": "أجرِ اختبار كتابة مدته دقيقة على موقع مجاني مثل Monkeytype أو Keybr ودوّن سرعتك ودقتك. ثم أنجز {target}."
+      },
+      "why": {
+        "en": "You cannot see progress without a starting point. Your first number is just a baseline, not a judgement.",
+        "ar": "لا يمكنك رؤية التقدّم دون نقطة بداية. رقمك الأول مجرد أساس وليس حكمًا عليك."
+      },
+      "tip": {
+        "en": "Speed is counted in words per minute, WPM. Most students start between 25 and 40.",
+        "ar": "تُقاس السرعة بعدد الكلمات في الدقيقة. يبدأ معظم الطلاب بين 25 و40."
+      }
+    },
+    {
+      "task": {
+        "en": "Do {target} using only the home row keys: A S D F and J K L. Keep your fingers resting on them.",
+        "ar": "أنجز {target} باستخدام مفاتيح الصف الأوسط فقط: A S D F وJ K L. أبقِ أصابعك مستقرة عليها."
+      },
+      "why": {
+        "en": "The home row is your anchor. Every other key is reached from there, so learning it first speeds up everything.",
+        "ar": "الصف الأوسط هو مرساتك، وكل مفتاح آخر تصل إليه منه، فإتقانه أولًا يسرّع كل شيء."
+      },
+      "tip": {
+        "en": "Feel the small bumps on F and J, so you can find the position without looking.",
+        "ar": "تحسّس النتوءين الصغيرين على F وJ لتجد وضعيتك دون أن تنظر."
+      }
+    },
+    {
+      "task": {
+        "en": "Do {target} aiming for accuracy of at least 97 per cent, even if it feels slow.",
+        "ar": "أنجز {target} مع هدف دقة لا تقل عن 97 بالمئة، حتى لو بدا ذلك بطيئًا."
+      },
+      "why": {
+        "en": "Mistakes slow you down more than slow typing does, because of the time spent fixing them. Accurate typing becomes fast typing.",
+        "ar": "الأخطاء تبطئك أكثر من الكتابة البطيئة بسبب وقت تصحيحها. الكتابة الدقيقة تصبح سريعة."
+      },
+      "tip": {
+        "en": "If you make a mistake, keep going and correct it only if it is the last word.",
+        "ar": "إن أخطأت فتابع، ولا تصحح إلا إن كانت الكلمة هي الأخيرة."
+      }
+    },
+    {
+      "task": {
+        "en": "Do {target} focusing on the top row of letters: Q W E R T Y U I O P.",
+        "ar": "أنجز {target} مع التركيز على صف الحروف العلوي: Q W E R T Y U I O P."
+      },
+      "why": {
+        "en": "The top row holds many of the most common letters, so it pays off quickly.",
+        "ar": "الصف العلوي فيه كثير من الحروف الأكثر شيوعًا، فتظهر ثمرته سريعًا."
+      },
+      "tip": {
+        "en": "Move only the finger you need and return it to the home row.",
+        "ar": "حرّك الإصبع المطلوب فقط وأعده إلى الصف الأوسط."
+      }
+    },
+    {
+      "task": {
+        "en": "Do {target} focusing on the bottom row: Z X C V B N M, plus the space bar with your thumb.",
+        "ar": "أنجز {target} مع التركيز على الصف السفلي: Z X C V B N M، ومفتاح المسافة بإبهامك."
+      },
+      "why": {
+        "en": "The bottom row is the hardest to reach. Spending time on it removes the weakest link in your typing.",
+        "ar": "الصف السفلي هو الأصعب وصولًا. قضاء وقت عليه يزيل أضعف حلقة في كتابتك."
+      },
+      "tip": {
+        "en": "Use whichever thumb feels natural for the space bar, and stick with it.",
+        "ar": "استخدم الإبهام الذي يريحك لمفتاح المسافة والتزم به."
+      }
+    },
+    {
+      "task": {
+        "en": "Do {target} with a cloth or a sheet of paper over your hands so you cannot see the keys.",
+        "ar": "أنجز {target} مع تغطية يديك بقطعة قماش أو ورقة حتى لا ترى المفاتيح."
+      },
+      "why": {
+        "en": "Looking at the keys is the biggest brake on speed. Typing by touch breaks it.",
+        "ar": "النظر إلى المفاتيح أكبر كابح للسرعة. والكتابة باللمس تكسره."
+      },
+      "tip": {
+        "en": "Look at the screen, and trust your fingers even when it feels strange.",
+        "ar": "انظر إلى الشاشة وثق بأصابعك حتى لو بدا الأمر غريبًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Retake the one-minute test. Compare with day one and write the difference. Then do {target}.",
+        "ar": "أعد اختبار الدقيقة وقارن بنتيجة اليوم الأول واكتب الفرق. ثم أنجز {target}."
+      },
+      "why": {
+        "en": "At the halfway point, a visible improvement is the best motivation to continue.",
+        "ar": "عند منتصف الطريق يكون التحسّن الظاهر أفضل حافز للمتابعة."
+      },
+      "tip": {
+        "en": "If the speed is the same but accuracy is better, that is progress too.",
+        "ar": "إن بقيت السرعة كما هي وتحسّنت الدقة فذلك تقدّم أيضًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Do {target} typing the 200 most common words, with a site's word list or a pasted list.",
+        "ar": "أنجز {target} بكتابة أكثر 200 كلمة شيوعًا، من قائمة كلمات في موقع أو قائمة تلصقها."
+      },
+      "why": {
+        "en": "Common words make up most of what you write. Mastering their finger patterns pays off everywhere.",
+        "ar": "الكلمات الشائعة تشكّل معظم ما تكتبه. وإتقان حركات أصابعها يفيدك في كل مكان."
+      },
+      "tip": {
+        "en": "Say the word in your head, then let your fingers run it as one movement.",
+        "ar": "قل الكلمة في ذهنك ودع أصابعك تنفّذها كحركة واحدة."
+      }
+    },
+    {
+      "task": {
+        "en": "Find your five slowest or least accurate keys on your practice site, then do {target} drilling just those.",
+        "ar": "حدّد أبطأ خمسة مفاتيح أو أقلها دقة في موقع التدريب، ثم أنجز {target} مع التركيز عليها فقط."
+      },
+      "why": {
+        "en": "Improvement is fastest where you are weakest. Targeted drills are worth more than random practice.",
+        "ar": "التحسّن أسرع حيث أنت أضعف. التمارين الموجّهة أنفع من التدريب العشوائي."
+      },
+      "tip": {
+        "en": "Keybr picks these for you automatically, if you want a ready-made option.",
+        "ar": "موقع Keybr يختارها لك تلقائيًا إن أردت خيارًا جاهزًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Do {target} with numbers and punctuation: commas, full stops, brackets and the numbers row.",
+        "ar": "أنجز {target} مع الأرقام وعلامات الترقيم: الفواصل والنقاط والأقواس وصف الأرقام."
+      },
+      "why": {
+        "en": "Reports, code and formulas are full of symbols. Typing them smoothly saves a lot of fiddling.",
+        "ar": "التقارير والبرمجة والمعادلات مليئة بالرموز. إتقانها يوفّر عليك الكثير من التعثّر."
+      },
+      "tip": {
+        "en": "Use the Shift key on the opposite side from the letter you are capitalising.",
+        "ar": "استخدم مفتاح Shift من الجهة المعاكسة للحرف الذي تريد تكبيره."
+      }
+    },
+    {
+      "task": {
+        "en": "Check your posture, then do {target}: feet flat, back supported, elbows at 90 degrees and wrists straight.",
+        "ar": "راجع وضعية جلوسك ثم أنجز {target}: قدمان مستويتان وظهر مسنود ومرفقان بزاوية قائمة ومعصمان مستقيمان."
+      },
+      "why": {
+        "en": "Good posture lets you type longer without strain and protects your wrists for years.",
+        "ar": "الوضعية الجيدة تتيح لك الكتابة أطول دون إجهاد وتحمي معصميك لسنوات."
+      },
+      "tip": {
+        "en": "Take a 20-second break every 15 minutes: shake out your hands and look away from the screen.",
+        "ar": "خذ استراحة عشرين ثانية كل خمس عشرة دقيقة: حرّك يديك وانظر بعيدًا عن الشاشة."
+      }
+    },
+    {
+      "task": {
+        "en": "Do {target} by typing something real: a paragraph of your lecture notes or a message you need to send.",
+        "ar": "أنجز {target} بكتابة شيء حقيقي: فقرة من ملاحظات محاضراتك أو رسالة تحتاج إرسالها."
+      },
+      "why": {
+        "en": "Practice drills help, but the aim is typing real writing smoothly. This makes the skill useful immediately.",
+        "ar": "التمارين تفيد، لكن الهدف هو كتابة نصوص حقيقية بسلاسة. هكذا تصبح المهارة نافعة فورًا."
+      },
+      "tip": {
+        "en": "Try to type a whole paragraph without stopping to fix mistakes, then edit.",
+        "ar": "حاول كتابة فقرة كاملة دون التوقف لتصحيح الأخطاء، ثم عدّل."
+      }
+    },
+    {
+      "task": {
+        "en": "Do {target} typing at a steady, even rhythm, as if you were tapping along to a slow beat.",
+        "ar": "أنجز {target} بإيقاع ثابت منتظم، كأنك تنقر على نغمة بطيئة."
+      },
+      "why": {
+        "en": "Even rhythm is smoother and faster in the long run than bursts followed by stumbles.",
+        "ar": "الإيقاع المنتظم أسلس وأسرع على المدى الطويل من اندفاعات تتبعها تعثّرات."
+      },
+      "tip": {
+        "en": "Play a gentle metronome sound if it helps, around 60 beats a minute.",
+        "ar": "شغّل صوت مترونوم هادئًا إن ساعدك، بنحو 60 نبضة في الدقيقة."
+      }
+    },
+    {
+      "task": {
+        "en": "Take the final one-minute test, compare with day one, and set your next target. Then do {target}.",
+        "ar": "أجرِ الاختبار الأخير لدقيقة وقارنه باليوم الأول وحدّد هدفك التالي. ثم أنجز {target}."
+      },
+      "why": {
+        "en": "Seeing your own improvement over 14 days proves that small daily practice works.",
+        "ar": "رؤية تحسّنك خلال 14 يومًا تثبت أن التدريب اليومي الصغير ينجح."
+      },
+      "tip": {
+        "en": "Keep ten minutes of practice a few times a week to hold on to what you gained.",
+        "ar": "حافظ على عشر دقائق من التدريب عدة مرات في الأسبوع لتثبّت ما كسبته."
+      }
+    }
+  ]
+}
