@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.sp
 import app.dailylife.ui.motion.tap
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.OnHero
+import app.dailylife.ui.theme.OnHeroSoft
 
 private val PillShape = RoundedCornerShape(percent = 50)
 
@@ -48,3 +50,8 @@ fun PrimaryPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
 @Composable
 fun SecondaryPill(text: String, area: Area, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, haptic: Boolean = false) =
     Pill(text, area.tint, area.strong, onClick, modifier, icon, haptic)
+
+/** Quiet action on a hero card: translucent white pill, white text. */
+@Composable
+fun GlassPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, haptic: Boolean = false) =
+    Pill(text, OnHeroSoft, OnHero, onClick, modifier, icon, haptic)

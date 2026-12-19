@@ -32,3 +32,7 @@ val Canvas = Color(0xFFF2F3F7)
 val Ink = Color(0xFF14161C)
 val InkSecondary = Color(0xFF6B7280)
 val InkMuted = Color(0xFF9CA3AF)
+
+/** Content on a hero card, and the translucent fill of a secondary pill on one. */
+val OnHero = Color.White
+val OnHeroSoft = Color.White.copy(alpha = 0.2f)

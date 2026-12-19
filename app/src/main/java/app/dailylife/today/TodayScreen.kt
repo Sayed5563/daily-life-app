@@ -52,6 +52,7 @@ import app.dailylife.grow.formatCountdown
 import app.dailylife.setup.PermissionGuide
 import app.dailylife.setup.appNotificationSettingsIntent
 import app.dailylife.ui.components.AppCard
+import app.dailylife.ui.components.GlassPill
 import app.dailylife.ui.components.HeroCard
 import app.dailylife.ui.components.IconCircle
 import app.dailylife.ui.components.PrimaryPill
@@ -324,11 +325,8 @@ private fun ChallengeCard(vm: TodayViewModel, ui: TodayUi, modifier: Modifier = 
                 } else {
                     SecondaryPill(stringResource(R.string.challenge_start), Area.GROW, vm::startChallenge, Modifier.testTag("challenge_start"), haptic = true)
                 }
-                if (ui.challenge.entry == null) Text(
-                    stringResource(R.string.challenge_another), style = MaterialTheme.typography.labelLarge, color = Color.White,
-                    modifier = Modifier.tap(vm::anotherIdea, focusShape = PillShape).clip(PillShape)
-                        .background(Color.White.copy(alpha = 0.2f)).padding(horizontal = 16.dp, vertical = 12.dp)
-                        .testTag("challenge_another"),
+                if (ui.challenge.entry == null) GlassPill(
+                    stringResource(R.string.challenge_another), vm::anotherIdea, Modifier.testTag("challenge_another"),
                 )
             }
         }

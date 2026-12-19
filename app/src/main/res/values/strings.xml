@@ -242,6 +242,7 @@
     <string name="challenge_next_tomorrow">A new challenge comes tomorrow.</string>
     <string name="grow_skills_title">My skills</string>
     <string name="grow_add_skill">Add a skill</string>
+    <string name="skill_next_up">Next: %1$s</string>
     <string name="grow_no_skills">Add a skill to learn it step by step.</string>
     <string name="skill_next_step">Next step</string>
     <string name="skill_practise">Practise</string>

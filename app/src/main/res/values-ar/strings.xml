@@ -274,6 +274,7 @@
     <string name="challenge_next_tomorrow">يأتيك تحدٍّ جديد غدًا.</string>
     <string name="grow_skills_title">مهاراتي</string>
     <string name="grow_add_skill">أضف مهارة</string>
+    <string name="skill_next_up">التالي: %1$s</string>
     <string name="grow_no_skills">أضف مهارة لتتعلّمها خطوة بخطوة.</string>
     <string name="skill_next_step">الخطوة التالية</string>
     <string name="skill_practise">تدرّب</string>
