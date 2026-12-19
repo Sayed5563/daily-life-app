@@ -8,12 +8,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.lifecycle.lifecycleScope
 import app.dailylife.alarm.Notifications
 import app.dailylife.core.settings.Lang
 import app.dailylife.ui.motion.MotionWatcher
 import app.dailylife.ui.nav.AppNav
 import app.dailylife.ui.nav.RouteRequest
 import app.dailylife.ui.theme.DailyLifeTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     private var request by mutableStateOf<RouteRequest?>(null)
@@ -30,6 +33,13 @@ class MainActivity : AppCompatActivity() {
                 AppNav(request)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // App to front: refresh the programme library if the last check is over a day old (silent on any failure).
+        val library = (application as DailyLifeApp).container.programmeLibrary
+        lifecycleScope.launch(Dispatchers.IO) { library.refreshIfDue() }
     }
 
     override fun onNewIntent(intent: Intent) {

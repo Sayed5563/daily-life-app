@@ -7,6 +7,8 @@ import app.dailylife.grow.ChallengeSession
 import app.dailylife.data.LibraryRepository
 import app.dailylife.data.LogRepository
 import app.dailylife.data.MIGRATION_1_2
+import app.dailylife.programme.LibraryFetcher
+import app.dailylife.programme.LibraryStore
 import app.dailylife.programme.ProgrammeRepository
 import app.dailylife.data.PlanRepository
 import app.dailylife.data.SettingsStore
@@ -35,6 +37,8 @@ class AppContainer(
     val logs: LogRepository by lazy { LogRepository(db, clock.zone) }
     val library: LibraryRepository by lazy { LibraryRepository(db) }
     val programmes: ProgrammeRepository by lazy { ProgrammeRepository(db, clock) { UUID.randomUUID().toString() } }
+
+    val programmeLibrary: LibraryStore by lazy { LibraryStore(appContext, LibraryFetcher::get, clock) }
 
     /** The skip count and start time of today's challenge, shared by the Today and Grow tabs. */
     val challengeSession: ChallengeSession by lazy { ChallengeSession(clock) }
