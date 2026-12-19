@@ -30,16 +30,19 @@ private object NoIndication : IndicationNodeFactory {
 @Composable
 fun DailyLifeTheme(lang: Lang, content: @Composable () -> Unit) {
     val colors = lightColorScheme(
-        primary = Slate,
-        onPrimary = Surface,
-        secondary = Sand,
-        tertiary = Dusk,
-        background = Ground,
-        onBackground = TextPrimary,
+        primary = Ink,
+        onPrimary = OnHero,
+        secondary = Area.SLATE.strong,
+        onSecondary = OnHero,
+        secondaryContainer = Area.SLATE.tint,
+        onSecondaryContainer = Ink,
+        background = Canvas,
+        onBackground = Ink,
         surface = Surface,
-        onSurface = TextPrimary,
-        onSurfaceVariant = TextSecondary,
-        outline = Border,
+        onSurface = Ink,
+        onSurfaceVariant = InkSecondary,
+        outline = InkMuted,
+        outlineVariant = Area.SLATE.tint,
     )
     val typography = remember(lang) { dailyLifeTypography(lang) }
     val direction = if (lang == Lang.AR) LayoutDirection.Rtl else LayoutDirection.Ltr

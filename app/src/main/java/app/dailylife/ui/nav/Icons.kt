@@ -1,6 +1,5 @@
 package app.dailylife.ui.nav
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -8,13 +7,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
+import app.dailylife.ui.theme.IconStroke
 
 private fun feather(name: String, block: ImageVector.Builder.() -> Unit): ImageVector =
     ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply(block).build()
 
 private fun ImageVector.Builder.stroke(block: PathBuilder.() -> Unit) = path(
     fill = null,
-    stroke = SolidColor(Color.Black),
+    stroke = SolidColor(IconStroke),
     strokeLineWidth = 2f,
     strokeLineCap = StrokeCap.Round,
     strokeLineJoin = StrokeJoin.Round,
@@ -293,4 +293,25 @@ val FeatherTrash: ImageVector = feather("trash") {
         arcTo(2f, 2f, 0f, false, true, 6f, 20f); lineTo(5f, 6f)
     }
     stroke { moveTo(9f, 6f); verticalLineTo(4f); arcTo(1f, 1f, 0f, false, true, 10f, 3f); horizontalLineTo(14f); arcTo(1f, 1f, 0f, false, true, 15f, 4f); verticalLineTo(6f) }
+}
+
+/** Feather "target". */
+val FeatherTarget: ImageVector = feather("target") {
+    stroke { moveTo(12f, 2f); arcTo(10f, 10f, 0f, true, true, 12f, 22f); arcTo(10f, 10f, 0f, true, true, 12f, 2f); close() }
+    stroke { moveTo(12f, 6f); arcTo(6f, 6f, 0f, true, true, 12f, 18f); arcTo(6f, 6f, 0f, true, true, 12f, 6f); close() }
+    stroke { moveTo(12f, 10f); arcTo(2f, 2f, 0f, true, true, 12f, 14f); arcTo(2f, 2f, 0f, true, true, 12f, 10f); close() }
+}
+
+/** Feather "zap". */
+val FeatherZap: ImageVector = feather("zap") {
+    stroke {
+        moveTo(13f, 2f); lineTo(3f, 14f); horizontalLineTo(12f)
+        lineTo(11f, 22f); lineTo(21f, 10f); horizontalLineTo(12f); close()
+    }
+}
+
+/** Feather-style "settings": a toothed gear around a centre circle. */
+val FeatherSettings: ImageVector = feather("settings") {
+    stroke { moveTo(12f, 9f); arcTo(3f, 3f, 0f, true, true, 12f, 15f); arcTo(3f, 3f, 0f, true, true, 12f, 9f); close() }
+    stroke { moveTo(10.57f, 4.94f); lineTo(10.85f, 2.47f); lineTo(13.15f, 2.47f); lineTo(13.43f, 4.94f); lineTo(15.98f, 6.00f); lineTo(17.93f, 4.45f); lineTo(19.55f, 6.07f); lineTo(18.00f, 8.02f); lineTo(19.06f, 10.57f); lineTo(21.53f, 10.85f); lineTo(21.53f, 13.15f); lineTo(19.06f, 13.43f); lineTo(18.00f, 15.98f); lineTo(19.55f, 17.93f); lineTo(17.93f, 19.55f); lineTo(15.98f, 18.00f); lineTo(13.43f, 19.06f); lineTo(13.15f, 21.53f); lineTo(10.85f, 21.53f); lineTo(10.57f, 19.06f); lineTo(8.02f, 18.00f); lineTo(6.07f, 19.55f); lineTo(4.45f, 17.93f); lineTo(6.00f, 15.98f); lineTo(4.94f, 13.43f); lineTo(2.47f, 13.15f); lineTo(2.47f, 10.85f); lineTo(4.94f, 10.57f); lineTo(6.00f, 8.02f); lineTo(4.45f, 6.07f); lineTo(6.07f, 4.45f); lineTo(8.02f, 6.00f);  close() }
 }

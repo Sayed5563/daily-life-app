@@ -1,5 +1,7 @@
 package app.dailylife.me.settings
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import app.dailylife.ui.motion.slideInPlace
 import app.dailylife.ui.motion.appearIn
 import app.dailylife.ui.motion.LocalMessages
@@ -7,9 +9,6 @@ import androidx.compose.runtime.key
 import app.dailylife.ui.motion.PillChip
 import app.dailylife.ui.motion.PillGroup
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,18 +19,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +34,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
+import app.dailylife.ui.components.IconCircle
+import app.dailylife.ui.theme.area
+import app.dailylife.ui.theme.icon
 import app.dailylife.ui.motion.tap
 import app.dailylife.core.plan.Anchor
 import app.dailylife.core.plan.Block
@@ -53,13 +50,13 @@ import app.dailylife.ui.nav.FeatherChevronRight
 import app.dailylife.ui.nav.FeatherTrash
 import app.dailylife.ui.EmptyState
 import app.dailylife.ui.nav.FeatherClock
-import app.dailylife.ui.theme.CardShadow
-import app.dailylife.ui.theme.RowShape
+import app.dailylife.ui.theme.CardShadowA
+import app.dailylife.ui.theme.RowShapeA
 import app.dailylife.ui.theme.floatingCard
-import app.dailylife.ui.theme.Slate
+import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.Surface
-import app.dailylife.ui.theme.TextDisabled
-import app.dailylife.ui.theme.TextSecondary
+import app.dailylife.ui.theme.InkMuted
+import app.dailylife.ui.theme.InkSecondary
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
@@ -84,12 +81,12 @@ private fun WeekPicker(vm: MeViewModel, onBack: () -> Unit, onEdit: (DayTemplate
     val u = state ?: return
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     SettingsPage(stringResource(R.string.me_row_days), "days_settings", onBack) {
-        Text(stringResource(R.string.days_sub), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+        Text(stringResource(R.string.days_sub), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
         DayOfWeek.entries.forEach { day ->
             val chosen = u.settings.week[day]
             Card {
                 Text(day.getDisplayName(TextStyle.FULL, locale), style = MaterialTheme.typography.titleMedium)
-                PillGroup(selected = chosen, pillColor = Slate, cornerRadius = 8.dp) {
+                PillGroup(selected = chosen, pillColor = Ink, cornerRadius = 8.dp) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         DayTemplate.entries.forEach { t ->
                             PillChip(
@@ -102,14 +99,14 @@ private fun WeekPicker(vm: MeViewModel, onBack: () -> Unit, onEdit: (DayTemplate
             }
         }
         Text(stringResource(R.string.days_edit_title), style = MaterialTheme.typography.titleMedium)
-        Column(Modifier.fillMaxWidth().floatingCard(RowShape, CardShadow)) {
+        Column(Modifier.fillMaxWidth().floatingCard(RowShapeA, CardShadowA)) {
             DayTemplate.entries.forEach { t ->
                 Row(
                     Modifier.tap({ onEdit(t) }).fillMaxWidth().padding(16.dp).testTag("template_${t.name}"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(templateName(t), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    Icon(FeatherChevronRight, contentDescription = null, tint = TextDisabled, modifier = Modifier.size(18.dp))
+                    Icon(FeatherChevronRight, contentDescription = null, tint = InkMuted, modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -165,18 +162,19 @@ private fun BlockRow(b: Block, onEdit: () -> Unit, onDelete: () -> Unit) {
     }
     Card {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            IconCircle(b.kind.icon(), b.kind.area(), 40.dp)
             Column(Modifier.tap(onEdit).weight(1f).testTag("block_${b.id}")) {
                 Text(blockName(b), style = MaterialTheme.typography.titleMedium)
                 Text(
                     "$when_ · " + stringResource(R.string.today_minutes, b.durationMinutes),
-                    style = MaterialTheme.typography.bodySmall, color = TextSecondary,
+                    style = MaterialTheme.typography.bodySmall, color = InkSecondary,
                 )
             }
             Box(
                 Modifier.tap(onDelete, focusShape = CircleShape).size(40.dp).clip(CircleShape).testTag("delete_${b.id}"),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(FeatherTrash, contentDescription = stringResource(R.string.days_delete), tint = TextSecondary, modifier = Modifier.size(20.dp))
+                Icon(FeatherTrash, contentDescription = stringResource(R.string.days_delete), tint = InkSecondary, modifier = Modifier.size(20.dp))
             }
         }
     }

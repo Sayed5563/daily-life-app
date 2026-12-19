@@ -22,11 +22,19 @@ object Corners {
     val Feature = 20.dp
     val Hero = 24.dp
     val HeaderBottom = 28.dp
+    val Card = 24.dp
+    val RowA = 20.dp
+    val HeroA = 28.dp
 }
 
 val RowShape = RoundedCornerShape(Corners.Row)
 val FeatureShape = RoundedCornerShape(Corners.Feature)
 val HeroShape = RoundedCornerShape(Corners.Hero)
+
+/** New look A corner scale: cards, list rows, hero cards. */
+val CardShapeA = RoundedCornerShape(Corners.Card)
+val RowShapeA = RoundedCornerShape(Corners.RowA)
+val HeroShapeA = RoundedCornerShape(Corners.HeroA)
 val HeaderShape = RoundedCornerShape(bottomStart = Corners.HeaderBottom, bottomEnd = Corners.HeaderBottom)
 
 /** Spacing scale from the polish spec. */
@@ -41,16 +49,20 @@ object Spacing {
 /** A soft shadow: [elevation] plus the colours it is tinted with (Modifier.shadow approximates the two-layer CSS look). */
 class ShadowSpec(val elevation: Dp, val ambient: Color, val spot: Color)
 
-private val Ink = TextPrimary
+private val ShadowInk = Ink
 
 /** White cards: tight 1 dp layer (~4%) and a wider blur (~5-8%) from the ink colour. */
-val CardShadow = ShadowSpec(6.dp, Ink.copy(alpha = 0.04f), Ink.copy(alpha = 0.08f))
+val CardShadow = ShadowSpec(6.dp, ShadowInk.copy(alpha = 0.04f), ShadowInk.copy(alpha = 0.08f))
 /** Feature cards: slightly more lift. */
-val HeroShadow = ShadowSpec(10.dp, Ink.copy(alpha = 0.04f), Ink.copy(alpha = 0.10f))
+val HeroShadow = ShadowSpec(10.dp, ShadowInk.copy(alpha = 0.04f), ShadowInk.copy(alpha = 0.10f))
+/** New look A white cards: about 0,2,10 dp at ink 5%. */
+val CardShadowA = ShadowSpec(5.dp, Ink.copy(alpha = 0.05f), Ink.copy(alpha = 0.05f))
+/** New look A hero cards: shadow in the area's own colour (about 0,12,32 at 25%). */
+fun heroShadow(area: Area) = ShadowSpec(12.dp, area.strong.copy(alpha = 0.25f), area.strong.copy(alpha = 0.25f))
 /** Slate rows and cards: tinted with Slate so they read as the anchors of the day. */
-val SlateShadow = ShadowSpec(8.dp, Ink.copy(alpha = 0.08f), Slate.copy(alpha = 0.30f))
+val SlateShadow = ShadowSpec(8.dp, ShadowInk.copy(alpha = 0.08f), Slate.copy(alpha = 0.30f))
 /** The Today header panel's shadow under its rounded bottom. */
-val HeaderShadow = ShadowSpec(12.dp, Ink.copy(alpha = 0.08f), Ink.copy(alpha = 0.14f))
+val HeaderShadow = ShadowSpec(12.dp, ShadowInk.copy(alpha = 0.08f), ShadowInk.copy(alpha = 0.14f))
 /** Soft Sand halo behind the Start button. */
 val SandHalo = ShadowSpec(8.dp, Sand.copy(alpha = 0.20f), Sand.copy(alpha = 0.40f))
 
@@ -87,7 +99,7 @@ fun Modifier.slateGlows(shape: Shape): Modifier = drawBehind {
 }
 
 /** A soft shadow cast upward from the top edge (the bottom bar), drawn as a short fade instead of a divider line. */
-fun Modifier.upwardShadow(height: Dp = 14.dp, color: Color = Ink.copy(alpha = 0.08f)): Modifier = drawBehind {
+fun Modifier.upwardShadow(height: Dp = 14.dp, color: Color = ShadowInk.copy(alpha = 0.08f)): Modifier = drawBehind {
     val h = height.toPx()
     drawRect(
         Brush.verticalGradient(listOf(Color.Transparent, color), startY = -h, endY = 0f),

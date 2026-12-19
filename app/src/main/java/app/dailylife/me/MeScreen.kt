@@ -1,16 +1,13 @@
 package app.dailylife.me
 
-import app.dailylife.ui.motion.LoadingGate
-import app.dailylife.ui.motion.appearIn
-import app.dailylife.ui.motion.AnimatedCount
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,51 +22,48 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.dailylife.R
-import app.dailylife.ui.motion.tap
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.settings.Lang
+import app.dailylife.ui.components.AppCard
+import app.dailylife.ui.components.HeroCard
+import app.dailylife.ui.components.IconCircle
+import app.dailylife.ui.components.ProgressRing
+import app.dailylife.ui.components.StatTile
+import app.dailylife.ui.motion.AnimatedCount
+import app.dailylife.ui.motion.LoadingGate
+import app.dailylife.ui.motion.appearIn
+import app.dailylife.ui.motion.tap
 import app.dailylife.ui.nav.FeatherBookOpen
 import app.dailylife.ui.nav.FeatherCalendarCheck
 import app.dailylife.ui.nav.FeatherChevronRight
 import app.dailylife.ui.nav.FeatherGlobe
-import app.dailylife.ui.nav.FeatherHourglass
 import app.dailylife.ui.nav.FeatherLifeBuoy
 import app.dailylife.ui.nav.FeatherMapPin
+import app.dailylife.ui.nav.FeatherMonitor
 import app.dailylife.ui.nav.FeatherMoon
 import app.dailylife.ui.nav.Routes
-import app.dailylife.ui.theme.CardShadow
-import app.dailylife.ui.theme.HeroShadow
-import app.dailylife.ui.theme.RowShape
-import app.dailylife.ui.theme.SlateShadow
+import app.dailylife.ui.theme.Area
+import app.dailylife.ui.theme.Canvas
+import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.InkMuted
+import app.dailylife.ui.theme.InkSecondary
+import app.dailylife.ui.theme.OnHero
+import app.dailylife.ui.theme.OnHeroSoft
+import app.dailylife.ui.theme.PrayerPale
 import app.dailylife.ui.theme.Spacing
-import app.dailylife.ui.theme.floatingCard
-import app.dailylife.ui.theme.softShadow
-import app.dailylife.ui.theme.Dusk
-import app.dailylife.ui.theme.DuskText
-import app.dailylife.ui.theme.ProgressTrack
-import app.dailylife.ui.theme.Sand
-import app.dailylife.ui.theme.Slate
-import app.dailylife.ui.theme.SlateMuted
-import app.dailylife.ui.theme.Surface
-import app.dailylife.ui.theme.TextDisabled
-import app.dailylife.ui.theme.TextPrimary
-import app.dailylife.ui.theme.TextSecondary
+import app.dailylife.ui.theme.cardTitle
+import app.dailylife.ui.theme.heroNumber
+import app.dailylife.ui.theme.screenTitle
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -91,7 +85,7 @@ internal fun templateName(t: DayTemplate): String = stringResource(
     },
 )
 
-/** Me tab (Subframe page 5): this week at a glance, the heat map, then the settings list. */
+/** Me tab: this week at a glance (prayers hero, gaming and reading tiles), the habit month grid, then the settings list. */
 @Composable
 fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
     val state by vm.ui.collectAsState()
@@ -104,22 +98,29 @@ fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).testTag("me_screen"),
         verticalArrangement = Arrangement.spacedBy(Spacing.Section),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.tab_me), style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
-            Text(
-                stringResource(R.string.me_week_range, u.weekStart.format(dayMonth), u.weekEnd.format(dayMonth)),
-                style = MaterialTheme.typography.bodyLarge, color = TextSecondary,
-            )
-        }
-        Box(Modifier.appearIn(0)) { WeekCards(u) }
-        if (u.week.lockOffCount > 0) {
-            Text(
-                pluralStringResource(R.plurals.me_lock_off, u.week.lockOffCount, u.week.lockOffCount),
-                style = MaterialTheme.typography.bodyMedium, color = DuskText,
-                modifier = Modifier.padding(horizontal = 24.dp).testTag("me_lock_off"),
-            )
-        }
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.tab_me), style = MaterialTheme.typography.screenTitle, color = Ink)
+                    Text(
+                        stringResource(R.string.me_week_range, u.weekStart.format(dayMonth), u.weekEnd.format(dayMonth)),
+                        style = MaterialTheme.typography.bodyLarge, color = InkSecondary,
+                    )
+                }
+                val best = u.streaks.values.maxOrNull() ?: 0
+                if (best > 0) StreakChip(best)
+            }
+            Box(Modifier.appearIn(0)) { WeekCards(u) }
+            if (u.week.lockOffCount > 0) {
+                Text(
+                    pluralStringResource(R.plurals.me_lock_off, u.week.lockOffCount, u.week.lockOffCount),
+                    style = MaterialTheme.typography.bodyMedium, color = Area.GAMING.strong,
+                    modifier = Modifier.padding(horizontal = 24.dp).testTag("me_lock_off"),
+                )
+            }
         }
         Box(Modifier.appearIn(1).padding(horizontal = Spacing.Screen)) { HeatMap(u, vm) }
         Box(Modifier.appearIn(2)) { SettingsList(u, onOpen) }
@@ -127,53 +128,74 @@ fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
     }
 }
 
+/** The best current streak across the habits, as an orange flame chip. */
+@Composable
+private fun StreakChip(days: Int) {
+    Row(
+        Modifier.clip(RoundedCornerShape(percent = 50)).background(Area.GAMING.tint).padding(horizontal = 12.dp, vertical = 8.dp).testTag("me_streak_chip"),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text("\uD83D\uDD25", style = MaterialTheme.typography.labelLarge)
+        Text(
+            pluralStringResource(R.plurals.me_streak, days, days),
+            style = MaterialTheme.typography.labelLarge, color = Area.GAMING.strong,
+        )
+    }
+}
+
 @Composable
 private fun WeekCards(u: MeUi) {
     val w = u.week
-    Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        StatCard(Modifier.weight(1f), FeatherMoon, Sand, dark = true, "week_prayers", stringResource(R.string.me_prayers_on_time)) {
-            AnimatedCount(w.prayersOnTime) { on -> Text("$on/${w.prayersTotal}", style = StatStyle, color = Surface) }
-        }
-        StatCard(Modifier.weight(1.3f), FeatherHourglass, DuskText, dark = false, "week_time", stringResource(R.string.me_gaming)) {
-            val planned = stringResource(R.string.me_of_planned, duration(w.limitPlannedMinutes))
-            AnimatedCount(w.limitUsedMinutes) { minutes ->
-                val used = duration(minutes)
-                Text(
-                    buildAnnotatedString {
-                        append(used)
-                        withStyle(SpanStyle(fontSize = 13.sp, color = TextSecondary)) { append(" $planned") }
-                    },
-                    style = StatStyle, color = TextPrimary,
-                )
-            }
-        }
-        StatCard(Modifier.weight(1f), FeatherBookOpen, Dusk, dark = false, "week_pages", stringResource(R.string.me_pages)) {
-            AnimatedCount(w.pages) { pages -> Text(pages.toString(), style = StatStyle, color = TextPrimary) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PrayersHero(u)
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StatTile(
+                FeatherMonitor, Area.GAMING, stringResource(R.string.me_gaming), duration(w.limitUsedMinutes),
+                progress = if (w.limitPlannedMinutes > 0) w.limitUsedMinutes.toFloat() / w.limitPlannedMinutes else null,
+                modifier = Modifier.weight(1f).fillMaxHeight(), tag = "week_time",
+                extra = if (w.limitPlannedMinutes > 0) stringResource(R.string.me_of_planned, duration(w.limitPlannedMinutes)) else stringResource(R.string.tile_gaming_none),
+            )
+            StatTile(
+                FeatherBookOpen, Area.READING, stringResource(R.string.me_pages), w.pages.toString(),
+                progress = null, modifier = Modifier.weight(1f).fillMaxHeight(), tag = "week_pages",
+            )
         }
     }
 }
 
-private val StatStyle
-    @Composable get() = MaterialTheme.typography.headlineMedium.copy(fontSize = 22.sp, lineHeight = 28.sp)
-
 @Composable
-private fun StatCard(
-    modifier: Modifier,
-    icon: ImageVector,
-    iconTint: Color,
-    dark: Boolean,
-    tag: String,
-    caption: String,
-    value: @Composable () -> Unit,
-) {
-    Column(
-        modifier.then(if (dark) Modifier.softShadow(SlateShadow, RowShape).clip(RowShape).background(Slate) else Modifier.floatingCard(RowShape, CardShadow))
-            .padding(16.dp).testTag(tag),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(18.dp))
-        value()
-        Text(caption, style = MaterialTheme.typography.labelSmall, color = if (dark) SlateMuted else TextSecondary)
+private fun PrayersHero(u: MeUi) {
+    val w = u.week
+    HeroCard(Area.PRAYER, Modifier.fillMaxWidth().testTag("week_prayers")) {
+        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.me_hero_title), style = MaterialTheme.typography.labelLarge, color = PrayerPale)
+                AnimatedCount(w.prayersOnTime) { on ->
+                    Text(
+                        stringResource(R.string.tile_prayers_value, on, w.prayersTotal),
+                        style = MaterialTheme.typography.heroNumber, color = OnHero,
+                    )
+                }
+                val last = u.prayersOnTimeLastWeek
+                if (last != null) {
+                    val diff = w.prayersOnTime - last
+                    Text(
+                        when {
+                            diff > 0 -> stringResource(R.string.me_vs_more, diff)
+                            diff < 0 -> stringResource(R.string.me_vs_fewer, -diff)
+                            else -> stringResource(R.string.me_vs_same)
+                        },
+                        style = MaterialTheme.typography.bodyMedium, color = PrayerPale, modifier = Modifier.testTag("week_vs_last"),
+                    )
+                }
+            }
+            ProgressRing(
+                if (w.prayersTotal > 0) w.prayersOnTime.toFloat() / w.prayersTotal else 0f, Area.PRAYER, 88.dp, 9.dp,
+                track = OnHeroSoft, arc = OnHero,
+            ) {
+                Icon(FeatherMoon, null, tint = OnHero, modifier = Modifier.size(28.dp))
+            }
+        }
     }
 }
 
@@ -182,41 +204,41 @@ private fun SettingsList(u: MeUi, onOpen: (String) -> Unit) {
     val s = u.settings
     val todayTemplate = s.week[u.today.dayOfWeek]
     val lockTime = s.lock.bedtime.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT))
-    Column(Modifier.fillMaxWidth().padding(start = Spacing.Screen, end = Spacing.Screen, bottom = Spacing.Section), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(start = Spacing.Screen, end = Spacing.Screen, bottom = Spacing.Section), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            stringResource(R.string.me_settings), style = MaterialTheme.typography.labelLarge, color = TextSecondary,
+            stringResource(R.string.me_settings), style = MaterialTheme.typography.cardTitle, color = Ink,
             modifier = Modifier.padding(horizontal = 8.dp),
         )
-        Column(Modifier.fillMaxWidth().floatingCard(RowShape, CardShadow)) {
-            SettingsRow(FeatherMapPin, R.string.me_row_prayer, s.place?.name ?: stringResource(R.string.me_no_city), "row_prayer") { onOpen(Routes.SETTINGS_PRAYER) }
-            SettingsRow(FeatherCalendarCheck, R.string.me_row_days, todayTemplate?.let { templateName(it) }.orEmpty(), "row_days") { onOpen(Routes.SETTINGS_DAYS) }
+        AppCard(Modifier.fillMaxWidth()) {
+            SettingsRow(FeatherMapPin, Area.PRAYER, R.string.me_row_prayer, s.place?.name ?: stringResource(R.string.me_no_city), "row_prayer") { onOpen(Routes.SETTINGS_PRAYER) }
+            SettingsRow(FeatherCalendarCheck, Area.FOCUS, R.string.me_row_days, todayTemplate?.let { templateName(it) }.orEmpty(), "row_days") { onOpen(Routes.SETTINGS_DAYS) }
             SettingsRow(
-                FeatherMoon, R.string.me_row_lock,
+                FeatherMoon, Area.SLATE, R.string.me_row_lock,
                 if (s.lock.enabled) pluralStringResource(R.plurals.me_lock_summary, s.lock.lockedPackages.size, lockTime, s.lock.lockedPackages.size)
                 else stringResource(R.string.me_off),
                 "row_lock",
             ) { onOpen(Routes.SETTINGS_LOCK) }
             SettingsRow(
-                FeatherGlobe, R.string.me_row_language,
+                FeatherGlobe, Area.CYAN, R.string.me_row_language,
                 stringResource(if (s.lang == Lang.AR) R.string.language_arabic else R.string.language_english), "row_language",
             ) { onOpen(Routes.SETTINGS_LANGUAGE) }
-            SettingsRow(FeatherLifeBuoy, R.string.me_row_help, "", "row_help", last = true) { onOpen(Routes.SETTINGS_HELP) }
+            SettingsRow(FeatherLifeBuoy, Area.AMBER, R.string.me_row_help, "", "row_help", last = true) { onOpen(Routes.SETTINGS_HELP) }
         }
     }
 }
 
 @Composable
-private fun SettingsRow(icon: ImageVector, label: Int, value: String, tag: String, last: Boolean = false, onClick: () -> Unit) {
+private fun SettingsRow(icon: ImageVector, area: Area, label: Int, value: String, tag: String, last: Boolean = false, onClick: () -> Unit) {
     Column(Modifier.tap(onClick).fillMaxWidth().testTag(tag)) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(icon, contentDescription = null, tint = Slate, modifier = Modifier.size(20.dp))
-            Text(stringResource(label), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            if (value.isNotEmpty()) Text(value, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
-            Icon(FeatherChevronRight, contentDescription = null, tint = TextDisabled, modifier = Modifier.size(18.dp))
+            IconCircle(icon, area, size = 36.dp)
+            Text(stringResource(label), style = MaterialTheme.typography.titleMedium, color = Ink, modifier = Modifier.weight(1f))
+            if (value.isNotEmpty()) Text(value, style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
+            Icon(FeatherChevronRight, contentDescription = null, tint = InkMuted, modifier = Modifier.size(18.dp))
         }
-        if (!last) Box(Modifier.fillMaxWidth().height(1.dp).background(ProgressTrack))
+        if (!last) Box(Modifier.fillMaxWidth().padding(start = 64.dp).height(1.dp).background(Canvas))
     }
 }

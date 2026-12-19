@@ -100,8 +100,33 @@
     <string name="kind_friends">الأصدقاء</string>
     <string name="kind_night_reading">قراءة قبل النوم</string>
     <string name="kind_custom">شيء آخر</string>
-    <string name="today_title">اليوم · %1$s</string>
-    <string name="today_next">التالية · %1$s</string>
+    <string name="today_greeting_morning">صباح الخير</string>
+    <string name="today_greeting_afternoon">طاب يومك</string>
+    <string name="today_greeting_evening">مساء الخير</string>
+    <string name="today_next">الصلاة التالية · %1$s</string>
+    <string name="today_next_at">الساعة %1$s في %2$s</string>
+    <string name="tile_prayers">الصلوات</string>
+    <string name="tile_prayers_value">%1$d / %2$d</string>
+    <string name="tile_focus">التركيز</string>
+    <string name="tile_focus_planned">من %1$d د مخطّطة</string>
+    <string name="tile_gaming">الألعاب</string>
+    <string name="tile_gaming_left">باقي %1$d د</string>
+    <string name="tile_gaming_over">+%1$d زيادة</string>
+    <string name="tile_gaming_none">لا ألعاب مخطّطة</string>
+    <string name="tile_reading">القراءة</string>
+    <plurals name="tile_reading_pages">
+        <item quantity="zero">%1$d صفحة</item>
+        <item quantity="one">صفحة واحدة</item>
+        <item quantity="two">صفحتان</item>
+        <item quantity="few">%1$d صفحات</item>
+        <item quantity="many">%1$d صفحة</item>
+        <item quantity="other">%1$d صفحة</item>
+    </plurals>
+    <string name="tile_reading_target">من %1$d صفحة</string>
+    <string name="up_next_title">التالي</string>
+    <string name="full_day_link">اليوم كاملاً</string>
+    <string name="day_done_title">انتهى يومك</string>
+    <string name="day_done_fajr">فجر الغد الساعة %1$s</string>
     <string name="today_now">الآن · %1$s</string>
     <string name="today_day_ends">نهاية اليوم · %1$s</string>
     <string name="today_add_block">أضف فقرة</string>
@@ -249,6 +274,7 @@
     <string name="challenge_next_tomorrow">يأتيك تحدٍّ جديد غدًا.</string>
     <string name="grow_skills_title">مهاراتي</string>
     <string name="grow_add_skill">أضف مهارة</string>
+    <string name="skill_next_up">التالي: %1$s</string>
     <string name="grow_no_skills">أضف مهارة لتتعلّمها خطوة بخطوة.</string>
     <string name="skill_next_step">الخطوة التالية</string>
     <string name="skill_practise">تدرّب</string>
@@ -309,6 +335,10 @@
         <item quantity="many">%1$d يومًا متتاليًا</item>
         <item quantity="other">%1$d يوم متتالٍ</item>
     </plurals>
+    <string name="me_hero_title">الصلوات في وقتها</string>
+    <string name="me_vs_more">أكثر بـ %1$d من الأسبوع الماضي</string>
+    <string name="me_vs_fewer">أقل بـ %1$d من الأسبوع الماضي</string>
+    <string name="me_vs_same">مثل الأسبوع الماضي</string>
     <string name="habit_prayers">الصلاة</string>
     <string name="habit_reading">القراءة</string>
     <string name="habit_challenge">التحدي</string>

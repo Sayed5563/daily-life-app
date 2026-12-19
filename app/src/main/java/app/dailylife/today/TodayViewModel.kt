@@ -73,6 +73,8 @@ data class TodayUi(
     val progress: Float,
     val prayers: PrayerDay,
     val hasOverride: Boolean,
+    val tiles: Tiles,
+    val upNext: UpNext,
 )
 
 sealed interface TodayState {
@@ -149,6 +151,7 @@ class TodayViewModel(
         val startedAt: Instant?,
         val prayers: PrayerDay,
         val tomorrow: PrayerDay,
+        val tiles: Tiles,
     )
 
     private var lastDate: LocalDate? = null
@@ -170,14 +173,16 @@ class TodayViewModel(
             val extras = combine(logs.logs(date.minusDays(RECENT_DAYS), date), session.state) { l, _ -> l }
             val data = combine(plans, extras) { (templates, overrides, done), log ->
                 val blocks = DayPlanner.blocksFor(date, s.week, templates, overrides)
+                val prayed = log.prayers.filter { it.date == date }.associate { it.slot to it.onTime }
                 DayData(
                     place = place, date = date, lang = s.lang, bedtime = s.lock.bedtime, template = s.week[date.dayOfWeek],
                     blocks = blocks, hasOverride = overrides.containsKey(date),
                     items = DayPlanner.timeline(blocks, today, zone, s.lock.bedtime),
                     done = done,
-                    prayed = log.prayers.filter { it.date == date }.associate { it.slot to it.onTime },
+                    prayed = prayed,
                     challenge = resolveChallenge(date, log.challenges, session.skip(date)),
                     startedAt = session.startedAt(date), prayers = today, tomorrow = tomorrow,
+                    tiles = tilesFor(date, blocks, done, prayed, PrayerSlot.entries.size, log.limits, log.reading),
                 )
             }
             combine(data, instant, warningsFlow(s.lock.enabled)) { d, inst, warnings ->
@@ -197,6 +202,8 @@ class TodayViewModel(
             challenge = d.challenge, now = now, bedtime = d.bedtime, warnings = warnings,
             date = d.date, lang = d.lang, template = d.template, blocks = d.blocks, challengeRemaining = challengeRemaining(d.startedAt, now.toInstant()),
             progress = progress, prayers = d.prayers, hasOverride = d.hasOverride,
+            tiles = d.tiles,
+            upNext = upNext(d.items, d.done, d.prayed, now, d.tomorrow[PrayerSlot.FAJR].start),
         )
     }
 

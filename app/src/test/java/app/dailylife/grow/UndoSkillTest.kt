@@ -10,6 +10,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.core.grow.Skill
@@ -119,8 +121,9 @@ class UndoSkillTest {
             }
         }
         waitFor("skill_delete")
-        rule.onNodeWithTag("skill_delete").performClick()
-        rule.onNodeWithTag("skill_delete").performClick()
+        // Both taps in one input so the second lands before the delete finishes and hides the icon,
+        // as a real double tap does (two separate performClick calls wait for idle in between).
+        rule.onNodeWithTag("skill_delete").performTouchInput { click(); advanceEventTime(100); click() }
         eventually(::skills) { it.map { s -> s.id } == listOf("s1", "s3") }
         rule.waitForIdle()
         assertEquals("back runs once", 1, backs)

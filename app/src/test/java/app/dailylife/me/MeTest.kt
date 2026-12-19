@@ -158,10 +158,82 @@ class MeTest {
             container.logs.addReading(ReadingEntry(LocalDate.of(2027, 10, 13), "b", 36, 30))
         }
         showMe()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("19/21")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNode(hasText("4h 10m of 5h")).assertExists()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("19 / 21")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(hasText("4h 10m")).assertExists()
+        rule.onNode(hasText("of 5h")).assertExists()
         rule.onNodeWithTag("week_pages").assertExists()
         rule.onNode(hasText("86")).assertExists()
+    }
+
+    private fun seedPrayers(start: LocalDate, onTime: Int) = runBlocking {
+        var n = 0
+        for (d in 0..6) for (slot in PrayerSlot.entries) {
+            if (n < onTime) container.logs.markPrayer(PrayerMark(start.plusDays(d.toLong()), slot, onTime = true))
+            n++
+        }
+    }
+
+    @Test
+    fun heroShowsOnTimeCount() {
+        seedPrayers(LocalDate.of(2027, 10, 11), 5)
+        showMe()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("5 / 21")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("week_prayers").assertExists()
+        rule.onNode(hasText("Prayers on time")).assertExists()
+    }
+
+    @Test
+    fun lastWeekLineShowsWhenThereIsData() {
+        seedPrayers(LocalDate.of(2027, 10, 4), 12)
+        seedPrayers(LocalDate.of(2027, 10, 11), 15)
+        showMe()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("3 more than last week")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("week_vs_last").assertExists()
+    }
+
+    @Test
+    fun lastWeekLineComparesLikeForLikeMidWeek() {
+        // Today is Thursday: only last Mon-Thu counts, so Friday's three marks are left out.
+        runBlocking {
+            for (slot in PrayerSlot.entries) {
+                container.logs.markPrayer(PrayerMark(LocalDate.of(2027, 10, 4), slot, onTime = true))
+                container.logs.markPrayer(PrayerMark(LocalDate.of(2027, 10, 8), slot, onTime = true))
+            }
+        }
+        seedPrayers(LocalDate.of(2027, 10, 11), 5)
+        showMe()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("2 more than last week")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun lastWeekLineHiddenWhenOnlyLaterDaysOfLastWeekHaveData() {
+        runBlocking { for (slot in PrayerSlot.entries) container.logs.markPrayer(PrayerMark(LocalDate.of(2027, 10, 8), slot, onTime = true)) }
+        seedPrayers(LocalDate.of(2027, 10, 11), 5)
+        showMe()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("5 / 21")).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(0, rule.onAllNodes(hasTestTag("week_vs_last")).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun lastWeekLineHiddenWithoutData() {
+        seedPrayers(LocalDate.of(2027, 10, 11), 5)
+        showMe()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("5 / 21")).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(0, rule.onAllNodes(hasTestTag("week_vs_last")).fetchSemanticsNodes().size)
+    }
+
+    private fun heatAreaOf(date: LocalDate): String? {
+        waitFor("heat_cell_$date")
+        return rule.onNodeWithTag("heat_cell_$date").fetchSemanticsNode().config.getOrNull(HeatAreaKey)
+    }
+
+    @Test
+    fun heatMapUsesSelectedHabitColour() {
+        showMe()
+        val day = LocalDate.of(2027, 10, 5)
+        assertEquals("PRAYER", heatAreaOf(day))
+        click("heat_chip_READING")
+        eventually({ heatAreaOf(day) }) { it == "READING" }
     }
 
     // ── Heat map ───────────────────────────────────────────────────────────────────────────────
@@ -224,7 +296,7 @@ class MeTest {
         // Last week's event does not count.
         runBlocking { container.logs.addLockOff(LockOffEvent(Instant.parse("2027-10-08T10:00:00Z"))) }
         showMe()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("19/21")).fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("19 / 21")).fetchSemanticsNodes().isEmpty() }
         assertEquals(0, rule.onAllNodes(hasTestTag("me_lock_off")).fetchSemanticsNodes().size)
     }
 

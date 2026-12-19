@@ -1,7 +1,7 @@
 package app.dailylife.setup
 
-import app.dailylife.ui.motion.buttonFeel
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -24,18 +24,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.clickable
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,14 +48,16 @@ import app.dailylife.R
 import app.dailylife.ui.motion.tap
 import app.dailylife.lock.isLockServiceEnabled
 import app.dailylife.ui.nav.FeatherCheck
-import app.dailylife.ui.theme.Dusk
-import app.dailylife.ui.theme.Ground
-import app.dailylife.ui.theme.Slate
+import app.dailylife.ui.components.AppCard
+import app.dailylife.ui.components.PrimaryPill
+import app.dailylife.ui.theme.Area
+import app.dailylife.ui.theme.RowShapeA
+import app.dailylife.ui.theme.Canvas
+import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.Surface
-import app.dailylife.ui.theme.TextPrimary
-import app.dailylife.ui.theme.TextSecondary
+import app.dailylife.ui.theme.InkSecondary
 
-private val Soft = androidx.compose.ui.graphics.Color(0xFFEEF2F5)
+private val Soft = Area.SLATE.tint
 
 /** True when notifications can actually be shown: the permission (Android 13+) and the app's own switch. */
 internal fun notificationsGranted(c: Context) =
@@ -143,7 +140,7 @@ fun PermissionGuide(onDone: () -> Unit) {
             subtitle = stringResource(R.string.perm_lock_sub),
         ) {
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Ground).padding(16.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Canvas).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 NumberedStep(1, stringResource(R.string.perm_lock_step1))
@@ -169,7 +166,7 @@ fun PermissionGuide(onDone: () -> Unit) {
                     Text(
                         stringResource(R.string.perm_this_one),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Dusk,
+                        color = Area.GAMING.strong,
                     )
                 }
             }
@@ -201,10 +198,8 @@ fun PermissionGuide(onDone: () -> Unit) {
         }
         // Samsung's "Never sleeping apps" is a separate list that Android cannot report on, so this stays visible.
         if (Build.MANUFACTURER.equals("samsung", ignoreCase = true)) {
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Surface).padding(16.dp).testTag("perm_samsung"),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
+            AppCard(Modifier.fillMaxWidth().testTag("perm_samsung"), RowShapeA) {
+              Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.perm_samsung_title), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.perm_samsung_steps, appName), style = MaterialTheme.typography.bodyMedium)
                 ActionButton(stringResource(R.string.perm_samsung_open), "perm_samsung_action") {
@@ -212,25 +207,18 @@ fun PermissionGuide(onDone: () -> Unit) {
                         Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 }
+              }
             }
         }
 
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (allDone) {
-                val doneSource = remember { MutableInteractionSource() }
-                Button(
-                    onClick = onDone,
-                    interactionSource = doneSource,
-                    modifier = Modifier.buttonFeel(doneSource).fillMaxWidth().testTag("perm_done"),
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = Slate, contentColor = Surface),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 16.dp),
-                ) { Text(stringResource(R.string.perm_done), style = MaterialTheme.typography.titleMedium, color = Surface) }
+                PrimaryPill(stringResource(R.string.perm_done), onDone, Modifier.fillMaxWidth().testTag("perm_done"))
             } else {
                 Text(
                     stringResource(R.string.perm_later),
                     style = MaterialTheme.typography.labelMedium,
-                    color = TextSecondary,
+                    color = InkSecondary,
                     modifier = Modifier.tap(onDone).padding(12.dp).testTag("perm_later"),
                 )
             }
@@ -247,34 +235,28 @@ private fun PermissionCard(
     subtitle: String,
     actions: @Composable () -> Unit,
 ) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Surface)
-            .testTag(tag),
-    ) {
+    AppCard(Modifier.fillMaxWidth().testTag(tag), RowShapeA) {
         Column(
             Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(
-                    Modifier.size(32.dp).clip(CircleShape).background(if (granted) Slate else Soft),
+                    Modifier.size(32.dp).clip(CircleShape).background(if (granted) Area.GROW.strong else Soft),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (granted) {
                         Icon(FeatherCheck, contentDescription = null, tint = Surface, modifier = Modifier.size(16.dp))
                     } else {
-                        Text(number.toString(), style = MaterialTheme.typography.labelLarge, color = TextSecondary)
+                        Text(number.toString(), style = MaterialTheme.typography.labelLarge, color = InkSecondary)
                     }
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                    Text(title, style = MaterialTheme.typography.titleMedium, color = Ink)
                     Text(
                         if (granted) stringResource(R.string.perm_granted) else subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary,
+                        color = InkSecondary,
                     )
                 }
             }
@@ -286,7 +268,7 @@ private fun PermissionCard(
 @Composable
 private fun NumberedStep(n: Int, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(20.dp).clip(CircleShape).background(Slate), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(20.dp).clip(CircleShape).background(Ink), contentAlignment = Alignment.Center) {
             Text(n.toString(), style = MaterialTheme.typography.labelSmall, color = Surface)
         }
         Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
@@ -296,7 +278,7 @@ private fun NumberedStep(n: Int, text: String) {
 @Composable
 private fun FakeSwitch() {
     Box(
-        Modifier.size(width = 40.dp, height = 24.dp).clip(CircleShape).background(Slate).padding(2.dp),
+        Modifier.size(width = 40.dp, height = 24.dp).clip(CircleShape).background(Ink).padding(2.dp),
         contentAlignment = Alignment.CenterEnd,
     ) {
         Box(Modifier.size(20.dp).clip(CircleShape).background(Surface))
@@ -304,15 +286,5 @@ private fun FakeSwitch() {
 }
 
 @Composable
-private fun ActionButton(label: String, tag: String, onClick: () -> Unit) {
-    val source = remember { MutableInteractionSource() }
-    Button(
-        onClick = onClick,
-        interactionSource = source,
-        modifier = Modifier.buttonFeel(source).fillMaxWidth().testTag(tag),
-        shape = CircleShape,
-        colors = ButtonDefaults.buttonColors(containerColor = Slate, contentColor = Surface),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 14.dp),
-    ) { Text(label, style = MaterialTheme.typography.titleMedium, color = Surface) }
-}
-
+private fun ActionButton(label: String, tag: String, onClick: () -> Unit) =
+    PrimaryPill(label, onClick, Modifier.fillMaxWidth().testTag(tag))

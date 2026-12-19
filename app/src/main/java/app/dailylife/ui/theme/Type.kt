@@ -14,7 +14,7 @@ import app.dailylife.core.settings.Lang
 /** One bundled variable TTF per family; each weight is a variation of that file. */
 @OptIn(ExperimentalTextApi::class)
 private fun family(resId: Int) = FontFamily(
-    listOf(400, 500, 600).map { w ->
+    listOf(400, 500, 600, 700).map { w ->
         Font(
             resId = resId,
             weight = FontWeight(w),
@@ -31,7 +31,7 @@ fun dailyLifeTypography(lang: Lang): Typography {
     val heading = if (lang == Lang.AR) CairoFamily else InterTightFamily
     val body = if (lang == Lang.AR) CairoFamily else InterFamily
     fun s(f: FontFamily, size: Int, line: Int, w: Int) =
-        TextStyle(fontFamily = f, fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(w), color = TextPrimary)
+        TextStyle(fontFamily = f, fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(w), color = Ink)
     val base = Typography()
     fun TextStyle.with(f: FontFamily) = copy(fontFamily = f)
     val mapped = Typography(
@@ -64,3 +64,20 @@ fun dailyLifeTypography(lang: Lang): Typography {
         labelSmall = s(body, 12, 18, 600),
     )
 }
+
+/*
+ * Named styles for the dashboard look. They start from headlineMedium, so they use Cairo in Arabic and Inter Tight
+ * in English without the screens knowing. Callers set the colour.
+ */
+
+/** Screen titles: 30 sp bold. */
+val Typography.screenTitle: TextStyle get() = headlineMedium.copy(fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
+
+/** Card titles: 20 sp bold. */
+val Typography.cardTitle: TextStyle get() = headlineMedium.copy(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold)
+
+/** The big number on a stat tile: 26 sp bold. */
+val Typography.statNumber: TextStyle get() = headlineMedium.copy(fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
+
+/** The countdown on a hero card: 44 sp bold. */
+val Typography.heroNumber: TextStyle get() = headlineMedium.copy(fontSize = 44.sp, lineHeight = 50.sp, fontWeight = FontWeight.Bold)
