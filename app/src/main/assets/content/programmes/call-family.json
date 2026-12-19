@@ -16,8 +16,8 @@
     "ar": "العلاقات تبقى حيّة بتواصل صغير ومنتظم. خلال 14 يومًا تتواصل مع شخص كل يوم بطرق تزداد دفئًا وشخصية."
   },
   "badgeName": {
-    "en": "Good to know",
-    "ar": "الصلة الحسنة"
+    "en": "Staying close",
+    "ar": "قريب منهم"
   },
   "levels": {
     "easy": {
@@ -140,8 +140,8 @@
     },
     {
       "task": {
-        "en": "Share a photo or a memory from the past with someone who was part of it. Aim for: {target}.",
-        "ar": "شارك صورة أو ذكرى من الماضي مع شخص كان جزءًا منها. الهدف: {target}."
+        "en": "Share a photo or a memory from the past with someone who was part of it, and say why it came to mind. Aim for: {target}.",
+        "ar": "شارك صورة أو ذكرى من الماضي مع شخص كان جزءًا منها، وأخبره لماذا خطرت لك. الهدف: {target}."
       },
       "why": {
         "en": "Shared memories bring people close quickly and give you something real to talk about.",
@@ -154,16 +154,16 @@
     },
     {
       "task": {
-        "en": "Ask an older relative for a story from their youth and listen without interrupting. Aim for: {target}.",
-        "ar": "اطلب من قريب أكبر سنًا قصة من شبابه واستمع دون مقاطعة. الهدف: {target}."
+        "en": "Ask an older relative one question about their younger years, such as what an ordinary day was like at your age, then read or listen to the whole answer before replying. Aim for: {target}.",
+        "ar": "اسأل قريبًا أكبر سنًا سؤالًا واحدًا عن سنوات شبابه، كيف كان يومه العادي في مثل عمرك مثلًا، ثم اقرأ الجواب كاملًا أو استمع إليه قبل أن ترد. الهدف: {target}."
       },
       "why": {
         "en": "Stories are a gift you can only receive while people are here to tell them. They also bring you closer.",
         "ar": "القصص هدية لا تُتلقّى إلا ما دام أصحابها حاضرين ليرووها. وهي تقرّبك منهم أيضًا."
       },
       "tip": {
-        "en": "Ask 'what was a normal day like when you were my age?'.",
-        "ar": "اسأل «كيف كان يومك العادي حين كنت في مثل عمري؟»."
+        "en": "A message works too: send the question and ask them to reply when they have time.",
+        "ar": "الرسالة تفي بالغرض أيضًا: أرسل السؤال واطلب منه الرد حين يتسع وقته."
       }
     },
     {
@@ -182,8 +182,8 @@
     },
     {
       "task": {
-        "en": "Give one person your full attention: no scrolling and no other tabs while you talk or type. Aim for: {target}.",
-        "ar": "امنح شخصًا واحدًا انتباهك الكامل: لا تصفّح ولا نوافذ أخرى أثناء الكلام أو الكتابة. الهدف: {target}."
+        "en": "Give one person your full attention for the whole exchange: reply properly, with no scrolling in between. Aim for: {target}.",
+        "ar": "امنح شخصًا واحدًا انتباهك الكامل طوال الحديث: رُدّ ردًّا وافيًا دون تصفّح بين الرسائل. الهدف: {target}."
       },
       "why": {
         "en": "Full attention is the most valuable thing you can give. The other person can always tell.",

@@ -448,8 +448,8 @@
     },
     {
       "task": {
-        "en": "Last day. {target}, then choose what you will read next and fix the time you will keep reading each day.",
-        "ar": "اليوم الأخير. {target}، ثم اختر ما ستقرؤه بعد ذلك وحدّد وقتك الثابت للقراءة كل يوم."
+        "en": "Last day. Today: {target}, then choose what you will read next and fix the time you will keep reading each day.",
+        "ar": "اليوم الأخير. اليوم: {target}، ثم اختر ما ستقرؤه بعد ذلك وحدّد وقتك الثابت للقراءة كل يوم."
       },
       "why": {
         "en": "Thirty days of reading is a real achievement. The next thirty is where it becomes part of you.",
