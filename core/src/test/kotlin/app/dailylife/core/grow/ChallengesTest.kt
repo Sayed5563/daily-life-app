@@ -21,6 +21,13 @@ class ChallengesTest {
     }
 
     @Test
+    fun noReligiousIdeas() {
+        val ids = ChallengeIdeas.all.map { it.id }
+        assertTrue("new-dua" !in ids && "new-memorise-verse" !in ids)
+        assertTrue(ChallengeIdeas.all.none { it.id.endsWith("dua") || it.id.endsWith("memorise-verse") })
+    }
+
+    @Test
     fun sameIdeaAllDay() {
         assertEquals(
             ChallengePicker.forDate(date, emptySet(), 0),

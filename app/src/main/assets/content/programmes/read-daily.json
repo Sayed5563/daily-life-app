@@ -1,0 +1,464 @@
+{
+  "id": "read-daily",
+  "version": 1,
+  "topic": "mind",
+  "area": "reading",
+  "icon": "book",
+  "days": 30,
+  "nightly": false,
+  "reminder": "21:00",
+  "title": {
+    "en": "Read every day",
+    "ar": "اقرأ كل يوم"
+  },
+  "why": {
+    "en": "Thirty days of real reading builds focus, vocabulary and calm, and takes the place of scrolling. You start small and make the habit hard to break.",
+    "ar": "ثلاثون يومًا من القراءة الحقيقية تبني التركيز والمفردات والهدوء، وتحلّ محلّ التصفّح. تبدأ صغيرًا وتجعل العادة صعبة الكسر."
+  },
+  "badgeName": {
+    "en": "Bookworm",
+    "ar": "ابن الكتاب"
+  },
+  "levels": {
+    "easy": {
+      "target": {
+        "en": "read for 10 minutes",
+        "ar": "اقرأ عشر دقائق"
+      }
+    },
+    "medium": {
+      "target": {
+        "en": "read for 20 minutes",
+        "ar": "اقرأ عشرين دقيقة"
+      }
+    },
+    "hard": {
+      "target": {
+        "en": "read for 40 minutes",
+        "ar": "اقرأ أربعين دقيقة"
+      }
+    }
+  },
+  "dayList": [
+    {
+      "task": {
+        "en": "Choose a book you genuinely want to read, not one you feel you should, then {target}.",
+        "ar": "اختر كتابًا ترغب في قراءته فعلًا لا كتابًا تشعر أنه واجب عليك، ثم {target}."
+      },
+      "why": {
+        "en": "You keep going with what you enjoy. A good first choice does half the work for the next 30 days.",
+        "ar": "تواصل مع ما تستمتع به. الاختيار الجيد في البداية يؤدي نصف العمل للأيام الثلاثين القادمة."
+      },
+      "tip": {
+        "en": "Read the first page in the shop or library. If it grabs you, take it.",
+        "ar": "اقرأ الصفحة الأولى في المكتبة. إن شدّتك فخذه."
+      }
+    },
+    {
+      "task": {
+        "en": "Pick a fixed time for reading today and write it in your phone, then {target} at that time.",
+        "ar": "اختر وقتًا ثابتًا للقراءة اليوم وسجّله في هاتفك، ثم {target} في ذلك الوقت."
+      },
+      "why": {
+        "en": "Habits stick to times and places. A set time means you do not have to decide each day.",
+        "ar": "العادات ترتبط بالأوقات والأماكن. الوقت الثابت يعفيك من اتخاذ القرار كل يوم."
+      },
+      "tip": {
+        "en": "Attach it to something you already do, such as straight after dinner.",
+        "ar": "اربطه بشيء تفعله أصلًا، كأن يكون بعد العشاء مباشرة."
+      }
+    },
+    {
+      "task": {
+        "en": "Put your book in your bag today, and {target} whenever you have a gap.",
+        "ar": "ضع كتابك في حقيبتك اليوم، و{target} كلما توفّر لك وقت فراغ."
+      },
+      "why": {
+        "en": "A book you can reach turns waiting time into reading time.",
+        "ar": "الكتاب القريب منك يحوّل أوقات الانتظار إلى أوقات قراءة."
+      },
+      "tip": {
+        "en": "Waiting for a bus or a lecture to start is a perfect gap.",
+        "ar": "انتظار الحافلة أو بدء المحاضرة فرصة مثالية."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}, in a spot where you never use your phone: a chair, the floor, or a desk by the window.",
+        "ar": "اليوم: {target} في مكان لا تستعمل فيه هاتفك عادةً: كرسي أو الأرض أو مكتب قرب النافذة."
+      },
+      "why": {
+        "en": "A place with no scrolling memories makes it easier for your mind to settle into the book.",
+        "ar": "المكان الخالي من ذكريات التصفّح يسهّل على ذهنك أن يستقر في الكتاب."
+      },
+      "tip": {
+        "en": "Same spot every day makes it feel like your reading corner.",
+        "ar": "المكان نفسه كل يوم يجعله ركنك للقراءة."
+      }
+    },
+    {
+      "task": {
+        "en": "Put your phone in another room, then {target}.",
+        "ar": "ضع هاتفك في غرفة أخرى، ثم {target}."
+      },
+      "why": {
+        "en": "Even a silent phone nearby pulls at your attention. Out of the room, your focus is all yours.",
+        "ar": "حتى الهاتف الصامت القريب يشتّت انتباهك. خارج الغرفة يصبح تركيزك كله لك."
+      },
+      "tip": {
+        "en": "Use a paper clock or a kitchen timer for the time, not your phone.",
+        "ar": "استخدم ساعة ورقية أو مؤقّت المطبخ لضبط الوقت لا هاتفك."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}, and mark one sentence you like with a pencil or a sticky note.",
+        "ar": "اليوم: {target}، وضع علامة بقلم رصاص أو ورقة لاصقة على جملة أعجبتك."
+      },
+      "why": {
+        "en": "Looking for lines worth keeping makes you read more attentively and remember more.",
+        "ar": "البحث عن جمل تستحق الاحتفاظ بها يجعلك تقرأ بانتباه أكبر وتتذكر أكثر."
+      },
+      "tip": {
+        "en": "Do not worry about choosing the 'best' line. Choose one you like.",
+        "ar": "لا تهتم باختيار «أفضل» جملة، اختر ما أعجبك."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Then count how many pages you have read this week and write the number inside the cover.",
+        "ar": "اليوم: {target}. ثم احسب كم صفحة قرأت هذا الأسبوع واكتب الرقم داخل الغلاف."
+      },
+      "why": {
+        "en": "A week of reading deserves a number. Seeing it grow is quietly motivating.",
+        "ar": "أسبوع من القراءة يستحق رقمًا. ورؤيته يكبر تحفّزك بهدوء."
+      },
+      "tip": {
+        "en": "Ten minutes a day is roughly 5 to 10 pages. Do not compare, just count.",
+        "ar": "عشر دقائق يوميًا تعادل نحو خمس إلى عشر صفحات. لا تقارن، فقط عُدّ."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target} with a cup of tea or coffee, with no music and nothing else open.",
+        "ar": "اليوم: {target} ومعك كوب شاي أو قهوة، دون موسيقى ودون أي شيء آخر مفتوح."
+      },
+      "why": {
+        "en": "Pairing reading with something pleasant teaches your brain to look forward to it.",
+        "ar": "ربط القراءة بشيء لطيف يعلّم دماغك أن يترقّبها."
+      },
+      "tip": {
+        "en": "Make the drink first so you do not break off halfway.",
+        "ar": "حضّر المشروب أولًا حتى لا تقطع القراءة في منتصفها."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}, then tell one person one thing you have learnt or enjoyed from the book.",
+        "ar": "اليوم: {target}، ثم أخبر شخصًا واحدًا بشيء تعلمته أو أعجبك من الكتاب."
+      },
+      "why": {
+        "en": "Explaining something out loud fixes it in your memory and often starts a good conversation.",
+        "ar": "شرح الفكرة بصوت عالٍ يثبّتها في ذاكرتك وكثيرًا ما يفتح حديثًا طيبًا."
+      },
+      "tip": {
+        "en": "One sentence is enough. Do not retell the whole chapter.",
+        "ar": "جملة واحدة تكفي، لا تعد رواية الفصل كله."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target} on the bus, train, or while waiting for someone, instead of looking at your phone.",
+        "ar": "اليوم: {target} في الحافلة أو القطار أو أثناء انتظار أحدهم بدل النظر إلى هاتفك."
+      },
+      "why": {
+        "en": "Dead time adds up. Ten minutes here and there can give you a whole extra hour a week.",
+        "ar": "الأوقات الضائعة تتجمّع. عشر دقائق هنا وهناك قد تمنحك ساعة كاملة في الأسبوع."
+      },
+      "tip": {
+        "en": "A paperback fits a jacket pocket better than a phone fits your attention.",
+        "ar": "الكتاب الصغير يناسب جيب سترتك أكثر مما يناسب هاتفك انتباهك."
+      }
+    },
+    {
+      "task": {
+        "en": "Read in bed tonight instead of scrolling: {target}, then lights out.",
+        "ar": "اقرأ الليلة في السرير بدل التصفّح: {target}، ثم أطفئ الضوء."
+      },
+      "why": {
+        "en": "Reading before sleep helps you unwind, and you fall asleep with a thought that is not a feed.",
+        "ar": "القراءة قبل النوم تساعدك على الاسترخاء، وتنام على فكرة لا على موجز مقاطع."
+      },
+      "tip": {
+        "en": "Use a warm lamp, and if you start nodding off, stop and sleep.",
+        "ar": "استخدم مصباحًا دافئًا، وإن بدأ النعاس فتوقف ونم."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}, then write three lines about what you have read so far: what happens or what you have learnt.",
+        "ar": "اليوم: {target}، ثم اكتب ثلاثة أسطر عمّا قرأته حتى الآن: ما يحدث أو ما تعلّمته."
+      },
+      "why": {
+        "en": "A short summary shows how much you really take in and helps it stay with you.",
+        "ar": "الملخص القصير يريك كم تستوعب فعلًا ويساعد المعلومة على البقاء."
+      },
+      "tip": {
+        "en": "Write it in your own words. Do not copy from the book.",
+        "ar": "اكتبه بكلماتك، ولا تنسخ من الكتاب."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}, and look up one word you do not know. Write it and its meaning on a card.",
+        "ar": "اليوم: {target}، وابحث عن معنى كلمة واحدة لا تعرفها. اكتبها ومعناها على بطاقة."
+      },
+      "why": {
+        "en": "A richer vocabulary makes everything easier to read, write and say, in study and in life.",
+        "ar": "المفردات الغنية تسهّل كل شيء قراءةً وكتابةً وكلامًا، في الدراسة وفي الحياة."
+      },
+      "tip": {
+        "en": "Use the card as a bookmark and see the words every time you open the book.",
+        "ar": "استخدم البطاقة علامة للكتاب لترى الكلمات كلما فتحته."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Two weeks in: count your pages, and treat yourself to something small.",
+        "ar": "اليوم: {target}. مضى أسبوعان: احسب صفحاتك وكافئ نفسك بشيء صغير."
+      },
+      "why": {
+        "en": "Marking progress and rewarding it keeps motivation alive in the middle stretch.",
+        "ar": "تقدير التقدّم ومكافأته يحافظان على الحافز في منتصف الطريق."
+      },
+      "tip": {
+        "en": "Make the reward fit the habit, for instance a new bookmark or a good pen.",
+        "ar": "اجعل المكافأة مناسبة للعادة، كعلّامة كتاب جديدة أو قلم جيّد."
+      }
+    },
+    {
+      "task": {
+        "en": "Read one page aloud today, then {target}.",
+        "ar": "اقرأ صفحة واحدة بصوت عالٍ اليوم، ثم {target}."
+      },
+      "why": {
+        "en": "Reading aloud forces you to slow down and notice every word. It is excellent focus training.",
+        "ar": "القراءة بصوت عالٍ تجبرك على التمهّل وملاحظة كل كلمة، وهي تدريب ممتاز على التركيز."
+      },
+      "tip": {
+        "en": "Pick a page with dialogue or a passage you love.",
+        "ar": "اختر صفحة فيها حوار أو مقطعًا تحبه."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target} at a library, café or quiet corner of campus, away from your room.",
+        "ar": "اليوم: {target} في مكتبة أو مقهى أو ركن هادئ في الحرم الجامعي بعيدًا عن غرفتك."
+      },
+      "why": {
+        "en": "A change of place keeps the habit fresh and puts you among people who are also concentrating.",
+        "ar": "تغيير المكان يبقي العادة طازجة ويضعك بين أناس يركّزون أيضًا."
+      },
+      "tip": {
+        "en": "Take earphones with no music, just to mark the outside noise.",
+        "ar": "خذ سمّاعات دون موسيقى لتخفّف الضجيج الخارجي."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}, then read one good long article or essay in addition, on a topic outside your course.",
+        "ar": "اليوم: {target}، ثم اقرأ مقالًا طويلًا جيدًا إضافيًا في موضوع خارج مقرّرك الدراسي."
+      },
+      "why": {
+        "en": "Stretching your attention to a long piece trains the staying power that short posts never ask of you.",
+        "ar": "تمديد انتباهك على نص طويل يدرّب قدرة التحمّل التي لا تطلبها المنشورات القصيرة."
+      },
+      "tip": {
+        "en": "Save articles to read later so you have a list ready.",
+        "ar": "احفظ المقالات للقراءة لاحقًا لتكون لديك قائمة جاهزة."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. If the book is not working after 50 pages, allow yourself to swap it for another.",
+        "ar": "اليوم: {target}. إن لم يناسبك الكتاب بعد خمسين صفحة فاسمح لنفسك باستبداله بآخر."
+      },
+      "why": {
+        "en": "Finishing a book you dislike teaches you that reading is a chore. The aim is the habit, not suffering.",
+        "ar": "إنهاء كتاب لا يعجبك يعلّمك أن القراءة عبء. الهدف هو العادة لا المعاناة."
+      },
+      "tip": {
+        "en": "Ask yourself honestly: do I want to pick it up tomorrow?",
+        "ar": "اسأل نفسك بصدق: هل أريد أن أمسكه غدًا؟"
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}, and write one question the book has made you ask.",
+        "ar": "اليوم: {target}، واكتب سؤالًا واحدًا أثارته الكتاب في ذهنك."
+      },
+      "why": {
+        "en": "Active readers question what they read. It turns reading from watching into thinking.",
+        "ar": "القارئ النشط يسأل عمّا يقرأ. وهكذا تتحوّل القراءة من مشاهدة إلى تفكير."
+      },
+      "tip": {
+        "en": "A good question can be 'why did the author say this?' or 'is this really true?'.",
+        "ar": "السؤال الجيد قد يكون «لماذا قال الكاتب هذا؟» أو «هل هذا صحيح فعلًا؟»."
+      }
+    },
+    {
+      "task": {
+        "en": "Swap one scrolling session today for reading, then {target} in its place.",
+        "ar": "استبدل جلسة تصفّح واحدة اليوم بالقراءة، ثم {target} مكانها."
+      },
+      "why": {
+        "en": "You are not finding extra time, you are choosing a better use of time you already spend.",
+        "ar": "أنت لا تبحث عن وقت إضافي، بل تختار استخدامًا أفضل لوقت تقضيه أصلًا."
+      },
+      "tip": {
+        "en": "Notice how you feel after, compared with after scrolling.",
+        "ar": "لاحظ شعورك بعد القراءة وقارنه بشعورك بعد التصفّح."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}. Three weeks in: share a favourite quote with a friend.",
+        "ar": "اليوم: {target}. مضت ثلاثة أسابيع: شارك صديقًا اقتباسًا أعجبك."
+      },
+      "why": {
+        "en": "Sharing what you read builds connection and shows you what stayed with you.",
+        "ar": "مشاركة ما تقرأ تبني الصلة بالآخرين وتريك ما بقي معك."
+      },
+      "tip": {
+        "en": "Read the quote aloud or send it in a message with your own comment.",
+        "ar": "اقرأ الاقتباس بصوت عالٍ أو أرسله مع تعليقك."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}, and then read the first chapter of a second book to see if it appeals.",
+        "ar": "اليوم: {target}، ثم اقرأ الفصل الأول من كتاب ثانٍ لترى إن كان يجذبك."
+      },
+      "why": {
+        "en": "A list of books you look forward to keeps the habit going after the first one ends.",
+        "ar": "قائمة كتب تتطلّع إليها تُبقي العادة بعد أن ينتهي الكتاب الأول."
+      },
+      "tip": {
+        "en": "Borrow rather than buy while you are sampling.",
+        "ar": "استعر الكتب بدل شرائها وأنت تجرّب."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}, and re-read the paragraph you liked best this week.",
+        "ar": "اليوم: {target}، وأعد قراءة الفقرة التي أحببتها أكثر هذا الأسبوع."
+      },
+      "why": {
+        "en": "Good writing improves the second time, and you will notice things you rushed past.",
+        "ar": "الكتابة الجيدة تزداد قيمة في القراءة الثانية، وستلاحظ ما مررت به مسرعًا."
+      },
+      "tip": {
+        "en": "Read it slowly, as though you were reading it to someone.",
+        "ar": "اقرأها ببطء كأنك تقرؤها على شخص آخر."
+      }
+    },
+    {
+      "task": {
+        "en": "Spend today's reading time in your second language (English or Arabic, whichever you read less), then {target} in total.",
+        "ar": "اجعل قراءتك اليوم بلغتك الثانية (الإنجليزية أو العربية، أيّهما تقرأ بها أقل)، ثم {target} في المجموع."
+      },
+      "why": {
+        "en": "Reading is the best way to grow a language. It also helps your studies and your future work.",
+        "ar": "القراءة أفضل طريق لتنمية اللغة، وهي تفيد دراستك وعملك مستقبلًا."
+      },
+      "tip": {
+        "en": "Choose something you find easy and fun, such as a short story or a simple novel.",
+        "ar": "اختر نصًّا سهلًا وممتعًا، كقصة قصيرة أو رواية بسيطة."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target} without picking up your phone once, even to check the time. Tick only if you managed it.",
+        "ar": "اليوم: {target} دون أن تلمس هاتفك ولو مرة واحدة، حتى لمعرفة الوقت. ضع العلامة فقط إن نجحت."
+      },
+      "why": {
+        "en": "Uninterrupted reading is where deep focus comes from. It is a skill you are now able to train.",
+        "ar": "القراءة دون انقطاع هي منبع التركيز العميق، وأنت الآن قادر على تدريبه."
+      },
+      "tip": {
+        "en": "Use a clock in the room, or a timer in a drawer.",
+        "ar": "استخدم ساعة في الغرفة أو مؤقّتًا داخل درج."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}, and ask a friend, lecturer or family member what the best book they have read is.",
+        "ar": "اليوم: {target}، واسأل صديقًا أو أستاذًا أو أحد أهلك عن أفضل كتاب قرأه."
+      },
+      "why": {
+        "en": "Personal recommendations are the best way to find books you will actually finish.",
+        "ar": "التوصيات الشخصية أفضل طريقة لإيجاد كتب تنهيها فعلًا."
+      },
+      "tip": {
+        "en": "Ask why they liked it as well as what it was. It tells you if you would too.",
+        "ar": "اسأل لماذا أحبّه إضافةً إلى عنوانه، فهذا يخبرك إن كان سيناسبك."
+      }
+    },
+    {
+      "task": {
+        "en": "Read a full chapter or short story in one sitting today. The goal: {target}, at the very least.",
+        "ar": "اقرأ فصلًا كاملًا أو قصة قصيرة في جلسة واحدة اليوم. الهدف: {target} على الأقل."
+      },
+      "why": {
+        "en": "Finishing something satisfies you in a way that bits and pieces do not.",
+        "ar": "إكمال شيء يمنحك رضًا لا تمنحه القراءة المتقطّعة."
+      },
+      "tip": {
+        "en": "Choose the moment when nobody will need you for a while.",
+        "ar": "اختر لحظة لن يحتاجك فيها أحد لفترة."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target}, then make a list of five books you want to read next.",
+        "ar": "اليوم: {target}، ثم اكتب قائمة بخمسة كتب تريد قراءتها بعد ذلك."
+      },
+      "why": {
+        "en": "A ready list means you never have to stop reading while you look for something new.",
+        "ar": "القائمة الجاهزة تعني ألا تتوقف عن القراءة وأنت تبحث عن كتاب جديد."
+      },
+      "tip": {
+        "en": "Mix easy and challenging books, long and short ones.",
+        "ar": "نوّع بين السهل والصعب والطويل والقصير."
+      }
+    },
+    {
+      "task": {
+        "en": "Today: {target} in a time that is normally wasted, such as the queue, the break between lectures, or before an appointment.",
+        "ar": "اليوم: {target} في وقت يضيع عادةً، كطابور أو استراحة بين المحاضرات أو قبل موعد."
+      },
+      "why": {
+        "en": "Learning to read in short gaps means a book never needs a perfect evening.",
+        "ar": "تعلّم القراءة في الفجوات القصيرة يعني أن الكتاب لا يحتاج إلى مساء مثالي."
+      },
+      "tip": {
+        "en": "Read one page at a time. It still counts.",
+        "ar": "اقرأ صفحة واحدة في كل مرة، فهي تُحسب أيضًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Last day. {target}, then choose what you will read next and fix the time you will keep reading each day.",
+        "ar": "اليوم الأخير. {target}، ثم اختر ما ستقرؤه بعد ذلك وحدّد وقتك الثابت للقراءة كل يوم."
+      },
+      "why": {
+        "en": "Thirty days of reading is a real achievement. The next thirty is where it becomes part of you.",
+        "ar": "ثلاثون يومًا من القراءة إنجاز حقيقي. والثلاثون التالية هي التي تجعلها جزءًا منك."
+      },
+      "tip": {
+        "en": "Count your total pages from the start and write it on the inside cover.",
+        "ar": "احسب مجموع صفحاتك منذ البداية واكتبه على الغلاف الداخلي."
+      }
+    }
+  ]
+}

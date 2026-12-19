@@ -1,0 +1,240 @@
+{
+  "id": "no-shorts-in-bed",
+  "version": 1,
+  "topic": "screens",
+  "area": "slate",
+  "icon": "phone-off",
+  "days": 14,
+  "nightly": true,
+  "reminder": "22:30",
+  "title": {
+    "en": "No Shorts in bed",
+    "ar": "لا مقاطع قصيرة في السرير"
+  },
+  "why": {
+    "en": "Endless short videos in bed push your sleep later and later, one more swipe at a time. For 14 nights you swap them for something that lets you actually wind down.",
+    "ar": "المقاطع القصيرة التي لا تنتهي في السرير تؤخّر نومك أكثر فأكثر، تمريرة بعد تمريرة. خلال 14 ليلة تستبدلها بما يساعدك فعلًا على الهدوء."
+  },
+  "badgeName": {
+    "en": "Night owl tamed",
+    "ar": "سيّد الليل"
+  },
+  "levels": {
+    "easy": {
+      "target": {
+        "en": "no short videos once you are in bed",
+        "ar": "لا مقاطع قصيرة بعد أن تستلقي في السرير"
+      }
+    },
+    "medium": {
+      "target": {
+        "en": "no short videos in the last hour before sleep",
+        "ar": "لا مقاطع قصيرة في آخر ساعة قبل النوم"
+      }
+    },
+    "hard": {
+      "target": {
+        "en": "no short videos after 9 pm",
+        "ar": "لا مقاطع قصيرة بعد التاسعة مساءً"
+      }
+    }
+  },
+  "dayList": [
+    {
+      "task": {
+        "en": "Tonight: {target}. Put your charger across the room so the phone is not within reach in bed.",
+        "ar": "الليلة: {target}. ضع الشاحن في آخر الغرفة حتى لا يكون الهاتف في متناول يدك في السرير."
+      },
+      "why": {
+        "en": "Most late scrolling happens because the phone is right there. Distance beats willpower.",
+        "ar": "معظم التصفّح المتأخر يحدث لأن الهاتف قريب منك. المسافة أنفع من قوة الإرادة."
+      },
+      "tip": {
+        "en": "If you use the phone as an alarm, buy a cheap alarm clock or set it where you must stand to reach it.",
+        "ar": "إن كنت تستخدم الهاتف منبّهًا فاشترِ منبّهًا رخيصًا أو ضعه حيث تضطر للقيام."
+      }
+    },
+    {
+      "task": {
+        "en": "Tonight: {target}. Log out of your short-video apps, or move them off your home screen.",
+        "ar": "الليلة: {target}. سجّل الخروج من تطبيقات المقاطع القصيرة أو انقلها من الشاشة الرئيسية."
+      },
+      "why": {
+        "en": "A few extra taps break the automatic reach for the app. Often you stop before you start.",
+        "ar": "بضع نقرات إضافية تكسر حركة اليد التلقائية نحو التطبيق. غالبًا تتوقف قبل أن تبدأ."
+      },
+      "tip": {
+        "en": "Put the apps in a folder named 'Later' on the last page.",
+        "ar": "ضع التطبيقات في مجلد باسم «لاحقًا» في آخر صفحة."
+      }
+    },
+    {
+      "task": {
+        "en": "Tonight: {target}. Read a paper book or magazine for ten minutes in bed.",
+        "ar": "الليلة: {target}. اقرأ في كتاب أو مجلة ورقية عشر دقائق وأنت في السرير."
+      },
+      "why": {
+        "en": "Reading slows your thoughts down in a way fast video cannot. Ten minutes is enough to feel the difference.",
+        "ar": "القراءة تهدّئ أفكارك بطريقة لا تفعلها المقاطع السريعة. عشر دقائق تكفي لتلمس الفرق."
+      },
+      "tip": {
+        "en": "Keep the book on your pillow so you meet it before you meet the phone.",
+        "ar": "ضع الكتاب على وسادتك لتلقاه قبل أن تلقى الهاتف."
+      }
+    },
+    {
+      "task": {
+        "en": "Tonight: {target}. Turn on Do Not Disturb and set the screen to greyscale after 9 pm.",
+        "ar": "الليلة: {target}. فعّل وضع «عدم الإزعاج» واجعل الشاشة بالأبيض والأسود بعد التاسعة مساءً."
+      },
+      "why": {
+        "en": "A grey screen is far less rewarding to look at, and silence stops notifications pulling you back.",
+        "ar": "الشاشة الرمادية أقل جاذبية بكثير، والصمت يمنع الإشعارات من جذبك."
+      },
+      "tip": {
+        "en": "Look for 'Bedtime mode' or 'Wind down' in your phone's digital wellbeing settings.",
+        "ar": "ابحث عن «وضع وقت النوم» في إعدادات الرفاهية الرقمية في هاتفك."
+      }
+    },
+    {
+      "task": {
+        "en": "Tonight: {target}. Write tomorrow's top three tasks on paper before you get into bed.",
+        "ar": "الليلة: {target}. اكتب أهم ثلاث مهام لغدك على ورقة قبل أن تدخل السرير."
+      },
+      "why": {
+        "en": "Unfinished thoughts keep you reaching for the phone. Putting them on paper lets your mind let go.",
+        "ar": "الأفكار العالقة تدفعك إلى الهاتف. كتابتها على الورق تتيح لذهنك أن يرتاح."
+      },
+      "tip": {
+        "en": "Keep the pen and paper next to the bed for anything that pops up later.",
+        "ar": "اترك القلم والورقة قرب السرير لما يخطر لك لاحقًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Tonight: {target}. Try a five-minute body stretch or slow breathing on the floor before bed.",
+        "ar": "الليلة: {target}. جرّب خمس دقائق من التمدّد أو التنفّس البطيء على الأرض قبل النوم."
+      },
+      "why": {
+        "en": "Your body needs a signal that the day is over. Slow breathing lowers your heart rate and quietens the buzz in your head.",
+        "ar": "جسمك يحتاج إشارة بأن اليوم انتهى. التنفّس البطيء يخفّض نبض القلب ويهدّئ الضجيج في رأسك."
+      },
+      "tip": {
+        "en": "Breathe in for four counts, out for six. Repeat ten times.",
+        "ar": "شهيق لأربع عدّات وزفير لست. كرّر عشر مرات."
+      }
+    },
+    {
+      "task": {
+        "en": "Tonight: {target}. Halfway there. Replace the last scroll with a podcast or an audiobook, screen off.",
+        "ar": "الليلة: {target}. وصلت إلى المنتصف. استبدل آخر تصفّح ببودكاست أو كتاب صوتي والشاشة مطفأة."
+      },
+      "why": {
+        "en": "You still get something interesting to think about, without a bright screen keeping you awake.",
+        "ar": "تبقى لك فكرة شيّقة تتأمّلها دون شاشة مضيئة تُبقيك مستيقظًا."
+      },
+      "tip": {
+        "en": "Set the sleep timer to 20 minutes so it stops by itself.",
+        "ar": "اضبط مؤقّت النوم على عشرين دقيقة ليتوقف وحده."
+      }
+    },
+    {
+      "task": {
+        "en": "Tonight: {target}. Tell one friend you are doing this and ask them not to send you reels after 9 pm.",
+        "ar": "الليلة: {target}. أخبر صديقًا بما تفعله واطلب منه ألا يرسل لك مقاطع بعد التاسعة مساءً."
+      },
+      "why": {
+        "en": "A lot of late scrolling starts with a message from a friend. A small word beforehand removes that temptation.",
+        "ar": "كثير من التصفّح المتأخر يبدأ برسالة من صديق. كلمة صغيرة مسبقًا تزيل هذا الإغراء."
+      },
+      "tip": {
+        "en": "Offer to send each other the funny ones tomorrow instead.",
+        "ar": "اقترح أن تتبادلا الطريف منها في اليوم التالي."
+      }
+    },
+    {
+      "task": {
+        "en": "Tonight: {target}. If you slip, put the phone down at once and do ten slow breaths. Do not wait for tomorrow.",
+        "ar": "الليلة: {target}. إن تعثّرت فضع الهاتف فورًا وخذ عشرة أنفاس بطيئة. لا تنتظر الغد."
+      },
+      "why": {
+        "en": "One slip is not a failure. Stopping quickly is the real skill you are training.",
+        "ar": "تعثّر واحد ليس فشلًا. التوقف السريع هو المهارة التي تتدرّب عليها."
+      },
+      "tip": {
+        "en": "Notice what you were feeling just before you reached for it: bored, stressed or lonely?",
+        "ar": "لاحظ ما كنت تشعر به قبل أن تمسك الهاتف: ملل أم توتر أم وحدة؟"
+      }
+    },
+    {
+      "task": {
+        "en": "Tonight: {target}. Prepare a glass of water and tomorrow's clothes, then get into bed with a book.",
+        "ar": "الليلة: {target}. جهّز كوب ماء وملابس الغد، ثم ادخل السرير ومعك كتاب."
+      },
+      "why": {
+        "en": "A short fixed routine tells your body that sleep is coming. The routine matters more than the exact steps.",
+        "ar": "روتين قصير ثابت يخبر جسمك بأن النوم قادم. الروتين أهم من تفاصيل خطواته."
+      },
+      "tip": {
+        "en": "Do the same three steps in the same order every night.",
+        "ar": "افعل الخطوات الثلاث نفسها بالترتيب نفسه كل ليلة."
+      }
+    },
+    {
+      "task": {
+        "en": "Tonight: {target}. Look at how you feel in the morning: did you fall asleep faster? Write one line.",
+        "ar": "الليلة: {target}. راقب شعورك صباحًا: هل نمت أسرع؟ اكتب سطرًا واحدًا."
+      },
+      "why": {
+        "en": "Seeing your own result is the best motivation to keep going.",
+        "ar": "رؤية نتيجتك بنفسك أفضل حافز للاستمرار."
+      },
+      "tip": {
+        "en": "Compare it with how long it used to take you to fall asleep.",
+        "ar": "قارنه بالوقت الذي كنت تحتاجه سابقًا لتنام."
+      }
+    },
+    {
+      "task": {
+        "en": "Tonight: {target}. Find a replacement for the Shorts habit: a short game of cards, a sketch, or a chat with family.",
+        "ar": "الليلة: {target}. ابحث عن بديل لعادة المقاطع القصيرة: لعبة ورق قصيرة أو رسمة أو حديث مع العائلة."
+      },
+      "why": {
+        "en": "A habit you only remove leaves a gap that pulls you back. A replacement fills it.",
+        "ar": "العادة التي تحذفها فقط تترك فراغًا يعيدك إليها. البديل يملؤه."
+      },
+      "tip": {
+        "en": "Pick something you can do in under 15 minutes and that needs no screen.",
+        "ar": "اختر شيئًا تنجزه في أقل من خمس عشرة دقيقة دون شاشة."
+      }
+    },
+    {
+      "task": {
+        "en": "Tonight: {target}. Keep the phone out of the bedroom completely tonight.",
+        "ar": "الليلة: {target}. أبقِ الهاتف خارج غرفة النوم تمامًا هذه الليلة."
+      },
+      "why": {
+        "en": "A bedroom with no phone is the strongest protection for your sleep. This is the test of how far you have come.",
+        "ar": "غرفة نوم بلا هاتف أقوى حماية لنومك. هذا اختبار لمدى ما وصلت إليه."
+      },
+      "tip": {
+        "en": "Charge it in the hall and use a normal alarm clock.",
+        "ar": "اشحنه في الممر واستخدم منبّهًا عاديًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Tonight: {target}. Last night. Decide your own rule for Shorts after tonight and write it down.",
+        "ar": "الليلة: {target}. الليلة الأخيرة. حدّد قاعدتك الخاصة للمقاطع القصيرة بعد اليوم واكتبها."
+      },
+      "why": {
+        "en": "A rule you set yourself, based on what you learnt this fortnight, is far easier to keep than one handed to you.",
+        "ar": "قاعدة تضعها بنفسك بناءً على ما تعلّمته خلال أسبوعين أسهل بكثير من قاعدة مفروضة عليك."
+      },
+      "tip": {
+        "en": "Make it specific, such as 'no Shorts after 10 pm on weekdays'.",
+        "ar": "اجعلها محددة، مثل «لا مقاطع قصيرة بعد العاشرة مساءً في أيام الدراسة»."
+      }
+    }
+  ]
+}

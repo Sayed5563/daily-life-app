@@ -1,0 +1,464 @@
+{
+  "id": "get-fit",
+  "version": 1,
+  "topic": "body",
+  "area": "grow",
+  "icon": "run",
+  "days": 30,
+  "nightly": false,
+  "reminder": "21:00",
+  "title": {
+    "en": "Get fit: walk to run",
+    "ar": "لياقة: من المشي إلى الجري"
+  },
+  "why": {
+    "en": "In 30 days you go from brisk walks to jogging, step by step, with rest days built in. No gym needed; just shoes and a route near your home.",
+    "ar": "في 30 يومًا تنتقل من المشي السريع إلى الهرولة خطوة بعد خطوة، مع أيام راحة مدمجة. لا حاجة إلى نادٍ، فقط حذاء ومسار قرب بيتك."
+  },
+  "badgeName": {
+    "en": "Runner",
+    "ar": "العدّاء"
+  },
+  "levels": {
+    "easy": {
+      "target": {
+        "en": "20 minutes",
+        "ar": "عشرين دقيقة"
+      }
+    },
+    "medium": {
+      "target": {
+        "en": "30 minutes",
+        "ar": "ثلاثين دقيقة"
+      }
+    },
+    "hard": {
+      "target": {
+        "en": "40 minutes",
+        "ar": "أربعين دقيقة"
+      }
+    }
+  },
+  "dayList": [
+    {
+      "task": {
+        "en": "Brisk walk for {target}. Walk fast enough that you could talk, but not sing.",
+        "ar": "مشي سريع لمدة {target}. امشِ بسرعة تسمح لك بالكلام لكن لا بالغناء."
+      },
+      "why": {
+        "en": "Brisk walking is gentle on the joints and is the base everything else is built on.",
+        "ar": "المشي السريع لطيف على المفاصل وهو الأساس الذي يُبنى عليه كل شيء."
+      },
+      "tip": {
+        "en": "Wear comfortable shoes and choose a route you can repeat, such as round your block.",
+        "ar": "ارتدِ حذاءً مريحًا واختر مسارًا تكرره، كالدوران حول حيّك."
+      }
+    },
+    {
+      "task": {
+        "en": "Brisk walk for {target}, with a gentle hill or some stairs in the route.",
+        "ar": "مشي سريع لمدة {target} مع تلّة خفيفة أو درج في المسار."
+      },
+      "why": {
+        "en": "Slopes make your legs and heart work harder without making you go faster.",
+        "ar": "المنحدرات تجعل ساقيك وقلبك يعملان أكثر دون أن تزيد سرعتك."
+      },
+      "tip": {
+        "en": "Shorten your steps going uphill and keep your chest tall.",
+        "ar": "قصّر خطواتك صعودًا وأبقِ صدرك مرفوعًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Brisk walk for {target}, then finish with five minutes of stretching.",
+        "ar": "مشي سريع لمدة {target} ثم اختم بخمس دقائق من تمارين الإطالة."
+      },
+      "why": {
+        "en": "Stretching while your muscles are warm keeps them loose and helps you avoid stiffness tomorrow.",
+        "ar": "الإطالة والعضلات دافئة تُبقيها مرنة وتقلّل التيبّس غدًا."
+      },
+      "tip": {
+        "en": "Hold each stretch for 20 seconds: calves, thighs, hips and shoulders.",
+        "ar": "اثبت على كل تمرين عشرين ثانية: السمانة والفخذ والورك والكتف."
+      }
+    },
+    {
+      "task": {
+        "en": "Walk for {target}. At the halfway point, stop and do 10 squats and 10 wall push-ups.",
+        "ar": "امشِ لمدة {target}. عند منتصف الوقت توقّف وأدِّ عشرة تمارين قرفصاء وعشر ضغطات على الجدار."
+      },
+      "why": {
+        "en": "A little strength work protects your joints and makes running easier later.",
+        "ar": "قليل من تمارين القوة يحمي مفاصلك ويسهّل الجري لاحقًا."
+      },
+      "tip": {
+        "en": "Keep your knees in line with your toes in the squat.",
+        "ar": "أبقِ ركبتيك في خط أصابع قدميك أثناء القرفصاء."
+      }
+    },
+    {
+      "task": {
+        "en": "Brisk walk for {target}. Swing your arms and keep your head up, looking ahead.",
+        "ar": "مشي سريع لمدة {target}. حرّك ذراعيك وارفع رأسك وانظر أمامك."
+      },
+      "why": {
+        "en": "Good posture and arm swing make walking a fuller workout and prepare the body for running.",
+        "ar": "الوضعية الجيدة وتأرجح الذراعين يجعلان المشي تمرينًا أشمل ويهيئان الجسم للجري."
+      },
+      "tip": {
+        "en": "Put a podcast or a favourite playlist on if it helps you enjoy it.",
+        "ar": "شغّل بودكاست أو قائمة أغانٍ تحبها إن ساعدك ذلك على الاستمتاع."
+      }
+    },
+    {
+      "task": {
+        "en": "Walk for {target} with a friend or family member, and keep talking the whole way.",
+        "ar": "امشِ لمدة {target} مع صديق أو أحد أفراد العائلة، وواصلا الحديث طوال الطريق."
+      },
+      "why": {
+        "en": "Company makes exercise easier to start, and talking shows you are at the right pace.",
+        "ar": "الرفقة تسهّل بدء التمرين، والكلام يدلّك على أنك بالسرعة المناسبة."
+      },
+      "tip": {
+        "en": "Invite someone who also wants to move more. Fix a time with them.",
+        "ar": "ادعُ من يرغب أيضًا في الحركة، وحدّدا موعدًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Easy stroll for {target}. This is a recovery day, so keep it relaxed.",
+        "ar": "نزهة هادئة لمدة {target}. هذا يوم استشفاء، فاجعله مريحًا."
+      },
+      "why": {
+        "en": "Muscles grow stronger while resting. A gentle day keeps you moving without tiring you.",
+        "ar": "العضلات تقوى أثناء الراحة. اليوم الهادئ يُبقيك متحرّكًا دون إرهاق."
+      },
+      "tip": {
+        "en": "Week one done. Check that your shoes feel comfortable and do not rub.",
+        "ar": "انتهى الأسبوع الأول. تأكد أن حذاءك مريح ولا يحتك بقدمك."
+      }
+    },
+    {
+      "task": {
+        "en": "Session of {target}: walk 5 minutes to warm up, then jog 1 minute and walk 2 minutes, repeating until the time is up.",
+        "ar": "جلسة لمدة {target}: امشِ خمس دقائق للإحماء، ثم هرول دقيقة وامشِ دقيقتين، وكرّر حتى ينتهي الوقت."
+      },
+      "why": {
+        "en": "Short jogs with walking breaks let your heart and legs adapt without overload.",
+        "ar": "الهرولة القصيرة مع فترات المشي تتيح لقلبك وساقيك التكيّف دون إجهاد."
+      },
+      "tip": {
+        "en": "Jog slowly, slower than you think. You should still be able to speak.",
+        "ar": "هرول ببطء، أبطأ مما تظن. يجب أن تستطيع الكلام."
+      }
+    },
+    {
+      "task": {
+        "en": "Session of {target}: walk 5 minutes, then jog 1 minute and walk 90 seconds, repeating.",
+        "ar": "جلسة لمدة {target}: امشِ خمس دقائق ثم هرول دقيقة وامشِ دقيقة ونصفًا، وكرّر."
+      },
+      "why": {
+        "en": "Slightly shorter walks between jogs ask a little more of your body, in a small and safe step.",
+        "ar": "فترات المشي الأقصر بين الهرولات تطلب من جسمك أكثر قليلًا، بخطوة صغيرة وآمنة."
+      },
+      "tip": {
+        "en": "Land softly with short, quick steps, not long heavy strides.",
+        "ar": "اهبط بخفّة بخطوات قصيرة سريعة لا بخطوات طويلة ثقيلة."
+      }
+    },
+    {
+      "task": {
+        "en": "Session of {target}: walk 3 minutes, then alternate 1 minute of jogging with 1 minute of walking.",
+        "ar": "جلسة لمدة {target}: امشِ ثلاث دقائق ثم بدّل بين هرولة دقيقة ومشي دقيقة."
+      },
+      "why": {
+        "en": "Equal jog and walk times are a big step. You are building real endurance.",
+        "ar": "تساوي زمن الهرولة والمشي خطوة كبيرة. أنت تبني تحمّلًا حقيقيًا."
+      },
+      "tip": {
+        "en": "Breathe in through your nose and mouth together, and relax your shoulders.",
+        "ar": "تنفّس من الأنف والفم معًا وأرخِ كتفيك."
+      }
+    },
+    {
+      "task": {
+        "en": "Walk for {target} at an easy pace, then do a plank for 20 seconds, three times with rests.",
+        "ar": "امشِ لمدة {target} بوتيرة سهلة، ثم أدِّ وضعية البلانك عشرين ثانية ثلاث مرات مع راحة بينها."
+      },
+      "why": {
+        "en": "A strong middle keeps your body steady when you run and protects your lower back.",
+        "ar": "منتصف الجسم القوي يثبّتك أثناء الجري ويحمي أسفل ظهرك."
+      },
+      "tip": {
+        "en": "Keep your body in a straight line from head to heels.",
+        "ar": "أبقِ جسمك مستقيمًا من الرأس إلى الكعبين."
+      }
+    },
+    {
+      "task": {
+        "en": "Session of {target}: walk 3 minutes, then jog 90 seconds and walk 90 seconds, repeating.",
+        "ar": "جلسة لمدة {target}: امشِ ثلاث دقائق ثم هرول دقيقة ونصفًا وامشِ دقيقة ونصفًا، وكرّر."
+      },
+      "why": {
+        "en": "Longer jogs are the next step. Your heart gets stronger each time you repeat them.",
+        "ar": "الهرولات الأطول هي الخطوة التالية، وقلبك يقوى كلما كرّرتها."
+      },
+      "tip": {
+        "en": "If you feel dizzy or sharp pain, stop and walk. Never push through pain.",
+        "ar": "إن شعرت بدوار أو ألم حاد فتوقّف وامشِ. لا تتجاوز الألم أبدًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Session of {target}: walk 3 minutes, then jog 2 minutes and walk 2 minutes, repeating.",
+        "ar": "جلسة لمدة {target}: امشِ ثلاث دقائق ثم هرول دقيقتين وامشِ دقيقتين، وكرّر."
+      },
+      "why": {
+        "en": "Two-minute jogs show you what your body can now do compared with day one.",
+        "ar": "الهرولة لدقيقتين تريك ما صار جسمك قادرًا عليه مقارنةً باليوم الأول."
+      },
+      "tip": {
+        "en": "Use a watch or an interval timer app so you do not have to count.",
+        "ar": "استخدم ساعة أو تطبيق مؤقّت فترات حتى لا تضطر إلى العدّ."
+      }
+    },
+    {
+      "task": {
+        "en": "Recovery day: walk for {target} gently, then stretch your calves, thighs and hips for five minutes.",
+        "ar": "يوم استشفاء: امشِ لمدة {target} بهدوء ثم مدّد السمانة والفخذين والورك خمس دقائق."
+      },
+      "why": {
+        "en": "Two weeks in, your legs need a proper rest to absorb the work.",
+        "ar": "بعد أسبوعين تحتاج ساقاك إلى راحة حقيقية لتستوعب المجهود."
+      },
+      "tip": {
+        "en": "Drink water and have something with protein, such as eggs, yoghurt or lentils.",
+        "ar": "اشرب ماءً وتناول شيئًا فيه بروتين كالبيض أو الزبادي أو العدس."
+      }
+    },
+    {
+      "task": {
+        "en": "Session of {target}: walk 3 minutes, then jog 2 minutes and walk 1 minute, repeating.",
+        "ar": "جلسة لمدة {target}: امشِ ثلاث دقائق ثم هرول دقيقتين وامشِ دقيقة، وكرّر."
+      },
+      "why": {
+        "en": "Your rest is getting shorter. This is the point where it starts to feel like running.",
+        "ar": "راحتك تقصر. عند هذه النقطة يبدأ الأمر بالشعور بأنه جري حقيقي."
+      },
+      "tip": {
+        "en": "Look ahead at the road, not at your feet.",
+        "ar": "انظر إلى الطريق أمامك لا إلى قدميك."
+      }
+    },
+    {
+      "task": {
+        "en": "Session of {target}: walk 3 minutes, then jog 3 minutes and walk 2 minutes, repeating.",
+        "ar": "جلسة لمدة {target}: امشِ ثلاث دقائق ثم هرول ثلاث دقائق وامشِ دقيقتين، وكرّر."
+      },
+      "why": {
+        "en": "A three-minute jog is long enough that you can settle into a rhythm.",
+        "ar": "الهرولة ثلاث دقائق تكفي لتستقر في إيقاع منتظم."
+      },
+      "tip": {
+        "en": "Count your breaths to your steps, for example in for three steps, out for three.",
+        "ar": "اربط أنفاسك بخطواتك، كشهيق لثلاث خطوات وزفير لثلاث."
+      }
+    },
+    {
+      "task": {
+        "en": "Walk for {target} with strength moves: 10 squats, 10 lunges per leg and 10 calf raises, twice through.",
+        "ar": "امشِ لمدة {target} مع تمارين قوة: عشر قرفصاء وعشر طعنات لكل ساق وعشر رفعات للسمانة، مرتين."
+      },
+      "why": {
+        "en": "Strong legs and hips mean fewer injuries and a better stride.",
+        "ar": "ساقان وورك قويّة تعني إصابات أقل وخطوة أفضل."
+      },
+      "tip": {
+        "en": "Move slowly and under control. Quality counts more than speed.",
+        "ar": "تحرّك ببطء وتحكّم. الجودة أهم من السرعة."
+      }
+    },
+    {
+      "task": {
+        "en": "Session of {target}: walk 3 minutes, then jog 3 minutes and walk 1 minute, repeating.",
+        "ar": "جلسة لمدة {target}: امشِ ثلاث دقائق ثم هرول ثلاث دقائق وامشِ دقيقة، وكرّر."
+      },
+      "why": {
+        "en": "Shorter breaks keep your heart rate up, and your fitness is clearly improving.",
+        "ar": "الاستراحات الأقصر تُبقي نبضك مرتفعًا، ولياقتك تتحسّن بوضوح."
+      },
+      "tip": {
+        "en": "If your side hurts, slow down and breathe out hard as the opposite foot lands.",
+        "ar": "إن آلمك جنبك فأبطئ وازفر بقوة حين تلمس القدم المعاكسة الأرض."
+      }
+    },
+    {
+      "task": {
+        "en": "Session of {target}: walk 3 minutes, then jog 4 minutes and walk 2 minutes, repeating.",
+        "ar": "جلسة لمدة {target}: امشِ ثلاث دقائق ثم هرول أربع دقائق وامشِ دقيقتين، وكرّر."
+      },
+      "why": {
+        "en": "Four minutes is a long run for someone who started by walking, and you are doing it.",
+        "ar": "أربع دقائق مدّة طويلة لمن بدأ بالمشي، وأنت تفعلها."
+      },
+      "tip": {
+        "en": "Stay relaxed in your face and hands. Tension wastes energy.",
+        "ar": "أرخِ وجهك ويديك، فالتوتر يهدر الطاقة."
+      }
+    },
+    {
+      "task": {
+        "en": "Session of {target}: walk 3 minutes, then jog 5 minutes and walk 2 minutes, repeating.",
+        "ar": "جلسة لمدة {target}: امشِ ثلاث دقائق ثم هرول خمس دقائق وامشِ دقيقتين، وكرّر."
+      },
+      "why": {
+        "en": "Five minutes of continuous jogging is a milestone. Notice how different it feels from last week.",
+        "ar": "خمس دقائق من الهرولة المتواصلة محطّة مهمة. لاحظ كم تختلف عن الأسبوع الماضي."
+      },
+      "tip": {
+        "en": "Note the time and how you felt in your phone, so you can see progress later.",
+        "ar": "سجّل الوقت وشعورك في هاتفك لترى تقدّمك لاحقًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Recovery day: relaxed walk for {target}, then ten minutes of full-body stretching.",
+        "ar": "يوم استشفاء: مشي مريح لمدة {target} ثم عشر دقائق من الإطالة لكل الجسم."
+      },
+      "why": {
+        "en": "Three weeks in, you have earned an easy day. It lets your body get ready for the final stretch.",
+        "ar": "بعد ثلاثة أسابيع تستحق يومًا سهلًا. إنه يجهّز جسمك للمرحلة الأخيرة."
+      },
+      "tip": {
+        "en": "Sleep well tonight. Most of your recovery happens while you sleep.",
+        "ar": "نم جيدًا الليلة، فمعظم استشفاء جسمك يحدث أثناء النوم."
+      }
+    },
+    {
+      "task": {
+        "en": "Session of {target}: walk 3 minutes, then jog 5 minutes and walk 1 minute, repeating.",
+        "ar": "جلسة لمدة {target}: امشِ ثلاث دقائق ثم هرول خمس دقائق وامشِ دقيقة، وكرّر."
+      },
+      "why": {
+        "en": "Your walking breaks are now short, and the jogs are the main part of the session.",
+        "ar": "فترات المشي صارت قصيرة وصارت الهرولة هي الجزء الأساسي من الجلسة."
+      },
+      "tip": {
+        "en": "Slow down rather than stop if you feel tired. A slow jog still counts.",
+        "ar": "أبطئ ولا تتوقف إن تعبت، فالهرولة البطيئة تُحسب أيضًا."
+      }
+    },
+    {
+      "task": {
+        "en": "Session of {target}: walk 3 minutes, then jog 6 minutes and walk 2 minutes, repeating.",
+        "ar": "جلسة لمدة {target}: امشِ ثلاث دقائق ثم هرول ست دقائق وامشِ دقيقتين، وكرّر."
+      },
+      "why": {
+        "en": "Longer stretches are where the real stamina you are now building shows up.",
+        "ar": "الفترات الأطول هي التي يظهر فيها التحمّل الحقيقي الذي تبنيه الآن."
+      },
+      "tip": {
+        "en": "Eat something light about an hour before, such as a banana or toast.",
+        "ar": "تناول شيئًا خفيفًا قبل ساعة تقريبًا، كموزة أو توست."
+      }
+    },
+    {
+      "task": {
+        "en": "Choose a landmark about {target} of walking and jogging away, and run or walk there and back. Aim to jog most of it.",
+        "ar": "اختر معلمًا يبعد نحو {target} من المشي والهرولة، وتوجّه إليه ذهابًا وإيابًا. حاول أن تهرول معظم المسافة."
+      },
+      "why": {
+        "en": "A destination gives the session a purpose and makes the effort feel like an adventure.",
+        "ar": "الوجهة تمنح الجلسة غاية وتجعل الجهد يبدو مغامرة."
+      },
+      "tip": {
+        "en": "Choose a park, a bridge or a shop with a view.",
+        "ar": "اختر حديقة أو جسرًا أو مكانًا فيه منظر جميل."
+      }
+    },
+    {
+      "task": {
+        "en": "Session of {target}: walk 3 minutes, then jog 8 minutes and walk 2 minutes, repeating.",
+        "ar": "جلسة لمدة {target}: امشِ ثلاث دقائق ثم هرول ثماني دقائق وامشِ دقيقتين، وكرّر."
+      },
+      "why": {
+        "en": "Eight minutes without stopping would have felt impossible a month ago.",
+        "ar": "ثماني دقائق دون توقف كانت ستبدو مستحيلة قبل شهر."
+      },
+      "tip": {
+        "en": "Keep your pace so slow that you could hold a conversation.",
+        "ar": "حافظ على بطء يسمح لك بإجراء محادثة."
+      }
+    },
+    {
+      "task": {
+        "en": "Strength and mobility: walk gently for {target} and add 3 sets of squats, lunges and a plank held for 30 seconds.",
+        "ar": "قوة ومرونة: امشِ بهدوء لمدة {target} وأضف ثلاث جولات من القرفصاء والطعنات ووضعية البلانك ثلاثين ثانية."
+      },
+      "why": {
+        "en": "This keeps your muscles ready to carry the extra running you are about to ask for.",
+        "ar": "هذا يبقي عضلاتك جاهزة لتحمّل الجري الإضافي الذي ستطلبه منها."
+      },
+      "tip": {
+        "en": "Stretch your hips well afterwards. Hips often get tight from running.",
+        "ar": "مدّد وركيك جيدًا بعد التمرين، فهما يتيبّسان كثيرًا بسبب الجري."
+      }
+    },
+    {
+      "task": {
+        "en": "Session of {target}: warm up with a 5-minute walk, then jog for 10 minutes without stopping, walk 2 minutes, and repeat.",
+        "ar": "جلسة لمدة {target}: أحمِ بمشي خمس دقائق، ثم هرول عشر دقائق دون توقف، وامشِ دقيقتين، وكرّر."
+      },
+      "why": {
+        "en": "Ten minutes of jogging is a real milestone for your fitness and for your confidence.",
+        "ar": "عشر دقائق من الهرولة محطة حقيقية لياقتك وثقتك بنفسك."
+      },
+      "tip": {
+        "en": "Pick a route that is flat and familiar so you can focus on your breathing.",
+        "ar": "اختر مسارًا مستويًا ومألوفًا لتركّز على تنفّسك."
+      }
+    },
+    {
+      "task": {
+        "en": "Recovery day: easy walk for {target}, followed by a good stretch.",
+        "ar": "يوم استشفاء: مشي سهل لمدة {target} يتبعه تمدّد جيد."
+      },
+      "why": {
+        "en": "One more day of recovery before the final two sessions. Rest is part of the plan.",
+        "ar": "يوم استشفاء آخر قبل الجلستين الأخيرتين. الراحة جزء من الخطة."
+      },
+      "tip": {
+        "en": "Look back at your first-day note. How different is your breathing today?",
+        "ar": "ارجع إلى ملاحظتك في اليوم الأول. كم اختلف تنفّسك اليوم؟"
+      }
+    },
+    {
+      "task": {
+        "en": "Session of {target}: jog as much of it as you comfortably can, taking a short walk whenever you need.",
+        "ar": "جلسة لمدة {target}: هرول أكبر جزء منها تستطيعه براحة، وامشِ قليلًا متى احتجت."
+      },
+      "why": {
+        "en": "You are almost there. Listen to your body and let it show you how far you have come.",
+        "ar": "اقتربت من النهاية. أصغِ إلى جسمك ودعه يريك كم قطعت."
+      },
+      "tip": {
+        "en": "Start slower than you want to. The first five minutes set the whole session.",
+        "ar": "ابدأ أبطأ مما تريد، فأول خمس دقائق تحدّد الجلسة كلها."
+      }
+    },
+    {
+      "task": {
+        "en": "Last day. Session of {target}: jog it as steadily as you can, at an easy pace, and walk only if you need to. Write down how it felt.",
+        "ar": "اليوم الأخير. جلسة لمدة {target}: هرول بثبات قدر استطاعتك وبوتيرة سهلة، وامشِ فقط عند الحاجة. دوّن شعورك."
+      },
+      "why": {
+        "en": "In 30 days you have gone from walking to running. This session is the proof.",
+        "ar": "في 30 يومًا انتقلت من المشي إلى الجري. وهذه الجلسة هي الدليل."
+      },
+      "tip": {
+        "en": "Decide now what you will do next week to keep going, such as a run three times a week.",
+        "ar": "قرّر الآن ما ستفعله الأسبوع القادم لتستمر، كالجري ثلاث مرات أسبوعيًا."
+      }
+    }
+  ]
+}
