@@ -2,6 +2,7 @@ package app.dailylife
 
 import android.content.Context
 import androidx.room.Room
+import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.data.AppDatabase
 import app.dailylife.grow.ChallengeSession
 import app.dailylife.data.LibraryRepository
@@ -37,7 +38,11 @@ class AppContainer(
     val plan: PlanRepository by lazy { PlanRepository(db) }
     val logs: LogRepository by lazy { LogRepository(db, clock.zone) }
     val library: LibraryRepository by lazy { LibraryRepository(db) }
-    val programmes: ProgrammeRepository by lazy { ProgrammeRepository(db, clock) { UUID.randomUUID().toString() } }
+    val programmes: ProgrammeRepository by lazy {
+        ProgrammeRepository(db, clock) { UUID.randomUUID().toString() }
+            // The repository knows nothing about alarms; every change re-plans them, reminders included.
+            .also { repo -> repo.onChanged = { AlarmScheduler(appContext, this).rescheduleAll() } }
+    }
 
     val photos: PhotoStore by lazy { PhotoStore(appContext.filesDir) }
 

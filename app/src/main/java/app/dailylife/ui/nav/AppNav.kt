@@ -55,6 +55,7 @@ import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import app.dailylife.alarm.AlarmScheduler
+import app.dailylife.alarm.Notifications
 import app.dailylife.setup.SetupFlow
 import app.dailylife.setup.SetupViewModel
 import app.dailylife.today.FullDayScreen
@@ -175,6 +176,14 @@ fun AppNav(request: RouteRequest? = null) {
             )
             // The saved-settings reads above may resume on another thread; the controller needs the main one.
             withContext(Dispatchers.Main) { nav.navigate(Routes.READING) { launchSingleTop = true } }
+        }
+    }
+    // A programme reminder opens that programme's page, whether the app was closed or already open.
+    var programmeHandled by remember { mutableStateOf<RouteRequest?>(null) }
+    LaunchedEffect(request, first) {
+        if (request != null && request !== programmeHandled && request.route.startsWith(Notifications.PROGRAMME_ROUTE_PREFIX)) {
+            programmeHandled = request
+            withContext(Dispatchers.Main) { nav.navigate(request.route) { launchSingleTop = true } }
         }
     }
     val messages = rememberMessageHost()

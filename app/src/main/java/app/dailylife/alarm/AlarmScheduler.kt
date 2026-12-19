@@ -11,6 +11,9 @@ import app.dailylife.core.alarm.AlarmKind
 import app.dailylife.core.alarm.AlarmPlanner
 import app.dailylife.core.alarm.PlannedAlarm
 import app.dailylife.core.prayer.PrayerDay
+import app.dailylife.core.programme.ProgrammeRules
+import app.dailylife.core.programme.ReminderInput
+import app.dailylife.core.programme.ReminderPlanner
 import app.dailylife.core.prayer.PrayerSchedule
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.prayer.SlotTime
@@ -42,8 +45,11 @@ class AlarmScheduler(private val context: Context, private val container: AppCon
             // A session end already announced must not fire again; an extension moves endsAt, so it does.
             .filter { !(it.kind == AlarmKind.TimeLimitEnd && activeLimit != null && activeLimit.endsAt == notifiedEnd) }
 
+        val programmes = programmeAlarms(now)
+
         ALL_CODES.forEach(::cancel)
         planned.forEach(::set)
+        programmes.forEach { arm(it.planned.requestCode, it.planned.at.toInstant().toEpochMilli(), KIND_PROGRAMME, null, it.planned.runId) }
 
         // The copy that re-arms alarms after a restart before the first unlock (R26).
         val ahead = if (place != null) {
@@ -56,7 +62,28 @@ class AlarmScheduler(private val context: Context, private val container: AppCon
         val mirrored = (planned + ahead.filter { it.kind != AlarmKind.TimeLimitEnd || it in planned })
             .distinctBy { it.requestCode to it.at.toInstant() }
             .map { mirror(it, settings.reminderMinutes) }
-        BootMirror(context).write(mirrored)
+        val programmeMirrored = programmes.map {
+            MirroredAlarm(it.planned.at.toInstant().toEpochMilli(), KIND_PROGRAMME, it.planned.requestCode, null, it.title, it.text)
+        }
+        BootMirror(context).write(mirrored + programmeMirrored)
+    }
+
+    private class ProgrammeAlarm(val planned: ReminderPlanner.Planned, val title: String, val text: String)
+
+    /** The next reminder of each active run that has a time, with its notification text written out in advance. */
+    private suspend fun programmeAlarms(now: ZonedDateTime): List<ProgrammeAlarm> {
+        // Oldest first: the repository lists newest first, and a run keeps its code for as long as it is active.
+        val runs = container.programmes.active().first().reversed()
+        val today = ProgrammeRules.programmeDate(now)
+        val inputs = runs.map { r ->
+            val day = ProgrammeRules.dayNumber(r.start, today)
+            ReminderInput(r.id, r.start, r.programme.days, r.reminder, r.days[day]?.done == true)
+        }
+        return ReminderPlanner.plan(inputs, now).mapNotNull { p ->
+            val run = runs.firstOrNull { it.id == p.runId } ?: return@mapNotNull null
+            val (title, text) = Notifications.programmeText(context, run, ProgrammeRules.programmeDate(p.at))
+            ProgrammeAlarm(p, title, text)
+        }
     }
 
     private fun mirror(alarm: PlannedAlarm, reminderMinutes: Int): MirroredAlarm {
@@ -103,9 +130,10 @@ class AlarmScheduler(private val context: Context, private val container: AppCon
         arm(alarm.requestCode, alarm.at.toInstant().toEpochMilli(), kind, slot?.name)
     }
 
-    private fun arm(code: Int, at: Long, kind: String, slot: String?) {
+    private fun arm(code: Int, at: Long, kind: String, slot: String?, runId: String? = null) {
         val intent = intentFor().putExtra(EXTRA_CODE, code).putExtra(EXTRA_KIND, kind).putExtra(EXTRA_AT, at)
         if (slot != null) intent.putExtra(EXTRA_SLOT, slot)
+        if (runId != null) intent.putExtra(EXTRA_RUN, runId)
         val pi = PendingIntent.getBroadcast(
             context, code, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
@@ -137,10 +165,12 @@ class AlarmScheduler(private val context: Context, private val container: AppCon
         const val EXTRA_KIND = "kind"
         const val EXTRA_SLOT = "slot"
         const val EXTRA_AT = "at"
+        const val EXTRA_RUN = "run"
         const val KIND_REMINDER = "reminder"
         const val KIND_START = "start"
         const val KIND_BEDTIME = "bedtime"
         const val KIND_LIMIT = "limit"
-        val ALL_CODES = listOf(101, 102, 103, 111, 112, 113, 120, 130)
+        const val KIND_PROGRAMME = "programme"
+        val ALL_CODES = listOf(101, 102, 103, 111, 112, 113, 120, 130, 201, 202, 203)
     }
 }

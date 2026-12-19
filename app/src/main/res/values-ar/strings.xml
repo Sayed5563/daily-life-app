@@ -11,6 +11,8 @@
     <string name="channel_limit">حدّ الوقت</string>
     <string name="channel_bedtime">وقت النوم</string>
     <string name="channel_warning">تنبيهات</string>
+    <string name="channel_programme">تذكيرات البرامج</string>
+    <string name="programme_reminder_text">اليوم %1$d من %2$d: %3$s</string>
     <plurals name="prayer_reminder_text">
         <item quantity="zero">%1$s بعد %2$d دقيقة</item>
         <item quantity="one">%1$s بعد دقيقة</item>

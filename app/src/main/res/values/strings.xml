@@ -11,6 +11,8 @@
     <string name="channel_limit">Time limit</string>
     <string name="channel_bedtime">Bedtime</string>
     <string name="channel_warning">Warnings</string>
+    <string name="channel_programme">Programme reminders</string>
+    <string name="programme_reminder_text">Day %1$d of %2$d: %3$s</string>
     <plurals name="prayer_reminder_text">
         <item quantity="one">%1$s in %2$d minute</item>
         <item quantity="other">%1$s in %2$d minutes</item>
