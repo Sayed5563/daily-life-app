@@ -138,7 +138,7 @@ day (e.g. show tomorrow's first prayer or a calm "Day done" card).
 - **Focus tile:** planned = summed duration of today's STUDY and WORK blocks
   (anchored and `afterDayEnd` included); done = those marked done. Bar capped at 100%.
 - **Gaming left:** allowance = summed `limit` minutes of today's blocks that have a
-  limit; used = summed `usedMinutes + overtimeMinutes` of today's finished limit
+  limit; used = summed `usedMinutes` (which already includes overtime) of today's finished limit
   records (a running session counts once it finishes). Shows "N min left"; at or
   past the allowance shows "0 min left" with "+N over" in orange; no limited block
   today shows "No gaming planned".

@@ -104,7 +104,7 @@
 Rules (from the spec's calls):
 - Prayers: `prayersMarked` = number of slots with any mark today (on time or late); `prayerSlots` = `PrayerSlot.entries.size` (3).
 - Focus: planned = sum of `durationMinutes` of STUDY and WORK blocks (including `afterDayEnd`); done = same sum over those whose id is in `done`.
-- Gaming: allowance = sum of `timeLimitMinutes` of today's blocks that have one; used = sum of `usedMinutes + overtimeMinutes` of today's limit records. `gamingLeftMin = max(0, allowance - used)`, `gamingOverMin = max(0, used - allowance)`.
+- Gaming: allowance = sum of `timeLimitMinutes` of today's blocks that have one; used = sum of `usedMinutes` of today's limit records (it already includes overtime). `gamingLeftMin = max(0, allowance - used)`, `gamingOverMin = max(0, used - allowance)`.
 - Reading: sum of `pages` of today's `ReadingEntry`s.
 - Up next: in time order, keep an item when it is not finished and not over. A Planned item is kept when its block id is not in `done` and `end > now` (so a started, not-done block stays; a past one drops off — it can still be ticked in Full day). A Prayer item is kept when its slot is not marked and `slot.end > now`. Take the first `count`. If none: `DayDone(tomorrowFajr)`.
 
