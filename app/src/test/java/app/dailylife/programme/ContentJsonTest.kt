@@ -164,4 +164,16 @@ class ContentJsonTest {
         )
         assertEquals(listOf("s", "a", "z", "u"), merged.map { it.id })
     }
+
+    @Test
+    fun encodeRoundTrips() {
+        val json = programme().replaceFirst(
+            """"tip":${text("Tip 1", "نصيحة 1")}}""",
+            """"tip":${text("Tip 1", "نصيحة 1")},"levels":{"hard":{"task":${text("Hard 1", "صعب 1")}}}}""",
+        )
+        val p = ContentJson.parseProgramme(json)!!
+        assertEquals(p, ContentJson.parseProgramme(ContentJson.encodeProgramme(p)))
+        val bare = ContentJson.parseProgramme(programme(extra = "", topic = "cooking"))!!
+        assertEquals(bare, ContentJson.parseProgramme(ContentJson.encodeProgramme(bare)))
+    }
 }

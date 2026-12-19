@@ -14,6 +14,9 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 
@@ -72,6 +75,66 @@ object ContentJson {
             dayList = dayList,
         )
     }.getOrNull()
+
+    /** The inverse of [parseProgramme]: a run stores this as its snapshot. */
+    fun encodeProgramme(p: Programme): String = buildJsonObject {
+        put("schema", CONTENT_SCHEMA)
+        put("id", p.id)
+        put("version", p.version)
+        p.topic?.let { put("topic", it.name.lowercase()) }
+        p.area?.let { put("area", it) }
+        p.icon?.let { put("icon", it) }
+        put("days", p.days)
+        put("nightly", p.nightly)
+        p.reminder?.let { put("reminder", it.toString()) }
+        put("title", encodeText(p.title))
+        put("why", encodeText(p.why))
+        put("badgeName", encodeText(p.badgeName))
+        put(
+            "levels",
+            buildJsonObject {
+                p.levels.forEach { (level, def) ->
+                    put(level.name.lowercase(), buildJsonObject { put("target", encodeText(def.target)) })
+                }
+            },
+        )
+        put(
+            "dayList",
+            buildJsonArray {
+                p.dayList.forEach { d ->
+                    add(
+                        buildJsonObject {
+                            put("task", encodeText(d.task))
+                            put("why", encodeText(d.why))
+                            put("tip", encodeText(d.tip))
+                            if (d.levels.isNotEmpty()) {
+                                put(
+                                    "levels",
+                                    buildJsonObject {
+                                        d.levels.forEach { (level, t) ->
+                                            put(
+                                                level.name.lowercase(),
+                                                buildJsonObject {
+                                                    t.task?.let { put("task", encodeText(it)) }
+                                                    t.why?.let { put("why", encodeText(it)) }
+                                                    t.tip?.let { put("tip", encodeText(it)) }
+                                                },
+                                            )
+                                        }
+                                    },
+                                )
+                            }
+                        },
+                    )
+                }
+            },
+        )
+    }.toString()
+
+    private fun encodeText(t: Text): JsonObject = buildJsonObject {
+        put("en", t.en)
+        put("ar", t.ar)
+    }
 
     /** Newest version per id wins (the earlier source wins a tie); order is topic, then English title. */
     fun merge(vararg sources: List<Programme>): List<Programme> {
