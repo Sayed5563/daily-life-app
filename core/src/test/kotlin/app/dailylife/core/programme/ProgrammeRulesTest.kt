@@ -23,6 +23,12 @@ class ProgrammeRulesTest {
     }
 
     @Test
+    fun cutoffOnSpringForwardDay() {
+        assertEquals(d("2027-03-28"), ProgrammeRules.programmeDate(at("2027-03-28T04:00")))
+        assertEquals(d("2027-03-27"), ProgrammeRules.programmeDate(at("2027-03-28T03:59")))
+    }
+
+    @Test
     fun dayNumbers() {
         val start = d("2026-12-19")
         assertEquals(1, ProgrammeRules.dayNumber(start, d("2026-12-19")))

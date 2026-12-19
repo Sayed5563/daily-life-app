@@ -12,7 +12,7 @@ object ProgrammeRules {
     const val MAX_ACTIVE = 3
     private const val EVENING_HOUR = 18
 
-    fun programmeDate(now: ZonedDateTime): LocalDate = now.minusHours(DAY_CUTOFF_HOUR.toLong()).toLocalDate()
+    fun programmeDate(now: ZonedDateTime): LocalDate = now.toLocalDateTime().minusHours(DAY_CUTOFF_HOUR.toLong()).toLocalDate()
 
     /** 1-based; zero or negative before the start date. */
     fun dayNumber(start: LocalDate, today: LocalDate): Int =
