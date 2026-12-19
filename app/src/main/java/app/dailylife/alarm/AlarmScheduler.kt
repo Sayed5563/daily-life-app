@@ -1,6 +1,7 @@
 package app.dailylife.alarm
 
 import android.app.AlarmManager
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -18,9 +19,16 @@ import app.dailylife.core.prayer.PrayerSchedule
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.prayer.SlotTime
 import java.time.ZonedDateTime
+import app.dailylife.programme.Run
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
-class AlarmScheduler(private val context: Context, private val container: AppContainer) {
+class AlarmScheduler(
+    private val context: Context,
+    private val container: AppContainer,
+    /** Where the active programme runs come from; a seam so a failing source can be tested. */
+    private val activeRuns: suspend () -> List<Run> = { container.programmes.active().first() },
+) {
     private val alarmManager = context.getSystemService(AlarmManager::class.java)
 
     /** Cancels every fixed request code, then sets what [AlarmPlanner] says should exist now. */
@@ -45,7 +53,17 @@ class AlarmScheduler(private val context: Context, private val container: AppCon
             // A session end already announced must not fire again; an extension moves endsAt, so it does.
             .filter { !(it.kind == AlarmKind.TimeLimitEnd && activeLimit != null && activeLimit.endsAt == notifiedEnd) }
 
-        val programmes = programmeAlarms(now)
+        // A failure here must never stop prayer, bedtime and limit alarms from being armed.
+        val programmeState = try {
+            programmeState(now)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Planning programme reminders failed", e)
+            ProgrammeState(emptyList(), emptyList())
+        }
+        val programmes = programmeState.alarms
+        cancelProgrammeNotifications(programmeState.staleNotificationIds)
 
         ALL_CODES.forEach(::cancel)
         planned.forEach(::set)
@@ -70,20 +88,38 @@ class AlarmScheduler(private val context: Context, private val container: AppCon
 
     private class ProgrammeAlarm(val planned: ReminderPlanner.Planned, val title: String, val text: String)
 
+    /** [staleNotificationIds]: posted reminders (150 to 152) whose run is stopped, finished or already done today. */
+    private class ProgrammeState(val alarms: List<ProgrammeAlarm>, val staleNotificationIds: List<Int>)
+
+    private fun cancelProgrammeNotifications(ids: List<Int>) {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        ids.forEach { runCatching { manager.cancel(it) } }
+    }
+
     /** The next reminder of each active run that has a time, with its notification text written out in advance. */
-    private suspend fun programmeAlarms(now: ZonedDateTime): List<ProgrammeAlarm> {
+    private suspend fun programmeState(now: ZonedDateTime): ProgrammeState {
         // Oldest first: the repository lists newest first, and a run keeps its code for as long as it is active.
-        val runs = container.programmes.active().first().reversed()
+        val runs = activeRuns().reversed()
         val today = ProgrammeRules.programmeDate(now)
+        val stale = (0 until ReminderPlanner.MAX_RUNS).filter { i ->
+            val r = runs.getOrNull(i)
+            if (r == null) {
+                true
+            } else {
+                val day = ProgrammeRules.dayNumber(r.start, today)
+                day !in 1..r.programme.days || r.days[day]?.done == true
+            }
+        }.map { Notifications.ID_PROGRAMME_FIRST + it }
         val inputs = runs.map { r ->
             val day = ProgrammeRules.dayNumber(r.start, today)
             ReminderInput(r.id, r.start, r.programme.days, r.reminder, r.days[day]?.done == true)
         }
-        return ReminderPlanner.plan(inputs, now).mapNotNull { p ->
+        val alarms = ReminderPlanner.plan(inputs, now).mapNotNull { p ->
             val run = runs.firstOrNull { it.id == p.runId } ?: return@mapNotNull null
             val (title, text) = Notifications.programmeText(context, run, ProgrammeRules.programmeDate(p.at))
             ProgrammeAlarm(p, title, text)
         }
+        return ProgrammeState(alarms, stale)
     }
 
     private fun mirror(alarm: PlannedAlarm, reminderMinutes: Int): MirroredAlarm {

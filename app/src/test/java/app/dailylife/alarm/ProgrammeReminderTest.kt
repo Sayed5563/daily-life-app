@@ -88,6 +88,24 @@ class ProgrammeReminderTest {
     }
 
     @Test
+    fun postedReminderGoesWhenTheDayIsDone() {
+        val id = startRun()
+        fire(id)
+        assertEquals(1, posted().size)
+        runBlocking { container.programmes.setDone(id, true) }
+        assertTrue(posted().isEmpty())
+    }
+
+    @Test
+    fun postedReminderGoesWhenTheRunStops() {
+        val id = startRun()
+        fire(id)
+        assertEquals(1, posted().size)
+        runBlocking { container.programmes.stop(id) }
+        assertTrue(posted().isEmpty())
+    }
+
+    @Test
     fun silentWhenStopped() {
         val id = startRun()
         runBlocking { container.programmes.stop(id) }

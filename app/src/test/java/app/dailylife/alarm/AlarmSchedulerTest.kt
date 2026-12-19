@@ -63,6 +63,12 @@ class AlarmSchedulerTest {
     }
 
     @Test
+    fun failingProgrammeSourceStillArmsPrayerAlarms() {
+        runBlocking { AlarmScheduler(context, container) { error("database is gone") }.rescheduleAll() }
+        assertEquals(expectedPlan().sortedBy { it.first }, scheduled().sortedBy { it.first })
+    }
+
+    @Test
     fun reschedulingTwiceKeepsOneAlarmPerCode() {
         runBlocking {
             AlarmScheduler(context, container).rescheduleAll()
