@@ -12,7 +12,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.core.programme.Level
 import app.dailylife.core.programme.Programme
-import app.dailylife.core.programme.StartCheck
 import app.dailylife.core.settings.Lang
 import app.dailylife.grow.GrowTestApp
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -98,7 +97,7 @@ class StartScreenTest {
         startOthers("read-daily", "get-fit", "type-faster")
         // The view model's own answer comes from the repository, not from older screen state.
         val check = runBlocking { vm.start("wake-early", Level.MEDIUM, true, null) }
-        assertEquals(StartCheck.LIMIT_REACHED, check)
+        assertEquals(StartOutcome.LIMIT_REACHED, check)
         assertEquals(3, runBlocking { container.programmes.active().first() }.size)
         show(programme("wake-early"))
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("start_blocked")).fetchSemanticsNodes().isNotEmpty() }
@@ -126,5 +125,42 @@ class StartScreenTest {
         show(programme("no-shorts-in-bed"))
         rule.onNodeWithTag("start_today").performScrollTo().assertIsSelected()
         rule.onNodeWithTag("start_go").assertTextContains("Start tonight", substring = true)
+    }
+
+    @Test
+    fun startedRunHasItsReminderArmedAndTheScreenStaysPut() {
+        val p = programme("wake-early")
+        var opened = 0
+        val vm = ProgrammesViewModel(container.programmes, container.programmeLibrary, app.clock, container.photos)
+        rule.setContent {
+            DailyLifeTheme(Lang.EN) { StartScreen(p, vm, app.clock, onBack = {}, onOpenRun = { opened++ }, onStarted = { started++ }) }
+        }
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("start_go")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("start_go").performScrollTo().performClick()
+        rule.waitUntil(5_000) { started == 1 }
+        rule.waitForIdle()
+        assertEquals(0, opened)
+        val alarms = org.robolectric.Shadows.shadowOf(app.getSystemService(android.app.AlarmManager::class.java)).scheduledAlarms
+        assertEquals(1, alarms.count { org.robolectric.Shadows.shadowOf(it.operation).requestCode == 201 })
+    }
+
+    /** A repository whose start fails with a database-style error. */
+    private class FailingRepo(db: app.dailylife.data.AppDatabase, clock: java.time.Clock) : ProgrammeRepository(db, clock, { "x" }) {
+        override suspend fun start(p: Programme, level: Level, startsToday: Boolean, reminder: java.time.LocalTime?): Result<Run> =
+            throw IllegalStateException("disk full")
+    }
+
+    @Test
+    fun failedStartShowsAMessageAndCanBeRetried() {
+        val vm = ProgrammesViewModel(FailingRepo(container.db, app.clock), container.programmeLibrary, app.clock, container.photos)
+        rule.setContent {
+            DailyLifeTheme(Lang.EN) { StartScreen(programme("wake-early"), vm, app.clock, onBack = {}, onOpenRun = {}, onStarted = { started++ }) }
+        }
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("start_go")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("start_go").performScrollTo().performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("start_failed")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("start_failed").assertTextContains("Couldn't start", substring = true)
+        rule.onNodeWithTag("start_go").performScrollTo().assertIsEnabled()
+        assertEquals(0, started)
     }
 }

@@ -1,6 +1,5 @@
 package app.dailylife.programme
 
-import android.app.TimePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -60,8 +58,6 @@ import java.time.Clock
 import java.time.LocalTime
 import java.time.ZonedDateTime
 
-private const val NO_REMINDER = -1
-
 /**
  * Start a programme: pick a level, when to begin and a reminder. If this programme is already running the page
  * hands over to that run ([onOpenRun]) instead; after a successful start it calls [onStarted].
@@ -84,7 +80,9 @@ fun StartScreen(
     var refused by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val existing = ui.active.firstOrNull { it.programme.id == programme.id }
-    LaunchedEffect(existing?.runId, started) { if (existing != null && !started) onOpenRun(existing.runId) }
+    var failed by remember { mutableStateOf(false) }
+    // Not while this screen's own start is under way: the new run appears in the list before the start has answered.
+    LaunchedEffect(existing?.runId, started, starting) { if (existing != null && !started && !starting) onOpenRun(existing.runId) }
 
     var level by rememberSaveable { mutableStateOf(Level.MEDIUM) }
     var today by rememberSaveable {
@@ -149,6 +147,9 @@ fun StartScreen(
             stringResource(R.string.start_badge_rule, ProgrammeRules.badgeNeeded(programme.days), programme.days),
             fontSize = 13.sp, color = InkSecondary,
         )
+        if (failed) {
+            Text(stringResource(R.string.start_failed), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Ink, modifier = Modifier.testTag("start_failed"))
+        }
         if (check == StartCheck.LIMIT_REACHED || refused) {
             Text(stringResource(R.string.start_blocked), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Ink, modifier = Modifier.testTag("start_blocked"))
         }
@@ -163,19 +164,24 @@ fun StartScreen(
             onClick = {
                 if (!starting) {
                     starting = true
+                    failed = false
                     val r = if (reminder == NO_REMINDER) null else LocalTime.of(reminder / 60, reminder % 60)
                     scope.launch {
                         when (vm.start(programme.id, level, today, r)) {
-                            StartCheck.OK -> {
+                            StartOutcome.OK -> {
                                 started = true
                                 onStarted()
                             }
-                            StartCheck.LIMIT_REACHED -> {
+                            StartOutcome.LIMIT_REACHED -> {
                                 refused = true
                                 starting = false
                             }
                             // Already running: the effect above opens that run.
-                            StartCheck.ALREADY_ACTIVE -> starting = false
+                            StartOutcome.ALREADY_ACTIVE -> starting = false
+                            StartOutcome.FAILED -> {
+                                failed = true
+                                starting = false
+                            }
                         }
                     }
                 }
@@ -184,42 +190,5 @@ fun StartScreen(
             haptic = true,
             enabled = check == StartCheck.OK && !refused,
         )
-    }
-}
-
-@Composable
-private fun ReminderRow(programme: Programme, minutes: Int, onChange: (Int) -> Unit) {
-    val context = LocalContext.current
-    val area = programme.areaOf()
-    val on = minutes != NO_REMINDER
-    AppCard(Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.start_reminder_title), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Text(
-                    stringResource(if (programme.nightly) R.string.start_reminder_sub_nightly else R.string.start_reminder_sub),
-                    fontSize = 13.sp, color = InkSecondary,
-                )
-                if (on) {
-                    Text(
-                        stringResource(R.string.start_reminder_turn_off), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = InkSecondary,
-                        modifier = Modifier.tap({ onChange(NO_REMINDER) }, role = Role.Button).padding(top = 4.dp).testTag("start_reminder_off"),
-                    )
-                }
-            }
-            val shape = RoundedCornerShape(percent = 50)
-            Text(
-                if (on) String.format(java.util.Locale.getDefault(), "%02d:%02d", minutes / 60, minutes % 60) else stringResource(R.string.start_reminder_off),
-                fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = area.strong,
-                modifier = Modifier.tap(
-                    onClick = {
-                        val h = if (on) minutes / 60 else programme.reminder?.hour ?: 20
-                        val m = if (on) minutes % 60 else programme.reminder?.minute ?: 0
-                        TimePickerDialog(context, { _, hh, mm -> onChange(hh * 60 + mm) }, h, m, true).show()
-                    },
-                    role = Role.Button, focusShape = shape,
-                ).clip(shape).background(area.tint, shape).padding(horizontal = 16.dp, vertical = 10.dp).testTag("start_reminder"),
-            )
-        }
     }
 }

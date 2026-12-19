@@ -409,6 +409,7 @@
     <string name="start_go_today">Start today</string>
     <string name="start_go_tonight">Start tonight</string>
     <string name="start_go_tomorrow">Start tomorrow</string>
+    <string name="start_failed">Couldn\'t start. Try again.</string>
     <string name="start_blocked">You already have 3 programmes going. Finish or stop one to start another.</string>
     <string name="programme_days_so_far">days done so far</string>
     <string name="programme_ratio">%1$d / %2$d</string>

@@ -13,7 +13,11 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -56,6 +60,15 @@ data class ProgrammesUi(
     /** Topics present in the library, in the fixed order. */
     val topics: List<Topic>,
 )
+
+/** The answer to a start request. [FAILED] is neither a refusal nor a success: something went wrong, nothing was started. */
+enum class StartOutcome { OK, LIMIT_REACHED, ALREADY_ACTIVE, FAILED }
+
+internal fun StartCheck.toOutcome(): StartOutcome = when (this) {
+    StartCheck.OK -> StartOutcome.OK
+    StartCheck.LIMIT_REACHED -> StartOutcome.LIMIT_REACHED
+    StartCheck.ALREADY_ACTIVE -> StartOutcome.ALREADY_ACTIVE
+}
 
 class ProgrammesViewModel(
     private val repo: ProgrammeRepository,
@@ -144,13 +157,24 @@ class ProgrammesViewModel(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /**
-     * Starts a run and waits for the repository's answer: [StartCheck.OK] only if the run now exists. The repository
+     * Starts a run and waits for the repository's answer: [StartOutcome.OK] only if the run now exists. The repository
      * checks the limit and duplicates inside its transaction, so this never trusts the screen's older state.
-     * An id the library does not know starts nothing and answers [StartCheck.LIMIT_REACHED].
+     * An id the library does not know starts nothing and answers [StartOutcome.LIMIT_REACHED]. Any other failure
+     * answers [StartOutcome.FAILED]. Once begun, the start and its reminder planning finish even if the screen is left.
      */
-    suspend fun start(id: String, level: Level, today: Boolean, reminder: LocalTime?): StartCheck {
-        val p = library.programme(id) ?: return StartCheck.LIMIT_REACHED
-        return repo.start(p, level, today, reminder).fold({ StartCheck.OK }, { (it as? StartRefused)?.check ?: throw it })
+    suspend fun start(id: String, level: Level, today: Boolean, reminder: LocalTime?): StartOutcome {
+        val p = library.programme(id) ?: return StartOutcome.LIMIT_REACHED
+        return try {
+            withContext(NonCancellable) { repo.start(p, level, today, reminder) }.fold(
+                { StartOutcome.OK },
+                { (it as? StartRefused)?.check?.toOutcome() ?: StartOutcome.FAILED },
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("ProgrammesViewModel", "Starting programme $id failed", e)
+            StartOutcome.FAILED
+        }
     }
 
     fun setDone(runId: String, done: Boolean) {

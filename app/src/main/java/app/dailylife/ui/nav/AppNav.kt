@@ -208,7 +208,7 @@ fun AppNav(request: RouteRequest? = null) {
         val id = pendingFinish ?: return@LaunchedEffect
         val skip = current == null || current == Routes.SETUP || current == Routes.READING || current == Routes.PROGRAMME_FINISHED ||
             (current == Routes.PROGRAMME && entry?.arguments?.getString("runId") == id)
-        if (!skip) withContext(Dispatchers.Main) { nav.navigate("grow/programme/finished/$id") }
+        if (!skip) withContext(Dispatchers.Main) { nav.navigate("grow/programme/finished/$id") { launchSingleTop = true } }
     }
     val messages = rememberMessageHost()
     val motion = LocalMotion.current
@@ -329,7 +329,10 @@ fun AppNav(request: RouteRequest? = null) {
                     programmeViewModel(container, runId),
                     onBack = { nav.popBackStack() },
                     onFinished = {
-                        nav.navigate("grow/programme/finished/$runId") { popUpTo(Routes.PROGRAMME) { inclusive = true } }
+                        nav.navigate("grow/programme/finished/$runId") {
+                            popUpTo(Routes.PROGRAMME) { inclusive = true }
+                            launchSingleTop = true
+                        }
                     },
                 )
             }
@@ -409,7 +412,7 @@ private fun programmesViewModel(container: AppContainer): ProgrammesViewModel = 
 private fun programmeViewModel(container: AppContainer, runId: String): ProgrammeViewModel = viewModel(
     key = "programme-$runId",
     factory = viewModelFactory {
-        initializer { ProgrammeViewModel(runId, container.programmes, container.photos, container.clock) }
+        initializer { ProgrammeViewModel(runId, container.programmes, container.programmeLibrary, container.photos, container.clock) }
     },
 )
 

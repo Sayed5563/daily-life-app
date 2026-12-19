@@ -4,6 +4,7 @@ package app.dailylife.programme
 
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.core.programme.Level
+import app.dailylife.core.programme.Text
 import app.dailylife.core.settings.Lang
 import app.dailylife.grow.GrowTestApp
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -50,7 +52,7 @@ class ProgrammeScreenTest {
 
     private fun run(runId: String): Run = runBlocking { container.programmes.runs().first().first { it.id == runId } }
 
-    private fun newVm(runId: String) = ProgrammeViewModel(runId, container.programmes, container.photos, app.clock).also { vm = it }
+    private fun newVm(runId: String) = ProgrammeViewModel(runId, container.programmes, container.programmeLibrary, container.photos, app.clock).also { vm = it }
 
     private fun showPage(runId: String) {
         val v = newVm(runId)
@@ -222,5 +224,53 @@ class ProgrammeScreenTest {
         showFinished(id)
         rule.onNodeWithTag("finished_next_level").assertTextContains("Do it again", substring = true)
     }
-}
 
+    @Test
+    fun nextLevelUsesTheNewestLibraryVersion() {
+        val bundled = container.programmeLibrary.programme("wake-early")!!
+        val old = bundled.copy(version = bundled.version - 1, title = Text("Old title", "قديم"))
+        val id = runBlocking { container.programmes.start(old, Level.EASY, true, null).getOrThrow().id }
+        runBlocking { container.programmes.stop(id) }
+        val v = newVm(id)
+        awaitDb("run loaded") { v.ui.value.loaded }
+        val (outcome, newId) = runBlocking { v.startNext() }
+        assertEquals(StartOutcome.OK, outcome)
+        assertEquals(bundled, run(newId!!).programme)
+    }
+
+    @Test
+    fun alreadyRunningProgrammeOpensTheExistingRun() {
+        val id = startRun("wake-early", Level.EASY)
+        repeat(15) { nextDay() }
+        runBlocking { container.programmes.finishDue() }
+        // The same programme is started again elsewhere before "Try next level" is pressed.
+        val other = startRun("wake-early", Level.HARD)
+        showFinished(id)
+        rule.onNodeWithTag("finished_next_level").performClick()
+        awaitDb("existing run opened") { openedRun != null }
+        assertEquals(other, openedRun)
+        rule.onAllNodes(hasTestTag("finished_blocked")).assertCountEquals(0)
+    }
+
+    @Test
+    fun reminderCanBeChangedAndTurnedOffOnTheProgrammePage() {
+        val id = runBlocking {
+            container.programmes.start(container.programmeLibrary.programme("wake-early")!!, Level.MEDIUM, true, java.time.LocalTime.of(21, 0)).getOrThrow().id
+        }
+        showPage(id)
+        rule.onNodeWithTag("programme_reminder").performScrollTo().assertTextContains("21:00")
+        rule.onNodeWithTag("programme_reminder_off").performScrollTo().performClick()
+        awaitDb("reminder off") { run(id).reminder == null }
+        assertNull(run(id).reminder)
+        rule.onNodeWithTag("programme_reminder").performScrollTo().assertTextContains("Off")
+        rule.onAllNodes(hasTestTag("programme_reminder_off")).assertCountEquals(0)
+    }
+
+    @Test
+    fun noReminderRowOnAFinishedRun() {
+        val id = startRun("wake-early", Level.EASY)
+        runBlocking { container.programmes.stop(id) }
+        showPage(id)
+        rule.onAllNodes(hasTestTag("programme_reminder")).assertCountEquals(0)
+    }
+}

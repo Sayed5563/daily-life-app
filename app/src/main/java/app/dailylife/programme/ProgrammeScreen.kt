@@ -57,6 +57,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.dailylife.R
+import java.time.LocalTime
 import app.dailylife.core.programme.ProgrammeRules
 import app.dailylife.ui.components.AppCard
 import app.dailylife.ui.components.PrimaryPill
@@ -136,6 +137,13 @@ fun ProgrammeScreen(vm: ProgrammeViewModel, onBack: () -> Unit, onFinished: () -
                         )
                     }
                 }
+            }
+            if (active) {
+                ReminderRow(
+                    p, run.reminder?.let { it.hour * 60 + it.minute } ?: NO_REMINDER,
+                    onChange = { vm.setReminder(if (it == NO_REMINDER) null else LocalTime.of(it / 60, it % 60)) },
+                    tag = "programme_reminder",
+                )
             }
             CalendarCard(ui, area) { viewDay = it }
             if (ui.notes.isNotEmpty()) NotesSection(ui, area, vm.photos, arabic)

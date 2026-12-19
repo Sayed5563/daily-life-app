@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.dailylife.R
 import app.dailylife.core.programme.ProgrammeRules
-import app.dailylife.core.programme.StartCheck
 import app.dailylife.ui.components.GlassPill
 import app.dailylife.ui.components.LightPill
 import app.dailylife.ui.theme.Area
@@ -71,6 +70,7 @@ fun FinishedScreen(vm: ProgrammeViewModel, onBack: () -> Unit, onOpenRun: (Strin
     val next = ProgrammeRules.nextLevel(run.level)
     val scope = rememberCoroutineScope()
     var blocked by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
     var starting by remember { mutableStateOf(false) }
     val needed = ProgrammeRules.badgeNeeded(p.days)
 
@@ -109,6 +109,9 @@ fun FinishedScreen(vm: ProgrammeViewModel, onBack: () -> Unit, onOpenRun: (Strin
         if (blocked) {
             Text(stringResource(R.string.start_blocked), fontSize = 14.sp, color = OnHero, textAlign = TextAlign.Center, modifier = Modifier.testTag("finished_blocked"))
         }
+        if (failed) {
+            Text(stringResource(R.string.start_failed), fontSize = 14.sp, color = OnHero, textAlign = TextAlign.Center, modifier = Modifier.testTag("finished_failed"))
+        }
         LightPill(
             stringResource(if (next != null) R.string.finished_try_level else R.string.finished_again, stringResource(levelLabel(next ?: run.level))),
             area,
@@ -116,9 +119,15 @@ fun FinishedScreen(vm: ProgrammeViewModel, onBack: () -> Unit, onOpenRun: (Strin
                 if (!starting) {
                     starting = true
                     scope.launch {
-                        val (check, id) = vm.startNext()
+                        failed = false
+                        val (outcome, id) = vm.startNext()
                         starting = false
-                        if (check == StartCheck.OK && id != null) onOpenRun(id) else blocked = true
+                        when {
+                            // Already running (also the answer when it was started a moment ago): go to that run.
+                            (outcome == StartOutcome.OK || outcome == StartOutcome.ALREADY_ACTIVE) && id != null -> onOpenRun(id)
+                            outcome == StartOutcome.FAILED -> failed = true
+                            else -> blocked = true
+                        }
                     }
                 }
             },

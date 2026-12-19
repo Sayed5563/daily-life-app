@@ -8,12 +8,18 @@ import app.dailylife.core.programme.StartCheck
 import app.dailylife.core.programme.Text
 import java.time.Clock
 import java.time.Duration
+import java.time.LocalTime
 import java.time.ZonedDateTime
+import android.util.Log
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -42,6 +48,7 @@ data class ProgrammeUi(
 class ProgrammeViewModel(
     private val runId: String,
     private val repo: ProgrammeRepository,
+    private val library: LibraryStore,
     val photos: PhotoStore,
     private val clock: Clock,
 ) : ViewModel() {
@@ -134,17 +141,38 @@ class ProgrammeViewModel(
         viewModelScope.launch { repo.markFinishSeen(runId) }
     }
 
+    /** Saves a new reminder time for this run, or turns the reminder off with null. */
+    fun setReminder(time: LocalTime?) {
+        viewModelScope.launch { repo.setReminder(runId, time) }
+    }
+
     /**
      * Starts the same programme again at the next level (or the same one after Hard), beginning today or tomorrow by the
-     * usual rule. Returns the new run's id, or null if it could not start.
+     * usual rule, from the newest library version. If the programme is already running, answers
+     * [StartOutcome.ALREADY_ACTIVE] with that run's id; on success the id is the new run's. Otherwise the id is null.
      */
-    suspend fun startNext(): Pair<StartCheck, String?> {
-        val run = ui.value.run ?: return StartCheck.LIMIT_REACHED to null
+    suspend fun startNext(): Pair<StartOutcome, String?> {
+        val run = ui.value.run ?: return StartOutcome.LIMIT_REACHED to null
         val level: Level = ProgrammeRules.nextLevel(run.level) ?: run.level
         val startsToday = ProgrammeRules.defaultStartsToday(ZonedDateTime.now(clock), run.programme.nightly)
-        return repo.start(run.programme, level, startsToday, run.reminder).fold(
-            { StartCheck.OK to it.id },
-            { (it as? StartRefused)?.check?.to(null) ?: throw it },
-        )
+        val programme = library.programme(run.programme.id) ?: run.programme
+        return try {
+            withContext(NonCancellable) { repo.start(programme, level, startsToday, run.reminder) }.fold(
+                { StartOutcome.OK to it.id },
+                {
+                    when ((it as? StartRefused)?.check) {
+                        null -> StartOutcome.FAILED to null
+                        StartCheck.ALREADY_ACTIVE ->
+                            StartOutcome.ALREADY_ACTIVE to repo.active().first().firstOrNull { r -> r.programme.id == programme.id }?.id
+                        else -> StartOutcome.LIMIT_REACHED to null
+                    }
+                },
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("ProgrammeViewModel", "Starting the next level failed", e)
+            StartOutcome.FAILED to null
+        }
     }
 }

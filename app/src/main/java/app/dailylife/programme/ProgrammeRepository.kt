@@ -42,7 +42,7 @@ class StartRefused(val check: StartCheck) : Exception("Cannot start programme: $
  * Runs are never deleted. Every function that changes a run lives here, so a hook
  * (for example rescheduling reminders) has one place to attach to.
  */
-class ProgrammeRepository(
+open class ProgrammeRepository(
     private val db: AppDatabase,
     private val clock: Clock,
     private val newId: () -> String,
@@ -72,7 +72,7 @@ class ProgrammeRepository(
 
     fun active(): Flow<List<Run>> = runs().map { list -> list.filter { it.state == RunState.ACTIVE } }
 
-    suspend fun start(p: Programme, level: Level, startsToday: Boolean, reminder: LocalTime?): Result<Run> {
+    open suspend fun start(p: Programme, level: Level, startsToday: Boolean, reminder: LocalTime?): Result<Run> {
         val result = startInTransaction(p, level, startsToday, reminder)
         if (result.isSuccess) changed()
         return result
