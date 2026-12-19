@@ -1,5 +1,7 @@
 package app.dailylife.today
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,16 +24,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,6 +55,7 @@ import app.dailylife.ui.nav.FeatherPlus
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
 import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.PrayerLight
@@ -222,12 +222,12 @@ private fun PrayerRow(item: TimelineItem.Prayer, onTime: Boolean?, available: Bo
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(item.start.format(Clock24), Modifier.width(48.dp), style = MaterialTheme.typography.labelMedium, color = PrayerPale)
-        Icon(FeatherMoon, null, tint = Color.White, modifier = Modifier.size(20.dp))
-        Text(slotName(item.slot.slot), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = Color.White)
+        Icon(FeatherMoon, null, tint = OnHero, modifier = Modifier.size(20.dp))
+        Text(slotName(item.slot.slot), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = OnHero)
         // A prayer marked late shows in the lighter indigo. Not yet started: the ring is dimmed and the row ignores taps.
         CheckCircle(
-            onTime != null, if (onTime == false) PrayerLight else Color.White, if (onTime == false) Color.White else Area.PRAYER.strong,
-            if (available) Color.White else Color.White.copy(alpha = 0.4f),
+            onTime != null, if (onTime == false) PrayerLight else OnHero, if (onTime == false) OnHero else Area.PRAYER.strong,
+            if (available) OnHero else OnHero.copy(alpha = 0.4f),
             Modifier.testTag("prayer_check_${item.slot.slot.name}"),
         )
     }
@@ -275,7 +275,7 @@ private fun BlockRow(item: TimelineItem.Planned, done: Boolean, onOpen: () -> Un
                     )
                 }
             }
-            CheckCircle(done, Ink, Color.White, InkMuted, Modifier.tap(onToggle, haptic = true, focusShape = CircleShape).testTag("check_${block.id}"))
+            CheckCircle(done, Ink, OnHero, InkMuted, Modifier.tap(onToggle, haptic = true, focusShape = CircleShape).testTag("check_${block.id}"))
         }
     }
 }

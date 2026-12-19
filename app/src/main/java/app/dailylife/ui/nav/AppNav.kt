@@ -1,8 +1,9 @@
 package app.dailylife.ui.nav
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,9 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -24,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import app.dailylife.limit.TimeLimitController
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -48,7 +45,6 @@ import app.dailylife.reading.ReadingViewModel
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -62,21 +58,18 @@ import app.dailylife.today.TodayViewModel
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.dailylife.R
-import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -84,7 +77,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
-import androidx.navigation.NavBackStackEntry
 import app.dailylife.ui.motion.LocalMessages
 import app.dailylife.ui.motion.LocalMotion
 import app.dailylife.ui.motion.Motion
@@ -94,12 +86,12 @@ import app.dailylife.ui.motion.PillSelector
 import app.dailylife.ui.motion.pillContentColor
 import app.dailylife.ui.motion.rememberMessageHost
 import app.dailylife.ui.theme.upwardShadow
-import app.dailylife.ui.theme.Ground
-import app.dailylife.ui.theme.Slate
+import app.dailylife.ui.theme.Canvas
+import app.dailylife.ui.theme.InkMuted
+import app.dailylife.ui.theme.OnHero
+import androidx.compose.ui.text.font.FontWeight
+import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.Surface
-import app.dailylife.ui.theme.TabSelected
-import app.dailylife.ui.theme.TextPrimary
-import app.dailylife.ui.theme.TextSecondary
 
 object Routes {
     const val TODAY = "today"
@@ -160,7 +152,7 @@ fun AppNav(request: RouteRequest? = null) {
         handled = asked
         value = route
     }
-    val first = start ?: return Box(Modifier.fillMaxSize().background(Ground))
+    val first = start ?: return Box(Modifier.fillMaxSize().background(Canvas))
 
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
@@ -182,7 +174,7 @@ fun AppNav(request: RouteRequest? = null) {
     val ease = Motion.EaseOut
     CompositionLocalProvider(LocalMessages provides messages) {
     Scaffold(
-        containerColor = Ground,
+        containerColor = Canvas,
         snackbarHost = { MessageHostView(messages) },
         bottomBar = {
             if (current != Routes.SETUP && current != Routes.READING) BottomBar(current) { route ->
@@ -338,22 +330,25 @@ private fun BottomBar(current: String?, onSelect: (String) -> Unit) {
         current?.startsWith(tab.route) == true || (tab.route == Routes.ME && current?.startsWith("settings/") == true)
     }
     Column(Modifier.fillMaxWidth().upwardShadow().background(Surface)) {
-        // One pill behind the tabs slides to the chosen one.
+        // One black pill behind the selected tab's icon slides to the chosen one.
         PillSelector(
             options = Tabs, selected = active, onSelect = { onSelect(it.route) },
-            pillColor = TabSelected, cornerRadius = 50.dp, role = Role.Tab,
+            pillColor = Ink, cornerRadius = 50.dp, role = Role.Tab,
             layout = PillLayout.Row, arrangement = Arrangement.SpaceAround,
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
             tag = { "tab_${it.route}" },
         ) { tab, selected ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Box(Modifier.pillTarget().padding(horizontal = 24.dp, vertical = 4.dp)) {
-                    Icon(tab.icon, contentDescription = null, tint = pillContentColor(selected, Slate, TextSecondary))
+                    Icon(tab.icon, contentDescription = null, tint = pillContentColor(selected, OnHero, InkMuted))
                 }
                 Text(
                     stringResource(tab.label),
                     style = MaterialTheme.typography.labelMedium,
-                    color = pillContentColor(selected, TextPrimary, TextSecondary),
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    color = pillContentColor(selected, Ink, InkMuted),
+                    // Marks the selected tab for tests: "tab_<route>_selected" exists only on the chosen tab.
+                    modifier = if (selected) Modifier.testTag("tab_${tab.route}_selected") else Modifier,
                 )
             }
         }

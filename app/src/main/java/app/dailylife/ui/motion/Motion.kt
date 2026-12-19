@@ -1,5 +1,7 @@
 package app.dailylife.ui.motion
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.content.Context
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
@@ -28,11 +30,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
@@ -54,7 +54,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.dailylife.ui.theme.ProgressTrack
-import app.dailylife.ui.theme.Slate
+import app.dailylife.ui.theme.Ink
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -189,7 +189,7 @@ fun Modifier.keyboardFocusRing(source: MutableInteractionSource, shape: Shape = 
         if (focused && keyboard) {
             val corner = if (shape == CircleShape) size.minDimension / 2f else 12.dp.toPx()
             drawRoundRect(
-                color = Slate, style = Stroke(2.dp.toPx()), cornerRadius = CornerRadius(corner),
+                color = Ink, style = Stroke(2.dp.toPx()), cornerRadius = CornerRadius(corner),
                 topLeft = androidx.compose.ui.geometry.Offset(1.dp.toPx(), 1.dp.toPx()),
                 size = Size(size.width - 2.dp.toPx(), size.height - 2.dp.toPx()),
             )

@@ -58,6 +58,19 @@ class AppNavTest {
     }
 
     @Test
+    fun selectedTabIsTheBlackPill() {
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
+        // Only the chosen tab carries the "_selected" marker on its bold label.
+        fun marked(route: String) = rule.onAllNodes(hasTestTag("tab_${route}_selected"), useUnmergedTree = true).fetchSemanticsNodes().size
+        assertEquals(1, marked("today"))
+        assertEquals(0, marked("grow"))
+        rule.onNodeWithTag("tab_grow").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("grow_screen")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5_000) { marked("grow") == 1 }
+        assertEquals(0, marked("today"))
+    }
+
+    @Test
     @Config(qualifiers = "ar")
     fun arabicIsRightToLeft() {
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }

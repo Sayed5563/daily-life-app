@@ -1,5 +1,7 @@
 package app.dailylife.today
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
@@ -24,15 +26,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -53,11 +51,11 @@ import app.dailylife.setup.PermissionGuide
 import app.dailylife.setup.appNotificationSettingsIntent
 import app.dailylife.ui.components.AppCard
 import app.dailylife.ui.components.GlassPill
+import app.dailylife.ui.components.LightPill
 import app.dailylife.ui.components.HeroCard
 import app.dailylife.ui.components.IconCircle
 import app.dailylife.ui.components.PrimaryPill
 import app.dailylife.ui.components.ProgressRing
-import app.dailylife.ui.components.SecondaryPill
 import app.dailylife.ui.components.StatTile
 import app.dailylife.ui.motion.LoadingGate
 import app.dailylife.ui.motion.PillSelector
@@ -75,6 +73,7 @@ import app.dailylife.ui.nav.FeatherZap
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
 import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.PrayerLight
@@ -198,7 +197,7 @@ private fun Header(ui: TodayUi, onLanguage: (Lang) -> Unit, modifier: Modifier =
             Text(
                 stringResource(if (lang == Lang.EN) R.string.lang_en else R.string.lang_ar),
                 style = MaterialTheme.typography.labelMedium,
-                color = pillContentColor(selected, Color.White, InkSecondary),
+                color = pillContentColor(selected, OnHero, InkSecondary),
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             )
         }
@@ -221,15 +220,15 @@ private fun NextPrayerHero(ui: TodayUi, modifier: Modifier = Modifier) {
                 )
                 Text(
                     countdown(Duration.between(ui.now, ui.next.at)),
-                    style = MaterialTheme.typography.heroNumber, color = Color.White, modifier = Modifier.testTag("countdown"),
+                    style = MaterialTheme.typography.heroNumber, color = OnHero, modifier = Modifier.testTag("countdown"),
                 )
                 Text(
                     stringResource(R.string.today_next_at, ui.next.at.format(Clock24), ui.placeName),
                     style = MaterialTheme.typography.bodyMedium, color = PrayerPale,
                 )
             }
-            ProgressRing(ui.progress, Area.PRAYER, 88.dp, 9.dp, track = Color.White.copy(alpha = 0.25f), arc = Color.White) {
-                Icon(FeatherMoon, null, tint = Color.White, modifier = Modifier.size(28.dp))
+            ProgressRing(ui.progress, Area.PRAYER, 88.dp, 9.dp, track = OnHero.copy(alpha = 0.25f), arc = OnHero) {
+                Icon(FeatherMoon, null, tint = OnHero, modifier = Modifier.size(28.dp))
             }
         }
     }
@@ -307,23 +306,23 @@ private fun ChallengeCard(vm: TodayViewModel, ui: TodayUi, modifier: Modifier = 
     HeroCard(Area.GROW, modifier.fillMaxWidth().testTag("challenge_card")) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(FeatherStar, null, tint = Color.White, modifier = Modifier.size(16.dp))
-                Text(stringResource(R.string.challenge_title), style = MaterialTheme.typography.labelLarge, color = Color.White)
+                Icon(FeatherStar, null, tint = OnHero, modifier = Modifier.size(16.dp))
+                Text(stringResource(R.string.challenge_title), style = MaterialTheme.typography.labelLarge, color = OnHero)
             }
             Text(
-                ui.challenge.text(ui.lang), style = MaterialTheme.typography.cardTitle, color = Color.White,
+                ui.challenge.text(ui.lang), style = MaterialTheme.typography.cardTitle, color = OnHero,
                 modifier = Modifier.testTag("challenge_text"),
             )
             val remaining = ui.challengeRemaining
             if (remaining != null) Text(
                 if (remaining.isZero) stringResource(R.string.challenge_time_up) else formatCountdown(remaining),
-                style = MaterialTheme.typography.titleLarge, color = Color.White, modifier = Modifier.testTag("challenge_countdown"),
+                style = MaterialTheme.typography.titleLarge, color = OnHero, modifier = Modifier.testTag("challenge_countdown"),
             )
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (remaining != null) {
-                    SecondaryPill(stringResource(R.string.challenge_done), Area.GROW, vm::finishChallenge, Modifier.testTag("challenge_finish"), haptic = true)
+                    LightPill(stringResource(R.string.challenge_done), Area.GROW, vm::finishChallenge, Modifier.testTag("challenge_finish"), haptic = true)
                 } else {
-                    SecondaryPill(stringResource(R.string.challenge_start), Area.GROW, vm::startChallenge, Modifier.testTag("challenge_start"), haptic = true)
+                    LightPill(stringResource(R.string.challenge_start), Area.GROW, vm::startChallenge, Modifier.testTag("challenge_start"), haptic = true)
                 }
                 if (ui.challenge.entry == null) GlassPill(
                     stringResource(R.string.challenge_another), vm::anotherIdea, Modifier.testTag("challenge_another"),
@@ -387,7 +386,7 @@ private fun UpNextRow(vm: TodayViewModel, ui: TodayUi, item: TimelineItem) {
                         Text(item.start.format(Clock24), style = MaterialTheme.typography.bodySmall, color = InkSecondary)
                     }
                     CheckCircle(
-                        onTime != null, if (onTime == false) PrayerLight else Area.PRAYER.strong, Color.White,
+                        onTime != null, if (onTime == false) PrayerLight else Area.PRAYER.strong, OnHero,
                         if (available) Area.PRAYER.strong else InkMuted, Modifier.testTag("prayer_check_${slot.name}"),
                     )
                 }
@@ -409,7 +408,7 @@ private fun UpNextRow(vm: TodayViewModel, ui: TodayUi, item: TimelineItem) {
                             style = MaterialTheme.typography.bodySmall, color = InkSecondary,
                         )
                     }
-                    CheckCircle(done, Ink, Color.White, InkMuted, Modifier.tap({ vm.toggleDone(block) }, haptic = true, focusShape = CircleShape).testTag("check_${block.id}"))
+                    CheckCircle(done, Ink, OnHero, InkMuted, Modifier.tap({ vm.toggleDone(block) }, haptic = true, focusShape = CircleShape).testTag("check_${block.id}"))
                 }
             }
         }

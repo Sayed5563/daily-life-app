@@ -1,5 +1,7 @@
 package app.dailylife.grow
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,14 +23,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -43,10 +42,10 @@ import app.dailylife.core.grow.Skill
 import app.dailylife.ui.EmptyState
 import app.dailylife.ui.components.AppCard
 import app.dailylife.ui.components.GlassPill
+import app.dailylife.ui.components.LightPill
 import app.dailylife.ui.components.HeroCard
 import app.dailylife.ui.components.PrimaryPill
 import app.dailylife.ui.components.ProgressRing
-import app.dailylife.ui.components.SecondaryPill
 import app.dailylife.ui.motion.LoadingGate
 import app.dailylife.ui.motion.appearIn
 import app.dailylife.ui.motion.slideInPlace
@@ -59,13 +58,10 @@ import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
+import app.dailylife.ui.theme.OnHeroMuted
 import app.dailylife.ui.theme.OnHeroSoft
 import app.dailylife.ui.theme.RowShapeA
-import app.dailylife.ui.theme.Slate
 import app.dailylife.ui.theme.Spacing
-import app.dailylife.ui.theme.Surface
-import app.dailylife.ui.theme.TabSelected
-import app.dailylife.ui.theme.TextDisabled
 import app.dailylife.ui.theme.cardTitle
 import app.dailylife.ui.theme.heroNumber
 import app.dailylife.ui.theme.screenTitle
@@ -75,15 +71,6 @@ import kotlinx.coroutines.delay
 internal object GrowTicker {
     var auto = true
     const val TICK_MS = 1000L
-}
-
-@Composable
-internal fun GrowPill(label: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Text(
-        label, style = MaterialTheme.typography.labelLarge, color = if (enabled) Surface else TextDisabled,
-        modifier = Modifier.tap(onClick, enabled = enabled, focusShape = CircleShape).clip(CircleShape).background(if (enabled) Slate else TabSelected)
-            .padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
-    )
 }
 
 private fun typeLabel(type: ChallengeType) = when (type) {
@@ -126,7 +113,7 @@ fun GrowScreen(vm: GrowViewModel, onOpenSkill: (String) -> Unit) {
             if (u.skills.isEmpty()) {
                 EmptyState(
                     FeatherSprout, stringResource(R.string.empty_skills_title), stringResource(R.string.grow_no_skills),
-                    stringResource(R.string.grow_add_skill), "grow_empty",
+                    stringResource(R.string.grow_add_skill), "grow_empty", area = Area.GROW,
                 ) { addingSkill = true }
             }
             u.skills.forEachIndexed { i, skill ->
@@ -149,7 +136,7 @@ private fun HeroTextField(value: String, onValueChange: (String) -> Unit, label:
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = OnHero, unfocusedTextColor = OnHero, cursorColor = OnHero,
             focusedBorderColor = OnHero, unfocusedBorderColor = OnHeroSoft,
-            focusedLabelColor = OnHero, unfocusedLabelColor = Area.GROW.tint,
+            focusedLabelColor = OnHero, unfocusedLabelColor = OnHeroMuted,
         ),
     )
 }
@@ -178,7 +165,7 @@ private fun ChallengeCard(u: GrowUi, vm: GrowViewModel) {
             )
         }
         if (type != null) {
-            Text(stringResource(typeLabel(type)), style = MaterialTheme.typography.labelMedium, color = Area.GROW.tint, modifier = Modifier.testTag("challenge_type"))
+            Text(stringResource(typeLabel(type)), style = MaterialTheme.typography.labelMedium, color = OnHeroMuted, modifier = Modifier.testTag("challenge_type"))
         }
         Text(
             text, style = MaterialTheme.typography.cardTitle.copy(fontSize = 24.sp, lineHeight = 31.sp), color = OnHero,
@@ -192,13 +179,13 @@ private fun ChallengeCard(u: GrowUi, vm: GrowViewModel) {
                     Text(stringResource(R.string.challenge_done_today), style = MaterialTheme.typography.labelLarge, color = OnHero, modifier = Modifier.testTag("challenge_done_card"))
                 }
                 if (!entry?.note.isNullOrBlank()) {
-                    Text(entry!!.note, style = MaterialTheme.typography.bodyMedium, color = Area.GROW.tint, modifier = Modifier.testTag("challenge_done_note"))
+                    Text(entry!!.note, style = MaterialTheme.typography.bodyMedium, color = OnHeroMuted, modifier = Modifier.testTag("challenge_done_note"))
                 }
-                Text(stringResource(R.string.challenge_next_tomorrow), style = MaterialTheme.typography.bodyMedium, color = Area.GROW.tint)
+                Text(stringResource(R.string.challenge_next_tomorrow), style = MaterialTheme.typography.bodyMedium, color = OnHeroMuted)
             }
             noting -> {
                 HeroTextField(note, { note = it }, stringResource(R.string.challenge_note_label), Modifier.fillMaxWidth().testTag("challenge_note"))
-                SecondaryPill(stringResource(R.string.challenge_note_save), Area.GROW, {
+                LightPill(stringResource(R.string.challenge_note_save), Area.GROW, {
                     vm.finishChallenge(note)
                     noting = false
                     note = ""
@@ -206,14 +193,11 @@ private fun ChallengeCard(u: GrowUi, vm: GrowViewModel) {
             }
             writing -> {
                 HeroTextField(own, { own = it }, stringResource(R.string.challenge_own_label), Modifier.fillMaxWidth().testTag("challenge_own_field"))
-                val canSave = own.isNotBlank()
-                SecondaryPill(stringResource(R.string.challenge_own_save), Area.GROW, {
-                    if (canSave) {
-                        vm.saveOwnChallenge(own)
-                        writing = false
-                        own = ""
-                    }
-                }, Modifier.alpha(if (canSave) 1f else 0.5f).testTag("challenge_own_save"), haptic = true)
+                LightPill(stringResource(R.string.challenge_own_save), Area.GROW, {
+                    vm.saveOwnChallenge(own)
+                    writing = false
+                    own = ""
+                }, Modifier.testTag("challenge_own_save"), haptic = true, enabled = own.isNotBlank())
             }
             else -> {
                 val remaining = u.remaining
@@ -225,9 +209,9 @@ private fun ChallengeCard(u: GrowUi, vm: GrowViewModel) {
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (remaining == null) {
-                        SecondaryPill(stringResource(R.string.challenge_start), Area.GROW, { vm.startChallenge() }, Modifier.testTag("challenge_start"), haptic = true)
+                        LightPill(stringResource(R.string.challenge_start), Area.GROW, { vm.startChallenge() }, Modifier.testTag("challenge_start"), haptic = true)
                     } else {
-                        SecondaryPill(stringResource(R.string.challenge_done), Area.GROW, { noting = true }, Modifier.testTag("challenge_finish"), haptic = true)
+                        LightPill(stringResource(R.string.challenge_done), Area.GROW, { noting = true }, Modifier.testTag("challenge_finish"), haptic = true)
                     }
                     if (entry == null && remaining == null) {
                         GlassPill(stringResource(R.string.challenge_another), { vm.anotherIdea() }, Modifier.testTag("challenge_another"))

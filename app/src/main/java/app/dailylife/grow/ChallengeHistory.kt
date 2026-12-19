@@ -40,7 +40,7 @@ fun ChallengeHistory(entries: List<ChallengeEntry>) {
         Text(stringResource(R.string.history_title), style = MaterialTheme.typography.cardTitle, color = Ink)
         if (entries.isEmpty()) {
             EmptyState(
-                FeatherStar, stringResource(R.string.empty_history_title), stringResource(R.string.empty_history_hint), tag = "history_empty",
+                FeatherStar, stringResource(R.string.empty_history_title), stringResource(R.string.empty_history_hint), tag = "history_empty", area = Area.GROW,
             )
         }
         val format = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())

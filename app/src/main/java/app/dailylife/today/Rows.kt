@@ -1,28 +1,21 @@
 package app.dailylife.today
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,12 +32,10 @@ import app.dailylife.core.plan.Block
 import app.dailylife.core.plan.BlockKind
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.prayer.PrayerSlot
-import app.dailylife.ui.motion.buttonFeel
 import app.dailylife.ui.nav.FeatherCheck
-import app.dailylife.ui.theme.Border
-import app.dailylife.ui.theme.Slate
-import app.dailylife.ui.theme.Surface
-import app.dailylife.ui.theme.TextDisabled
+import app.dailylife.ui.components.PrimaryPill
+import app.dailylife.ui.components.SecondaryPill
+import app.dailylife.ui.theme.Area
 import java.time.Duration
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
@@ -105,24 +96,12 @@ internal fun templateLabel(t: DayTemplate?): String = stringResource(
     },
 )
 
+/** A full-width sheet action: black when [filled], otherwise tinted with the block's [area]. */
 @Composable
-internal fun SheetButton(label: String, tag: String, filled: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
-    val source = remember { MutableInteractionSource() }
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        interactionSource = source,
-        modifier = Modifier.buttonFeel(source, enabled).fillMaxWidth().testTag(tag),
-        shape = CircleShape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (filled) Slate else Surface,
-            contentColor = if (filled) Surface else Slate,
-            disabledContainerColor = Border,
-            disabledContentColor = TextDisabled,
-        ),
-        border = if (filled) null else BorderStroke(1.dp, Border),
-        contentPadding = PaddingValues(vertical = 14.dp),
-    ) { Text(label, style = MaterialTheme.typography.titleMedium, color = if (enabled) (if (filled) Surface else Slate) else TextDisabled) }
+internal fun SheetButton(label: String, tag: String, area: Area, filled: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
+    val modifier = Modifier.fillMaxWidth().testTag(tag)
+    if (filled) PrimaryPill(label, onClick, modifier, enabled = enabled)
+    else SecondaryPill(label, area, onClick, modifier, enabled = enabled)
 }
 
 /** The round done circle: a filled disc with a tick when [checked], otherwise an empty ring. */

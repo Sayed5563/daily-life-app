@@ -1,5 +1,7 @@
 package app.dailylife.ui.motion
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -18,19 +20,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import app.dailylife.ui.theme.Surface
-import app.dailylife.ui.theme.Slate
-import app.dailylife.ui.theme.Sand
+import app.dailylife.ui.theme.Area
+import app.dailylife.ui.theme.OnHero
+import app.dailylife.ui.theme.Ink
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -108,12 +108,12 @@ fun MessageHostView(host: MessageHost, modifier: Modifier = Modifier) {
         ) {
             val m = shown
             if (m != null) Row(
-                Modifier.clip(CircleShape).background(Slate).padding(start = 20.dp, end = 8.dp).testTag("message"),
+                Modifier.clip(CircleShape).background(Ink).padding(start = 20.dp, end = 8.dp).testTag("message"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(m.text, style = MaterialTheme.typography.bodyMedium, color = Surface, modifier = Modifier.padding(vertical = 14.dp))
+                Text(m.text, style = MaterialTheme.typography.bodyMedium, color = OnHero, modifier = Modifier.padding(vertical = 14.dp))
                 if (m.actionLabel != null) Text(
-                    m.actionLabel, style = MaterialTheme.typography.labelLarge, color = Sand,
+                    m.actionLabel, style = MaterialTheme.typography.labelLarge, color = Area.AMBER.tint,
                     modifier = Modifier.tap({ host.act(m) }, focusShape = CircleShape).clip(CircleShape)
                         .padding(horizontal = 12.dp, vertical = 14.dp).testTag("message_action"),
                 )

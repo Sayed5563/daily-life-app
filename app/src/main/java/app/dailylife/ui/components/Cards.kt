@@ -8,12 +8,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.CardShadowA
 import app.dailylife.ui.theme.CardShapeA
 import app.dailylife.ui.theme.HeroShapeA
+import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.heroShadow
 import app.dailylife.ui.theme.softShadow
@@ -28,6 +28,6 @@ fun AppCard(modifier: Modifier = Modifier, shape: Shape = CardShapeA, content: @
 @Composable
 fun HeroCard(area: Area, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.softShadow(heroShadow(area), HeroShapeA).clip(HeroShapeA).background(area.strong)) {
-        CompositionLocalProvider(LocalContentColor provides Color.White) { content() }
+        CompositionLocalProvider(LocalContentColor provides OnHero) { content() }
     }
 }

@@ -1,15 +1,15 @@
 package app.dailylife.me.settings
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -17,7 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
 import app.dailylife.setup.PermissionGuide
-import app.dailylife.ui.theme.TextSecondary
+import app.dailylife.ui.theme.InkSecondary
 
 /** Help & setup guide: the permission guide again, how to install an update, and why each permission exists. Plain text only. */
 @Composable
@@ -26,7 +26,7 @@ fun HelpScreen(onBack: () -> Unit) {
     SettingsPage(stringResource(R.string.me_row_help), "help_settings", onBack) {
         Card {
             Text(stringResource(R.string.help_guide_title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.help_guide_sub), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+            Text(stringResource(R.string.help_guide_sub), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
             if (showGuide) {
                 PermissionGuide(onDone = { showGuide = false })
             } else {
@@ -37,7 +37,7 @@ fun HelpScreen(onBack: () -> Unit) {
             Text(stringResource(R.string.help_install_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("help_install"))
             listOf(R.string.help_install_1, R.string.help_install_2, R.string.help_install_3, R.string.help_install_4).forEachIndexed { i, s ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${i + 1}.", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+                    Text("${i + 1}.", style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
                     Text(stringResource(s), style = MaterialTheme.typography.bodyMedium)
                 }
             }
@@ -53,7 +53,7 @@ fun HelpScreen(onBack: () -> Unit) {
         }
         Card {
             Text(stringResource(R.string.help_fonts_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("help_fonts"))
-            Text(stringResource(R.string.help_fonts_text), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+            Text(stringResource(R.string.help_fonts_text), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
         }
     }
 }

@@ -5,7 +5,6 @@ import app.dailylife.ui.motion.PillSelector
 import app.dailylife.ui.motion.pillContentColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,7 +46,6 @@ import app.dailylife.ui.motion.tap
 import app.dailylife.core.stats.Habit
 import app.dailylife.ui.nav.FeatherChevronLeft
 import app.dailylife.ui.nav.FeatherChevronRight
-import app.dailylife.ui.theme.InkMuted
 import java.time.DayOfWeek
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -80,23 +78,23 @@ private fun habitName(h: Habit) = stringResource(
 internal fun HeatMap(u: MeUi, vm: MeViewModel) {
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     AppCard(Modifier.fillMaxWidth().testTag("heat_map")) {
-    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            ArrowButton(FeatherChevronLeft, R.string.me_prev_month, "heat_prev", enabled = true, onClick = vm::previousMonth)
-            Text(
-                u.month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)),
-                style = MaterialTheme.typography.titleMedium, color = Ink, textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f).testTag("heat_month"),
-            )
-            ArrowButton(FeatherChevronRight, R.string.me_next_month, "heat_next", enabled = !u.isCurrentMonth, onClick = vm::nextMonth)
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                ArrowButton(FeatherChevronLeft, R.string.me_prev_month, "heat_prev", enabled = true, onClick = vm::previousMonth)
+                Text(
+                    u.month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)),
+                    style = MaterialTheme.typography.titleMedium, color = Ink, textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f).testTag("heat_month"),
+                )
+                ArrowButton(FeatherChevronRight, R.string.me_next_month, "heat_next", enabled = !u.isCurrentMonth, onClick = vm::nextMonth)
+            }
+            PillSelector(
+                options = Habit.entries, selected = u.habit, onSelect = vm::chooseHabit,
+                pillColor = Ink, cornerRadius = 50.dp, trackColor = Canvas, tag = { "heat_chip_${it.name}" },
+            ) { h, selected -> HabitChip(h, selected, u.streaks[h] ?: 0) }
+            Grid(u, locale)
+            Legend(u.habit.area())
         }
-        PillSelector(
-            options = Habit.entries, selected = u.habit, onSelect = vm::chooseHabit,
-            pillColor = Ink, cornerRadius = 50.dp, trackColor = Canvas, tag = { "heat_chip_${it.name}" },
-        ) { h, selected -> HabitChip(h, selected, u.streaks[h] ?: 0) }
-        Grid(u, locale)
-        Legend(u.habit.area())
-    }
     }
 }
 

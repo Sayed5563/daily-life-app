@@ -1,5 +1,6 @@
 package app.dailylife.me
 
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -153,7 +153,7 @@ private fun WeekCards(u: MeUi) {
                 FeatherMonitor, Area.GAMING, stringResource(R.string.me_gaming), duration(w.limitUsedMinutes),
                 progress = if (w.limitPlannedMinutes > 0) w.limitUsedMinutes.toFloat() / w.limitPlannedMinutes else null,
                 modifier = Modifier.weight(1f).fillMaxHeight(), tag = "week_time",
-                extra = stringResource(R.string.me_of_planned, duration(w.limitPlannedMinutes)),
+                extra = if (w.limitPlannedMinutes > 0) stringResource(R.string.me_of_planned, duration(w.limitPlannedMinutes)) else stringResource(R.string.tile_gaming_none),
             )
             StatTile(
                 FeatherBookOpen, Area.READING, stringResource(R.string.me_pages), w.pages.toString(),

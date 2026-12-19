@@ -1,6 +1,8 @@
 package app.dailylife.ui.components
 
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -63,6 +65,30 @@ class ComponentsTest {
         var clicks = 0
         rule.setContent { DailyLifeTheme(Lang.EN) { SecondaryPill("Go", Area.GROW, { clicks++ }, Modifier.testTag("s")) } }
         rule.onNodeWithTag("s").performClick()
+        assertEquals(1, clicks)
+    }
+
+    @Test fun disabledPillsIgnoreTapsAndAreDisabledForAccessibility() {
+        var clicks = 0
+        rule.setContent {
+            DailyLifeTheme(Lang.EN) {
+                PrimaryPill("A", { clicks++ }, Modifier.testTag("a"), enabled = false)
+                SecondaryPill("B", Area.GROW, { clicks++ }, Modifier.testTag("b"), enabled = false)
+                LightPill("C", Area.GROW, { clicks++ }, Modifier.testTag("c"), enabled = false)
+                GlassPill("D", { clicks++ }, Modifier.testTag("d"), enabled = false)
+            }
+        }
+        listOf("a", "b", "c", "d").forEach { tag ->
+            rule.onNodeWithTag(tag).assertIsNotEnabled()
+            rule.onNodeWithTag(tag).performClick()
+        }
+        assertEquals(0, clicks)
+    }
+
+    @Test fun lightPillClicks() {
+        var clicks = 0
+        rule.setContent { DailyLifeTheme(Lang.EN) { LightPill("Go", Area.GROW, { clicks++ }, Modifier.testTag("l")) } }
+        rule.onNodeWithTag("l").assertIsEnabled().performClick()
         assertEquals(1, clicks)
     }
 

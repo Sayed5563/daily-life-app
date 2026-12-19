@@ -1,5 +1,7 @@
 package app.dailylife.today
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import app.dailylife.ui.motion.Reveal
 import app.dailylife.ui.motion.PillChip
 import app.dailylife.ui.motion.PillGroup
@@ -15,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -23,10 +24,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -34,6 +33,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
+import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.InkSecondary
+import app.dailylife.ui.theme.area
+import app.dailylife.ui.theme.cardTitle
 import app.dailylife.core.plan.Anchor
 import app.dailylife.core.plan.Block
 import app.dailylife.core.plan.BlockKind
@@ -74,10 +77,11 @@ fun AddBlockSheet(
     var limitText by remember { mutableStateOf(initial?.timeLimitMinutes?.toString() ?: "30") }
     var scope by remember { mutableStateOf(SaveScope.ONLY_TODAY) }
 
-    // The chips keep Material's own colours; the pill that slides under them uses the same container colour.
-    val chipPill = MaterialTheme.colorScheme.secondaryContainer
-    val chipOn = MaterialTheme.colorScheme.onSecondaryContainer
-    val chipOff = MaterialTheme.colorScheme.onSurfaceVariant
+    // The sheet takes the colour of the kind being added or edited.
+    val area = kind.area()
+    val chipPill = area.tint
+    val chipOn = area.strong
+    val chipOff = InkSecondary
 
     val time = parseTime(timeText)
     val after = afterText.trim().toIntOrNull()?.takeIf { it >= 0 }
@@ -98,7 +102,7 @@ fun AddBlockSheet(
         ) {
             Text(
                 stringResource(if (initial == null) R.string.add_title else R.string.edit_title),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.cardTitle, color = Ink,
             )
             PillGroup(kind, chipPill, 8.dp) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -160,7 +164,7 @@ fun AddBlockSheet(
                     }
                 }
             }
-            SheetButton(stringResource(R.string.add_save), "add_save", filled = true, enabled = valid) {
+            SheetButton(stringResource(R.string.add_save), "add_save", area, filled = true, enabled = valid) {
                 val anchor = if (afterPrayer) Anchor.AfterPrayer(slot, after!!) else Anchor.Clock(time!!)
                 val block = Block(
                     id = initial?.id.orEmpty(),

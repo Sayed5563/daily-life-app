@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -28,10 +29,16 @@ import app.dailylife.ui.theme.OnHeroSoft
 
 private val PillShape = RoundedCornerShape(percent = 50)
 
+/** A disabled pill keeps its shape but fades, ignores taps and gives no haptic. */
+private const val DisabledAlpha = 0.4f
+
 @Composable
-private fun Pill(text: String, fill: Color, content: Color, onClick: () -> Unit, modifier: Modifier, icon: ImageVector?, haptic: Boolean) {
+private fun Pill(
+    text: String, fill: Color, content: Color, onClick: () -> Unit, modifier: Modifier, icon: ImageVector?, haptic: Boolean, enabled: Boolean,
+) {
     Row(
-        modifier.tap(onClick, haptic = haptic, role = Role.Button, focusShape = PillShape).clip(PillShape).background(fill, PillShape)
+        modifier.alpha(if (enabled) 1f else DisabledAlpha)
+            .tap(onClick, enabled = enabled, haptic = haptic, role = Role.Button, focusShape = PillShape).clip(PillShape).background(fill, PillShape)
             .heightIn(min = 48.dp).padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
@@ -43,15 +50,24 @@ private fun Pill(text: String, fill: Color, content: Color, onClick: () -> Unit,
 
 /** Primary action: black pill, white text and icon. */
 @Composable
-fun PrimaryPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, haptic: Boolean = false) =
-    Pill(text, Ink, Color.White, onClick, modifier, icon, haptic)
+fun PrimaryPill(
+    text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, haptic: Boolean = false, enabled: Boolean = true,
+) = Pill(text, Ink, OnHero, onClick, modifier, icon, haptic, enabled)
 
 /** Secondary action: pill tinted with the [area] colours. */
 @Composable
-fun SecondaryPill(text: String, area: Area, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, haptic: Boolean = false) =
-    Pill(text, area.tint, area.strong, onClick, modifier, icon, haptic)
+fun SecondaryPill(
+    text: String, area: Area, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, haptic: Boolean = false, enabled: Boolean = true,
+) = Pill(text, area.tint, area.strong, onClick, modifier, icon, haptic, enabled)
+
+/** Main action on a hero card: white pill, text in the card's [area] colour. */
+@Composable
+fun LightPill(
+    text: String, area: Area, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, haptic: Boolean = false, enabled: Boolean = true,
+) = Pill(text, OnHero, area.strong, onClick, modifier, icon, haptic, enabled)
 
 /** Quiet action on a hero card: translucent white pill, white text. */
 @Composable
-fun GlassPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, haptic: Boolean = false) =
-    Pill(text, OnHeroSoft, OnHero, onClick, modifier, icon, haptic)
+fun GlassPill(
+    text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, haptic: Boolean = false, enabled: Boolean = true,
+) = Pill(text, OnHeroSoft, OnHero, onClick, modifier, icon, haptic, enabled)
