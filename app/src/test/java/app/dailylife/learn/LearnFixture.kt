@@ -1,5 +1,6 @@
 package app.dailylife.learn
 
+import app.dailylife.HANG_GUARD_MS
 import android.content.Context
 import android.os.Looper
 import androidx.room.Room
@@ -47,7 +48,7 @@ internal class LearnFixture(startAt: String = "2026-12-22T10:00:00Z") {
 
     /** Runs the main looper until [done] holds. */
     fun await(what: String = "condition", done: () -> Boolean) {
-        val end = System.currentTimeMillis() + 5_000
+        val end = System.currentTimeMillis() + HANG_GUARD_MS
         while (System.currentTimeMillis() < end) {
             shadowOf(Looper.getMainLooper()).idle()
             if (done()) return

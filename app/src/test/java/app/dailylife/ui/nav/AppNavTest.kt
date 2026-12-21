@@ -1,5 +1,6 @@
 package app.dailylife.ui.nav
 
+import app.dailylife.HANG_GUARD_MS
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.assertIsNotSelected
@@ -33,7 +34,7 @@ class AppNavTest {
 
     @Test
     fun showsThreeTabs() {
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
         // Each tab name appears in the bar; the selected tab's stub repeats it.
         rule.onAllNodesWithText("Today").onFirst().assertExists()
         rule.onAllNodesWithText("Grow").assertCountEquals(1)
@@ -41,50 +42,50 @@ class AppNavTest {
 
         rule.onNodeWithTag("today_no_place").assertExists()
         rule.onAllNodesWithText("Grow").onFirst().performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("grow_screen")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("grow_screen")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
     fun theSelectedTabFollowsTheScreenAndEachTabIsATab() {
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("tab_today").assertIsSelected()
         rule.onNodeWithTag("tab_grow").assertIsNotSelected()
         rule.onNodeWithTag("tab_grow").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("grow_screen")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("grow_screen")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("tab_grow").assertIsSelected()
         rule.onNodeWithTag("tab_today").assertIsNotSelected()
         rule.onNodeWithTag("tab_me").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("me_screen")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("me_screen")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("tab_me").assertIsSelected()
     }
 
     @Test
     fun fourTabsLearnBetweenGrowAndMe() {
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
         val lefts = listOf("today", "grow", "learn", "me").map { rule.onNodeWithTag("tab_$it").getBoundsInRoot().left.value }
         assertEquals(lefts.sorted(), lefts)
         assertEquals(4, lefts.toSet().size)
         rule.onNodeWithTag("tab_learn").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("tab_learn_selected"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("tab_learn_selected"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
     fun selectedTabIsTheBlackPill() {
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
         // Only the chosen tab carries the "_selected" marker on its bold label.
         fun marked(route: String) = rule.onAllNodes(hasTestTag("tab_${route}_selected"), useUnmergedTree = true).fetchSemanticsNodes().size
         assertEquals(1, marked("today"))
         assertEquals(0, marked("grow"))
         rule.onNodeWithTag("tab_grow").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("grow_screen")).fetchSemanticsNodes().isNotEmpty() }
-        rule.waitUntil(5_000) { marked("grow") == 1 }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("grow_screen")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { marked("grow") == 1 }
         assertEquals(0, marked("today"))
     }
 
     @Test
     @Config(qualifiers = "ar")
     fun arabicIsRightToLeft() {
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithText("اليوم").onFirst().assertExists()
 
         var direction: LayoutDirection? = null
@@ -100,9 +101,9 @@ class AppNavTest {
     @Test
     @Config(application = app.dailylife.today.TodayTestApp::class)
     fun fullDayKeepsTodayTabSelected() {
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_hero")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_hero")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("full_day_link").performScrollTo().performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("full_day")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("full_day")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("tab_today").assertIsSelected()
         rule.onNodeWithTag("tab_grow").assertIsNotSelected()
     }
@@ -110,11 +111,11 @@ class AppNavTest {
     @Test
     @Config(application = app.dailylife.today.TodayTestApp::class)
     fun fullDayLinkOpensTimelineAndBackReturns() {
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_hero")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_hero")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("full_day_link").performScrollTo().performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("full_day")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("full_day")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("tab_today").assertExists()
         rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_hero")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_hero")).fetchSemanticsNodes().isNotEmpty() }
     }
 }

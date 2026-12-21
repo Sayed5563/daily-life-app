@@ -1,5 +1,6 @@
 package app.dailylife.grow
 
+import app.dailylife.HANG_GUARD_MS
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -39,7 +40,7 @@ class GrowHapticTest {
         rule.setContent {
             DailyLifeTheme(Lang.EN) { CompositionLocalProvider(LocalHaptic provides haptic) { GrowScreen(vm) {} } }
         }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("challenge_text")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("challenge_text")).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
         assertEquals("loading does not tick", 0, haptic.ticks)
 
@@ -51,7 +52,7 @@ class GrowHapticTest {
         rule.waitForIdle()
         assertEquals(1, haptic.ticks)
 
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("challenge_finish")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("challenge_finish")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("challenge_finish").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals("Done ticks too", 2, haptic.ticks)

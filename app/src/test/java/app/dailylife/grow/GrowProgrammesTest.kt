@@ -1,5 +1,6 @@
 package app.dailylife.grow
 
+import app.dailylife.HANG_GUARD_MS
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getBoundsInRoot
@@ -48,7 +49,7 @@ class GrowProgrammesTest {
         val grow = GrowViewModel(container.library, container.logs, container.settings, app.clock, container.challengeSession, newId = { "id" })
         val programmes = ProgrammesViewModel(container.programmes, container.programmeLibrary, app.clock, container.photos).also { programmesVm = it }
         rule.setContent { DailyLifeTheme(lang) { GrowScreen(grow, programmes = programmes, onOpenSkill = {}) } }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag(waitFor), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(waitFor), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -85,14 +86,16 @@ class GrowProgrammesTest {
         rule.onNodeWithTag("programme_chip_${run.id}", useUnmergedTree = true).assertTextContains("Day 1 of ${run.programme.days}")
         app.clock.advance(Duration.ofDays(2))
         rule.runOnIdle { programmesVm.refresh() }
-        rule.waitUntil(5_000) { rule.onAllNodesWithTag("dot_missed", useUnmergedTree = true).fetchSemanticsNodes().size == 2 }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodesWithTag("dot_missed", useUnmergedTree = true).fetchSemanticsNodes().size == 2 }
         rule.onNodeWithTag("programme_chip_${run.id}", useUnmergedTree = true).assertTextContains("Day 3 of ${run.programme.days}")
         rule.onAllNodesWithTag("dot_today", useUnmergedTree = true).assertCountEquals(1)
     }
 
     @Test
     fun topicFilterNarrowsLibrary() {
-        show(waitFor = "library_row_wake-early")
+        // The view model's initial state already lists the library but has no topics yet: wait for the pills.
+        show(waitFor = "topic_SLEEP")
+        rule.onNodeWithTag("library_row_wake-early").assertExists()
         rule.onNodeWithTag("library_row_read-daily").assertExists()
         rule.onNodeWithTag("topic_SLEEP").performScrollTo().performClick()
         rule.onNodeWithTag("library_row_wake-early").assertExists()

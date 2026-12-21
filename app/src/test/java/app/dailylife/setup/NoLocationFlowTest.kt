@@ -1,5 +1,6 @@
 package app.dailylife.setup
 
+import app.dailylife.HANG_GUARD_MS
 import android.Manifest
 import android.app.Application
 import androidx.compose.ui.test.hasTestTag
@@ -26,7 +27,7 @@ class NoLocationFlowTest {
         shadowOf(ApplicationProvider.getApplicationContext<Application>())
             .grantPermissions(Manifest.permission.ACCESS_COARSE_LOCATION)
         rule.onNodeWithTag("continue").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("city_field")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("city_field")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("city_field").assertExists()
     }
 }

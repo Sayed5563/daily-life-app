@@ -1,5 +1,6 @@
 package app.dailylife.today
 
+import app.dailylife.HANG_GUARD_MS
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
@@ -56,7 +57,7 @@ class FullDayTest {
         rule.setContent {
             DailyLifeTheme(Lang.EN) { FullDayScreen(vm, onBack = {}, onStartLimit = onStartLimit) }
         }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("now_marker")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("now_marker")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun sheetClick(tag: String) {
@@ -68,9 +69,9 @@ class FullDayTest {
     private fun student(kind: BlockKind) = Templates.blocks(DayTemplate.STUDENT).first { it.kind == kind }
 
     private fun <T> eventually(read: () -> T, ok: (T) -> Boolean): T {
-        val deadline = System.currentTimeMillis() + 5_000
+        val deadline = System.currentTimeMillis() + HANG_GUARD_MS
         while (!ok(read())) {
-            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied after 5000 ms" }
+            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied after $HANG_GUARD_MS ms" }
             rule.waitForIdle()
             Thread.sleep(50)
         }

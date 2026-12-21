@@ -1,5 +1,6 @@
 package app.dailylife.today
 
+import app.dailylife.HANG_GUARD_MS
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextContains
@@ -78,10 +79,10 @@ class TodayProgrammesTest {
         val vm = TodayViewModel(c.settings, c.plan, c.logs, c.clock, c.challengeSession, SystemChecks({ true }, { true }, { true }), newId = { "new-block" })
         programmes = ProgrammesViewModel(c.programmes, c.programmeLibrary, c.clock, c.photos)
         rule.setContent { DailyLifeTheme(Lang.EN) { TodayScreen(vm, onSetCity = {}, programmes = programmes, onOpenRun = { opened = it }) } }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    private fun waitFor(tag: String) = rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun cardPerActiveRun() {
@@ -109,7 +110,7 @@ class TodayProgrammesTest {
         // The same note prompt as the programme page; skipping it keeps the tick.
         waitFor("note_skip")
         rule.onNodeWithTag("note_skip").performSemanticsAction(SemanticsActions.OnClick)
-        val end = System.currentTimeMillis() + 5_000
+        val end = System.currentTimeMillis() + HANG_GUARD_MS
         while (run(r.id).days[1]?.done != true) {
             check(System.currentTimeMillis() < end) { "Done was not saved" }
             rule.waitForIdle(); Thread.sleep(50)
@@ -117,7 +118,7 @@ class TodayProgrammesTest {
         rule.onNodeWithTag("today_programme_task_${r.id}", useUnmergedTree = true).assertExists()
         // A second tap un-ticks today.
         rule.onNodeWithTag("today_programme_done_${r.id}").performScrollTo().performClick()
-        val end2 = System.currentTimeMillis() + 5_000
+        val end2 = System.currentTimeMillis() + HANG_GUARD_MS
         while (run(r.id).days[1]?.done == true) {
             check(System.currentTimeMillis() < end2) { "Undo was not saved" }
             rule.waitForIdle(); Thread.sleep(50)
@@ -143,7 +144,7 @@ class TodayProgrammesTest {
         rule.onNodeWithTag("today_programme_day_${r.id}", useUnmergedTree = true).assertTextContains("Day 1 of", substring = true)
         app.clock.advance(Duration.ofDays(2))
         rule.runOnIdle { programmes.refresh() }
-        rule.waitUntil(5_000) {
+        rule.waitUntil(HANG_GUARD_MS) {
             runCatching { rule.onNodeWithTag("today_programme_day_${r.id}", useUnmergedTree = true).assertTextContains("Day 3 of", substring = true) }.isSuccess
         }
     }

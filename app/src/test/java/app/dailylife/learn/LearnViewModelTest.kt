@@ -1,5 +1,6 @@
 package app.dailylife.learn
 
+import app.dailylife.HANG_GUARD_MS
 import android.content.Context
 import android.os.Looper
 import androidx.room.Room
@@ -78,7 +79,7 @@ class LearnViewModelTest {
 
     /** Lets the view model's flows run until [done] holds on its state. */
     private fun LearnViewModel.await(done: (LearnHomeUi) -> Boolean): LearnHomeUi {
-        val end = System.currentTimeMillis() + 5_000
+        val end = System.currentTimeMillis() + HANG_GUARD_MS
         while (System.currentTimeMillis() < end) {
             shadowOf(Looper.getMainLooper()).idle()
             ui.value?.takeIf(done)?.let { return it }
@@ -150,7 +151,7 @@ class LearnViewModelTest {
         val ui = vm2.await { it.dueReviews.isNotEmpty() }
         assertEquals(5, ui.dueReviews.size)
         assertFalse(ui.dueReviews.any { it.questionId == "gone" })
-        val end = System.currentTimeMillis() + 5_000
+        val end = System.currentTimeMillis() + HANG_GUARD_MS
         while ("gone" in repo.reviews.first().map { it.questionId } && System.currentTimeMillis() < end) {
             shadowOf(Looper.getMainLooper()).idle()
             Thread.sleep(10)
@@ -182,7 +183,7 @@ class LearnViewModelTest {
         at("2026-12-21T10:00:00Z")
         vm.finishLesson("path-a", "lesson-3", 3, emptyList())
         vm.refreshDay()
-        assertEquals(3, vm.await { it.today == d21 && it.streak > 0 }.streak)
+        assertEquals(3, vm.await { it.today == d21 && it.streak == 3 }.streak)
 
         // Yesterday still counts until today ends; two idle days break it.
         at("2026-12-22T10:00:00Z")

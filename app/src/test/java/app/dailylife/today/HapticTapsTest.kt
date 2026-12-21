@@ -1,5 +1,6 @@
 package app.dailylife.today
 
+import app.dailylife.HANG_GUARD_MS
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasTestTag
@@ -45,7 +46,7 @@ class HapticTapsTest {
                 }
             }
         }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
     }
 

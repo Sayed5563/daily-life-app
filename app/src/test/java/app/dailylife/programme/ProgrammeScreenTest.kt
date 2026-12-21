@@ -2,6 +2,7 @@ package app.dailylife.programme
 
 
 
+import app.dailylife.HANG_GUARD_MS
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
@@ -57,18 +58,18 @@ class ProgrammeScreenTest {
     private fun showPage(runId: String) {
         val v = newVm(runId)
         rule.setContent { DailyLifeTheme(Lang.EN) { ProgrammeScreen(v, { backs++ }, { finishedShown++ }) } }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("programme_calendar")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("programme_calendar")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun showFinished(runId: String) {
         val v = newVm(runId)
         rule.setContent { DailyLifeTheme(Lang.EN) { FinishedScreen(v, { backs++ }, { openedRun = it }) } }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("finished_days")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("finished_days")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** Polls a database condition without blocking the UI thread's queue for long (the UI work must keep running). */
     private fun awaitDb(what: String, cond: () -> Boolean) {
-        val end = System.currentTimeMillis() + 5_000
+        val end = System.currentTimeMillis() + HANG_GUARD_MS
         while (!cond()) {
             check(System.currentTimeMillis() < end) { "Timed out waiting for $what" }
             rule.waitForIdle()
@@ -90,14 +91,14 @@ class ProgrammeScreenTest {
         val id = startRun()
         showPage(id)
         rule.onNodeWithTag("programme_done").performScrollTo().performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("note_skip")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("note_skip")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("note_skip").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("programme_undo")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("programme_undo")).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(run(id).days.getValue(1).done)
         rule.onNodeWithTag("programme_done").assertTextContains("Done ✓", substring = true)
 
         rule.onNodeWithTag("programme_undo").performScrollTo().performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("programme_undo")).fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("programme_undo")).fetchSemanticsNodes().isEmpty() }
         assertFalse(run(id).days.getValue(1).done)
     }
 
@@ -106,11 +107,11 @@ class ProgrammeScreenTest {
         val id = startRun()
         showPage(id)
         rule.onNodeWithTag("programme_note").performScrollTo().performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("note_input")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("note_input")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("note_input").performTextInput("Up at 6:20")
         // The sheet's lower edge sits outside the small test window, so a touch would miss; invoke the click directly.
         rule.onNodeWithTag("note_save").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("note_row_1")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("note_row_1")).fetchSemanticsNodes().isNotEmpty() }
         assertEquals("Up at 6:20", run(id).days.getValue(1).note)
         rule.onNodeWithTag("note_text_1").performScrollTo().assertTextContains("Up at 6:20", substring = true)
     }
@@ -136,7 +137,7 @@ class ProgrammeScreenTest {
         rule.onNodeWithTag("programme_day_chip").assertTextContains("Day 1 of 14", substring = true)
         nextDay()
         rule.runOnIdle { vm.refresh() }
-        rule.waitUntil(5_000) { runCatching { rule.onNodeWithTag("programme_day_chip").assertTextContains("Day 2 of 14", substring = true) }.isSuccess }
+        rule.waitUntil(HANG_GUARD_MS) { runCatching { rule.onNodeWithTag("programme_day_chip").assertTextContains("Day 2 of 14", substring = true) }.isSuccess }
         assertEquals("MISSED", calendarState(1))
         assertEquals("TODAY", calendarState(2))
     }
@@ -146,7 +147,7 @@ class ProgrammeScreenTest {
         val id = startRun()
         showPage(id)
         rule.onNodeWithTag("programme_stop").performScrollTo().performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("programme_stop_confirm")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("programme_stop_confirm")).fetchSemanticsNodes().isNotEmpty() }
         // Nothing happens until confirmed.
         assertEquals(RunState.ACTIVE, run(id).state)
         rule.onNodeWithTag("programme_stop_confirm").performClick()

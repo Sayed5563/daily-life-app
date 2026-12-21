@@ -1,5 +1,6 @@
 package app.dailylife.me
 
+import app.dailylife.HANG_GUARD_MS
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
@@ -76,10 +77,10 @@ class BadgesTest {
             container.settings, container.logs, container.plan, FakeLocationFinder(), { emptyList() }, { }, app.clock,
         )
         rule.setContent { DailyLifeTheme(Lang.EN) { MeScreen(vm, onOpen = onOpen, programmes = programmes, learnBadges = learnBadges) } }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("badges")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("badges")).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    private fun waitFor(tag: String) = rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun earnedRunShowsMedal() {
@@ -186,6 +187,6 @@ class BadgesTest {
         waitFor("badges_empty")
         // A learn medal alone is enough to hide the line.
         shown.value = earned
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("badges_empty"), useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("badges_empty"), useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
     }
 }

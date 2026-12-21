@@ -1,5 +1,6 @@
 package app.dailylife.grow
 
+import app.dailylife.HANG_GUARD_MS
 import app.dailylife.AppContainer
 import app.dailylife.DailyLifeApp
 import app.dailylife.core.grow.ChallengePicker
@@ -73,11 +74,11 @@ class SharedChallengeTest {
     @After fun stop() { background.cancel() }
 
     private fun <T : Any> poll(read: () -> T?): T {
-        val deadline = System.currentTimeMillis() + 5_000
+        val deadline = System.currentTimeMillis() + HANG_GUARD_MS
         while (true) {
             shadowOf(Looper.getMainLooper()).idle()
             read()?.let { return it }
-            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied after 5000 ms" }
+            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied after $HANG_GUARD_MS ms" }
             Thread.sleep(25)
         }
     }

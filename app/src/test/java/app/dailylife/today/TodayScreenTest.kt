@@ -1,5 +1,6 @@
 package app.dailylife.today
 
+import app.dailylife.HANG_GUARD_MS
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -119,7 +120,7 @@ class TodayScreenTest {
                 TodayScreen(vm, onSetCity = {}, onOpenPrayerSettings = onOpenPrayerSettings)
             }
         }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** Touch events do not reach a bottom sheet's own window under Robolectric, so sheets are clicked semantically. */
@@ -133,9 +134,9 @@ class TodayScreenTest {
 
     private fun <T> eventually(read: () -> T, ok: (T) -> Boolean): T {
         // Writes finish on other threads and resume on the main looper, so let it run between reads.
-        val deadline = System.currentTimeMillis() + 5_000
+        val deadline = System.currentTimeMillis() + HANG_GUARD_MS
         while (!ok(read())) {
-            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied after 5000 ms" }
+            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied after $HANG_GUARD_MS ms" }
             rule.waitForIdle()
             Thread.sleep(50)
         }
@@ -174,7 +175,7 @@ class TodayScreenTest {
     fun prayersTileCountsMarks() {
         show()
         rule.onNodeWithTag("prayer_DHUHR_ASR").performScrollTo().performClick()
-        rule.waitUntil(5_000) {
+        rule.waitUntil(HANG_GUARD_MS) {
             runCatching { rule.onNodeWithTag("tile_prayers").assertTextContains("1 / 3") }.isSuccess
         }
     }
@@ -237,7 +238,7 @@ class TodayScreenTest {
         runBlocking { container.plan.saveOverride(Day, emptyList()) }
         show()
         rule.onNodeWithTag("prayer_MAGHRIB_ISHA").performScrollTo().performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("day_done")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("day_done")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Tomorrow's Fajr at", substring = true).assertExists()
     }
 
@@ -270,7 +271,7 @@ class TodayScreenTest {
         val idea = ChallengePicker.forDate(Day, emptySet(), 0)
         rule.onNodeWithTag("challenge_start").performClick()
         rule.onNodeWithTag("challenge_finish").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("challenge_done")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("challenge_done")).fetchSemanticsNodes().isNotEmpty() }
         val saved = runBlocking { container.logs.logs(Day, Day).first().challenges }.single()
         assertEquals(idea.id, saved.ideaId)
         assertEquals(idea.en, saved.text)
@@ -320,7 +321,7 @@ class TodayScreenTest {
         runBlocking { container.settings.setZoneChangedNotice(true) }
         var opened = 0
         show(onOpenPrayerSettings = { opened++ })
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Your time zone changed — check your city")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("Your time zone changed — check your city")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("banner_action_ZONE_CHANGED").performClick()
         assertEquals(1, opened)
     }
@@ -337,7 +338,7 @@ class TodayScreenTest {
         val c = container
         val vm = TodayViewModel(c.settings, c.plan, c.logs, c.clock, c.challengeSession, AllOn)
         rule.setContent { DailyLifeTheme(Lang.EN) { TodayScreen(vm, onSetCity = {}) } }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("today_set_city").assertExists()
     }
 }
