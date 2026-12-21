@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -16,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,6 +47,7 @@ import app.dailylife.core.learn.Lesson
 import app.dailylife.programme.isArabic
 import app.dailylife.ui.components.PrimaryPill
 import app.dailylife.ui.motion.tap
+import app.dailylife.ui.nav.FeatherX
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
 import app.dailylife.ui.theme.Ink
@@ -176,14 +181,15 @@ private fun InfoBox(label: Int, area: Area, modifier: Modifier, content: @Compos
     }
 }
 
-/** ✕ at the top left (top right in Arabic). */
+/** ✕ at the top left (top right in Arabic), with a 48 dp touch area. */
 @Composable
 internal fun CloseButton(onClose: () -> Unit, modifier: Modifier = Modifier) {
-    val label = stringResource(R.string.learn_close)
-    Text(
-        "✕", color = InkSecondary, fontSize = 20.sp, fontWeight = FontWeight.Bold,
-        modifier = modifier.tap(onClose, role = Role.Button).semantics { contentDescription = label }.padding(4.dp),
-    )
+    Box(
+        modifier.tap(onClose, role = Role.Button, focusShape = CircleShape).widthIn(min = 48.dp).heightIn(min = 48.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(FeatherX, stringResource(R.string.learn_close), tint = InkSecondary, modifier = Modifier.size(24.dp))
+    }
 }
 
 /** One segment per step, each [colourOf] its index. */

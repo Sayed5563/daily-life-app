@@ -71,6 +71,21 @@ class QuizViewModel(
         return null
     }
 
+    /**
+     * For a lesson: how many of its path's lessons are done once this one is saved, known before the save lands.
+     * The count before is kept in [saved], so a rotation after the save does not add the lesson a second time.
+     */
+    val doneAfter: Int = (mode as? QuizMode.Lesson)?.let { lesson ->
+        val path = library.path(lesson.pathId)
+        val before = saved.get<Int>(DONE_BEFORE) ?: run {
+            val home = learn.ui.value
+            val row = home?.let { (it.started + it.notStarted + it.finished).firstOrNull { r -> r.path.id == lesson.pathId } }
+            (row?.done ?: 0).also { saved[DONE_BEFORE] = it }
+        }
+        val index = path?.lessons?.indexOfFirst { it.id == lesson.lessonId } ?: -1
+        if (index in 0 until before) before else before + 1
+    } ?: 0
+
     private val _ui = MutableStateFlow(build())
     val ui: StateFlow<QuizUi?> = _ui
 
@@ -122,6 +137,7 @@ class QuizViewModel(
 
     private companion object {
         const val DATE = "date"
+        const val DONE_BEFORE = "doneBefore"
         const val IDS = "ids"
         const val INDEX = "index"
         const val PICKED = "picked"

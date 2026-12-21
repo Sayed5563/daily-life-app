@@ -194,4 +194,30 @@ class LearnViewModelTest {
         assertEquals(0, vm.await { it.today == d21.plusDays(2) }.streak)
         assertNotNull(vm.ui.value)
     }
+
+    @Test
+    fun doneForTodayShowsTheLessonFinishedLast() = runBlocking {
+        at("2026-12-22T10:00:00Z")
+        val vm = vm()
+        vm.await { it.notStarted.size == 2 }
+        // Topic order is path-a (money) then path-b (body); path-a was finished last, so it is the one shown.
+        vm.finishLesson("path-b", "lesson-1", 2, emptyList())
+        vm.await { it.started.size == 1 }
+        vm.finishLesson("path-a", "lesson-1", 3, emptyList())
+        val done = vm.await { it.started.size == 2 }
+        assertEquals("path-a", done.lastDone!!.path.id)
+        assertEquals(3, done.lastDone!!.score)
+    }
+
+    @Test
+    fun finishingALessonNotInThePathSavesNothing() = runBlocking {
+        at("2026-12-22T10:00:00Z")
+        val vm = vm()
+        vm.await { it.notStarted.size == 2 }
+        vm.finishLesson("path-a", "no-such-lesson", 3, listOf("q1-1"))
+        vm.finishLesson("path-a", "lesson-1", 3, emptyList())
+        vm.await { it.started.size == 1 }
+        assertEquals(setOf("lesson-1"), repo.progress.first().getValue("path-a").keys)
+        assertTrue(repo.reviews.first().isEmpty())
+    }
 }

@@ -168,7 +168,7 @@ private fun Dashboard(
         ChallengeCard(vm, ui, Modifier.padding(top = 16.dp).appearIn(3))
         if (programmes != null) ProgrammeTodayCards(programmes, onOpenRun, Modifier.padding(top = 12.dp).appearIn(4))
         if (learn != null) LearnTodayCard(learn, onOpenLesson, Modifier.padding(top = 12.dp).appearIn(5))
-        UpNextSection(vm, ui, onOpenFullDay, Modifier.padding(top = Spacing.Section).appearIn(5))
+        UpNextSection(vm, ui, onOpenFullDay, Modifier.padding(top = Spacing.Section).appearIn(6))
         Box(Modifier.height(Spacing.Section))
     }
 

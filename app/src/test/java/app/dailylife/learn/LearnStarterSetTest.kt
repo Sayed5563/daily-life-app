@@ -7,6 +7,7 @@ import app.dailylife.core.programme.Text
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -108,12 +109,44 @@ class LearnStarterSetTest {
             "\\b(god|allah|prayer|pray|quran|bible|church|mosque|islam|christian|religion|faith|ramadan|halal|haram)\\b",
             RegexOption.IGNORE_CASE,
         )
-        val ar = listOf("الله", "صلاة", "القرآن", "مسجد", "الإسلام", "دين", "رمضان", "حلال", "حرام")
         paths.forEach { p ->
             allText(p).forEach { t ->
                 assertFalse("EN religious word in: ${t.en}", en.containsMatchIn(t.en))
-                ar.forEach { w -> assertFalse("AR word $w in: ${t.ar}", t.ar.contains(w)) }
+                assertNull("AR religious word in: ${t.ar}", arabicReligiousWord(t.ar))
             }
         }
     }
+
+    @Test
+    fun arabicCheckMatchesWholeWordsOnly() {
+        // Ordinary words that merely contain a banned word pass.
+        listOf("المدينة", "اللهب", "المورّدين", "مدين بمبلغ", "في المدينة القديمة").forEach {
+            assertNull("should pass: $it", arabicReligiousWord(it))
+        }
+        // The banned words fail alone and with the usual one-letter prefixes and the article.
+        listOf("الله", "دين", "الدين", "بالله", "والصلاة", "للمسجد", "القرآن", "الإسلام", "رَمَضان", "فالحرام", "هذا حلال", "الأديان").forEach {
+            assertNotNull("should fail: $it", arabicReligiousWord(it))
+        }
+    }
+}
+
+private val arabicMarks = Regex("[\\u064B-\\u0652\\u0670\\u0640]")
+private val arabicBanned = setOf(
+    "الله", "دين", "صلاة", "صلوات", "قران", "مسجد", "مساجد", "اسلام", "ديانة", "اديان", "رمضان", "حلال", "حرام",
+)
+
+/** The first banned word in [text], matched as a whole word (with a possible و/ف, ب/ل/ك and ال in front), or null. */
+private fun arabicReligiousWord(text: String): String? {
+    val plain = arabicMarks.replace(text, "").replace(Regex("[أإآ]"), "ا")
+    for (token in plain.split(Regex("[^\\p{L}]+")).filter { it.isNotEmpty() }) {
+        val noConjunction = token.removePrefix("و").removePrefix("ف").takeIf { it.length > 1 } ?: token
+        val stems = mutableSetOf(token, noConjunction)
+        for (t in listOf(token, noConjunction)) {
+            if (t.startsWith("لل")) stems += t.removePrefix("لل")
+            if (t.length > 1 && t[0] in "بلك") stems += t.drop(1)
+        }
+        for (t in stems.toList()) stems += t.removePrefix("ال")
+        stems.firstOrNull { it in arabicBanned }?.let { return it }
+    }
+    return null
 }

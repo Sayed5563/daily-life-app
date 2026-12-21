@@ -216,8 +216,13 @@ fun AppNav(request: RouteRequest? = null) {
     }
     // App to front: finish every run whose last day has passed (also when it was several days ago).
     val owner = LocalLifecycleOwner.current
-    DisposableEffect(owner, programmes) {
-        val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_START) programmes.refresh() }
+    DisposableEffect(owner, programmes, learn) {
+        val observer = LifecycleEventObserver { _, e ->
+            if (e == Lifecycle.Event.ON_START) {
+                programmes.refresh()
+                learn.refreshDay()
+            }
+        }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
@@ -372,6 +377,8 @@ fun AppNav(request: RouteRequest? = null) {
                 val vm = growViewModel(container)
                 SkillScreen(vm, backStack.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
             }
+            // "Back to Learn" lands on Learn when it is on the stack (a Path or Today start leaves it below), else just goes back.
+            val closeQuiz: () -> Unit = { if (!nav.popBackStack(Routes.LEARN, inclusive = false)) nav.popBackStack() }
             composable(Routes.LEARN) {
                 LearnHomeScreen(
                     learn,
@@ -415,11 +422,12 @@ fun AppNav(request: RouteRequest? = null) {
                 val vm = quizViewModel(container, learn, QuizMode.Lesson(pathId, lessonId))
                 val home by learn.ui.collectAsState()
                 val row = home?.let { h -> (h.started + h.notStarted + h.finished).firstOrNull { it.path.id == pathId } }
-                QuizScreen(vm, path, doneCount = row?.done ?: 0, onClose = { nav.popBackStack() })
+                // The saved count can lag the save by a moment, so the result never shows less than this lesson makes it.
+                QuizScreen(vm, path, doneCount = maxOf(row?.done ?: 0, vm.doneAfter), onClose = closeQuiz)
             }
             composable(Routes.LEARN_REVIEW) {
                 val vm = quizViewModel(container, learn, QuizMode.Review)
-                QuizScreen(vm, path = null, doneCount = 0, onClose = { nav.popBackStack() })
+                QuizScreen(vm, path = null, doneCount = 0, onClose = closeQuiz)
             }
             composable(Routes.ME) {
                 val learnBadges by learn.badges.collectAsState()

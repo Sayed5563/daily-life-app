@@ -30,6 +30,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -129,10 +131,11 @@ private fun Header(streak: Int) {
             Text(stringResource(R.string.learn_subtitle), color = InkSecondary, fontSize = 15.sp, fontWeight = FontWeight.Medium)
         }
         if (streak > 0) {
+            val streakLabel = pluralStringResource(R.plurals.me_streak, streak, streak)
             Text(
                 stringResource(R.string.learn_streak, streak),
                 color = Area.AMBER.strong, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.testTag("learn_streak").clip(CircleShape).background(Area.AMBER.tint, CircleShape)
+                modifier = Modifier.testTag("learn_streak").semantics { contentDescription = streakLabel }.clip(CircleShape).background(Area.AMBER.tint, CircleShape)
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             )
         }
@@ -217,7 +220,7 @@ private fun ReviewRow(count: Int, onOpen: () -> Unit, modifier: Modifier) {
     AppCard(modifier.fillMaxWidth().testTag("learn_review").tap(onOpen, role = Role.Button)) {
         Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(48.dp).background(Area.AMBER.tint, CircleShape), contentAlignment = Alignment.Center) {
-                Text("↻", color = Area.AMBER.strong, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("↻", modifier = Modifier.clearAndSetSemantics { }, color = Area.AMBER.strong, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.learn_review_title), color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)

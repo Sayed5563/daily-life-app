@@ -60,6 +60,9 @@ class LearnViewModel(
 ) : ViewModel() {
     private val tick = MutableStateFlow(0)
 
+    /** The lesson saved last in this session, so "Done for today" shows it rather than the last one in topic order. */
+    @Volatile private var lastFinished: Pair<String, String>? = null
+
     /** Recomputes the day from the clock; call on resume and when the programme day turns over. */
     fun refreshDay() {
         tick.value++
@@ -117,11 +120,15 @@ class LearnViewModel(
             PathRow(p, LearnRules.doneCount(p, own), p.lessons.getOrNull(index), statuses.getOrNull(index), LearnRules.isFinished(p, own))
         }
         val known = paths.flatMap { p -> p.lessons.flatMap { l -> l.quiz.map { it.id } } }.toSet()
-        val lastDone = paths.flatMap { p ->
+        val doneToday = paths.flatMap { p ->
             p.lessons.mapNotNull { l ->
                 progress[p.id]?.get(l.id)?.takeIf { it.firstDone == today }?.let { LessonDone(p, l, it.bestScore) }
             }
-        }.lastOrNull()
+        }
+        // Progress keeps dates, not times: the lesson saved last in this session wins, else the last in topic order.
+        val recent = lastFinished
+        val lastDone = doneToday.firstOrNull { recent != null && it.path.id == recent.first && it.lesson.id == recent.second }
+            ?: doneToday.lastOrNull()
         return LearnHomeUi(
             today = today,
             streak = LearnRules.streak(days, today),
@@ -134,11 +141,14 @@ class LearnViewModel(
         )
     }
 
-    /** Saves the finish under the programme day (a finish at 02:30 counts for the day before). A path no longer in the library saves nothing. */
+    /** Saves the finish under the programme day (a finish at 02:30 counts for the day before). A path or lesson no longer in the library saves nothing. */
     suspend fun finishLesson(pathId: String, lessonId: String, score: Int, wrongIds: List<String>) {
         val path = library.path(pathId) ?: return
+        if (path.lessons.none { it.id == lessonId }) return
         val date = today()
         withContext(NonCancellable) { repo.finishLesson(path, lessonId, score, wrongIds, date) }
+        lastFinished = pathId to lessonId
+        refreshDay()
     }
 
     suspend fun answerReview(item: ReviewItem, right: Boolean) {

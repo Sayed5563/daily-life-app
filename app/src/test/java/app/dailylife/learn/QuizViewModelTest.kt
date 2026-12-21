@@ -194,4 +194,24 @@ class QuizViewModelTest {
         assertEquals(1, b.state().index)
         assertEquals("q1-2", b.state().question.id)
     }
+
+    @Test
+    fun doneAfterCountsThisLessonBeforeTheSaveLands() {
+        fx.await("home") { fx.learn.ui.value != null }
+        val saved = SavedStateHandle()
+        val a = vm(saved = saved)
+        assertEquals(1, a.doneAfter)
+        repeat(3) { a.pick(a.state().right()); a.next() }
+        fx.await("saved") { runBlocking { fx.repo.progress.first() }.isNotEmpty() }
+        fx.await("home updated") { fx.learn.ui.value?.started?.singleOrNull()?.done == 1 }
+        // A rotation after the save keeps the same answer instead of adding this lesson twice.
+        assertEquals(1, vm(saved = saved).doneAfter)
+    }
+
+    @Test
+    fun doneAfterOfALessonAlreadyDoneDoesNotGrow() {
+        runBlocking { fx.repo.finishLesson(fx.path, "lesson-1", 3, emptyList(), LocalDate.of(2026, 12, 21)) }
+        fx.await("one done") { fx.learn.ui.value?.started?.singleOrNull()?.done == 1 }
+        assertEquals(1, vm().doneAfter)
+    }
 }

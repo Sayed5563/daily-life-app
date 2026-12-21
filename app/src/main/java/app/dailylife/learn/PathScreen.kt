@@ -31,6 +31,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -187,6 +189,9 @@ private fun QuietRow(lesson: Lesson, number: Int, opensLine: String?, tag: Strin
                 Text(opensLine, color = InkSecondary, fontSize = 13.sp, modifier = Modifier.testTag("path_sub_${lesson.id}"))
             }
         }
-        if (opensLine == null) Text("🔒", fontSize = 16.sp, modifier = Modifier.testTag(tag))
+        if (opensLine == null) {
+            val locked = stringResource(R.string.learn_locked)
+            Text("🔒", fontSize = 16.sp, modifier = Modifier.testTag(tag).semantics { contentDescription = locked })
+        }
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -59,7 +60,13 @@ import app.dailylife.ui.theme.Surface
 @Composable
 fun QuizScreen(vm: QuizViewModel, path: LearnPath?, doneCount: Int, onClose: () -> Unit) {
     val ui by vm.ui.collectAsState()
-    val u = ui ?: return Box(Modifier.fillMaxSize().background(Canvas))
+    val u = ui
+    if (u == null) {
+        // No questions (a review whose ids were not ready, or a lesson that left the library): nothing to show, so leave.
+        LaunchedEffect(Unit) { onClose() }
+        Box(Modifier.fillMaxSize().background(Canvas))
+        return
+    }
     QuizContent(u, path, doneCount, onPick = vm::pick, onNext = vm::next, onClose = onClose)
 }
 
