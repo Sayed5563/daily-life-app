@@ -25,8 +25,12 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // A recreated activity (rotation) has already acted on its intent; only a fresh launch asks for a route.
         if (savedInstanceState == null) request = requestFrom(intent)
-        // Start building the programme library off the main thread while the first screen draws.
-        lifecycleScope.launch(Dispatchers.IO) { (application as DailyLifeApp).container.programmeLibrary }
+        // Start building the programme and Learn libraries off the main thread while the first screen draws.
+        lifecycleScope.launch(Dispatchers.IO) {
+            val container = (application as DailyLifeApp).container
+            container.programmeLibrary
+            container.learnLibrary
+        }
         // Frame watching: on a slow phone the extra effects switch themselves off.
         MotionWatcher.attach(this)
         setContent {
@@ -39,9 +43,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        // App to front: refresh the programme library if the last check is over a day old (silent on any failure).
+        // App to front: refresh the programme and Learn libraries if the last check is over a day old (silent on any failure).
         // The first access builds the library (reads and parses its files), so it happens off the main thread.
-        lifecycleScope.launch(Dispatchers.IO) { (application as DailyLifeApp).container.programmeLibrary.refreshIfDue() }
+        lifecycleScope.launch(Dispatchers.IO) {
+            val container = (application as DailyLifeApp).container
+            container.programmeLibrary.refreshIfDue()
+            container.learnLibrary.refreshIfDue()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
