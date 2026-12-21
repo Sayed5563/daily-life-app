@@ -15,6 +15,7 @@ import app.dailylife.HANG_GUARD_MS
 import app.dailylife.MainActivity
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.programme.Level
+import app.dailylife.core.settings.Lang
 import java.time.DayOfWeek
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -38,7 +39,9 @@ private val MixedWeek = DayOfWeek.entries.associateWith {
 
 class MixedWeekTestApp : SetupTestApp() {
     override fun createContainer() = super.createContainer().also { c ->
-        runBlocking { c.settings.update { it.copy(setupDone = true, place = Leeds, week = MixedWeek) } }
+        // With its names known, the app does not look them up in the background and save them half way through a test.
+        val place = Leeds.copy(names = mapOf(Lang.EN to "Leeds", Lang.AR to "ليدز"))
+        runBlocking { c.settings.update { it.copy(setupDone = true, place = place, week = MixedWeek) } }
     }
 }
 
