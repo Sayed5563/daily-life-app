@@ -1,5 +1,6 @@
 package app.dailylife.limit
 
+import app.dailylife.HANG_GUARD_MS
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationManager
@@ -153,9 +154,9 @@ class TimeLimitTest {
     }
 
     private fun idleUntil(ok: () -> Boolean) {
-        val deadline = System.currentTimeMillis() + 5_000
+        val deadline = System.currentTimeMillis() + HANG_GUARD_MS
         while (!ok()) {
-            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied after 5000 ms" }
+            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied after $HANG_GUARD_MS ms" }
             shadowOf(android.os.Looper.getMainLooper()).idle()
             Thread.yield()
         }
@@ -237,7 +238,7 @@ class TimeLimitTest {
         rule.setContent {
             DailyLifeTheme(Lang.EN) { app.dailylife.today.FullDayScreen(vm, onBack = {}, activeLimit = running) }
         }
-        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("now_marker")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("now_marker")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("limit_left_${gaming.id}", useUnmergedTree = true).assertExists()
         rule.onNodeWithText("20 min left", useUnmergedTree = true).assertExists()
     }

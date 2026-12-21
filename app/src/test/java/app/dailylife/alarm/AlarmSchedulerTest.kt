@@ -1,5 +1,6 @@
 package app.dailylife.alarm
 
+import app.dailylife.HANG_GUARD_MS
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationManager
@@ -171,7 +172,7 @@ class AlarmSchedulerTest {
     fun receiverReschedulesAfterHandling() {
         val receiver = AlarmReceiver()
         receiver.onReceive(context, alarmIntent(113, "start", "MAGHRIB_ISHA"))
-        val deadline = System.currentTimeMillis() + 10_000
+        val deadline = System.currentTimeMillis() + HANG_GUARD_MS
         while (scheduled().size != 7 && System.currentTimeMillis() < deadline) Thread.sleep(50)
         assertEquals(7, scheduled().size)
     }
@@ -204,7 +205,7 @@ class AlarmSchedulerTest {
 
     private fun systemEvent(action: String) {
         SystemEventsReceiver().onReceive(context, Intent(action))
-        val deadline = System.currentTimeMillis() + 10_000
+        val deadline = System.currentTimeMillis() + HANG_GUARD_MS
         while (scheduled().size != 7 && System.currentTimeMillis() < deadline) Thread.sleep(50)
     }
 
@@ -243,7 +244,7 @@ class AlarmSchedulerTest {
     }
 
     private fun awaitNotice(expected: Boolean) {
-        val deadline = System.currentTimeMillis() + 10_000
+        val deadline = System.currentTimeMillis() + HANG_GUARD_MS
         while (zoneNotice() != expected && System.currentTimeMillis() < deadline) Thread.sleep(50)
     }
 

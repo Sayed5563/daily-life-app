@@ -1,0 +1,1705 @@
+{
+ "id": "life-skills",
+ "version": 2,
+ "topic": "life",
+ "area": "reading",
+ "icon": "chef",
+ "title": {
+  "en": "Life skills",
+  "ar": "مهارات الحياة"
+ },
+ "description": {
+  "en": "Ten short lessons on cooking, cleaning, first aid, renting and bills for living on your own in the UK.",
+  "ar": "عشرة دروس قصيرة عن الطبخ والتنظيف والإسعافات الأولية والإيجار والفواتير للعيش باستقلال في بريطانيا."
+ },
+ "lessons": [
+  {
+   "id": "life-01",
+   "minutes": 4,
+   "title": {
+    "en": "Cooking 5 basic meals",
+    "ar": "طبخ خمس وجبات أساسية"
+   },
+   "summary": {
+    "en": "Learn five simple meals and you can feed yourself well, most weeks, on a small budget.",
+    "ar": "تعلّم خمس وجبات بسيطة وستتمكن من إطعام نفسك جيدًا في معظم الأسابيع وبميزانية صغيرة."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Five meals go a long way",
+      "ar": "خمس وجبات تكفي كثيرًا"
+     },
+     "paragraphs": [
+      {
+       "en": "You do not need dozens of recipes. Five reliable meals that you can cook without thinking will cover most weeks: pasta with a tomato sauce, an omelette, a stir-fry with rice, a tray bake and a big pot of soup.",
+       "ar": "لا تحتاج إلى عشرات الوصفات. خمس وجبات موثوقة تطبخها دون تفكير تكفي معظم الأسابيع: معكرونة بصلصة الطماطم، وعجّة بيض، وخضار مقلية مع الأرز، وصينية فرن، وقدر كبير من الحساء."
+      },
+      {
+       "en": "Once you know the method, you can swap ingredients depending on what is cheap or already in the cupboard.",
+       "ar": "وبعد أن تتقن الطريقة، يمكنك تبديل المكوّنات بحسب ما هو رخيص أو موجود في الخزانة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "A simple pattern for any meal",
+      "ar": "نمط بسيط لأي وجبة"
+     },
+     "paragraphs": [
+      {
+       "en": "Pick one carbohydrate (pasta, rice, potatoes, bread), one protein (eggs, beans, lentils, chicken, fish) and some vegetables. Add flavour with onion, garlic, herbs or spices.",
+       "ar": "اختر نوعًا من النشويات (معكرونة، أرز، بطاطا، خبز)، ونوعًا من البروتين (بيض، فاصولياء، عدس، دجاج، سمك)، وبعض الخضار. وأضف النكهة بالبصل أو الثوم أو الأعشاب أو التوابل."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Pasta",
+        "ar": "المعكرونة"
+       },
+       "value": {
+        "en": "About 10 minutes, check the packet",
+        "ar": "نحو 10 دقائق، راجع العبوة"
+       }
+      },
+      {
+       "label": {
+        "en": "Tray bake",
+        "ar": "صينية الفرن"
+       },
+       "value": {
+        "en": "30 to 40 minutes at 200°C (180°C fan)",
+        "ar": "من 30 إلى 40 دقيقة على 200°م (180°م مع المروحة)"
+       }
+      },
+      {
+       "label": {
+        "en": "Stir-fry",
+        "ar": "الخضار المقلية"
+       },
+       "value": {
+        "en": "5 to 10 minutes on a hot pan",
+        "ar": "من 5 إلى 10 دقائق في مقلاة ساخنة"
+       }
+      }
+     ],
+     "tip": {
+      "en": "Taste as you go. A pinch of salt or a squeeze of lemon at the end often fixes a bland dish.",
+      "ar": "تذوّق أثناء الطبخ. رشّة ملح أو عصرة ليمون في النهاية كثيرًا ما تصلح الطبق الباهت."
+     }
+    },
+    {
+     "title": {
+      "en": "Cook once, eat twice",
+      "ar": "اطبخ مرة وكُل مرتين"
+     },
+     "paragraphs": [
+      {
+       "en": "Soup, chilli and pasta sauce are easy to make in a big batch. Cool the extra quickly, keep it in the fridge and eat it within two days, or freeze it in portions.",
+       "ar": "الحساء والتشيلي وصلصة المعكرونة سهلة التحضير بكميات كبيرة. برّد الزائد بسرعة واحفظه في الثلاجة وكُله خلال يومين، أو جمّده في حصص."
+      },
+      {
+       "en": "For chicken in a tray bake, cut into the thickest piece to check. It must be steaming hot all the way through, with no pink meat and clear juices.",
+       "ar": "وبالنسبة إلى الدجاج في صينية الفرن، اقطع أسمك قطعة للتأكد. يجب أن تكون ساخنة جدًا حتى الوسط، بلا لحم وردي وبعصارة صافية."
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "life-01-q1",
+     "question": {
+      "en": "What is a simple plan for a balanced meal?",
+      "ar": "ما الخطة البسيطة لوجبة متوازنة؟"
+     },
+     "options": [
+      {
+       "en": "Two kinds of carbohydrate with a sweet sauce",
+       "ar": "نوعان من النشويات مع صلصة حلوة"
+      },
+      {
+       "en": "A carbohydrate, a protein and some vegetables",
+       "ar": "نشويات وبروتين وبعض الخضار"
+      },
+      {
+       "en": "Only vegetables, with plenty of salt for flavour",
+       "ar": "خضار فقط مع كمية كبيرة من الملح لإعطاء النكهة"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "A carbohydrate for energy, a protein and vegetables cover the basics, and you can swap each part to suit your budget.",
+      "ar": "النشويات تمدّك بالطاقة، والبروتين والخضار يكملان الأساسيات، ويمكنك تبديل كل جزء بحسب ميزانيتك."
+     }
+    },
+    {
+     "id": "life-01-q2",
+     "question": {
+      "en": "How can you tell tray-baked chicken is ready?",
+      "ar": "كيف تعرف أن دجاج الصينية جاهز؟"
+     },
+     "options": [
+      {
+       "en": "The outside is golden brown and crisp, so it must be done",
+       "ar": "الخارج ذهبي اللون ومقرمش، فهو إذن مطهو"
+      },
+      {
+       "en": "It has been in the oven for exactly ten minutes or more",
+       "ar": "مرّت عليه عشر دقائق بالضبط أو أكثر في الفرن"
+      },
+      {
+       "en": "Steaming hot inside, no pink meat, clear juices",
+       "ar": "ساخن جدًا من الداخل، بلا لحم وردي وبعصارة صافية"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Colour on the outside can fool you. Check the thickest piece: no pink and clear juices means it is cooked.",
+      "ar": "لون السطح قد يخدعك. افحص أسمك قطعة: غياب اللون الوردي والعصارة الصافية يعنيان أنه نضج."
+     }
+    },
+    {
+     "id": "life-01-q3",
+     "question": {
+      "en": "You cooked a big pot of soup. What is a good way to keep the extra?",
+      "ar": "طبخت قدرًا كبيرًا من الحساء. ما الطريقة الجيدة لحفظ الزائد؟"
+     },
+     "options": [
+      {
+       "en": "Cool it quickly, then put it in the fridge or freezer",
+       "ar": "برّده بسرعة ثم ضعه في الثلاجة أو المجمّد"
+      },
+      {
+       "en": "Leave the pot on the side overnight so it cools slowly",
+       "ar": "اترك القدر على الطاولة طوال الليل ليبرد ببطء"
+      },
+      {
+       "en": "Keep it on the cooker with the lid on until tomorrow",
+       "ar": "أبقه على الموقد والغطاء عليه حتى الغد"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Cooling quickly and storing it cold stops harmful bacteria from growing. Eat chilled leftovers within two days.",
+      "ar": "التبريد السريع والتخزين البارد يمنعان نمو البكتيريا الضارة. كُل المتبقي المبرّد خلال يومين."
+     }
+    }
+   ]
+  },
+  {
+   "id": "life-02",
+   "minutes": 4,
+   "title": {
+    "en": "Food safety",
+    "ar": "سلامة الغذاء"
+   },
+   "summary": {
+    "en": "A few cold and hot numbers, and one date to understand, keep you safe from food poisoning.",
+    "ar": "بضعة أرقام للبرودة والحرارة وتاريخ واحد يجب فهمه تحميك من التسمم الغذائي."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Clean, cook, chill, avoid cross-contamination",
+      "ar": "نظافة وطهي وتبريد وتجنّب التلوّث المتبادل"
+     },
+     "paragraphs": [
+      {
+       "en": "The Food Standards Agency (FSA) sums up food safety in four words: cleaning, cooking, chilling and cross-contamination. Wash your hands, cook food properly, keep cold food cold and keep raw and ready-to-eat food apart.",
+       "ar": "تلخّص هيئة معايير الغذاء (FSA) سلامة الغذاء في أربع كلمات: النظافة والطهي والتبريد والتلوّث المتبادل. اغسل يديك، واطهُ الطعام جيدًا، وأبقِ البارد باردًا، وافصل الغذاء النيء عن الجاهز للأكل."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Fridge",
+        "ar": "الثلاجة"
+       },
+       "value": {
+        "en": "5°C or below",
+        "ar": "5°م أو أقل"
+       }
+      },
+      {
+       "label": {
+        "en": "Cooking",
+        "ar": "الطهي"
+       },
+       "value": {
+        "en": "Steaming hot, 70°C for 2 minutes",
+        "ar": "ساخن جدًا، 70°م لمدة دقيقتين"
+       }
+      },
+      {
+       "label": {
+        "en": "Chilled leftovers",
+        "ar": "بقايا الطعام المبرّدة"
+       },
+       "value": {
+        "en": "Eat within 2 days",
+        "ar": "تُؤكل خلال يومين"
+       }
+      }
+     ],
+     "tip": {
+      "en": "A cheap fridge thermometer shows whether your fridge is cold enough.",
+      "ar": "مقياس حرارة رخيص للثلاجة يبيّن لك إن كانت باردة بما يكفي."
+     }
+    },
+    {
+     "title": {
+      "en": "Use-by or best-before?",
+      "ar": "تاريخ الاستخدام أم الأفضل قبل؟"
+     },
+     "paragraphs": [
+      {
+       "en": "A use-by date is about safety. Do not eat the food after it, even if it looks and smells fine. Freezing it before the date is fine.",
+       "ar": "تاريخ «الاستخدام قبل» يتعلق بالسلامة. لا تأكل الطعام بعده حتى لو بدا سليمًا وبرائحة طيبة. ولا بأس بتجميده قبل ذلك التاريخ."
+      },
+      {
+       "en": "A best-before date is about quality. After it, food is usually still safe if it has been stored properly, but it may not taste or feel as good.",
+       "ar": "أما «الأفضل قبل» فيتعلق بالجودة. بعده يظل الطعام عادةً آمنًا إن خُزّن جيدًا، لكن قد لا يكون طعمه وقوامه بالجودة نفسها."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Raw meat and reheating",
+      "ar": "اللحم النيء وإعادة التسخين"
+     },
+     "paragraphs": [
+      {
+       "en": "Store raw meat on the bottom shelf in a covered container so it cannot drip onto other food. The FSA advises not to wash raw chicken, because splashes spread germs. Cooking kills them.",
+       "ar": "احفظ اللحم النيء على الرف السفلي في وعاء مغطى حتى لا يقطر على غيره من الطعام. وتنصح FSA بعدم غسل الدجاج النيء لأن الرذاذ ينشر الجراثيم. والطهي يقتلها."
+      },
+      {
+       "en": "Reheat leftovers until they are steaming hot all the way through, and only reheat them once.",
+       "ar": "وسخّن بقايا الطعام حتى تصبح ساخنة جدًا حتى الوسط، ولا تعد تسخينها إلا مرة واحدة."
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "life-02-q1",
+     "question": {
+      "en": "What does a use-by date tell you?",
+      "ar": "ماذا يخبرك تاريخ «الاستخدام قبل»؟"
+     },
+     "options": [
+      {
+       "en": "The date the shop must sell the food by, but it stays safe for weeks afterwards",
+       "ar": "التاريخ الذي يجب على المتجر بيع الطعام قبله، لكنه يبقى آمنًا أسابيع بعده"
+      },
+      {
+       "en": "The food is at its tastiest, but it is usually safe to eat later",
+       "ar": "أن الطعام في أفضل طعم له، لكنه عادةً آمن للأكل بعد ذلك"
+      },
+      {
+       "en": "A safety limit: do not eat the food after this date",
+       "ar": "حدّ للسلامة: لا تأكل الطعام بعد هذا التاريخ"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Use-by dates are about safety, so food past its use-by date can make you ill even if it seems fine.",
+      "ar": "تواريخ «الاستخدام قبل» تتعلق بالسلامة، فالطعام بعدها قد يمرضك حتى لو بدا سليمًا."
+     }
+    },
+    {
+     "id": "life-02-q2",
+     "question": {
+      "en": "What temperature should a fridge be?",
+      "ar": "ما درجة حرارة الثلاجة المناسبة؟"
+     },
+     "options": [
+      {
+       "en": "About 8°C, as long as the door is kept shut",
+       "ar": "نحو 8°م ما دام الباب مغلقًا"
+      },
+      {
+       "en": "5°C or below",
+       "ar": "5°م أو أقل"
+      },
+      {
+       "en": "Around 12°C, which is cool enough for most foods",
+       "ar": "نحو 12°م، وهي باردة بما يكفي لمعظم الأطعمة"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "The FSA says a fridge should be at 5°C or below to slow the growth of harmful bacteria.",
+      "ar": "تقول FSA إن الثلاجة يجب أن تكون عند 5°م أو أقل لإبطاء نمو البكتيريا الضارة."
+     }
+    },
+    {
+     "id": "life-02-q3",
+     "question": {
+      "en": "What is the safest way to handle raw chicken?",
+      "ar": "ما أسلم طريقة للتعامل مع الدجاج النيء؟"
+     },
+     "options": [
+      {
+       "en": "Rinse it under the cold tap to wash the germs away",
+       "ar": "اشطفه تحت الصنبور البارد لإزالة الجراثيم"
+      },
+      {
+       "en": "Leave it out for an hour so it is not too cold to cook",
+       "ar": "اتركه ساعة خارج الثلاجة كي لا يكون باردًا جدًا عند الطهي"
+      },
+      {
+       "en": "Do not wash it; keep it covered and cook it fully",
+       "ar": "لا تغسله، وأبقه مغطى، واطهُه جيدًا"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Washing spreads germs by splashing. Keeping it covered and cooking it all the way through is what makes it safe.",
+      "ar": "الغسل ينشر الجراثيم بالرذاذ. أما تغطيته وطهيه كاملًا فهما ما يجعله آمنًا."
+     }
+    }
+   ]
+  },
+  {
+   "id": "life-03",
+   "minutes": 3,
+   "title": {
+    "en": "Cleaning a room fast",
+    "ar": "تنظيف غرفة بسرعة"
+   },
+   "summary": {
+    "en": "A timer and the right order get a room clean in about 15 minutes.",
+    "ar": "مؤقّت وترتيب صحيح للخطوات ينظّفان الغرفة في نحو 15 دقيقة."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Fifteen minutes is enough",
+      "ar": "خمس عشرة دقيقة تكفي"
+     },
+     "paragraphs": [
+      {
+       "en": "A messy room feels like a huge job, so we put it off. Set a timer for 15 minutes and start. Often the hardest part is beginning.",
+       "ar": "الغرفة الفوضوية تبدو عملًا ضخمًا فنؤجله. اضبط مؤقتًا على 15 دقيقة وابدأ. وغالبًا ما تكون البداية أصعب جزء."
+      },
+      {
+       "en": "Regular short cleans stop mess building up, so each one stays quick.",
+       "ar": "والتنظيف القصير المنتظم يمنع تراكم الفوضى، فيبقى كل تنظيف سريعًا."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Rubbish and dishes",
+        "ar": "القمامة والأطباق"
+       },
+       "value": {
+        "en": "3 minutes",
+        "ar": "3 دقائق"
+       }
+      },
+      {
+       "label": {
+        "en": "Clutter and laundry",
+        "ar": "الأغراض المبعثرة والغسيل"
+       },
+       "value": {
+        "en": "4 minutes",
+        "ar": "4 دقائق"
+       }
+      },
+      {
+       "label": {
+        "en": "Surfaces, then floor",
+        "ar": "الأسطح ثم الأرضية"
+       },
+       "value": {
+        "en": "8 minutes",
+        "ar": "8 دقائق"
+       }
+      }
+     ],
+     "tip": {
+      "en": "Put on a playlist. A few songs often last about 15 minutes.",
+      "ar": "شغّل قائمة أغانٍ. بضع أغنيات تستغرق عادةً نحو 15 دقيقة."
+     }
+    },
+    {
+     "title": {
+      "en": "The order matters",
+      "ar": "للترتيب أهمية"
+     },
+     "paragraphs": [
+      {
+       "en": "First take out rubbish and dirty cups and plates. Then put things back where they belong and pop dirty clothes in the wash basket.",
+       "ar": "أخرج القمامة والأكواب والأطباق المتسخة أولًا. ثم أعد الأغراض إلى أماكنها وضع الملابس المتسخة في سلة الغسيل."
+      },
+      {
+       "en": "Next wipe and dust from top to bottom, because dust and crumbs fall. Do the floor last, so you only clean it once.",
+       "ar": "بعد ذلك امسح الغبار من الأعلى إلى الأسفل لأن الغبار والفتات يسقطان. واترك الأرضية للنهاية كي تنظّفها مرة واحدة فقط."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Stay safe with cleaning products",
+      "ar": "السلامة عند استخدام منتجات التنظيف"
+     },
+     "paragraphs": [
+      {
+       "en": "Never mix bleach with other cleaning products. Some mixes give off harmful gases. Use one product at a time, follow the label and open a window.",
+       "ar": "لا تخلط المبيّض أبدًا مع منتجات تنظيف أخرى. بعض الخلطات تنتج غازات ضارة. استخدم منتجًا واحدًا في كل مرة، واتبع التعليمات على العبوة، وافتح نافذة."
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "life-03-q1",
+     "question": {
+      "en": "Why clean from top to bottom?",
+      "ar": "لماذا ننظّف من الأعلى إلى الأسفل؟"
+     },
+     "options": [
+      {
+       "en": "Dust and crumbs fall, so the floor should be done last",
+       "ar": "لأن الغبار والفتات يسقطان، فتُنظَّف الأرضية أخيرًا"
+      },
+      {
+       "en": "Because lower shelves are always the dirtiest",
+       "ar": "لأن الرفوف السفلية هي الأكثر اتساخًا دائمًا"
+      },
+      {
+       "en": "It makes the cleaning products last longer on each surface",
+       "ar": "لأنه يجعل منتجات التنظيف تدوم أطول على كل سطح"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Cleaning high surfaces first means any dust that falls gets cleaned up when you do the floor.",
+      "ar": "تنظيف الأسطح العالية أولًا يعني أن كل غبار يسقط سيُزال عند تنظيف الأرضية."
+     }
+    },
+    {
+     "id": "life-03-q2",
+     "question": {
+      "en": "What should you never do with cleaning products?",
+      "ar": "ما الذي لا يجوز فعله أبدًا بمنتجات التنظيف؟"
+     },
+     "options": [
+      {
+       "en": "Open a window while using them",
+       "ar": "فتح نافذة أثناء استخدامها"
+      },
+      {
+       "en": "Mix bleach with other cleaning products",
+       "ar": "خلط المبيّض بمنتجات تنظيف أخرى"
+      },
+      {
+       "en": "Read the instructions on the label first",
+       "ar": "قراءة التعليمات على العبوة أولًا"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Some mixtures, such as bleach with other cleaners, can release harmful gases. Use one product at a time.",
+      "ar": "بعض الخلطات، مثل المبيّض مع منظّفات أخرى، قد تطلق غازات ضارة. استخدم منتجًا واحدًا في كل مرة."
+     }
+    },
+    {
+     "id": "life-03-q3",
+     "question": {
+      "en": "What is a good first step when you start a quick clean?",
+      "ar": "ما الخطوة الأولى الجيدة عند بدء تنظيف سريع؟"
+     },
+     "options": [
+      {
+       "en": "Mop the floor so the room looks tidy straight away",
+       "ar": "مسح الأرضية بالمسّاحة ليبدو المكان مرتبًا فورًا"
+      },
+      {
+       "en": "Wipe the shelves before moving any of the clutter",
+       "ar": "مسح الرفوف قبل تحريك أي من الأغراض المبعثرة"
+      },
+      {
+       "en": "Remove rubbish and dirty dishes",
+       "ar": "إخراج القمامة والأطباق المتسخة"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Clearing rubbish first lets you see what needs cleaning and gives you room to work.",
+      "ar": "إخراج القمامة أولًا يتيح لك رؤية ما يحتاج إلى تنظيف ويمنحك مساحة للعمل."
+     }
+    }
+   ]
+  },
+  {
+   "id": "life-04",
+   "minutes": 4,
+   "title": {
+    "en": "Laundry",
+    "ar": "الغسيل"
+   },
+   "summary": {
+    "en": "Read the label, sort your clothes and do not overfill the drum, and your clothes last longer.",
+    "ar": "اقرأ بطاقة العناية، وافرز ملابسك، ولا تملأ الأسطوانة أكثر من اللازم، فتدوم ملابسك أطول."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Start with the care label",
+      "ar": "ابدأ ببطاقة العناية"
+     },
+     "paragraphs": [
+      {
+       "en": "Every garment has a care label, usually sewn into a seam. The number inside the wash-tub symbol is the highest temperature to use, so a 40 means no hotter than 40°C.",
+       "ar": "لكل قطعة ملابس بطاقة عناية، تكون غالبًا مخيطة في الدرز. والرقم داخل رمز وعاء الغسيل هو أعلى حرارة يمكن استخدامها، فالرقم 40 يعني ألا تزيد على 40°م."
+      },
+      {
+       "en": "The label also tells you whether you can tumble dry, iron or bleach the item.",
+       "ar": "وتخبرك البطاقة أيضًا إن كان يمكن تجفيف القطعة في المجفف أو كيّها أو استخدام المبيّض عليها."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Sort before you wash",
+      "ar": "افرز قبل الغسل"
+     },
+     "paragraphs": [
+      {
+       "en": "Split your washing into whites, light colours and darks or bright colours. New dark or bright clothes can release dye, which can turn a white T-shirt grey or pink.",
+       "ar": "قسّم الغسيل إلى أبيض وألوان فاتحة وألوان داكنة أو زاهية. فالملابس الجديدة الداكنة أو الزاهية قد تُخرج صبغة تحوّل القميص الأبيض إلى رمادي أو وردي."
+      },
+      {
+       "en": "Empty pockets and close zips first.",
+       "ar": "وأفرغ الجيوب وأغلق السحّابات قبل الغسل."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "30°C",
+        "ar": "30°م"
+       },
+       "value": {
+        "en": "Most everyday clothes, and it uses less energy",
+        "ar": "معظم الملابس اليومية، ويستهلك طاقة أقل"
+       }
+      },
+      {
+       "label": {
+        "en": "40°C",
+        "ar": "40°م"
+       },
+       "value": {
+        "en": "A common choice for cotton and mixed loads",
+        "ar": "اختيار شائع للقطن والحمولات المختلطة"
+       }
+      },
+      {
+       "label": {
+        "en": "60°C",
+        "ar": "60°م"
+       },
+       "value": {
+        "en": "Only if the label allows, for example towels and sheets",
+        "ar": "فقط إن سمحت البطاقة، مثل المناشف والشراشف"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Load, dry and save energy",
+      "ar": "التحميل والتجفيف وتوفير الطاقة"
+     },
+     "paragraphs": [
+      {
+       "en": "Fill the drum about three-quarters full so clothes can move and rinse well. Too full and they come out creased and not properly clean.",
+       "ar": "املأ الأسطوانة بنحو ثلاثة أرباعها ليتحرك الغسيل ويُشطف جيدًا. وإذا امتلأت أكثر خرج مجعّدًا وغير نظيف تمامًا."
+      },
+      {
+       "en": "Use the amount of detergent shown on the pack. Air-drying on a rack costs nothing, but keep the room ventilated to avoid damp.",
+       "ar": "استخدم كمية المنظّف المبيّنة على العبوة. والنشر على حامل مجاني، لكن هوِّ الغرفة جيدًا لتفادي الرطوبة."
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "life-04-q1",
+     "question": {
+      "en": "Where do you find the highest safe wash temperature for a garment?",
+      "ar": "أين تجد أعلى حرارة آمنة لغسل قطعة ملابس؟"
+     },
+     "options": [
+      {
+       "en": "In the care label, inside the wash-tub symbol",
+       "ar": "في بطاقة العناية داخل رمز وعاء الغسيل"
+      },
+      {
+       "en": "On the washing machine's door, which depends on the fabric",
+       "ar": "على باب الغسالة بحسب نوع القماش"
+      },
+      {
+       "en": "It is always 40°C unless the garment is white",
+       "ar": "هي دائمًا 40°م ما لم تكن القطعة بيضاء"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "The care label gives the highest temperature to use. A machine setting does not know your fabric.",
+      "ar": "تبيّن بطاقة العناية أعلى حرارة يمكن استخدامها. أما إعداد الغسالة فلا يعرف نوع قماشك."
+     }
+    },
+    {
+     "id": "life-04-q2",
+     "question": {
+      "en": "Why sort whites from dark or bright clothes?",
+      "ar": "لماذا نفصل الأبيض عن الداكن والزاهي؟"
+     },
+     "options": [
+      {
+       "en": "Dark clothes need much more detergent than white ones",
+       "ar": "لأن الملابس الداكنة تحتاج منظّفًا أكثر بكثير من البيضاء"
+      },
+      {
+       "en": "Dye can run and stain light clothes",
+       "ar": "لأن الصبغة قد تسيل وتلطّخ الملابس الفاتحة"
+      },
+      {
+       "en": "Machines cannot wash different colours in the same cycle",
+       "ar": "لأن الغسالات لا تستطيع غسل ألوان مختلفة في الدورة نفسها"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "New dark or bright fabrics can release dye in the wash, which can stain whites.",
+      "ar": "الأقمشة الداكنة أو الزاهية الجديدة قد تُخرج صبغة في الغسيل فتلطّخ الأبيض."
+     }
+    },
+    {
+     "id": "life-04-q3",
+     "question": {
+      "en": "How full should you fill the drum?",
+      "ar": "إلى أي حد يجب ملء الأسطوانة؟"
+     },
+     "options": [
+      {
+       "en": "As full as possible, to save water and electricity",
+       "ar": "أقصى ما يمكن، لتوفير الماء والكهرباء"
+      },
+      {
+       "en": "Only a few items at a time, to get the best clean",
+       "ar": "قطعًا قليلة في كل مرة، للحصول على أفضل تنظيف"
+      },
+      {
+       "en": "About three-quarters full",
+       "ar": "نحو ثلاثة أرباعها"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Clothes need space to move and rinse. Overfilling gives a poor clean, and very small loads waste energy.",
+      "ar": "تحتاج الملابس إلى مساحة لتتحرك وتُشطف. والإفراط في الملء يعطي نظافة ضعيفة، والحمولات الصغيرة جدًا تهدر الطاقة."
+     }
+    }
+   ]
+  },
+  {
+   "id": "life-05",
+   "minutes": 5,
+   "title": {
+    "en": "Basic first aid (999 and 111)",
+    "ar": "إسعافات أولية أساسية (999 و111)"
+   },
+   "summary": {
+    "en": "Know which number to call, and the first few steps for bleeding, burns and a person who is not breathing.",
+    "ar": "اعرف أي رقم تتصل به، والخطوات الأولى للنزيف والحروق وللشخص الذي لا يتنفس."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "999 or 111?",
+      "ar": "999 أم 111؟"
+     },
+     "paragraphs": [
+      {
+       "en": "Call 999 for a life-threatening emergency, such as someone who is unconscious, not breathing, has chest pain, severe bleeding or is choking. The call is free from any phone. Say what has happened and where you are.",
+       "ar": "اتصل بالرقم 999 في الطوارئ التي تهدد الحياة، مثل شخص فاقد الوعي أو لا يتنفس أو يعاني ألمًا في الصدر أو نزيفًا شديدًا أو اختناقًا. والاتصال مجاني من أي هاتف. قل ما حدث وأين أنت."
+      },
+      {
+       "en": "Call 111 when you need help urgently but it is not life-threatening. 111 is for England, Scotland and Wales. Northern Ireland works differently, so check NI Direct for your local service.",
+       "ar": "اتصل بالرقم 111 حين تحتاج إلى مساعدة عاجلة لكن دون خطر على الحياة. والرقم 111 لإنجلترا واسكتلندا وويلز. أما في أيرلندا الشمالية فالأمر مختلف، فراجع موقع NI Direct لمعرفة الخدمة المحلية."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "999",
+        "ar": "999"
+       },
+       "value": {
+        "en": "Life-threatening emergency",
+        "ar": "حالة طارئة تهدد الحياة"
+       }
+      },
+      {
+       "label": {
+        "en": "111",
+        "ar": "111"
+       },
+       "value": {
+        "en": "Urgent, not life-threatening (not the same in Northern Ireland)",
+        "ar": "حالة عاجلة لا تهدد الحياة (يختلف في أيرلندا الشمالية)"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Bleeding and burns",
+      "ar": "النزيف والحروق"
+     },
+     "paragraphs": [
+      {
+       "en": "For bleeding, press firmly on the wound with a clean cloth or dressing and keep pressing. If it is severe, call 999.",
+       "ar": "عند النزيف اضغط بقوة على الجرح بقطعة قماش أو ضمادة نظيفة وواصل الضغط. وإذا كان النزيف شديدًا فاتصل بـ 999."
+      },
+      {
+       "en": "For a burn, cool it under cool running water for at least 20 minutes. Do not use ice, butter or creams. Get medical advice for large or deep burns.",
+       "ar": "وللحرق، برّده تحت ماء جارٍ بارد لمدة 20 دقيقة على الأقل. ولا تستخدم الثلج أو الزبدة أو الكريمات. واطلب مشورة طبية للحروق الكبيرة أو العميقة."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Cool a burn for",
+        "ar": "تبريد الحرق لمدة"
+       },
+       "value": {
+        "en": "At least 20 minutes",
+        "ar": "20 دقيقة على الأقل"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Not responding and not breathing",
+      "ar": "شخص لا يستجيب ولا يتنفس"
+     },
+     "paragraphs": [
+      {
+       "en": "Shout for help and call 999 straight away. If the person is not breathing normally, push hard and fast in the centre of their chest, about 100 to 120 times a minute, until help arrives.",
+       "ar": "نادِ طلبًا للمساعدة واتصل بـ 999 فورًا. وإذا كان الشخص لا يتنفس بشكل طبيعي فاضغط بقوة وسرعة في وسط صدره، نحو 100 إلى 120 مرة في الدقيقة، حتى تصل المساعدة."
+      },
+      {
+       "en": "The 999 call handler can talk you through it. Pushing is much better than doing nothing.",
+       "ar": "ويمكن لموظف الاتصال في 999 أن يرشدك خطوة بخطوة. والضغط على الصدر خير بكثير من عدم فعل شيء."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Chest compressions",
+        "ar": "ضغطات الصدر"
+       },
+       "value": {
+        "en": "100 to 120 a minute",
+        "ar": "من 100 إلى 120 في الدقيقة"
+       }
+      }
+     ],
+     "tip": {
+      "en": "A short first aid course from St John Ambulance or the British Red Cross builds real confidence.",
+      "ar": "دورة قصيرة في الإسعافات الأولية من «سانت جون» أو «الصليب الأحمر البريطاني» تمنحك ثقة حقيقية."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "life-05-q1",
+     "question": {
+      "en": "Someone is unconscious and not breathing. Which number do you call?",
+      "ar": "شخص فاقد الوعي ولا يتنفس. بأي رقم تتصل؟"
+     },
+     "options": [
+      {
+       "en": "111, because you can speak to a nurse",
+       "ar": "111، لأنك تستطيع التحدث إلى ممرضة"
+      },
+      {
+       "en": "999",
+       "ar": "999"
+      },
+      {
+       "en": "Your GP surgery, which knows the patient best",
+       "ar": "عيادة طبيبك العام، فهي الأعرف بالمريض"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "An unconscious person who is not breathing is a life-threatening emergency, so call 999 straight away.",
+      "ar": "الشخص فاقد الوعي ولا يتنفس حالة طارئة تهدد الحياة، فاتصل بـ 999 فورًا."
+     }
+    },
+    {
+     "id": "life-05-q2",
+     "question": {
+      "en": "What should you do first for a burn?",
+      "ar": "ما الذي تفعله أولًا عند حدوث حرق؟"
+     },
+     "options": [
+      {
+       "en": "Cool it under running water for 20 minutes or more",
+       "ar": "تبريده تحت ماء جارٍ لمدة 20 دقيقة أو أكثر"
+      },
+      {
+       "en": "Put ice directly on it to stop the pain as quickly as possible",
+       "ar": "وضع الثلج عليه مباشرة لوقف الألم بأسرع ما يمكن"
+      },
+      {
+       "en": "Cover it with butter to keep the air out of the skin",
+       "ar": "تغطيته بالزبدة لعزل الجلد عن الهواء"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Cool running water takes the heat out of the skin. Ice, butter and creams can make a burn worse.",
+      "ar": "الماء الجاري البارد يسحب الحرارة من الجلد. أما الثلج والزبدة والكريمات فقد تزيد الحرق سوءًا."
+     }
+    },
+    {
+     "id": "life-05-q3",
+     "question": {
+      "en": "What should you do for a bleeding wound?",
+      "ar": "ماذا تفعل لجرح ينزف؟"
+     },
+     "options": [
+      {
+       "en": "Wipe it once with a tissue and leave it uncovered",
+       "ar": "امسحه مرة واحدة بمنديل ثم اتركه مكشوفًا"
+      },
+      {
+       "en": "Press on it firmly with a clean cloth and keep pressing",
+       "ar": "اضغط عليه بقوة بقطعة قماش نظيفة وواصل الضغط"
+      },
+      {
+       "en": "Take the cloth off every few seconds to check if it has stopped",
+       "ar": "ارفع القماش كل بضع ثوانٍ لتتحقق من توقف النزيف"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Firm, steady pressure helps the blood to clot. Lifting the cloth to look can restart the bleeding.",
+      "ar": "الضغط الثابت القوي يساعد الدم على التجلّط. ورفع القماش للنظر قد يعيد النزيف."
+     }
+    }
+   ]
+  },
+  {
+   "id": "life-06",
+   "minutes": 3,
+   "title": {
+    "en": "Fixing a blocked sink",
+    "ar": "إصلاح مجرى مغسلة مسدود"
+   },
+   "summary": {
+    "en": "Most blocked sinks can be cleared with a plunger and a bucket, and most blockages can be prevented.",
+    "ar": "يمكن فتح معظم مجاري المغاسل المسدودة بمضخّة وسطل، ويمكن تجنّب معظم الانسدادات أصلًا."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "What blocks a sink",
+      "ar": "ما الذي يسدّ المغسلة"
+     },
+     "paragraphs": [
+      {
+       "en": "Most kitchen blockages are cooking fat, oil and food scraps. Fat is runny when hot, then cools and sticks to the pipe. In bathrooms, hair and soap build up.",
+       "ar": "معظم انسدادات المطبخ سببها دهون الطبخ والزيوت وبقايا الطعام. الدهن سائل وهو ساخن، ثم يبرد ويلتصق بالأنبوب. وفي الحمّامات يتراكم الشعر والصابون."
+      },
+      {
+       "en": "The best fix is prevention: let fat cool and put it in the bin, and use a strainer to catch food and hair.",
+       "ar": "وأفضل علاج هو الوقاية: دع الدهن يبرد وارمه في القمامة، واستخدم مصفاة لالتقاط الطعام والشعر."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Try these steps in order",
+      "ar": "جرّب هذه الخطوات بالترتيب"
+     },
+     "paragraphs": [
+      {
+       "en": "First use a sink plunger. Block the overflow hole with a damp cloth, cover the plughole fully with the plunger and push and pull firmly for about 20 seconds.",
+       "ar": "ابدأ بمضخّة المغسلة. سدّ فتحة التصريف الجانبية بقطعة قماش مبلّلة، وغطِّ فتحة المغسلة بالمضخّة تمامًا، ثم ادفع واسحب بقوة نحو 20 ثانية."
+      },
+      {
+       "en": "If that fails, clear the U-bend trap under the sink. Put a bucket underneath first, unscrew the trap by hand, empty and rinse it, then screw it back on firmly.",
+       "ar": "فإن لم ينجح ذلك فنظّف المحبس المنحني تحت المغسلة. ضع سطلًا تحته أولًا، وافتح المحبس بيدك، وأفرغه واشطفه، ثم أعد إحكامه جيدًا."
+      }
+     ],
+     "tip": {
+      "en": "Wear rubber gloves. The trap holds water and smells unpleasant.",
+      "ar": "ارتدِ قفازات مطاطية. فالمحبس يحتوي ماءً ورائحته كريهة."
+     }
+    },
+    {
+     "title": {
+      "en": "Chemicals and when to call for help",
+      "ar": "المواد الكيميائية ومتى تطلب المساعدة"
+     },
+     "paragraphs": [
+      {
+       "en": "Drain unblockers are strong chemicals. Follow the label, wear gloves, never mix them with other products and do not use one after another. Try the plunger first.",
+       "ar": "مزيلات الانسداد مواد كيميائية قوية. اتبع التعليمات، وارتدِ قفازات، ولا تخلطها بمنتجات أخرى، ولا تستخدم نوعًا بعد آخر. وجرّب المضخّة أولًا."
+      },
+      {
+       "en": "If water backs up in other sinks, or the blockage keeps coming back, call a plumber. If you rent, tell your landlord about the pipes.",
+       "ar": "وإذا عاد الماء إلى مغاسل أخرى، أو تكرر الانسداد، فاستدعِ سبّاكًا. وإذا كنت مستأجرًا فأخبر مالك العقار بأمر الأنابيب."
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "life-06-q1",
+     "question": {
+      "en": "What should you do with leftover cooking fat?",
+      "ar": "ماذا تفعل بدهن الطبخ المتبقي؟"
+     },
+     "options": [
+      {
+       "en": "Let it cool and put it in the bin, not down the sink",
+       "ar": "اتركه يبرد وارمه في القمامة لا في المغسلة"
+      },
+      {
+       "en": "Pour it down the sink with plenty of very hot water",
+       "ar": "اسكبه في المغسلة مع كثير من الماء الساخن جدًا"
+      },
+      {
+       "en": "Pour it down the sink, then add lots of washing-up liquid",
+       "ar": "اسكبه في المغسلة ثم أضف كمية كبيرة من سائل غسل الأطباق"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Fat sets as it cools and sticks inside pipes. Hot water only moves the problem further along.",
+      "ar": "الدهن يتجمّد عند البرودة ويلتصق داخل الأنابيب. والماء الساخن يؤخر المشكلة قليلًا ولا يحلها."
+     }
+    },
+    {
+     "id": "life-06-q2",
+     "question": {
+      "en": "What is a sensible first thing to try on a blocked sink?",
+      "ar": "ما أول ما يحسن تجربته في مغسلة مسدودة؟"
+     },
+     "options": [
+      {
+       "en": "Taking the pipes under the sink completely apart",
+       "ar": "فكّ الأنابيب تحت المغسلة بالكامل"
+      },
+      {
+       "en": "Pouring in two different drain cleaners together",
+       "ar": "صبّ نوعين مختلفين من مزيلات الانسداد معًا"
+      },
+      {
+       "en": "Using a sink plunger",
+       "ar": "استخدام مضخّة المغسلة"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "A plunger is cheap, safe and often enough. Mixing chemicals is dangerous, and taking the pipes apart is for later.",
+      "ar": "المضخّة رخيصة وآمنة وكثيرًا ما تكفي. وخلط المواد الكيميائية خطر، وفكّ الأنابيب خطوة لاحقة."
+     }
+    },
+    {
+     "id": "life-06-q3",
+     "question": {
+      "en": "What should you do before unscrewing the U-bend trap?",
+      "ar": "ماذا تفعل قبل فتح المحبس المنحني؟"
+     },
+     "options": [
+      {
+       "en": "Put a bucket underneath to catch the water",
+       "ar": "ضع سطلًا تحته لتلقّي الماء"
+      },
+      {
+       "en": "Fill the sink so you can see the water drain",
+       "ar": "املأ المغسلة لترى الماء وهو يتصرّف"
+      },
+      {
+       "en": "Pour in drain cleaner so the trap is clear when you open it",
+       "ar": "اسكب مزيل انسداد ليكون المحبس نظيفًا عند فتحه"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "The trap is full of dirty water, so a bucket stops it going over the floor. Never open it after pouring in chemicals.",
+      "ar": "المحبس ممتلئ بماء قذر، والسطل يمنعه من الانسكاب على الأرض. ولا تفتحه أبدًا بعد صبّ مواد كيميائية."
+     }
+    }
+   ]
+  },
+  {
+   "id": "life-07",
+   "minutes": 5,
+   "title": {
+    "en": "Renting: deposits and contracts",
+    "ar": "الإيجار: الودائع والعقود"
+   },
+   "summary": {
+    "en": "Know what you are signing, how your deposit is protected, and how to record the state of the home.",
+    "ar": "اعرف ما توقّعه، وكيف تُحمى وديعتك، وكيف تسجّل حالة المنزل."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Know what you are signing",
+      "ar": "اعرف ما توقّعه"
+     },
+     "paragraphs": [
+      {
+       "en": "A tenancy agreement sets out the rent, who pays what, and how the tenancy can end. Read all of it before you sign and ask about anything unclear.",
+       "ar": "يحدد عقد الإيجار قيمة الإيجار ومن يدفع ماذا وكيف يمكن إنهاء العقد. اقرأه كله قبل التوقيع واسأل عمّا لم يتضح."
+      },
+      {
+       "en": "In England, since 1 May 2026, most private tenancies roll on with no fixed end date. You can leave by giving two months' notice. A landlord can no longer use a Section 21 'no fault' notice and needs a legal reason to end your tenancy.",
+       "ar": "في إنجلترا، منذ 1 مايو 2026، تستمر معظم عقود الإيجار الخاصة دون تاريخ انتهاء ثابت. ويمكنك المغادرة بإشعار مدته شهران. ولم يعد بإمكان المالك استخدام إشعار «المادة 21» دون سبب، بل يحتاج إلى سبب قانوني لإنهاء عقدك."
+      },
+      {
+       "en": "Scotland, Wales and Northern Ireland have their own rules, so check the rules where you live.",
+       "ar": "ولاسكتلندا وويلز وأيرلندا الشمالية قواعدها الخاصة، فتحقق من القواعد في مكان سكنك."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "How your deposit is protected",
+      "ar": "كيف تُحمى وديعتك"
+     },
+     "paragraphs": [
+      {
+       "en": "A deposit is money held against damage or unpaid rent. In England your landlord must put it in a government-approved scheme within 30 days. Scotland and Northern Ireland have their own schemes.",
+       "ar": "الوديعة مبلغ يُحتفظ به مقابل التلف أو الإيجار غير المدفوع. وفي إنجلترا يجب على المالك إيداعها في نظام معتمد حكوميًا خلال 30 يومًا. ولاسكتلندا وأيرلندا الشمالية أنظمتها الخاصة."
+      },
+      {
+       "en": "In England the deposit is capped at five weeks' rent when the yearly rent is under £50,000. Wales, Scotland and Northern Ireland have their own rules, so check where you live.",
+       "ar": "وفي إنجلترا تُحدد الوديعة بخمسة أسابيع من الإيجار حدًّا أقصى حين يقل الإيجار السنوي عن 50,000 جنيه. ولويلز واسكتلندا وأيرلندا الشمالية قواعدها الخاصة، فتحقق في مكان سكنك."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Deposit cap in England",
+        "ar": "سقف الوديعة في إنجلترا"
+       },
+       "value": {
+        "en": "5 weeks' rent (rent under £50,000 a year)",
+        "ar": "5 أسابيع من الإيجار (إيجار أقل من 50,000 جنيه سنويًا)"
+       }
+      },
+      {
+       "label": {
+        "en": "Protect deposit within",
+        "ar": "إيداع الوديعة خلال"
+       },
+       "value": {
+        "en": "30 days",
+        "ar": "30 يومًا"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Protect yourself at move-in",
+      "ar": "احمِ نفسك عند الانتقال"
+     },
+     "paragraphs": [
+      {
+       "en": "Check the inventory carefully. Take dated photos of every room, marks and damage, and take meter readings. Keep copies. This is your evidence when the deposit is returned.",
+       "ar": "افحص قائمة الجرد بعناية. صوّر كل غرفة بصور مؤرّخة، وصوّر العلامات والأضرار، وسجّل قراءات العدّادات. واحتفظ بنسخ. فهذا دليلك عند استرداد الوديعة."
+      },
+      {
+       "en": "Landlords in England should also give you a gas safety certificate and the government's 'How to Rent' guide. Most fees are banned, and a holding deposit is capped at one week's rent.",
+       "ar": "وعلى المالكين في إنجلترا أيضًا تزويدك بشهادة سلامة الغاز ودليل «كيف تستأجر» الحكومي. ومعظم الرسوم ممنوعة، وسقف وديعة الحجز أسبوع واحد من الإيجار."
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "life-07-q1",
+     "question": {
+      "en": "In England, what is the usual deposit cap for rent under £50,000 a year?",
+      "ar": "في إنجلترا، ما السقف المعتاد للوديعة حين يقل الإيجار عن 50,000 جنيه سنويًا؟"
+     },
+     "options": [
+      {
+       "en": "Three months' rent",
+       "ar": "إيجار ثلاثة أشهر"
+      },
+      {
+       "en": "Five weeks' rent",
+       "ar": "إيجار خمسة أسابيع"
+      },
+      {
+       "en": "Whatever the landlord decides is fair for the property",
+       "ar": "ما يراه المالك مناسبًا للعقار"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "The Tenant Fees Act 2019 caps deposits at five weeks' rent where the annual rent is under £50,000.",
+      "ar": "يحدد قانون رسوم المستأجرين لعام 2019 سقف الوديعة بخمسة أسابيع من الإيجار حين يقل الإيجار السنوي عن 50,000 جنيه."
+     }
+    },
+    {
+     "id": "life-07-q2",
+     "question": {
+      "en": "What must a landlord in England do with your deposit?",
+      "ar": "ماذا يجب على المالك في إنجلترا أن يفعل بوديعتك؟"
+     },
+     "options": [
+      {
+       "en": "Keep it in the landlord's own bank account until you leave",
+       "ar": "يبقيها في حسابه البنكي الخاص حتى تغادر"
+      },
+      {
+       "en": "Put it in a government-approved scheme within 30 days",
+       "ar": "يودعها في نظام معتمد حكوميًا خلال 30 يومًا"
+      },
+      {
+       "en": "Give it to the council to hold for the length of the tenancy",
+       "ar": "يسلّمها إلى المجلس المحلي ليحتفظ بها طوال مدة الإيجار"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "In England a deposit must be protected in an approved scheme within 30 days of the landlord receiving it. The other UK nations have their own rules.",
+      "ar": "في إنجلترا يجب حماية الوديعة في نظام معتمد خلال 30 يومًا من استلام المالك لها. وللدول الأخرى في المملكة المتحدة قواعدها الخاصة."
+     }
+    },
+    {
+     "id": "life-07-q3",
+     "question": {
+      "en": "What is a good thing to do when you move in?",
+      "ar": "ما الذي يحسن فعله عند الانتقال إلى المنزل؟"
+     },
+     "options": [
+      {
+       "en": "Take dated photos of each room and record any damage",
+       "ar": "تصوير كل غرفة بصور مؤرّخة وتسجيل أي أضرار"
+      },
+      {
+       "en": "Wait until you move out, then compare what has changed",
+       "ar": "الانتظار حتى المغادرة ثم مقارنة ما تغيّر"
+      },
+      {
+       "en": "Nothing, because landlords always record it for you",
+       "ar": "لا شيء، لأن المالك يسجّل ذلك دائمًا نيابة عنك"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Dated photos and meter readings are evidence of the home's condition, which helps if there is a deposit dispute.",
+      "ar": "الصور المؤرّخة وقراءات العدّادات دليل على حالة المنزل، وتفيد إذا نشأ خلاف على الوديعة."
+     }
+    }
+   ]
+  },
+  {
+   "id": "life-08",
+   "minutes": 5,
+   "title": {
+    "en": "Bills: council tax and energy",
+    "ar": "الفواتير: ضريبة المجلس والطاقة"
+   },
+   "summary": {
+    "en": "Understand what you pay for, who may be exempt, and how the energy price cap works.",
+    "ar": "افهم ما تدفعه مقابله، ومن قد يُعفى، وكيف يعمل سقف أسعار الطاقة."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Council tax",
+      "ar": "ضريبة المجلس (Council Tax)"
+     },
+     "paragraphs": [
+      {
+       "en": "Council tax is paid to your local council for services such as bins, roads, libraries and schools. Your bill depends on your home's valuation band and your area. Northern Ireland uses a different system called domestic rates.",
+       "ar": "تُدفع ضريبة المجلس إلى المجلس المحلي مقابل خدمات مثل جمع القمامة والطرق والمكتبات والمدارس. وتعتمد فاتورتك على فئة تقييم منزلك ومنطقتك. وتستخدم أيرلندا الشمالية نظامًا مختلفًا يُسمى الرسوم المنزلية."
+      },
+      {
+       "en": "Full-time students are usually exempt, and a home lived in only by full-time students is usually exempt too. Ask your university for a certificate to send to the council. A person living alone usually gets a 25% discount.",
+       "ar": "الطلاب المتفرغون معفون عادةً، والمنزل الذي يسكنه طلاب متفرغون فقط معفى عادةً أيضًا. اطلب من جامعتك شهادة لإرسالها إلى المجلس. ومن يسكن وحده يحصل عادةً على خصم 25%."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Full-time students",
+        "ar": "الطلاب المتفرغون"
+       },
+       "value": {
+        "en": "Usually exempt",
+        "ar": "معفون عادةً"
+       }
+      },
+      {
+       "label": {
+        "en": "Living alone",
+        "ar": "السكن بمفرد"
+       },
+       "value": {
+        "en": "Usually 25% off",
+        "ar": "خصم 25% عادةً"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Energy bills",
+      "ar": "فواتير الطاقة"
+     },
+     "paragraphs": [
+      {
+       "en": "You pay for the units of energy you use, measured in kilowatt hours (kWh), plus a daily standing charge. Your meter measures use, so give your supplier regular readings so your bill is not just an estimate.",
+       "ar": "تدفع مقابل وحدات الطاقة التي تستهلكها، وتُقاس بالكيلوواط ساعة (kWh)، إضافةً إلى رسم ثابت يومي. والعدّاد يقيس الاستهلاك، فأرسل إلى مورّدك قراءات منتظمة كي لا تكون فاتورتك مجرد تقدير."
+      }
+     ],
+     "tip": {
+      "en": "Take a photo of the meter when you move in and when you leave.",
+      "ar": "صوّر العدّاد عند الانتقال إليه وعند المغادرة."
+     }
+    },
+    {
+     "title": {
+      "en": "What the Ofgem price cap does",
+      "ar": "ما الذي يفعله سقف أسعار Ofgem"
+     },
+     "paragraphs": [
+      {
+       "en": "Ofgem, the energy regulator, sets a price cap on the maximum unit rate and standing charge that suppliers can charge on standard tariffs in England, Scotland and Wales. It does not cap your total bill, because that depends on how much you use.",
+       "ar": "تضع Ofgem، جهة تنظيم الطاقة، سقفًا لأعلى سعر للوحدة وللرسم الثابت يمكن لأي مورّد تقاضيه على التعرفات القياسية في إنجلترا واسكتلندا وويلز. وهو لا يحدد سقفًا لفاتورتك الإجمالية لأنها تعتمد على كمية استهلاكك."
+      },
+      {
+       "en": "The cap is updated every three months, so check Ofgem's website for the current figures. If you struggle to pay, tell your supplier early and ask Citizens Advice for free help.",
+       "ar": "ويُحدَّث السقف كل ثلاثة أشهر، فراجع موقع Ofgem للأرقام الحالية. وإذا واجهت صعوبة في الدفع فأخبر مورّدك مبكرًا واطلب مساعدة مجانية من Citizens Advice."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Price cap updated",
+        "ar": "تحديث سقف الأسعار"
+       },
+       "value": {
+        "en": "Every 3 months",
+        "ar": "كل ثلاثة أشهر"
+       }
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "life-08-q1",
+     "question": {
+      "en": "How are full-time students usually treated for council tax?",
+      "ar": "كيف يُعامَل الطلاب المتفرغون عادةً في ضريبة المجلس؟"
+     },
+     "options": [
+      {
+       "en": "They pay full council tax, like everyone else",
+       "ar": "يدفعون ضريبة المجلس كاملة مثل غيرهم"
+      },
+      {
+       "en": "They pay half, as long as they show a student card",
+       "ar": "يدفعون النصف ما داموا يبرزون بطاقة الطالب"
+      },
+      {
+       "en": "They are usually exempt",
+       "ar": "هم معفون عادةً"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "GOV.UK says full-time students are usually exempt from council tax, though you may need to send a certificate from your university.",
+      "ar": "تقول GOV.UK إن الطلاب المتفرغين معفون عادةً من ضريبة المجلس، وقد تحتاج إلى إرسال شهادة من جامعتك."
+     }
+    },
+    {
+     "id": "life-08-q2",
+     "question": {
+      "en": "What does the Ofgem price cap limit?",
+      "ar": "ما الذي يحدّه سقف أسعار Ofgem؟"
+     },
+     "options": [
+      {
+       "en": "The most a household can ever pay in total for energy in a year",
+       "ar": "أقصى ما يمكن أن تدفعه الأسرة إجمالًا مقابل الطاقة في السنة"
+      },
+      {
+       "en": "The maximum unit rate and standing charge on standard tariffs",
+       "ar": "أعلى سعر للوحدة وأعلى رسم ثابت على التعرفات القياسية"
+      },
+      {
+       "en": "The number of times a supplier is allowed to change its prices",
+       "ar": "عدد المرات التي يُسمح فيها للمورّد بتغيير أسعاره"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "The cap limits the price per unit and the standing charge, not your total bill, which depends on how much energy you use.",
+      "ar": "يحدّ السقف سعر الوحدة والرسم الثابت، لا فاتورتك الإجمالية التي تعتمد على استهلاكك."
+     }
+    },
+    {
+     "id": "life-08-q3",
+     "question": {
+      "en": "Why should you send your energy supplier regular meter readings?",
+      "ar": "لماذا يجب أن ترسل إلى مورّد الطاقة قراءات العدّاد بانتظام؟"
+     },
+     "options": [
+      {
+       "en": "So bills reflect what you use, not an estimate",
+       "ar": "كي تعكس الفواتير ما تستهلكه فعلًا لا تقديرًا"
+      },
+      {
+       "en": "Because the price cap only works if you do",
+       "ar": "لأن سقف الأسعار لا يعمل إلا إذا فعلت ذلك"
+      },
+      {
+       "en": "So the meter never needs to be checked by anyone again",
+       "ar": "كي لا يحتاج العدّاد إلى فحص من أحد مرة أخرى"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Without readings, suppliers estimate your use. Estimates can be too high or too low and lead to a surprise bill.",
+      "ar": "دون قراءات يقدّر المورّدون استهلاكك. وقد يكون التقدير أعلى أو أقل من الواقع فتفاجأ بالفاتورة."
+     }
+    }
+   ]
+  },
+  {
+   "id": "life-09",
+   "minutes": 3,
+   "title": {
+    "en": "Talking on the phone with confidence",
+    "ar": "التحدث في الهاتف بثقة"
+   },
+   "summary": {
+    "en": "A little preparation and a few habits make calls to banks, doctors and landlords much easier.",
+    "ar": "قليل من التحضير وبضع عادات يجعلان الاتصال بالبنوك والأطباء والملاك أسهل بكثير."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Prepare before you dial",
+      "ar": "استعد قبل أن تتصل"
+     },
+     "paragraphs": [
+      {
+       "en": "Calls feel harder than messages because you cannot take time to think, and you cannot see the other person. Preparing takes the pressure off.",
+       "ar": "تبدو المكالمات أصعب من الرسائل لأنك لا تملك وقتًا للتفكير ولا ترى الطرف الآخر. والتحضير يخفف الضغط."
+      },
+      {
+       "en": "Write down why you are calling, the two or three points you need to cover and any details you might be asked for, such as an account or reference number. Have a pen and paper ready.",
+       "ar": "اكتب سبب اتصالك، والنقطتين أو الثلاث التي تريد تغطيتها، وأي تفاصيل قد تُطلب منك مثل رقم الحساب أو رقم المرجع. وجهّز قلمًا وورقة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "During the call",
+      "ar": "أثناء المكالمة"
+     },
+     "paragraphs": [
+      {
+       "en": "Say who you are and why you are calling in one sentence. Speak a little slower than usual and take a breath before you answer.",
+       "ar": "قل من أنت ولماذا تتصل في جملة واحدة. وتكلّم أبطأ قليلًا من المعتاد وخذ نفسًا قبل أن تجيب."
+      },
+      {
+       "en": "If you did not hear or understand, say so. It is normal to ask someone to repeat or spell something. Write down the person's name, the date and any reference number.",
+       "ar": "وإذا لم تسمع أو لم تفهم فقل ذلك. من الطبيعي أن تطلب من أحدهم التكرار أو تهجئة كلمة. واكتب اسم المتحدث والتاريخ وأي رقم مرجعي."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Finish well",
+      "ar": "أنهِ المكالمة بشكل جيد"
+     },
+     "paragraphs": [
+      {
+       "en": "Before you hang up, repeat what was agreed and what happens next. For anything important, ask for it in writing, for example by email.",
+       "ar": "قبل إنهاء المكالمة كرّر ما تم الاتفاق عليه وما سيحدث بعد ذلك. وفي الأمور المهمة اطلب تأكيدًا مكتوبًا، مثل رسالة بريد إلكتروني."
+      }
+     ],
+     "tip": {
+      "en": "Feeling nervous is common and it gets easier with practice. Start with a low-stakes call, such as booking a table.",
+      "ar": "الشعور بالتوتر شائع ويخف مع الممارسة. ابدأ باتصال قليل الأهمية، مثل حجز طاولة."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "life-09-q1",
+     "question": {
+      "en": "Which preparation helps most before an important call?",
+      "ar": "أي تحضير يفيد أكثر قبل مكالمة مهمة؟"
+     },
+     "options": [
+      {
+       "en": "Writing down why you are calling and the points to cover",
+       "ar": "كتابة سبب الاتصال والنقاط المراد تغطيتها"
+      },
+      {
+       "en": "Learning everything you want to say word for word",
+       "ar": "حفظ كل ما تريد قوله كلمة كلمة"
+      },
+      {
+       "en": "Calling at a busy time so the staff are less likely to notice nerves",
+       "ar": "الاتصال في وقت الازدحام كي يقل احتمال ملاحظة الموظفين لتوترك"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Short notes keep you on track without needing to remember everything. You can also add details such as a reference number.",
+      "ar": "الملاحظات القصيرة تبقيك على المسار دون حاجة إلى تذكّر كل شيء. ويمكنك إضافة تفاصيل مثل رقم المرجع."
+     }
+    },
+    {
+     "id": "life-09-q2",
+     "question": {
+      "en": "You did not catch what the person said. What should you do?",
+      "ar": "لم تلتقط ما قاله المتحدث. ماذا تفعل؟"
+     },
+     "options": [
+      {
+       "en": "Say yes anyway, so the call does not become awkward",
+       "ar": "تقول نعم على أي حال حتى لا تصبح المكالمة محرجة"
+      },
+      {
+       "en": "Hang up and hope they will call back",
+       "ar": "تنهي المكالمة وتأمل أن يعاودوا الاتصال"
+      },
+      {
+       "en": "Politely ask them to repeat it or go slower",
+       "ar": "تطلب منهم بلطف أن يكرروه أو أن يبطئوا"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Asking someone to repeat is normal. Agreeing without understanding can cause mistakes later.",
+      "ar": "طلب التكرار أمر طبيعي. والموافقة دون فهم قد تسبب أخطاء لاحقًا."
+     }
+    },
+    {
+     "id": "life-09-q3",
+     "question": {
+      "en": "What is a good way to end an important call?",
+      "ar": "ما أفضل طريقة لإنهاء مكالمة مهمة؟"
+     },
+     "options": [
+      {
+       "en": "Say thanks quickly and hang up before they add anything else",
+       "ar": "تشكرهم بسرعة وتنهي المكالمة قبل أن يضيفوا شيئًا"
+      },
+      {
+       "en": "Repeat what was agreed and ask for it in writing",
+       "ar": "تكرر ما تم الاتفاق عليه وتطلب تأكيده كتابةً"
+      },
+      {
+       "en": "Hope you remember the details later without notes",
+       "ar": "تأمل أن تتذكر التفاصيل لاحقًا دون ملاحظات"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Repeating the agreement checks you both understood. A written record gives you proof to refer back to.",
+      "ar": "تكرار الاتفاق يتأكد به الطرفان من الفهم نفسه. والسجل المكتوب دليل يمكنك الرجوع إليه."
+     }
+    }
+   ]
+  },
+  {
+   "id": "life-10",
+   "minutes": 3,
+   "title": {
+    "en": "Planning a week",
+    "ar": "تخطيط الأسبوع"
+   },
+   "summary": {
+    "en": "Ten minutes of planning before the week begins saves hours of stress later.",
+    "ar": "عشر دقائق من التخطيط قبل بدء الأسبوع توفّر ساعات من التوتر لاحقًا."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Start with the fixed things",
+      "ar": "ابدأ بالأمور الثابتة"
+     },
+     "paragraphs": [
+      {
+       "en": "Write down what cannot move: work, classes, appointments, and anything you have promised other people. These are the frame of your week.",
+       "ar": "اكتب ما لا يمكن تحريكه: العمل والمحاضرات والمواعيد وكل ما وعدت به الآخرين. هذه هي إطار أسبوعك."
+      },
+      {
+       "en": "Then see how much free time is left. Seeing the gaps helps you plan realistically.",
+       "ar": "ثم انظر كم بقي من وقت فارغ. رؤية الفراغات تساعدك على التخطيط بواقعية."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Weekly planning",
+        "ar": "التخطيط الأسبوعي"
+       },
+       "value": {
+        "en": "About 10 minutes",
+        "ar": "نحو 10 دقائق"
+       }
+      },
+      {
+       "label": {
+        "en": "Big priorities",
+        "ar": "الأولويات الكبرى"
+       },
+       "value": {
+        "en": "Up to 3",
+        "ar": "حتى 3"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Pick up to three priorities",
+      "ar": "اختر حتى ثلاث أولويات"
+     },
+     "paragraphs": [
+      {
+       "en": "Choose the one to three things that would make the week a success, for example an assignment, a job application or a workout routine. Put those into the calendar first, at the time of day you have most energy.",
+       "ar": "اختر من شيء إلى ثلاثة أشياء تجعل الأسبوع ناجحًا، مثل واجب دراسي أو طلب وظيفة أو برنامج رياضي. ضعها في الجدول أولًا، في الوقت الذي تكون فيه أنشط."
+      },
+      {
+       "en": "Leave gaps. People usually underestimate how long tasks take, so a plan with no slack breaks by Tuesday.",
+       "ar": "واترك فراغات. فالناس عادةً يقللون من تقدير الوقت الذي تستغرقه المهام، والخطة الخالية من المرونة تنهار بحلول الثلاثاء."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Add meals and chores",
+      "ar": "أضف الوجبات والأعمال المنزلية"
+     },
+     "paragraphs": [
+      {
+       "en": "Decide your dinners and write a shopping list. Give each chore a day, such as laundry on Sunday and cleaning on Wednesday, so nothing piles up.",
+       "ar": "حدّد وجبات العشاء واكتب قائمة تسوّق. وخصّص يومًا لكل عمل منزلي، مثل الغسيل يوم الأحد والتنظيف يوم الأربعاء، كي لا يتراكم شيء."
+      },
+      {
+       "en": "At the end of the week, spend a few minutes looking at what worked and what to change.",
+       "ar": "وفي نهاية الأسبوع خصّص دقائق لمراجعة ما نجح وما يجب تغييره."
+      }
+     ],
+     "tip": {
+      "en": "Choose a fixed time for planning, such as Sunday evening, and it becomes a habit.",
+      "ar": "اختر وقتًا ثابتًا للتخطيط، مثل مساء الأحد، فيتحول إلى عادة."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "life-10-q1",
+     "question": {
+      "en": "What is a good first step when you plan your week?",
+      "ar": "ما الخطوة الأولى الجيدة عند تخطيط أسبوعك؟"
+     },
+     "options": [
+      {
+       "en": "Add every task you can think of and hope they all fit",
+       "ar": "إضافة كل مهمة تخطر ببالك على أمل أن تتسع كلها"
+      },
+      {
+       "en": "List your fixed commitments, such as work and classes",
+       "ar": "تدوين الالتزامات الثابتة مثل العمل والمحاضرات"
+      },
+      {
+       "en": "Start on the easy jobs first and see how the week goes",
+       "ar": "البدء بالأعمال السهلة أولًا ورؤية كيف يسير الأسبوع"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Fixed commitments set the frame. Once you know them, you can see where everything else fits.",
+      "ar": "الالتزامات الثابتة تحدد الإطار. وحين تعرفها ترى أين يتسع غيرها."
+     }
+    },
+    {
+     "id": "life-10-q2",
+     "question": {
+      "en": "Why leave gaps in your plan?",
+      "ar": "لماذا نترك فراغات في الخطة؟"
+     },
+     "options": [
+      {
+       "en": "Tasks usually take longer than we expect",
+       "ar": "لأن المهام عادةً تستغرق وقتًا أطول مما نتوقع"
+      },
+      {
+       "en": "Because planners should always be half empty",
+       "ar": "لأن المخططات ينبغي أن تكون نصف فارغة دائمًا"
+      },
+      {
+       "en": "So that there is time to rewrite the plan every day",
+       "ar": "ليتسع الوقت لإعادة كتابة الخطة كل يوم"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "People tend to underestimate how long things take, so gaps stop one overrun from breaking the whole week.",
+      "ar": "يميل الناس إلى التقليل من الوقت الذي تحتاجه الأمور، والفراغات تمنع تأخرًا واحدًا من إفساد الأسبوع كله."
+     }
+    },
+    {
+     "id": "life-10-q3",
+     "question": {
+      "en": "How many big priorities does the lesson suggest for one week?",
+      "ar": "كم أولوية كبرى يقترح الدرس لأسبوع واحد؟"
+     },
+     "options": [
+      {
+       "en": "As many as you can fit, so nothing gets missed",
+       "ar": "أكبر عدد ممكن حتى لا يفوتك شيء"
+      },
+      {
+       "en": "Up to three",
+       "ar": "حتى ثلاث"
+      },
+      {
+       "en": "Ten, so every part of life gets attention each week",
+       "ar": "عشر، لينال كل جانب من الحياة اهتمامًا كل أسبوع"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "A few clear priorities are easier to protect in the calendar. Too many make none of them happen.",
+      "ar": "قليل من الأولويات الواضحة أسهل حمايته في الجدول. والكثير منها يمنع تحقق أيٍّ منها."
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 package app.dailylife.me
 
+import app.dailylife.HANG_GUARD_MS
 import android.Manifest
 import android.app.AlarmManager
 import androidx.compose.ui.semantics.SemanticsActions
@@ -106,7 +107,7 @@ class MeTest {
         newId = { "id${ids++}" },
     )
 
-    private fun waitFor(tag: String) = rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun show(vm: MeViewModel, tag: String, content: @androidx.compose.runtime.Composable (MeViewModel) -> Unit): MeViewModel {
         rule.setContent { DailyLifeTheme(Lang.EN) { content(vm) } }
@@ -122,9 +123,9 @@ class MeTest {
     private fun settings() = runBlocking { container.settings.settings.first() }
 
     private fun <T> eventually(read: () -> T, ok: (T) -> Boolean): T {
-        val deadline = System.currentTimeMillis() + 5_000
+        val deadline = System.currentTimeMillis() + HANG_GUARD_MS
         while (!ok(read())) {
-            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied after 5000 ms" }
+            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied after $HANG_GUARD_MS ms" }
             rule.waitForIdle()
             Thread.sleep(50)
         }
@@ -158,7 +159,7 @@ class MeTest {
             container.logs.addReading(ReadingEntry(LocalDate.of(2027, 10, 13), "b", 36, 30))
         }
         showMe()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("19 / 21")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("19 / 21")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNode(hasText("4h 10m")).assertExists()
         rule.onNode(hasText("of 5h")).assertExists()
         rule.onNodeWithTag("week_pages").assertExists()
@@ -177,7 +178,7 @@ class MeTest {
     fun heroShowsOnTimeCount() {
         seedPrayers(LocalDate.of(2027, 10, 11), 5)
         showMe()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("5 / 21")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("5 / 21")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("week_prayers").assertExists()
         rule.onNode(hasText("Prayers on time")).assertExists()
     }
@@ -187,7 +188,7 @@ class MeTest {
         seedPrayers(LocalDate.of(2027, 10, 4), 12)
         seedPrayers(LocalDate.of(2027, 10, 11), 15)
         showMe()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("3 more than last week")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("3 more than last week")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("week_vs_last").assertExists()
     }
 
@@ -202,7 +203,7 @@ class MeTest {
         }
         seedPrayers(LocalDate.of(2027, 10, 11), 5)
         showMe()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("2 more than last week")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("2 more than last week")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -210,7 +211,7 @@ class MeTest {
         runBlocking { for (slot in PrayerSlot.entries) container.logs.markPrayer(PrayerMark(LocalDate.of(2027, 10, 8), slot, onTime = true)) }
         seedPrayers(LocalDate.of(2027, 10, 11), 5)
         showMe()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("5 / 21")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("5 / 21")).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(0, rule.onAllNodes(hasTestTag("week_vs_last")).fetchSemanticsNodes().size)
     }
 
@@ -218,7 +219,7 @@ class MeTest {
     fun lastWeekLineHiddenWithoutData() {
         seedPrayers(LocalDate.of(2027, 10, 11), 5)
         showMe()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("5 / 21")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("5 / 21")).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(0, rule.onAllNodes(hasTestTag("week_vs_last")).fetchSemanticsNodes().size)
     }
 
@@ -275,7 +276,7 @@ class MeTest {
         for (d in 12..14) seedReading(LocalDate.of(2027, 10, d), 10)
         showMe()
         // The count sits inside the chip, which merges its children for accessibility.
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("streak_READING"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("streak_READING"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("streak_READING", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text }
             .let { assertEquals("3", it) }
         // Prayers has no streak, so its chip shows none.
@@ -286,9 +287,9 @@ class MeTest {
     fun lockOffShownWhenItHappened() {
         runBlocking { container.logs.addLockOff(LockOffEvent(Instant.parse("2027-10-13T10:00:00Z"))) }
         showMe()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("App lock was off once this week")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("App lock was off once this week")).fetchSemanticsNodes().isNotEmpty() }
         runBlocking { container.logs.addLockOff(LockOffEvent(Instant.parse("2027-10-14T09:00:00Z"))) }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("App lock was off 2 times this week")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("App lock was off 2 times this week")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -296,7 +297,7 @@ class MeTest {
         // Last week's event does not count.
         runBlocking { container.logs.addLockOff(LockOffEvent(Instant.parse("2027-10-08T10:00:00Z"))) }
         showMe()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("19 / 21")).fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("19 / 21")).fetchSemanticsNodes().isEmpty() }
         assertEquals(0, rule.onAllNodes(hasTestTag("me_lock_off")).fetchSemanticsNodes().size)
     }
 
@@ -318,7 +319,7 @@ class MeTest {
     fun lockOffLineUsesArabicPlurals() {
         for (h in 1..3) runBlocking { container.logs.addLockOff(LockOffEvent(Instant.parse("2027-10-13T0$h:00:00Z"))) }
         showMe()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("مرات", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("مرات", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNode(hasText("أنا")).assertExists()
     }
 
@@ -483,7 +484,7 @@ class MeTest {
         vm.saveBlock(DayTemplate.STUDENT, reading)
         vm.saveBlock(DayTemplate.STUDENT, studyBlock.copy(durationMinutes = 90))
         // Each edit re-plans once it is saved; wait for both without reading the database in a tight loop.
-        val deadline = System.currentTimeMillis() + 20_000
+        val deadline = System.currentTimeMillis() + HANG_GUARD_MS
         while (reschedules < 2) {
             check(System.currentTimeMillis() < deadline) { "edits not saved" }
             shadowOf(android.os.Looper.getMainLooper()).idle()
@@ -659,7 +660,7 @@ class MeNavTest {
     @get:Rule
     val rule = androidx.compose.ui.test.junit4.createAndroidComposeRule<app.dailylife.MainActivity>()
 
-    private fun waitFor(tag: String) = rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun meTabOpensSettingsScreens() {

@@ -1,0 +1,1693 @@
+{
+ "id": "body-and-health",
+ "version": 2,
+ "topic": "body",
+ "area": "grow",
+ "icon": "heart",
+ "title": {
+  "en": "Body and health",
+  "ar": "الجسم والصحة"
+ },
+ "description": {
+  "en": "Ten short lessons on sleep, food, movement and stress, based on common NHS guidance.",
+  "ar": "عشرة دروس قصيرة عن النوم والغذاء والحركة والتوتر، مبنية على إرشادات NHS الشائعة."
+ },
+ "lessons": [
+  {
+   "id": "body-01",
+   "minutes": 4,
+   "title": {
+    "en": "Sleep: your nightly reset",
+    "ar": "النوم: إعادة ضبط كل ليلة"
+   },
+   "summary": {
+    "en": "Most adults need around 7 to 9 hours. A steady routine helps more than one long lie-in.",
+    "ar": "معظم البالغين يحتاجون إلى نحو 7 إلى 9 ساعات. الروتين الثابت أنفع من نوم طويل في يوم واحد."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "What sleep does",
+      "ar": "ماذا يفعل النوم"
+     },
+     "paragraphs": [
+      {
+       "en": "While you sleep, your brain sorts out the day's memories and your body repairs itself.",
+       "ar": "أثناء النوم يرتّب دماغك ذكريات اليوم ويُصلح جسمك نفسه."
+      },
+      {
+       "en": "Too little sleep makes it harder to concentrate and can affect your mood.",
+       "ar": "قلة النوم تجعل التركيز أصعب وقد تؤثر في مزاجك."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "A steady routine",
+      "ar": "روتين ثابت"
+     },
+     "paragraphs": [
+      {
+       "en": "Going to bed and getting up at similar times each day, even on days off, helps your body know when it is time to sleep.",
+       "ar": "الذهاب إلى النوم والاستيقاظ في أوقات متقاربة كل يوم، حتى في أيام العطلة، يساعد جسمك على معرفة وقت النوم."
+      },
+      {
+       "en": "The NHS also suggests keeping phones, tablets and computers away for an hour before bed, because the light from screens can make it harder to fall asleep.",
+       "ar": "وتنصح هيئة الخدمات الصحية البريطانية (NHS) أيضًا بإبعاد الهاتف والجهاز اللوحي والحاسوب قبل النوم بساعة، لأن ضوء الشاشات قد يصعّب النوم."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "When you cannot sleep",
+      "ar": "حين لا تستطيع النوم"
+     },
+     "paragraphs": [
+      {
+       "en": "Do not force it. If you are still awake after around 20 minutes, get up, do something calming and go back to bed when you feel sleepy.",
+       "ar": "لا تُجبر نفسك. إن بقيت مستيقظًا بعد نحو 20 دقيقة، فانهض وافعل شيئًا يهدّئك، ثم عُد إلى السرير حين تشعر بالنعاس."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Most adults need",
+        "ar": "ما يحتاجه معظم البالغين"
+       },
+       "value": {
+        "en": "7 to 9 hours",
+        "ar": "من 7 إلى 9 ساعات"
+       }
+      },
+      {
+       "label": {
+        "en": "Screens away before bed",
+        "ar": "إبعاد الشاشات قبل النوم"
+       },
+       "value": {
+        "en": "1 hour",
+        "ar": "ساعة"
+       }
+      },
+      {
+       "label": {
+        "en": "Still awake? Get up after",
+        "ar": "ما زلت مستيقظًا؟ انهض بعد"
+       },
+       "value": {
+        "en": "about 20 minutes",
+        "ar": "نحو 20 دقيقة"
+       }
+      }
+     ],
+     "tip": {
+      "en": "A quiet, dark, cool bedroom helps. If sleep problems carry on, talk to a GP or pharmacist.",
+      "ar": "غرفة هادئة ومظلمة وباردة تساعد. وإن استمرت مشكلات النوم، فتحدّث إلى طبيبك العام أو الصيدلي."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "body-01-q1",
+     "question": {
+      "en": "Which habit helps with falling asleep?",
+      "ar": "أي عادة تساعد على النوم؟"
+     },
+     "options": [
+      {
+       "en": "Sleeping in for several hours at the weekend to catch up",
+       "ar": "النوم لساعات طويلة في عطلة نهاية الأسبوع للتعويض"
+      },
+      {
+       "en": "Similar bed and wake-up times every day",
+       "ar": "مواعيد نوم واستيقاظ متقاربة كل يوم"
+      },
+      {
+       "en": "Scrolling in bed until you feel sleepy",
+       "ar": "تصفّح الهاتف في السرير حتى تشعر بالنعاس"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "A regular routine helps your body know when it is time to sleep. Big weekend lie-ins and late screens work against it.",
+      "ar": "الروتين المنتظم يساعد جسمك على معرفة وقت النوم، أما النوم الطويل في العطلة والشاشات المتأخرة فتعمل ضده."
+     }
+    },
+    {
+     "id": "body-01-q2",
+     "question": {
+      "en": "You have been awake in bed for about 20 minutes. What does the NHS suggest?",
+      "ar": "بقيت مستيقظًا في السرير نحو 20 دقيقة. ماذا تنصح NHS؟"
+     },
+     "options": [
+      {
+       "en": "Check the clock to see how long you have left",
+       "ar": "انظر إلى الساعة لتعرف كم بقي لك من الوقت"
+      },
+      {
+       "en": "Lie still and try harder to fall asleep",
+       "ar": "ابقَ ساكنًا وحاول أكثر أن تنام"
+      },
+      {
+       "en": "Get up and relax until you feel sleepy",
+       "ar": "انهض واسترخِ حتى تشعر بالنعاس"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Trying to force sleep tends to make you more alert. Getting up and relaxing, then returning when sleepy, works better.",
+      "ar": "محاولة إجبار النفس على النوم تزيد يقظتك غالبًا. النهوض والاسترخاء ثم العودة عند النعاس أفضل."
+     }
+    },
+    {
+     "id": "body-01-q3",
+     "question": {
+      "en": "About how much sleep do most adults need?",
+      "ar": "كم ساعة نوم يحتاج معظم البالغين تقريبًا؟"
+     },
+     "options": [
+      {
+       "en": "4 to 5 hours",
+       "ar": "من 4 إلى 5 ساعات"
+      },
+      {
+       "en": "7 to 9 hours",
+       "ar": "من 7 إلى 9 ساعات"
+      },
+      {
+       "en": "10 to 12 hours",
+       "ar": "من 10 إلى 12 ساعة"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Most adults need around 7 to 9 hours. Needs vary a little from person to person.",
+      "ar": "معظم البالغين يحتاجون إلى نحو 7 إلى 9 ساعات، والحاجة تختلف قليلًا من شخص إلى آخر."
+     }
+    }
+   ]
+  },
+  {
+   "id": "body-02",
+   "minutes": 3,
+   "title": {
+    "en": "Caffeine: friend or foe?",
+    "ar": "الكافيين: صديق أم عدو؟"
+   },
+   "summary": {
+    "en": "Caffeine hides in more drinks than coffee, and it can still be working hours later.",
+    "ar": "الكافيين موجود في مشروبات أكثر من القهوة، وقد يبقى مفعوله ساعات."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Where caffeine hides",
+      "ar": "أين يختبئ الكافيين"
+     },
+     "paragraphs": [
+      {
+       "en": "Caffeine is in coffee, tea, cola, energy drinks, chocolate and some supplements.",
+       "ar": "يوجد الكافيين في القهوة والشاي والكولا ومشروبات الطاقة والشوكولاتة وبعض المكمّلات."
+      },
+      {
+       "en": "These are the NHS's estimates. Filter coffee and coffee-shop coffee can contain more.",
+       "ar": "هذه تقديرات NHS. والقهوة المفلترة وقهوة المقاهي قد تحتوي على أكثر من ذلك."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Cup of instant coffee",
+        "ar": "كوب قهوة سريعة التحضير"
+       },
+       "value": {
+        "en": "100 mg",
+        "ar": "100 ملغ"
+       }
+      },
+      {
+       "label": {
+        "en": "Cup of tea",
+        "ar": "كوب شاي"
+       },
+       "value": {
+        "en": "75 mg",
+        "ar": "75 ملغ"
+       }
+      },
+      {
+       "label": {
+        "en": "250 ml can of energy drink",
+        "ar": "علبة مشروب طاقة 250 مل"
+       },
+       "value": {
+        "en": "80 mg",
+        "ar": "80 ملغ"
+       }
+      },
+      {
+       "label": {
+        "en": "Can of cola",
+        "ar": "علبة كولا"
+       },
+       "value": {
+        "en": "40 mg",
+        "ar": "40 ملغ"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "How it works",
+      "ar": "كيف يعمل"
+     },
+     "paragraphs": [
+      {
+       "en": "Caffeine makes you feel more awake. It can stay in your body for several hours, so a late-afternoon coffee may still affect your sleep at night.",
+       "ar": "الكافيين يجعلك أكثر يقظة، وقد يبقى في جسمك عدة ساعات، فقهوة آخر العصر قد تؤثر في نومك ليلًا."
+      },
+      {
+       "en": "People differ: some are much more sensitive to caffeine than others.",
+       "ar": "الناس يختلفون: بعضهم أكثر حساسية للكافيين من غيرهم بكثير."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "How much is too much?",
+      "ar": "كم هو كثير؟"
+     },
+     "paragraphs": [
+      {
+       "en": "The NHS says to have no more than 200 mg a day if you are pregnant. For most other healthy adults, European food safety experts see up to about 400 mg a day as not a safety concern.",
+       "ar": "تقول NHS ألّا تتجاوز الحامل 200 ملغ يوميًا. أما لمعظم البالغين الأصحاء الآخرين، فيرى خبراء سلامة الغذاء الأوروبيون أن نحو 400 ملغ يوميًا لا يثير قلقًا يتعلق بالسلامة."
+      }
+     ],
+     "tip": {
+      "en": "Cutting down slowly is easier than stopping suddenly, which can cause headaches.",
+      "ar": "التقليل التدريجي أسهل من التوقف المفاجئ الذي قد يسبب صداعًا."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "body-02-q1",
+     "question": {
+      "en": "Which of these usually has the most caffeine?",
+      "ar": "أي مما يلي يحتوي عادةً على أكبر كمية من الكافيين؟"
+     },
+     "options": [
+      {
+       "en": "A can of cola",
+       "ar": "علبة كولا"
+      },
+      {
+       "en": "A cup of instant coffee",
+       "ar": "كوب قهوة سريعة التحضير"
+      },
+      {
+       "en": "A cup of tea",
+       "ar": "كوب شاي"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "By the NHS's estimates, instant coffee has about 100 mg, tea 75 mg and a can of cola 40 mg.",
+      "ar": "حسب تقديرات NHS، تحتوي القهوة السريعة على نحو 100 ملغ والشاي 75 ملغ وعلبة الكولا 40 ملغ."
+     }
+    },
+    {
+     "id": "body-02-q2",
+     "question": {
+      "en": "Why might an evening coffee affect your night?",
+      "ar": "لماذا قد تؤثر قهوة المساء في ليلتك؟"
+     },
+     "options": [
+      {
+       "en": "It can still be active hours later",
+       "ar": "قد يبقى نشطًا بعد ساعات"
+      },
+      {
+       "en": "It makes you sleep far too deeply at night",
+       "ar": "يجعلك تنام نومًا عميقًا جدًا في الليل"
+      },
+      {
+       "en": "It leaves your body within a few minutes",
+       "ar": "يغادر جسمك خلال دقائق قليلة"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Caffeine can stay in the body for several hours, so late drinks can make it harder to fall asleep.",
+      "ar": "قد يبقى الكافيين في الجسم عدة ساعات، فالمشروبات المتأخرة قد تصعّب النوم."
+     }
+    },
+    {
+     "id": "body-02-q3",
+     "question": {
+      "en": "What is the NHS's daily caffeine limit in pregnancy?",
+      "ar": "ما الحد اليومي للكافيين أثناء الحمل بحسب NHS؟"
+     },
+     "options": [
+      {
+       "en": "50 mg",
+       "ar": "50 ملغ"
+      },
+      {
+       "en": "400 mg",
+       "ar": "400 ملغ"
+      },
+      {
+       "en": "200 mg",
+       "ar": "200 ملغ"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "The NHS advises no more than 200 mg a day in pregnancy, because too much has been linked to a higher chance of miscarriage.",
+      "ar": "تنصح NHS بألّا يزيد الكافيين عن 200 ملغ يوميًا أثناء الحمل، لأن الإفراط فيه ارتبط بزيادة احتمال الإجهاض."
+     }
+    }
+   ]
+  },
+  {
+   "id": "body-03",
+   "minutes": 3,
+   "title": {
+    "en": "Water and staying hydrated",
+    "ar": "الماء والترطيب"
+   },
+   "summary": {
+    "en": "Aim for 6 to 8 glasses of fluid a day, and use the colour of your pee as a quick check.",
+    "ar": "اشرب من 6 إلى 8 أكواب من السوائل يوميًا، واستعن بلون البول كفحص سريع."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Why fluids matter",
+      "ar": "لماذا تهمّ السوائل"
+     },
+     "paragraphs": [
+      {
+       "en": "Your body loses water all day through breathing, sweating and going to the toilet, and you need to replace it.",
+       "ar": "يفقد جسمك الماء طوال اليوم بالتنفس والتعرّق ودخول الحمام، وعليك تعويضه."
+      },
+      {
+       "en": "Not drinking enough can lead to dehydration, which can bring thirst, tiredness and headaches.",
+       "ar": "قلة الشرب قد تؤدي إلى الجفاف، وقد يسبب العطش والتعب والصداع."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "How much to drink",
+      "ar": "كم تشرب"
+     },
+     "paragraphs": [
+      {
+       "en": "The government's Eatwell Guide suggests 6 to 8 cups or glasses of fluid a day. It is only a guide: you may need more if it is hot, you are very active or you are ill.",
+       "ar": "يقترح دليل Eatwell الحكومي من 6 إلى 8 أكواب من السوائل يوميًا. وهو مجرد دليل، وقد تحتاج أكثر إن كان الجو حارًا أو كنت نشيطًا جدًا أو مريضًا."
+      },
+      {
+       "en": "A simple check: most people should aim for pee that is a clear, pale yellow.",
+       "ar": "فحص بسيط: على معظم الناس أن يسعوا إلى بول صافٍ أصفر فاتح."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Fluids a day (a guide)",
+        "ar": "السوائل يوميًا (للاسترشاد)"
+       },
+       "value": {
+        "en": "6 to 8 glasses",
+        "ar": "من 6 إلى 8 أكواب"
+       }
+      },
+      {
+       "label": {
+        "en": "Fruit juice or smoothie, at most",
+        "ar": "عصير الفاكهة أو السموذي، بحد أقصى"
+       },
+       "value": {
+        "en": "150 ml a day",
+        "ar": "150 مل يوميًا"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "What counts",
+      "ar": "ما الذي يُحتسب"
+     },
+     "paragraphs": [
+      {
+       "en": "Water is the cheapest, healthiest choice, but lower-fat milk and lower-sugar drinks, including tea and coffee, count too.",
+       "ar": "الماء هو الخيار الأرخص والأصح، لكن الحليب قليل الدسم والمشروبات قليلة السكر، ومنها الشاي والقهوة، تُحتسب أيضًا."
+      },
+      {
+       "en": "Fruit juice and smoothies are high in sugar, so keep to one small glass a day.",
+       "ar": "عصير الفاكهة والسموذي غنيان بالسكر، فاكتفِ بكوب صغير يوميًا."
+      }
+     ],
+     "tip": {
+      "en": "Keep a bottle where you can see it. Sparkling water or a slice of lemon can make plain water more appealing.",
+      "ar": "ضع زجاجة ماء أمامك. والماء الغازي أو شريحة ليمون قد تجعل الماء العادي ألذّ."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "body-03-q1",
+     "question": {
+      "en": "What is a simple sign you are drinking enough?",
+      "ar": "ما العلامة البسيطة على أنك تشرب بما يكفي؟"
+     },
+     "options": [
+      {
+       "en": "You never feel thirsty",
+       "ar": "لا تشعر بالعطش أبدًا"
+      },
+      {
+       "en": "Your pee is a clear, pale yellow",
+       "ar": "بولك صافٍ أصفر فاتح"
+      },
+      {
+       "en": "Your pee is dark and strong-smelling",
+       "ar": "بولك داكن ورائحته قوية"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Pale yellow pee is the NHS's quick check. Dark, strong-smelling pee suggests you need more fluid.",
+      "ar": "البول الأصفر الفاتح هو فحص NHS السريع، أما البول الداكن قوي الرائحة فيعني أنك تحتاج مزيدًا من السوائل."
+     }
+    },
+    {
+     "id": "body-03-q2",
+     "question": {
+      "en": "Does a cup of tea count towards your fluids?",
+      "ar": "هل يُحتسب كوب الشاي ضمن سوائلك؟"
+     },
+     "options": [
+      {
+       "en": "No, only plain water counts",
+       "ar": "لا، الماء العادي وحده يُحتسب"
+      },
+      {
+       "en": "Only if it is decaffeinated",
+       "ar": "فقط إن كان خاليًا من الكافيين"
+      },
+      {
+       "en": "Yes, tea and coffee count",
+       "ar": "نعم، الشاي والقهوة يُحتسبان"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "The NHS says water, lower-fat milk and lower-sugar drinks, including tea and coffee, all count towards your fluid intake.",
+      "ar": "تقول NHS إن الماء والحليب قليل الدسم والمشروبات قليلة السكر، ومنها الشاي والقهوة، كلها تُحتسب ضمن السوائل."
+     }
+    },
+    {
+     "id": "body-03-q3",
+     "question": {
+      "en": "About how many cups or glasses of fluid does the Eatwell Guide suggest each day?",
+      "ar": "كم كوبًا من السوائل يقترح دليل Eatwell يوميًا تقريبًا؟"
+     },
+     "options": [
+      {
+       "en": "1 to 2",
+       "ar": "من 1 إلى 2"
+      },
+      {
+       "en": "6 to 8",
+       "ar": "من 6 إلى 8"
+      },
+      {
+       "en": "15 to 20",
+       "ar": "من 15 إلى 20"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "The guide is 6 to 8 cups or glasses a day, and more in heat, illness or long exercise.",
+      "ar": "الدليل هو من 6 إلى 8 أكواب يوميًا، وأكثر في الحر أو المرض أو التمرين الطويل."
+     }
+    }
+   ]
+  },
+  {
+   "id": "body-04",
+   "minutes": 4,
+   "title": {
+    "en": "Walking and your heart",
+    "ar": "المشي وقلبك"
+   },
+   "summary": {
+    "en": "A brisk walk counts as real exercise. Aim for 150 minutes a week.",
+    "ar": "المشي السريع تمرين حقيقي. استهدف 150 دقيقة في الأسبوع."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Walking is exercise",
+      "ar": "المشي رياضة"
+     },
+     "paragraphs": [
+      {
+       "en": "Your heart is a muscle, and activity makes it work a little harder, which keeps it stronger.",
+       "ar": "قلبك عضلة، والنشاط يجعله يعمل بجهد أكبر قليلًا، فيبقى أقوى."
+      },
+      {
+       "en": "The NHS says regular activity lowers the risk of heart disease, stroke and type 2 diabetes. Brisk walking counts.",
+       "ar": "تقول NHS إن النشاط المنتظم يقلل خطر أمراض القلب والسكتة الدماغية والسكري من النوع الثاني. والمشي السريع يُحتسب."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "How brisk is brisk?",
+      "ar": "ما معنى مشي سريع؟"
+     },
+     "paragraphs": [
+      {
+       "en": "Moderate activity makes your heart beat faster and your breathing quicker, but you can still talk. If you could sing, go a little faster. If you cannot say a few words, ease off.",
+       "ar": "النشاط المعتدل يُسرّع نبض قلبك وتنفسك، لكنك تستطيع الكلام. إن كنت تستطيع الغناء فأسرع قليلًا، وإن لم تستطع قول بضع كلمات فخفّف السرعة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "The weekly target",
+      "ar": "الهدف الأسبوعي"
+     },
+     "paragraphs": [
+      {
+       "en": "UK guidance for adults aged 19 to 64 is at least 150 minutes of moderate activity a week. That is 30 minutes on 5 days, and it can be split into shorter walks.",
+       "ar": "الإرشاد البريطاني للبالغين من 19 إلى 64 عامًا هو 150 دقيقة على الأقل من النشاط المعتدل أسبوعيًا. أي 30 دقيقة في 5 أيام، ويمكن تقسيمها إلى مشيات أقصر."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Moderate activity a week",
+        "ar": "نشاط معتدل أسبوعيًا"
+       },
+       "value": {
+        "en": "150 minutes",
+        "ar": "150 دقيقة"
+       }
+      },
+      {
+       "label": {
+        "en": "Or vigorous activity a week",
+        "ar": "أو نشاط شديد أسبوعيًا"
+       },
+       "value": {
+        "en": "75 minutes",
+        "ar": "75 دقيقة"
+       }
+      },
+      {
+       "label": {
+        "en": "Strength work",
+        "ar": "تمارين القوة"
+       },
+       "value": {
+        "en": "2 days a week",
+        "ar": "يومان في الأسبوع"
+       }
+      }
+     ],
+     "tip": {
+      "en": "Three 10-minute walks add up. Try walking part of the way to work, college or the shops.",
+      "ar": "ثلاث مشيات مدة كل منها 10 دقائق تُجمع معًا. جرّب المشي جزءًا من الطريق إلى العمل أو الكلية أو المتجر."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "body-04-q1",
+     "question": {
+      "en": "What is the weekly minimum of moderate activity for adults aged 19 to 64?",
+      "ar": "ما الحد الأدنى الأسبوعي للنشاط المعتدل للبالغين من 19 إلى 64 عامًا؟"
+     },
+     "options": [
+      {
+       "en": "30 minutes",
+       "ar": "30 دقيقة"
+      },
+      {
+       "en": "150 minutes",
+       "ar": "150 دقيقة"
+      },
+      {
+       "en": "600 minutes",
+       "ar": "600 دقيقة"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "UK guidance is at least 150 minutes of moderate activity a week.",
+      "ar": "الإرشاد البريطاني هو 150 دقيقة على الأقل من النشاط المعتدل أسبوعيًا."
+     }
+    },
+    {
+     "id": "body-04-q2",
+     "question": {
+      "en": "How does a brisk walk usually feel?",
+      "ar": "كيف يبدو المشي السريع عادةً؟"
+     },
+     "options": [
+      {
+       "en": "So breathless that you cannot speak at all",
+       "ar": "لهاث شديد لدرجة أنك لا تستطيع الكلام إطلاقًا"
+      },
+      {
+       "en": "You can talk, but you could not sing",
+       "ar": "تستطيع الكلام، لكنك لا تستطيع الغناء"
+      },
+      {
+       "en": "No change in your breathing",
+       "ar": "لا يتغير تنفسك"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Moderate activity speeds up your heart and breathing, but you can still hold a conversation.",
+      "ar": "النشاط المعتدل يُسرّع القلب والتنفس، لكنك تستطيع إجراء محادثة."
+     }
+    },
+    {
+     "id": "body-04-q3",
+     "question": {
+      "en": "Which routine reaches 150 minutes a week?",
+      "ar": "أي روتين يبلغ 150 دقيقة أسبوعيًا؟"
+     },
+     "options": [
+      {
+       "en": "15 minutes on 3 days",
+       "ar": "15 دقيقة في 3 أيام"
+      },
+      {
+       "en": "10 minutes once a week",
+       "ar": "10 دقائق مرة في الأسبوع"
+      },
+      {
+       "en": "30 minutes on 5 days",
+       "ar": "30 دقيقة في 5 أيام"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "30 minutes on 5 days is 150 minutes. The other two come to 45 and 10.",
+      "ar": "30 دقيقة في 5 أيام تساوي 150 دقيقة، أما الخياران الآخران فمجموعهما 45 و10 دقائق."
+     }
+    }
+   ]
+  },
+  {
+   "id": "body-05",
+   "minutes": 4,
+   "title": {
+    "en": "Muscles and protein",
+    "ar": "العضلات والبروتين"
+   },
+   "summary": {
+    "en": "Muscles get stronger when you challenge them. Most people already eat enough protein.",
+    "ar": "تقوى العضلات حين تتحدّاها. ومعظم الناس يتناولون بروتينًا كافيًا أصلًا."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "How muscles grow",
+      "ar": "كيف تنمو العضلات"
+     },
+     "paragraphs": [
+      {
+       "en": "Muscles get stronger when you ask them to work harder than usual, such as lifting weights, using resistance bands, or doing squats and press-ups.",
+       "ar": "تقوى العضلات حين تطلب منها جهدًا أكبر من المعتاد، كرفع الأثقال أو استخدام أشرطة المقاومة أو تمارين القرفصاء والضغط."
+      },
+      {
+       "en": "Protein supplies the building blocks your body uses to repair them afterwards.",
+       "ar": "ويوفّر البروتين اللبنات التي يستخدمها جسمك لإصلاحها بعد ذلك."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "How much protein?",
+      "ar": "كم بروتينًا؟"
+     },
+     "paragraphs": [
+      {
+       "en": "UK guidance for adults is about 0.75 g of protein per kilogram of body weight a day. Good sources are meat, fish, eggs, dairy, beans, lentils, tofu and nuts.",
+       "ar": "الإرشاد البريطاني للبالغين نحو 0.75 غرام من البروتين لكل كيلوغرام من وزن الجسم يوميًا. ومن مصادره الجيدة اللحوم والأسماك والبيض والألبان والفاصولياء والعدس والتوفو والمكسّرات."
+      },
+      {
+       "en": "Most people who eat a varied diet get enough without any powders.",
+       "ar": "ومعظم من يتبعون نظامًا غذائيًا متنوعًا يحصلون على ما يكفي دون أي مساحيق."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Example: a 70 kg adult",
+        "ar": "مثال: بالغ وزنه 70 كغ"
+       },
+       "value": {
+        "en": "70 × 0.75",
+        "ar": "70 × 0.75"
+       }
+      },
+      {
+       "label": {
+        "en": "Protein a day",
+        "ar": "البروتين يوميًا"
+       },
+       "value": {
+        "en": "about 53 g",
+        "ar": "نحو 53 غرامًا"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Strength, twice a week",
+      "ar": "القوة، مرتين أسبوعيًا"
+     },
+     "paragraphs": [
+      {
+       "en": "The NHS recommends strengthening activities on at least 2 days a week, working all the main muscle groups: legs, hips, back, tummy, chest, shoulders and arms.",
+       "ar": "توصي NHS بتمارين التقوية في يومين على الأقل أسبوعيًا، مع إشراك العضلات الرئيسية: الساقين والوركين والظهر والبطن والصدر والكتفين والذراعين."
+      }
+     ],
+     "tip": {
+      "en": "You do not need a gym. Bodyweight moves at home count, and so does heavy gardening.",
+      "ar": "لا تحتاج إلى نادٍ رياضي. تمارين وزن الجسم في البيت تُحتسب، وكذلك أعمال البستنة الشاقة."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "body-05-q1",
+     "question": {
+      "en": "Which of these is a good plant source of protein?",
+      "ar": "أي مما يلي مصدر نباتي جيد للبروتين؟"
+     },
+     "options": [
+      {
+       "en": "Lentils",
+       "ar": "العدس"
+      },
+      {
+       "en": "Olive oil",
+       "ar": "زيت الزيتون"
+      },
+      {
+       "en": "Boiled sweets",
+       "ar": "الحلوى المغلية"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Beans, lentils and tofu are plant sources of protein. Oil and sweets give almost none.",
+      "ar": "الفاصولياء والعدس والتوفو مصادر نباتية للبروتين، أما الزيت والحلوى فلا تعطي منه إلا القليل."
+     }
+    },
+    {
+     "id": "body-05-q2",
+     "question": {
+      "en": "How often does the NHS recommend strengthening activities?",
+      "ar": "كم مرة توصي NHS بتمارين التقوية؟"
+     },
+     "options": [
+      {
+       "en": "About once a month or so",
+       "ar": "نحو مرة في الشهر تقريبًا"
+      },
+      {
+       "en": "Every single day, with no rest days",
+       "ar": "كل يوم دون أي يوم راحة"
+      },
+      {
+       "en": "At least 2 days a week",
+       "ar": "يومين على الأقل أسبوعيًا"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "At least 2 days a week, covering all the main muscle groups.",
+      "ar": "في يومين على الأقل أسبوعيًا، مع تغطية العضلات الرئيسية كلها."
+     }
+    },
+    {
+     "id": "body-05-q3",
+     "question": {
+      "en": "Using 0.75 g per kg, roughly how much protein does an 80 kg adult need a day?",
+      "ar": "بحساب 0.75 غرام لكل كيلوغرام، كم بروتينًا يحتاج بالغ وزنه 80 كغ يوميًا تقريبًا؟"
+     },
+     "options": [
+      {
+       "en": "20 g",
+       "ar": "20 غرامًا"
+      },
+      {
+       "en": "60 g",
+       "ar": "60 غرامًا"
+      },
+      {
+       "en": "160 g",
+       "ar": "160 غرامًا"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "80 × 0.75 = 60 g a day.",
+      "ar": "80 × 0.75 = 60 غرامًا يوميًا."
+     }
+    }
+   ]
+  },
+  {
+   "id": "body-06",
+   "minutes": 4,
+   "title": {
+    "en": "Sugar and your energy",
+    "ar": "السكر وطاقتك"
+   },
+   "summary": {
+    "en": "Sugary snacks give quick energy that does not last. Adults should have no more than 30 g of free sugars a day.",
+    "ar": "الوجبات السكرية تعطي طاقة سريعة لا تدوم. وعلى البالغين ألّا يتجاوزوا 30 غرامًا من السكريات الحرة يوميًا."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Quick energy, short lift",
+      "ar": "طاقة سريعة، ونشاط قصير"
+     },
+     "paragraphs": [
+      {
+       "en": "Sugary foods and drinks are digested quickly, so the lift they give can fade fast. Wholegrain starchy foods, fruit, vegetables and protein release energy more slowly.",
+       "ar": "الأطعمة والمشروبات السكرية تُهضم بسرعة، فيزول النشاط الذي تمنحه سريعًا. أما النشويات الكاملة والفاكهة والخضروات والبروتين فتُطلق الطاقة ببطء أكبر."
+      },
+      {
+       "en": "Eating too much sugar can also lead to weight gain and tooth decay.",
+       "ar": "والإفراط في السكر قد يؤدي أيضًا إلى زيادة الوزن وتسوّس الأسنان."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Free sugars",
+      "ar": "السكريات الحرة"
+     },
+     "paragraphs": [
+      {
+       "en": "'Free sugars' are the ones we eat too much of: sugars added to food and drink, and those in honey, syrups, fruit juice and smoothies. Sugar inside whole fruit, vegetables and milk does not count.",
+       "ar": "«السكريات الحرة» هي ما نتناوله بإفراط: السكر المضاف إلى الطعام والشراب، وسكر العسل والشراب المركّز وعصير الفاكهة والسموذي. أما السكر داخل الفاكهة الكاملة والخضروات والحليب فلا يُحتسب."
+      },
+      {
+       "en": "A can of cola can hold as much as 9 sugar cubes, which is more than an adult's daily limit.",
+       "ar": "قد تحتوي علبة الكولا على ما يعادل 9 مكعبات سكر، أي أكثر من الحد اليومي للبالغ."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Adult daily limit",
+        "ar": "الحد اليومي للبالغين"
+       },
+       "value": {
+        "en": "30 g (about 7 cubes)",
+        "ar": "30 غرامًا (نحو 7 مكعبات)"
+       }
+      },
+      {
+       "label": {
+        "en": "Juice or smoothie, at most",
+        "ar": "العصير أو السموذي، بحد أقصى"
+       },
+       "value": {
+        "en": "150 ml a day",
+        "ar": "150 مل يوميًا"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Reading a label",
+      "ar": "قراءة الملصق"
+     },
+     "paragraphs": [
+      {
+       "en": "Check the 'of which sugars' line per 100 g. More than 22.5 g is high. 5 g or less is low. Red, amber and green labels show this at a glance.",
+       "ar": "تحقّق من سطر «منها سكريات» لكل 100 غرام. أكثر من 22.5 غرامًا يعني مرتفعًا، و5 غرامات أو أقل يعني منخفضًا. والملصقات الحمراء والعنبرية والخضراء توضح ذلك بنظرة واحدة."
+      }
+     ],
+     "tip": {
+      "en": "Swapping one sugary drink a day for water or a sugar-free drink is an easy first change.",
+      "ar": "استبدال مشروب سكري واحد يوميًا بالماء أو بمشروب خالٍ من السكر تغيير أول سهل."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "body-06-q1",
+     "question": {
+      "en": "What is the NHS daily limit of free sugars for adults?",
+      "ar": "ما الحد اليومي للسكريات الحرة للبالغين بحسب NHS؟"
+     },
+     "options": [
+      {
+       "en": "Up to 100 g a day, or so",
+       "ar": "حتى 100 غرام يوميًا تقريبًا"
+      },
+      {
+       "en": "Up to 70 g a day, or so",
+       "ar": "حتى 70 غرامًا يوميًا تقريبًا"
+      },
+      {
+       "en": "No more than 30 g",
+       "ar": "ألّا يزيد عن 30 غرامًا"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Adults should have no more than 30 g of free sugars a day, roughly 7 sugar cubes.",
+      "ar": "على البالغين ألّا يتجاوزوا 30 غرامًا من السكريات الحرة يوميًا، أي نحو 7 مكعبات سكر."
+     }
+    },
+    {
+     "id": "body-06-q2",
+     "question": {
+      "en": "Which of these counts as free sugars?",
+      "ar": "أي مما يلي يُعدّ من السكريات الحرة؟"
+     },
+     "options": [
+      {
+       "en": "The sugar in a fruit smoothie",
+       "ar": "السكر في سموذي الفاكهة"
+      },
+      {
+       "en": "The sugar naturally inside a whole apple",
+       "ar": "السكر الموجود طبيعيًا داخل تفاحة كاملة"
+      },
+      {
+       "en": "The lactose in plain milk",
+       "ar": "اللاكتوز في الحليب العادي"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Once fruit is juiced or blended, its sugars count as free sugars. Sugar inside whole fruit and in milk does not.",
+      "ar": "حين تُعصر الفاكهة أو تُخلط تصبح سكرياتها حرة، أما السكر داخل الفاكهة الكاملة وفي الحليب فلا يُحتسب."
+     }
+    },
+    {
+     "id": "body-06-q3",
+     "question": {
+      "en": "On a label, how much sugar per 100 g counts as high?",
+      "ar": "على الملصق، كم من السكر لكل 100 غرام يُعدّ مرتفعًا؟"
+     },
+     "options": [
+      {
+       "en": "Anything over 5 g",
+       "ar": "أي كمية فوق 5 غرامات"
+      },
+      {
+       "en": "More than 22.5 g",
+       "ar": "أكثر من 22.5 غرامًا"
+      },
+      {
+       "en": "Anything over 10 g",
+       "ar": "أي كمية فوق 10 غرامات"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "High is more than 22.5 g per 100 g. 5 g or less is low, and in between is medium.",
+      "ar": "المرتفع هو أكثر من 22.5 غرامًا لكل 100 غرام، والمنخفض 5 غرامات أو أقل، وما بينهما متوسط."
+     }
+    }
+   ]
+  },
+  {
+   "id": "body-07",
+   "minutes": 3,
+   "title": {
+    "en": "Screens and your eyes",
+    "ar": "الشاشات وعيناك"
+   },
+   "summary": {
+    "en": "Long screen time tires your eyes because you blink less. Short, regular breaks help.",
+    "ar": "الجلوس الطويل أمام الشاشات يُجهد عينيك لأنك تُرمش أقل. والاستراحات القصيرة المنتظمة تساعد."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Why eyes feel tired",
+      "ar": "لماذا تتعب العينان"
+     },
+     "paragraphs": [
+      {
+       "en": "When we stare at a screen we blink less, so eyes can feel dry, sore or tired, and some people get headaches. This eye strain is usually temporary and eases with rest.",
+       "ar": "حين نحدّق في شاشة نُرمش أقل، فقد تشعر العينان بالجفاف أو الألم أو التعب، ويصاب بعضهم بالصداع. وهذا الإجهاد مؤقت عادةً ويخفّ بالراحة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "The 20-20-20 rule",
+      "ar": "قاعدة 20-20-20"
+     },
+     "paragraphs": [
+      {
+       "en": "Opticians often suggest it: every 20 minutes, look at something about 20 feet (6 metres) away for 20 seconds.",
+       "ar": "كثيرًا ما ينصح به أخصائيو البصريات: كل 20 دقيقة انظر إلى شيء يبعد نحو 20 قدمًا (6 أمتار) لمدة 20 ثانية."
+      },
+      {
+       "en": "Blink on purpose, keep the screen about an arm's length away and reduce glare.",
+       "ar": "أرمش عمدًا، وأبقِ الشاشة على بُعد ذراع تقريبًا، وقلّل الوهج."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Every",
+        "ar": "كل"
+       },
+       "value": {
+        "en": "20 minutes",
+        "ar": "20 دقيقة"
+       }
+      },
+      {
+       "label": {
+        "en": "Look about",
+        "ar": "انظر إلى مسافة نحو"
+       },
+       "value": {
+        "en": "20 feet (6 m)",
+        "ar": "20 قدمًا (6 أمتار)"
+       }
+      },
+      {
+       "label": {
+        "en": "For",
+        "ar": "لمدة"
+       },
+       "value": {
+        "en": "20 seconds",
+        "ar": "20 ثانية"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Eyes and sleep",
+      "ar": "العينان والنوم"
+     },
+     "paragraphs": [
+      {
+       "en": "The NHS suggests keeping phones, tablets and computers away for an hour before bed.",
+       "ar": "تقترح NHS إبعاد الهاتف والجهاز اللوحي والحاسوب قبل النوم بساعة."
+      },
+      {
+       "en": "Get your eyes tested about every 2 years, or as often as your optician advises, even if you think your vision is fine.",
+       "ar": "افحص عينيك مرة كل سنتين تقريبًا، أو بحسب نصيحة أخصائي البصريات، حتى لو ظننت أن بصرك سليم."
+      }
+     ],
+     "tip": {
+      "en": "If your eyes hurt a lot, your vision suddenly changes or the problem does not go away, see an optician.",
+      "ar": "إن آلمتك عيناك كثيرًا، أو تغيّر بصرك فجأة، أو لم تزل المشكلة، فراجع أخصائي بصريات."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "body-07-q1",
+     "question": {
+      "en": "What is the 20-20-20 rule?",
+      "ar": "ما قاعدة 20-20-20؟"
+     },
+     "options": [
+      {
+       "en": "Work for 20 minutes, rest for 20 minutes, repeat 20 times",
+       "ar": "اعمل 20 دقيقة وارتح 20 دقيقة وكرّر ذلك 20 مرة"
+      },
+      {
+       "en": "Every 20 minutes, look about 20 feet away for 20 seconds",
+       "ar": "كل 20 دقيقة انظر إلى مسافة نحو 20 قدمًا لمدة 20 ثانية"
+      },
+      {
+       "en": "Hold the screen 20 inches away for 20 minutes",
+       "ar": "أبقِ الشاشة على بُعد 20 بوصة لمدة 20 دقيقة"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "It gives your eyes regular short breaks from close focus.",
+      "ar": "تمنح عينيك استراحات قصيرة منتظمة من التركيز القريب."
+     }
+    },
+    {
+     "id": "body-07-q2",
+     "question": {
+      "en": "Why do eyes get dry during long screen use?",
+      "ar": "لماذا تجفّ العينان عند استخدام الشاشة طويلًا؟"
+     },
+     "options": [
+      {
+       "en": "The screen heats up the eye",
+       "ar": "الشاشة تسخّن العين"
+      },
+      {
+       "en": "We blink less while staring",
+       "ar": "نُرمش أقل أثناء التحديق"
+      },
+      {
+       "en": "Screens remove water from the air",
+       "ar": "الشاشات تسحب الماء من الهواء"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Blinking spreads moisture over the eye. When we blink less, eyes dry out.",
+      "ar": "الرمش ينشر الرطوبة على العين، وحين نُرمش أقل تجفّ."
+     }
+    },
+    {
+     "id": "body-07-q3",
+     "question": {
+      "en": "About how often should adults have an eye test?",
+      "ar": "كل كم من الوقت ينبغي للبالغ فحص النظر تقريبًا؟"
+     },
+     "options": [
+      {
+       "en": "About every 2 years, or as advised",
+       "ar": "نحو كل سنتين، أو بحسب النصيحة"
+      },
+      {
+       "en": "Only once reading becomes impossible",
+       "ar": "فقط حين تصبح القراءة مستحيلة"
+      },
+      {
+       "en": "Every 10 years",
+       "ar": "كل 10 سنوات"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Roughly every 2 years is the usual advice, and your optician may suggest more often.",
+      "ar": "كل سنتين تقريبًا هو النصيحة المعتادة، وقد يقترح أخصائي البصريات فحصًا أكثر تكرارًا."
+     }
+    }
+   ]
+  },
+  {
+   "id": "body-08",
+   "minutes": 3,
+   "title": {
+    "en": "Posture and sitting",
+    "ar": "وضعية الجسم والجلوس"
+   },
+   "summary": {
+    "en": "The best posture is the next one. Moving often matters more than holding one perfect shape.",
+    "ar": "أفضل وضعية هي التالية. الحركة المتكررة أهم من التمسك بوضعية مثالية واحدة."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "There is no perfect posture",
+      "ar": "لا توجد وضعية مثالية"
+     },
+     "paragraphs": [
+      {
+       "en": "Aches from desks and sofas usually come from staying in one position for too long, not from one 'wrong' shape.",
+       "ar": "آلام المكاتب والأرائك تأتي عادةً من البقاء في وضعية واحدة طويلًا، لا من شكل «خاطئ» بعينه."
+      },
+      {
+       "en": "Your back is strong and made to move. Staying active is usually better for back pain than resting in bed.",
+       "ar": "ظهرك قوي وخُلق ليتحرك. والبقاء نشيطًا أفضل عادةً لآلام الظهر من الراحة في السرير."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Set up your desk",
+      "ar": "جهّز مكتبك"
+     },
+     "paragraphs": [
+      {
+       "en": "Health and Safety Executive guidance for screen work: put the top of the screen at or just below eye level, keep your feet flat or on a footrest, and keep forearms roughly level when you type.",
+       "ar": "إرشادات هيئة الصحة والسلامة (HSE) للعمل على الشاشات: اجعل أعلى الشاشة عند مستوى العينين أو أسفل منه قليلًا، وأبقِ قدميك مسطحتين على الأرض أو على مسند، وحافظ على ساعديك أفقيين تقريبًا عند الكتابة."
+      },
+      {
+       "en": "A laptop on a pile of books with a separate keyboard is a cheap way to get there.",
+       "ar": "حاسوب محمول فوق كومة كتب مع لوحة مفاتيح منفصلة طريقة رخيصة للوصول إلى ذلك."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Keep moving",
+      "ar": "واصل الحركة"
+     },
+     "paragraphs": [
+      {
+       "en": "Short, frequent breaks are better than a rare long one. Stand up, stretch or walk for a couple of minutes at least once an hour.",
+       "ar": "الاستراحات القصيرة المتكررة أفضل من استراحة طويلة نادرة. قف أو تمدّد أو امشِ دقيقتين على الأقل كل ساعة."
+      }
+     ],
+     "tip": {
+      "en": "If back or neck pain does not start to improve after a few weeks, speak to a GP.",
+      "ar": "إن لم يبدأ ألم الظهر أو الرقبة بالتحسن بعد بضعة أسابيع، فتحدّث إلى طبيبك العام."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "body-08-q1",
+     "question": {
+      "en": "What helps with aches from sitting?",
+      "ar": "ما الذي يساعد على تخفيف آلام الجلوس؟"
+     },
+     "options": [
+      {
+       "en": "Sitting perfectly straight for hours",
+       "ar": "الجلوس مستقيمًا تمامًا لساعات"
+      },
+      {
+       "en": "Lying flat until the ache goes",
+       "ar": "الاستلقاء حتى يزول الألم"
+      },
+      {
+       "en": "Changing position and moving often",
+       "ar": "تغيير الوضعية والحركة المتكررة"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Regular movement stops muscles and joints stiffening. Holding any one position for hours does not.",
+      "ar": "الحركة المنتظمة تمنع تيبّس العضلات والمفاصل، أما التمسك بوضعية واحدة ساعات فلا يفعل."
+     }
+    },
+    {
+     "id": "body-08-q2",
+     "question": {
+      "en": "Where should the top of your screen be?",
+      "ar": "أين ينبغي أن يكون أعلى الشاشة؟"
+     },
+     "options": [
+      {
+       "en": "At or just below eye level",
+       "ar": "عند مستوى العينين أو أسفل منه قليلًا"
+      },
+      {
+       "en": "Well above eye level, tilting your head back",
+       "ar": "أعلى بكثير من مستوى العينين مع إمالة الرأس للخلف"
+      },
+      {
+       "en": "Low down on your lap or the desk surface",
+       "ar": "منخفضة في حجرك أو على سطح المكتب"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "HSE advises the top of the screen at or just below eye level, so your neck stays relaxed.",
+      "ar": "تنصح HSE بأن يكون أعلى الشاشة عند مستوى العينين أو أسفل منه قليلًا لتبقى رقبتك مرتاحة."
+     }
+    },
+    {
+     "id": "body-08-q3",
+     "question": {
+      "en": "Your back pain has not started to improve after a few weeks. What should you do?",
+      "ar": "لم يبدأ ألم ظهرك بالتحسن بعد بضعة أسابيع. ماذا تفعل؟"
+     },
+     "options": [
+      {
+       "en": "Stay in bed until it passes",
+       "ar": "ابقَ في السرير حتى يزول"
+      },
+      {
+       "en": "Ignore it and hope for the best",
+       "ar": "تجاهله وانتظر الأفضل"
+      },
+      {
+       "en": "Speak to a GP",
+       "ar": "تحدّث إلى طبيبك العام"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Pain that is not improving is worth getting checked. Long bed rest usually slows recovery.",
+      "ar": "الألم الذي لا يتحسن يستحق الفحص، والراحة الطويلة في السرير تبطئ التعافي عادةً."
+     }
+    }
+   ]
+  },
+  {
+   "id": "body-09",
+   "minutes": 4,
+   "title": {
+    "en": "Stress and how to handle it",
+    "ar": "التوتر وكيف تتعامل معه"
+   },
+   "summary": {
+    "en": "Stress is normal. Small habits calm it down, and help is there when it is too much.",
+    "ar": "التوتر أمر طبيعي. العادات الصغيرة تهدّئه، والمساعدة متاحة حين يزيد عن طاقتك."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "What stress does",
+      "ar": "ماذا يفعل التوتر"
+     },
+     "paragraphs": [
+      {
+       "en": "Stress is your body's reaction to pressure. Your heart beats faster, your muscles tense and your mind races. A little can help you get things done.",
+       "ar": "التوتر هو استجابة جسمك للضغط: يخفق قلبك أسرع، وتتشنج عضلاتك، ويتسارع تفكيرك. والقليل منه قد يساعدك على إنجاز المهام."
+      },
+      {
+       "en": "Stress that goes on for a long time can affect sleep, mood and health.",
+       "ar": "أما التوتر الذي يطول فقد يؤثر في النوم والمزاج والصحة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Things that help",
+      "ar": "أشياء تساعد"
+     },
+     "paragraphs": [
+      {
+       "en": "NHS Every Mind Matters suggests: break big tasks into small steps, be active, get enough sleep and talk to someone you trust.",
+       "ar": "تقترح مبادرة NHS Every Mind Matters: قسّم المهام الكبيرة إلى خطوات صغيرة، وتحرّك، وانم بما يكفي، وتحدّث إلى شخص تثق به."
+      },
+      {
+       "en": "A quick calming exercise: breathe in slowly through your nose for a count of 5, then out slowly through your mouth for 5. Repeat for a few minutes.",
+       "ar": "تمرين تهدئة سريع: خذ شهيقًا بطيئًا من أنفك مع العدّ إلى 5، ثم زفيرًا بطيئًا من فمك مع العدّ إلى 5. كرّر ذلك بضع دقائق."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Getting support",
+      "ar": "طلب الدعم"
+     },
+     "paragraphs": [
+      {
+       "en": "If stress is not easing, or you are struggling to cope, talk to a GP. Samaritans listen, free, at any hour, whatever you are going through.",
+       "ar": "إن لم يخفّ توترك، أو كنت تجد صعوبة في التحمّل، فتحدّث إلى طبيبك العام. وجمعية Samaritans تستمع إليك مجانًا في أي ساعة، مهما كان ما تمرّ به."
+      },
+      {
+       "en": "If you or someone else is in immediate danger, call 999.",
+       "ar": "وإن كنت أنت أو غيرك في خطر مباشر، فاتصل بـ 999."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Samaritans, free, any time",
+        "ar": "Samaritans، مجانًا في أي وقت"
+       },
+       "value": {
+        "en": "116 123",
+        "ar": "116 123"
+       }
+      },
+      {
+       "label": {
+        "en": "Emergency",
+        "ar": "الطوارئ"
+       },
+       "value": {
+        "en": "999",
+        "ar": "999"
+       }
+      }
+     ],
+     "tip": {
+      "en": "Asking for help is a sensible step, not a weakness.",
+      "ar": "طلب المساعدة خطوة عاقلة وليس ضعفًا."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "body-09-q1",
+     "question": {
+      "en": "Which of these can help you calm down in the moment?",
+      "ar": "أي مما يلي قد يساعدك على الهدوء في اللحظة نفسها؟"
+     },
+     "options": [
+      {
+       "en": "Skipping sleep to catch up on work",
+       "ar": "تفويت النوم للحاق بالعمل"
+      },
+      {
+       "en": "Another strong coffee or two",
+       "ar": "فنجان أو فنجانان آخران من القهوة القوية"
+      },
+      {
+       "en": "A few minutes of slow breathing",
+       "ar": "بضع دقائق من التنفس البطيء"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Slow breathing helps your body settle. Less sleep and more caffeine usually make stress feel worse.",
+      "ar": "التنفس البطيء يساعد جسمك على الاسترخاء، أما قلة النوم وزيادة الكافيين فتزيدان التوتر غالبًا."
+     }
+    },
+    {
+     "id": "body-09-q2",
+     "question": {
+      "en": "Why does breaking a big task into small steps help with stress?",
+      "ar": "لماذا يساعد تقسيم المهمة الكبيرة إلى خطوات صغيرة على تخفيف التوتر؟"
+     },
+     "options": [
+      {
+       "en": "It makes the task feel manageable",
+       "ar": "يجعل المهمة تبدو قابلة للتنفيذ"
+      },
+      {
+       "en": "It makes the whole task disappear on its own",
+       "ar": "يجعل المهمة كلها تختفي من تلقاء نفسها"
+      },
+      {
+       "en": "It means you never need to finish it",
+       "ar": "يعني أنك لن تحتاج إلى إنهائها"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Small steps are easier to start and finish, which gives a sense of progress.",
+      "ar": "الخطوات الصغيرة أسهل في البدء والإنجاز، وتمنحك شعورًا بالتقدّم."
+     }
+    },
+    {
+     "id": "body-09-q3",
+     "question": {
+      "en": "What is the free Samaritans number?",
+      "ar": "ما رقم Samaritans المجاني؟"
+     },
+     "options": [
+      {
+       "en": "118 118",
+       "ar": "118 118"
+      },
+      {
+       "en": "116 123",
+       "ar": "116 123"
+      },
+      {
+       "en": "101",
+       "ar": "101"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Samaritans is on 116 123, free from any phone, 24 hours a day.",
+      "ar": "رقم Samaritans هو 116 123، مجاني من أي هاتف على مدار الساعة."
+     }
+    }
+   ]
+  },
+  {
+   "id": "body-10",
+   "minutes": 4,
+   "title": {
+    "en": "How habits form",
+    "ar": "كيف تتكوّن العادات"
+   },
+   "summary": {
+    "en": "Habits take weeks, not days. Start tiny and attach them to something you already do.",
+    "ar": "العادات تحتاج أسابيع لا أيامًا. ابدأ بشيء صغير جدًا واربطه بما تفعله أصلًا."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Cue, action, reward",
+      "ar": "إشارة، فعل، مكافأة"
+     },
+     "paragraphs": [
+      {
+       "en": "A habit is something you do with little thought. It usually starts with a cue, such as finishing breakfast, then an action, such as brushing your teeth, then a small reward, such as a fresh mouth.",
+       "ar": "العادة هي ما تفعله بلا تفكير يُذكر. وتبدأ عادةً بإشارة، كإنهاء الفطور، ثم فعل، كتفريش الأسنان، ثم مكافأة صغيرة، كإحساس النظافة."
+      },
+      {
+       "en": "Repeating the same action after the same cue, in the same place, makes it more automatic.",
+       "ar": "وتكرار الفعل نفسه بعد الإشارة نفسها وفي المكان نفسه يجعله أكثر تلقائية."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "How long does it take?",
+      "ar": "كم تستغرق؟"
+     },
+     "paragraphs": [
+      {
+       "en": "A well-known University College London study followed 96 volunteers who picked a new daily habit for 12 weeks. On average it took about 66 days to feel automatic, but it ranged from 18 to 254 days.",
+       "ar": "تابعت دراسة معروفة من جامعة يونيفرسيتي كوليدج لندن 96 متطوعًا اختار كلٌّ منهم عادة يومية جديدة لمدة 12 أسبوعًا. استغرقت العادة في المتوسط نحو 66 يومًا لتصبح تلقائية، لكن المدة تراوحت بين 18 و254 يومًا."
+      },
+      {
+       "en": "So the popular '21 days' is a myth, and simpler habits tend to settle faster.",
+       "ar": "فمقولة «21 يومًا» الشائعة خرافة، والعادات الأبسط تستقر عادةً أسرع."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Average in the study",
+        "ar": "المتوسط في الدراسة"
+       },
+       "value": {
+        "en": "about 66 days",
+        "ar": "نحو 66 يومًا"
+       }
+      },
+      {
+       "label": {
+        "en": "Range",
+        "ar": "المدى"
+       },
+       "value": {
+        "en": "18 to 254 days",
+        "ar": "من 18 إلى 254 يومًا"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Make it stick",
+      "ar": "اجعلها تثبت"
+     },
+     "paragraphs": [
+      {
+       "en": "Start tiny: one minute of stretching is easier to repeat than an hour at the gym. Attach it to something you already do, for example: after I switch the kettle on, I do my stretches.",
+       "ar": "ابدأ صغيرًا: دقيقة تمدّد أسهل في التكرار من ساعة في النادي. واربطها بما تفعله أصلًا، مثلًا: بعد أن أشغّل الغلاية أقوم بتمارين التمدّد."
+      },
+      {
+       "en": "In the study, missing a single day did not seem to harm the habit. Just carry on the next day.",
+       "ar": "وفي الدراسة لم يبدُ أن تفويت يوم واحد يضرّ بالعادة. تابع في اليوم التالي فحسب."
+      }
+     ],
+     "tip": {
+      "en": "Pick one habit at a time. Once it feels automatic, add the next.",
+      "ar": "اختر عادة واحدة في كل مرة. وحين تصبح تلقائية أضف التالية."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "body-10-q1",
+     "question": {
+      "en": "In the UCL study, about how long did a habit take to feel automatic on average?",
+      "ar": "في دراسة جامعة UCL، كم استغرقت العادة في المتوسط لتصبح تلقائية؟"
+     },
+     "options": [
+      {
+       "en": "Around 21 days, or 3 weeks",
+       "ar": "نحو 21 يومًا أي 3 أسابيع"
+      },
+      {
+       "en": "About 66 days",
+       "ar": "نحو 66 يومًا"
+      },
+      {
+       "en": "More than a year, 365 days",
+       "ar": "أكثر من سنة، أي 365 يومًا"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "The average was about 66 days, with a wide range from 18 to 254. The '21 days' idea is a myth.",
+      "ar": "كان المتوسط نحو 66 يومًا، بمدى واسع من 18 إلى 254. وفكرة «21 يومًا» خرافة."
+     }
+    },
+    {
+     "id": "body-10-q2",
+     "question": {
+      "en": "Which approach helps a new habit stick?",
+      "ar": "أي أسلوب يساعد العادة الجديدة على الثبات؟"
+     },
+     "options": [
+      {
+       "en": "Doing it only when you feel motivated",
+       "ar": "فعلها فقط حين تشعر بالحماس"
+      },
+      {
+       "en": "Starting with the biggest change you can think of",
+       "ar": "البدء بأكبر تغيير يخطر ببالك"
+      },
+      {
+       "en": "Linking it to something you already do",
+       "ar": "ربطها بشيء تفعله أصلًا"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "A familiar action gives you a ready-made cue, so you do not rely on motivation.",
+      "ar": "الفعل المألوف يمنحك إشارة جاهزة فلا تعتمد على الحماس."
+     }
+    },
+    {
+     "id": "body-10-q3",
+     "question": {
+      "en": "You miss one day of your new habit. What does the study suggest?",
+      "ar": "فوّتَّ يومًا من عادتك الجديدة. ماذا تشير الدراسة؟"
+     },
+     "options": [
+      {
+       "en": "Start again from day one, as the missed day wiped out your progress",
+       "ar": "ابدأ من اليوم الأول من جديد لأن اليوم الفائت أضاع تقدّمك"
+      },
+      {
+       "en": "Carry on tomorrow; one miss did not matter much",
+       "ar": "تابع غدًا، فيوم فائت واحد لم يؤثر كثيرًا"
+      },
+      {
+       "en": "Give up, because the habit is now ruined for good",
+       "ar": "استسلم لأن العادة فسدت نهائيًا"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "In the study, a single missed day did not seem to harm habit formation, so there is no need to restart.",
+      "ar": "في الدراسة لم يبدُ أن يومًا واحدًا فائتًا يضرّ بتكوّن العادة، فلا داعي للبدء من جديد."
+     }
+    }
+   ]
+  }
+ ]
+}

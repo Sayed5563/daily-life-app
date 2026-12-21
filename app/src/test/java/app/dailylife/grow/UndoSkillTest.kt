@@ -1,5 +1,6 @@
 package app.dailylife.grow
 
+import app.dailylife.HANG_GUARD_MS
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -51,12 +52,12 @@ class UndoSkillTest {
 
     private fun vm() = GrowViewModel(container.library, container.logs, container.settings, app.clock, container.challengeSession)
 
-    private fun waitFor(tag: String) = rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun <T> eventually(read: () -> T, ok: (T) -> Boolean) {
-        val deadline = System.currentTimeMillis() + 5_000
+        val deadline = System.currentTimeMillis() + HANG_GUARD_MS
         while (!ok(read())) {
-            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied after 5000 ms" }
+            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied after $HANG_GUARD_MS ms" }
             rule.waitForIdle()
             Thread.sleep(50)
         }

@@ -26,6 +26,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.dailylife.AppContainer
 import app.dailylife.DailyLifeApp
@@ -33,6 +34,13 @@ import app.dailylife.core.lock.NightLock
 import app.dailylife.grow.GrowScreen
 import app.dailylife.grow.GrowViewModel
 import app.dailylife.grow.SkillScreen
+import app.dailylife.learn.LearnHomeScreen
+import app.dailylife.learn.LearnViewModel
+import app.dailylife.learn.PathScreen
+import app.dailylife.learn.LessonScreen
+import app.dailylife.learn.QuizMode
+import app.dailylife.learn.QuizScreen
+import app.dailylife.learn.QuizViewModel
 import app.dailylife.me.MeScreen
 import app.dailylife.programme.FinishedScreen
 import app.dailylife.programme.HistoryScreen
@@ -113,6 +121,11 @@ object Routes {
     const val PROGRAMME_START = "grow/programme/start/{id}"
     const val PROGRAMME = "grow/programme/{runId}"
     const val PROGRAMME_FINISHED = "grow/programme/finished/{runId}"
+    const val LEARN = "learn"
+    const val LEARN_LESSON = "learn/lesson/{pathId}/{lessonId}"
+    const val LEARN_QUIZ = "learn/quiz/{pathId}/{lessonId}"
+    const val LEARN_REVIEW = "learn/review"
+    const val LEARN_PATH = "learn/path/{pathId}"
     const val ME = "me"
     const val PROGRAMME_HISTORY = "me/programmes"
     const val READING = "reading"
@@ -124,11 +137,17 @@ object Routes {
     const val SETTINGS_HELP = "settings/help"
 }
 
+/** Screens that fill the whole display: no bottom bar. */
+private val HiddenBar = setOf(
+    Routes.SETUP, Routes.READING, Routes.PROGRAMME_FINISHED, Routes.LEARN_LESSON, Routes.LEARN_QUIZ, Routes.LEARN_REVIEW,
+)
+
 private class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector)
 
 private val Tabs = listOf(
     Tab(Routes.TODAY, R.string.tab_today, FeatherHome),
     Tab(Routes.GROW, R.string.tab_grow, FeatherTarget),
+    Tab(Routes.LEARN, R.string.tab_learn, FeatherBookOpen),
     Tab(Routes.ME, R.string.tab_me, FeatherUser),
 )
 
@@ -170,6 +189,7 @@ fun AppNav(request: RouteRequest? = null) {
     }
     // One for the whole app: Today cards, Grow, Me badges and the to-front finish check all share it.
     val programmes = programmesViewModel(container)
+    val learn = learnViewModel(container)
     val first = start ?: return Box(Modifier.fillMaxSize().background(Canvas))
 
     val nav = rememberNavController()
@@ -196,8 +216,13 @@ fun AppNav(request: RouteRequest? = null) {
     }
     // App to front: finish every run whose last day has passed (also when it was several days ago).
     val owner = LocalLifecycleOwner.current
-    DisposableEffect(owner, programmes) {
-        val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_START) programmes.refresh() }
+    DisposableEffect(owner, programmes, learn) {
+        val observer = LifecycleEventObserver { _, e ->
+            if (e == Lifecycle.Event.ON_START) {
+                programmes.refresh()
+                learn.refreshDay()
+            }
+        }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
@@ -219,7 +244,7 @@ fun AppNav(request: RouteRequest? = null) {
         containerColor = Canvas,
         snackbarHost = { MessageHostView(messages) },
         bottomBar = {
-            if (current != Routes.SETUP && current != Routes.READING && current != Routes.PROGRAMME_FINISHED) BottomBar(current) { route ->
+            if (current !in HiddenBar) BottomBar(current) { route ->
                 // From Full day the Today tab just steps back to the dashboard.
                 if (route == Routes.TODAY && current == Routes.TODAY_FULL) nav.popBackStack(Routes.TODAY, inclusive = false)
                 else nav.navigate(route) {
@@ -268,6 +293,8 @@ fun AppNav(request: RouteRequest? = null) {
                     onOpenFullDay = { nav.navigate(Routes.TODAY_FULL) { launchSingleTop = true } },
                     programmes = programmes,
                     onOpenRun = { id -> nav.navigate("grow/programme/$id") },
+                    learn = learn,
+                    onOpenLesson = { pathId, lessonId -> nav.navigate("learn/lesson/$pathId/$lessonId") },
                 )
             }
             composable(Routes.TODAY_FULL) { backStack ->
@@ -350,7 +377,62 @@ fun AppNav(request: RouteRequest? = null) {
                 val vm = growViewModel(container)
                 SkillScreen(vm, backStack.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
             }
-            composable(Routes.ME) { MeScreen(meViewModel(container), onOpen = { nav.navigate(it) }, programmes = programmes) }
+            // "Back to Learn" lands on Learn when it is on the stack (a Path or Today start leaves it below), else just goes back.
+            val closeQuiz: () -> Unit = { if (!nav.popBackStack(Routes.LEARN, inclusive = false)) nav.popBackStack() }
+            composable(Routes.LEARN) {
+                LearnHomeScreen(
+                    learn,
+                    onOpenLesson = { pathId, lessonId -> nav.navigate("learn/lesson/$pathId/$lessonId") },
+                    onOpenReview = { nav.navigate(Routes.LEARN_REVIEW) },
+                    onOpenPath = { nav.navigate("learn/path/$it") },
+                )
+            }
+            composable(Routes.LEARN_PATH) { backStack ->
+                PathScreen(
+                    learn, backStack.arguments?.getString("pathId").orEmpty(),
+                    onBack = { nav.popBackStack() },
+                    onOpenLesson = { pathId, lessonId -> nav.navigate("learn/lesson/$pathId/$lessonId") },
+                )
+            }
+            composable(Routes.LEARN_LESSON) { backStack ->
+                val pathId = backStack.arguments?.getString("pathId").orEmpty()
+                val lessonId = backStack.arguments?.getString("lessonId").orEmpty()
+                val path = container.learnLibrary.path(pathId)
+                val lesson = path?.lessons?.firstOrNull { it.id == lessonId }
+                val progress by container.learn.progress.collectAsState(null)
+                val done = progress
+                if (path == null || lesson == null) {
+                    LaunchedEffect(pathId, lessonId) { nav.popBackStack() }
+                } else if (done != null) {
+                    LessonScreen(
+                        path, lesson,
+                        readAgain = done[pathId]?.containsKey(lessonId) == true,
+                        onClose = { nav.popBackStack() },
+                        // The lesson leaves the stack, so Back from the quiz returns to Learn.
+                        onStartQuiz = {
+                            nav.navigate("learn/quiz/$pathId/$lessonId") { popUpTo(Routes.LEARN_LESSON) { inclusive = true } }
+                        },
+                    )
+                }
+            }
+            composable(Routes.LEARN_QUIZ) { backStack ->
+                val pathId = backStack.arguments?.getString("pathId").orEmpty()
+                val lessonId = backStack.arguments?.getString("lessonId").orEmpty()
+                val path = container.learnLibrary.path(pathId)
+                val vm = quizViewModel(container, learn, QuizMode.Lesson(pathId, lessonId))
+                val home by learn.ui.collectAsState()
+                val row = home?.let { h -> (h.started + h.notStarted + h.finished).firstOrNull { it.path.id == pathId } }
+                // The saved count can lag the save by a moment, so the result never shows less than this lesson makes it.
+                QuizScreen(vm, path, doneCount = maxOf(row?.done ?: 0, vm.doneAfter), onClose = closeQuiz)
+            }
+            composable(Routes.LEARN_REVIEW) {
+                val vm = quizViewModel(container, learn, QuizMode.Review)
+                QuizScreen(vm, path = null, doneCount = 0, onClose = closeQuiz)
+            }
+            composable(Routes.ME) {
+                val learnBadges by learn.badges.collectAsState()
+                MeScreen(meViewModel(container), onOpen = { nav.navigate(it) }, programmes = programmes, learnBadges = learnBadges)
+            }
             composable(Routes.PROGRAMME_HISTORY) {
                 HistoryScreen(
                     programmes, onBack = { nav.popBackStack() },
@@ -405,6 +487,22 @@ private fun growViewModel(container: AppContainer): GrowViewModel = viewModel(
 private fun programmesViewModel(container: AppContainer): ProgrammesViewModel = viewModel(
     factory = viewModelFactory {
         initializer { ProgrammesViewModel(container.programmes, container.programmeLibrary, container.clock, container.photos) }
+    },
+)
+
+@Composable
+private fun learnViewModel(container: AppContainer): LearnViewModel = viewModel(
+    factory = viewModelFactory {
+        initializer { LearnViewModel(container.learnLibrary, container.learn, container.clock) }
+    },
+)
+
+/** One quiz per back stack entry; its answers live in the saved state, so a rotation resumes it. */
+@Composable
+private fun quizViewModel(container: AppContainer, learn: LearnViewModel, mode: QuizMode): QuizViewModel = viewModel(
+    key = "quiz-$mode",
+    factory = viewModelFactory {
+        initializer { QuizViewModel(mode, learn, container.learnLibrary, container.clock, createSavedStateHandle()) }
     },
 )
 

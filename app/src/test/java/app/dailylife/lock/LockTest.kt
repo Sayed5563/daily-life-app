@@ -1,5 +1,6 @@
 package app.dailylife.lock
 
+import app.dailylife.HANG_GUARD_MS
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -108,12 +109,13 @@ class LockTest {
 
     /** Settings and lock state are loaded off the main thread: give them a moment. */
     private fun eventually(what: String = "condition", check: () -> Boolean) {
-        repeat(200) {
+        val deadline = System.currentTimeMillis() + HANG_GUARD_MS
+        while (true) {
             shadowOf(Looper.getMainLooper()).idle()
             if (check()) return
+            if (System.currentTimeMillis() >= deadline) throw AssertionError("Timed out waiting for $what")
             Thread.sleep(25)
         }
-        throw AssertionError("Timed out waiting for $what")
     }
 
     private fun service(): LockService {

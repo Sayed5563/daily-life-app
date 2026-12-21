@@ -1,0 +1,1565 @@
+{
+ "id": "study-smarter",
+ "version": 2,
+ "topic": "study",
+ "area": "focus",
+ "icon": "brain",
+ "title": {
+  "en": "Study smarter",
+  "ar": "ادرس بذكاء"
+ },
+ "description": {
+  "en": "Ten short lessons on revising, focus, sleep and exams, based on well-known learning research.",
+  "ar": "عشرة دروس قصيرة عن المراجعة والتركيز والنوم والامتحانات، مبنية على أبحاث التعلّم المعروفة."
+ },
+ "lessons": [
+  {
+   "id": "study-01",
+   "minutes": 4,
+   "title": {
+    "en": "Active recall",
+    "ar": "الاستدعاء النشط"
+   },
+   "summary": {
+    "en": "Testing yourself beats re-reading. Pulling an answer out of your memory is what makes it stick.",
+    "ar": "اختبار نفسك أفضل من إعادة القراءة. استخراج الإجابة من ذاكرتك هو ما يثبّتها."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Re-reading feels good, but it is weak",
+      "ar": "إعادة القراءة مريحة لكنها ضعيفة"
+     },
+     "paragraphs": [
+      {
+       "en": "Many students revise by reading their notes again and again. The page looks familiar, so it feels like you know it.",
+       "ar": "كثير من الطلاب يراجعون بقراءة ملاحظاتهم مرارًا. تبدو الصفحة مألوفة، فتشعر أنك تعرف المادة."
+      },
+      {
+       "en": "But recognising something on a page is much easier than remembering it with the page closed. Exams ask for the second one.",
+       "ar": "لكن التعرّف على شيء مكتوب أسهل بكثير من تذكّره والصفحة مغلقة. والامتحانات تطلب النوع الثاني."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Make your brain do the work",
+      "ar": "اجعل عقلك يبذل الجهد"
+     },
+     "paragraphs": [
+      {
+       "en": "Active recall means closing the book and trying to bring the answer back from memory. Research on retrieval practice shows that this effort is what strengthens memory.",
+       "ar": "الاستدعاء النشط يعني إغلاق الكتاب ومحاولة استرجاع الإجابة من الذاكرة. وتُظهر أبحاث الاسترجاع أن هذا الجهد هو ما يقوّي الذاكرة."
+      },
+      {
+       "en": "Getting an answer wrong is fine. Checking it afterwards is part of the learning.",
+       "ar": "الخطأ في الإجابة لا بأس به. فالتحقق منها بعد ذلك جزء من التعلّم."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Three easy ways to do it",
+      "ar": "ثلاث طرق سهلة للتطبيق"
+     },
+     "paragraphs": [
+      {
+       "en": "Write everything you remember about a topic on a blank page, then check your notes. Use flashcards with the question on one side. Do past-paper questions without looking at the answers first.",
+       "ar": "اكتب كل ما تتذكره عن موضوع ما على ورقة فارغة، ثم قارنه بملاحظاتك. استخدم بطاقات تعليمية يكون السؤال على أحد وجهيها. وحُلّ أسئلة الامتحانات السابقة قبل النظر إلى الإجابات."
+      }
+     ],
+     "tip": {
+      "en": "Finish a section, close the book and ask yourself: what were the three main points?",
+      "ar": "بعد أن تنهي قسمًا، أغلق الكتاب واسأل نفسك: ما النقاط الثلاث الرئيسية؟"
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "study-01-q1",
+     "question": {
+      "en": "Which revision method uses active recall?",
+      "ar": "أي طريقة مراجعة تستخدم الاستدعاء النشط؟"
+     },
+     "options": [
+      {
+       "en": "Highlighting the key sentences in your notes in bright colours",
+       "ar": "تظليل الجمل المهمة في ملاحظاتك بألوان زاهية"
+      },
+      {
+       "en": "Closing the book and writing down what you remember",
+       "ar": "إغلاق الكتاب وكتابة ما تتذكره"
+      },
+      {
+       "en": "Reading the chapter a second time",
+       "ar": "قراءة الفصل مرة ثانية"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Active recall means pulling information out of memory. Highlighting and re-reading only put it in front of your eyes.",
+      "ar": "الاستدعاء النشط يعني استخراج المعلومات من الذاكرة. أما التظليل وإعادة القراءة فتضعان المعلومات أمام عينيك فقط."
+     }
+    },
+    {
+     "id": "study-01-q2",
+     "question": {
+      "en": "Why can re-reading give a false sense of knowing?",
+      "ar": "لماذا قد تعطي إعادة القراءة شعورًا زائفًا بالمعرفة؟"
+     },
+     "options": [
+      {
+       "en": "The text looks familiar, and recognising it is easier than recalling it",
+       "ar": "لأن النص يبدو مألوفًا، والتعرّف عليه أسهل من استدعائه"
+      },
+      {
+       "en": "It uses much more energy than most other revision methods",
+       "ar": "لأنها تستهلك طاقة أكبر بكثير من معظم طرق المراجعة الأخرى"
+      },
+      {
+       "en": "It makes you read more slowly each time",
+       "ar": "لأنها تجعلك تقرأ ببطء أكثر في كل مرة"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Familiar words feel like knowledge. Only trying to remember with the page closed shows what you really know.",
+      "ar": "الكلمات المألوفة تبدو كأنها معرفة. ولا يكشف ما تعرفه فعلًا إلا محاولة التذكّر والصفحة مغلقة."
+     }
+    },
+    {
+     "id": "study-01-q3",
+     "question": {
+      "en": "You answer a flashcard wrongly. What should you do?",
+      "ar": "أجبت عن بطاقة تعليمية إجابة خاطئة. ماذا تفعل؟"
+     },
+     "options": [
+      {
+       "en": "Skip it, because seeing mistakes only upsets you and slows you down",
+       "ar": "تتجاوزها لأن رؤية الأخطاء تزعجك فقط وتبطئك"
+      },
+      {
+       "en": "Delete the card so it does not count against you",
+       "ar": "تحذف البطاقة حتى لا تُحسب عليك"
+      },
+      {
+       "en": "Check the right answer and try the card again later",
+       "ar": "تراجع الإجابة الصحيحة وتعيد المحاولة لاحقًا"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "A wrong answer shows exactly what to work on. Checking it and trying again later is how the gap gets filled.",
+      "ar": "الإجابة الخاطئة تُريك بالضبط ما يحتاج إلى عمل. ومراجعتها ثم إعادة المحاولة لاحقًا هي ما يسدّ الفجوة."
+     }
+    }
+   ]
+  },
+  {
+   "id": "study-02",
+   "minutes": 4,
+   "title": {
+    "en": "Spacing",
+    "ar": "التباعد الزمني"
+   },
+   "summary": {
+    "en": "Short sessions spread over days beat one long session. Gaps between reviews help memory last.",
+    "ar": "جلسات قصيرة موزعة على أيام أفضل من جلسة طويلة واحدة. والفواصل بين المراجعات تساعد الذاكرة على البقاء."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Cramming works, but only briefly",
+      "ar": "الحشو ينفع، لكن لوقت قصير"
+     },
+     "paragraphs": [
+      {
+       "en": "Studying everything the night before can get you through tomorrow's test. A few weeks later, most of it has usually gone.",
+       "ar": "مذاكرة كل شيء في الليلة السابقة قد تجتاز بك اختبار الغد. وبعد أسابيع قليلة يكون معظمها قد تلاشى عادةً."
+      },
+      {
+       "en": "Spacing means splitting the same study time into several shorter sessions with gaps between them.",
+       "ar": "التباعد يعني تقسيم وقت المذاكرة نفسه إلى جلسات أقصر عدة، تفصل بينها فترات."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Why the gaps help",
+      "ar": "لماذا تفيد الفواصل"
+     },
+     "paragraphs": [
+      {
+       "en": "When you come back after a gap, you have started to forget, so remembering takes effort. That effort tells your brain the information is worth keeping.",
+       "ar": "عندما تعود بعد فاصل، تكون قد بدأت تنسى، فيحتاج التذكّر إلى جهد. وهذا الجهد يخبر دماغك أن المعلومة تستحق الاحتفاظ بها."
+      },
+      {
+       "en": "The same hours spread over a fortnight usually give better long-term memory than the same hours in one night.",
+       "ar": "الساعات نفسها موزعة على أسبوعين تعطي عادةً ذاكرة أطول أمدًا من الساعات نفسها في ليلة واحدة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "A simple schedule to copy",
+      "ar": "جدول بسيط يمكنك نسخه"
+     },
+     "paragraphs": [
+      {
+       "en": "Meet a topic on day 1, then review it the next day, then after about a week, then after about a month. Each review can be short.",
+       "ar": "تعلّم الموضوع في اليوم الأول، ثم راجعه في اليوم التالي، ثم بعد أسبوع تقريبًا، ثم بعد شهر تقريبًا. ويمكن أن تكون كل مراجعة قصيرة."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "First review",
+        "ar": "المراجعة الأولى"
+       },
+       "value": {
+        "en": "Next day",
+        "ar": "في اليوم التالي"
+       }
+      },
+      {
+       "label": {
+        "en": "Second review",
+        "ar": "المراجعة الثانية"
+       },
+       "value": {
+        "en": "After about a week",
+        "ar": "بعد أسبوع تقريبًا"
+       }
+      },
+      {
+       "label": {
+        "en": "Third review",
+        "ar": "المراجعة الثالثة"
+       },
+       "value": {
+        "en": "After about a month",
+        "ar": "بعد شهر تقريبًا"
+       }
+      }
+     ],
+     "tip": {
+      "en": "These gaps are a handy example, not a rule. Any spacing beats none.",
+      "ar": "هذه الفواصل مثال مفيد وليست قاعدة. أي تباعد أفضل من لا شيء."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "study-02-q1",
+     "question": {
+      "en": "What is spacing?",
+      "ar": "ما المقصود بالتباعد الزمني؟"
+     },
+     "options": [
+      {
+       "en": "Studying one topic for hours at a time without any break",
+       "ar": "المذاكرة في موضوع واحد لساعات متواصلة دون أي استراحة"
+      },
+      {
+       "en": "Splitting study time into sessions with gaps between them",
+       "ar": "تقسيم وقت المذاكرة إلى جلسات تفصل بينها فترات"
+      },
+      {
+       "en": "Leaving a gap between your notes and your textbook",
+       "ar": "ترك مسافة بين ملاحظاتك وكتابك المدرسي"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Spacing spreads reviews over time. The gaps are what make it work.",
+      "ar": "التباعد يوزّع المراجعات على الزمن. والفواصل هي ما يجعله فعّالًا."
+     }
+    },
+    {
+     "id": "study-02-q2",
+     "question": {
+      "en": "You have six hours to study a topic. Which plan usually helps most for the long term?",
+      "ar": "أمامك ست ساعات لمذاكرة موضوع ما. أي خطة تفيد عادةً أكثر على المدى البعيد؟"
+     },
+     "options": [
+      {
+       "en": "Six hours in one long night the evening before the test",
+       "ar": "ست ساعات في ليلة طويلة واحدة قبل الاختبار مباشرة"
+      },
+      {
+       "en": "Three hours one day and then three more hours the next day",
+       "ar": "ثلاث ساعات في يوم ثم ثلاث ساعات أخرى في اليوم التالي"
+      },
+      {
+       "en": "Six one-hour sessions spread over two weeks",
+       "ar": "ست جلسات مدة كل منها ساعة موزعة على أسبوعين"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "The same total time works better when it is spread out, because each return to the topic strengthens the memory.",
+      "ar": "الوقت الكلي نفسه يعطي نتيجة أفضل عند توزيعه، لأن كل عودة إلى الموضوع تقوّي الذاكرة."
+     }
+    },
+    {
+     "id": "study-02-q3",
+     "question": {
+      "en": "Why does coming back after a gap help?",
+      "ar": "لماذا تفيد العودة بعد فاصل زمني؟"
+     },
+     "options": [
+      {
+       "en": "Remembering takes some effort, and that effort strengthens the memory",
+       "ar": "لأن التذكّر يتطلب بعض الجهد، وهذا الجهد يقوّي الذاكرة"
+      },
+      {
+       "en": "The topic gets easier because you have forgotten the hard parts",
+       "ar": "لأن الموضوع يصبح أسهل بعد نسيان الأجزاء الصعبة"
+      },
+      {
+       "en": "Your brain rests",
+       "ar": "لأن دماغك يرتاح"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "A little forgetting makes recall harder, and that harder recall is what builds lasting memory.",
+      "ar": "قليل من النسيان يجعل الاستدعاء أصعب، وهذا الاستدعاء الأصعب هو ما يبني الذاكرة الدائمة."
+     }
+    }
+   ]
+  },
+  {
+   "id": "study-03",
+   "minutes": 3,
+   "title": {
+    "en": "The forgetting curve",
+    "ar": "منحنى النسيان"
+   },
+   "summary": {
+    "en": "We forget fastest soon after learning. Knowing the curve tells you when to review.",
+    "ar": "ننسى أسرع ما يكون بعد التعلّم مباشرة. ومعرفة المنحنى تخبرك متى تراجع."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "A German psychologist and his own memory",
+      "ar": "عالم نفس ألماني وذاكرته الخاصة"
+     },
+     "paragraphs": [
+      {
+       "en": "In the 1880s, Hermann Ebbinghaus tested his own memory by learning lists of nonsense syllables and checking how many he could still recall later.",
+       "ar": "في ثمانينيات القرن التاسع عشر اختبر هيرمان إبنغهاوس ذاكرته بنفسه، فحفظ قوائم من مقاطع لا معنى لها وراجع كم منها ما زال يتذكره لاحقًا."
+      },
+      {
+       "en": "He published his results in 1885. The pattern became known as the forgetting curve.",
+       "ar": "نشر نتائجه عام 1885، وعُرف النمط باسم منحنى النسيان."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Ebbinghaus published",
+        "ar": "نشر إبنغهاوس نتائجه"
+       },
+       "value": {
+        "en": "1885",
+        "ar": "1885"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Steep at first, then flatter",
+      "ar": "حاد في البداية ثم أكثر انبساطًا"
+     },
+     "paragraphs": [
+      {
+       "en": "Most forgetting happens soon after you learn something. After that, the loss slows down.",
+       "ar": "يحدث معظم النسيان بعد التعلّم بوقت قصير، ثم يتباطأ الفقدان."
+      },
+      {
+       "en": "The exact amounts depend on the material, how meaningful it is and how well you learned it, so treat the curve as a shape, not a promise.",
+       "ar": "الكميات الدقيقة تختلف بحسب المادة ومدى ارتباطها بالمعنى ومدى إتقانك لها، لذا اعتبر المنحنى شكلًا عامًا لا وعدًا."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Reviews flatten the curve",
+      "ar": "المراجعات تسطّح المنحنى"
+     },
+     "paragraphs": [
+      {
+       "en": "Each time you review, the forgetting slows down. So the best time for a first review is soon after learning, before most of it has gone.",
+       "ar": "في كل مرة تراجع فيها يتباطأ النسيان. لذلك فأفضل وقت للمراجعة الأولى هو بعد التعلّم بوقت قصير، قبل أن يضيع معظمه."
+      },
+      {
+       "en": "Meaningful material, such as examples and links to things you already know, is also forgotten more slowly than random facts.",
+       "ar": "والمادة ذات المعنى، كالأمثلة والروابط بما تعرفه أصلًا، تُنسى أبطأ من المعلومات العشوائية."
+      }
+     ],
+     "tip": {
+      "en": "Spend five minutes reviewing today's notes this evening. It costs little and saves a lot.",
+      "ar": "خصّص خمس دقائق لمراجعة ملاحظات اليوم هذا المساء. تكلفتها قليلة وفائدتها كبيرة."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "study-03-q1",
+     "question": {
+      "en": "What does the forgetting curve show?",
+      "ar": "ماذا يُظهر منحنى النسيان؟"
+     },
+     "options": [
+      {
+       "en": "Memory improves by itself as time passes, whatever you do",
+       "ar": "أن الذاكرة تتحسن من تلقاء نفسها مع الوقت مهما فعلت"
+      },
+      {
+       "en": "Most forgetting happens soon after learning, then slows",
+       "ar": "أن معظم النسيان يحدث بعد التعلّم بوقت قصير ثم يتباطأ"
+      },
+      {
+       "en": "Everyone forgets the same amount at the same speed",
+       "ar": "أن الجميع ينسون الكمية نفسها بالسرعة نفسها"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "The curve falls steeply at first and then flattens, which is why early reviews matter.",
+      "ar": "ينخفض المنحنى بحدة في البداية ثم ينبسط، ولهذا تهمّ المراجعات المبكرة."
+     }
+    },
+    {
+     "id": "study-03-q2",
+     "question": {
+      "en": "Who first described the forgetting curve in 1885?",
+      "ar": "من وصف منحنى النسيان لأول مرة عام 1885؟"
+     },
+     "options": [
+      {
+       "en": "Hermann Ebbinghaus",
+       "ar": "هيرمان إبنغهاوس"
+      },
+      {
+       "en": "A UK exam board",
+       "ar": "هيئة امتحانات بريطانية"
+      },
+      {
+       "en": "A company that makes revision apps",
+       "ar": "شركة تصنع تطبيقات المراجعة"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Ebbinghaus tested his own memory with nonsense syllables and published the results in 1885.",
+      "ar": "اختبر إبنغهاوس ذاكرته بمقاطع لا معنى لها ونشر النتائج عام 1885."
+     }
+    },
+    {
+     "id": "study-03-q3",
+     "question": {
+      "en": "When is a good time for a first review of new material?",
+      "ar": "متى يكون الوقت مناسبًا لأول مراجعة لمادة جديدة؟"
+     },
+     "options": [
+      {
+       "en": "Just before the exam",
+       "ar": "قبل الامتحان مباشرة"
+      },
+      {
+       "en": "Never, because it is better to move on to new topics",
+       "ar": "لا تراجع أبدًا، فالأفضل الانتقال إلى مواضيع جديدة"
+      },
+      {
+       "en": "Soon after learning, before most of it fades",
+       "ar": "بعد التعلّم بوقت قصير، قبل أن يتلاشى معظمه"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Forgetting is fastest early on, so a quick early review catches the memory before it fades.",
+      "ar": "النسيان أسرع ما يكون في البداية، فمراجعة مبكرة سريعة تلحق بالذاكرة قبل أن تتلاشى."
+     }
+    }
+   ]
+  },
+  {
+   "id": "study-04",
+   "minutes": 4,
+   "title": {
+    "en": "Focus and phones",
+    "ar": "التركيز والهواتف"
+   },
+   "summary": {
+    "en": "Your phone is built to grab your attention. Making it hard to reach is easier than resisting it.",
+    "ar": "هاتفك مصمَّم لجذب انتباهك. وإبعاده عنك أسهل من مقاومته."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Every buzz costs more than a second",
+      "ar": "كل اهتزاز يكلّف أكثر من ثانية"
+     },
+     "paragraphs": [
+      {
+       "en": "A notification takes a moment to read, but getting your train of thought back can take much longer. Switching between tasks makes work slower and mistakes more likely.",
+       "ar": "قراءة الإشعار تستغرق لحظة، لكن استعادة تسلسل أفكارك قد تستغرق وقتًا أطول بكثير. والتنقل بين المهام يبطئ العمل ويزيد احتمال الأخطاء."
+      },
+      {
+       "en": "Many apps are designed to bring you back, so wanting to check your phone is normal, not a weakness.",
+       "ar": "كثير من التطبيقات مصمَّمة لتعيدك إليها، فالرغبة في تفقّد هاتفك أمر طبيعي وليست ضعفًا."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Make distraction hard",
+      "ar": "اجعل التشتت صعبًا"
+     },
+     "paragraphs": [
+      {
+       "en": "Willpower can run low, so change the setting instead. Put your phone in another room or a bag, turn on Do Not Disturb, and log out of social apps while you study.",
+       "ar": "قوة الإرادة قد تضعف، فغيّر البيئة بدلًا منها. ضع هاتفك في غرفة أخرى أو في حقيبة، وفعّل وضع عدم الإزعاج، وسجّل الخروج من تطبيقات التواصل أثناء المذاكرة."
+      },
+      {
+       "en": "A phone face down on the desk still sits one tap away. Out of sight is better than out of use.",
+       "ar": "الهاتف المقلوب على المكتب ما زال على بعد لمسة واحدة. إبعاده عن نظرك أفضل من مجرد عدم استخدامه."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Plan the check, do not avoid it",
+      "ar": "خطّط للتفقد ولا تتجنبه"
+     },
+     "paragraphs": [
+      {
+       "en": "Choose a time to look at your phone, such as at the end of a study block. Knowing a break is coming makes it easier to wait.",
+       "ar": "اختر وقتًا لتفقد الهاتف، كنهاية فترة المذاكرة. ومعرفتك بأن الاستراحة قادمة تجعل الانتظار أسهل."
+      },
+      {
+       "en": "If you need your phone for study, such as a timer or flashcards, close everything else and use one app only.",
+       "ar": "وإذا احتجت هاتفك للدراسة، كمؤقت أو بطاقات تعليمية، فأغلق كل ما عداه واستخدم تطبيقًا واحدًا فقط."
+      }
+     ],
+     "tip": {
+      "en": "Tell a friend your study hours so they do not expect a reply straight away.",
+      "ar": "أخبر صديقًا بساعات مذاكرتك حتى لا ينتظر ردًا فوريًا."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "study-04-q1",
+     "question": {
+      "en": "Which change is most likely to cut phone distraction while you study?",
+      "ar": "أي تغيير أرجح أن يقلل تشتت الهاتف أثناء المذاكرة؟"
+     },
+     "options": [
+      {
+       "en": "Keeping it on the desk with the screen face down",
+       "ar": "إبقاؤه على المكتب والشاشة إلى الأسفل"
+      },
+      {
+       "en": "Promising yourself you will not look at it",
+       "ar": "أن تعد نفسك بألا تنظر إليه"
+      },
+      {
+       "en": "Putting it in another room, or in a bag, and turning on Do Not Disturb",
+       "ar": "وضعه في غرفة أخرى أو في حقيبة وتفعيل وضع عدم الإزعاج"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Willpower can run low, so removing the phone from reach works better than relying on resisting it.",
+      "ar": "قوة الإرادة قد تضعف، لذا فإبعاد الهاتف عن متناولك أفضل من الاعتماد على مقاومته."
+     }
+    },
+    {
+     "id": "study-04-q2",
+     "question": {
+      "en": "Why can a quick glance at a notification slow your work?",
+      "ar": "لماذا قد تُبطئ نظرة سريعة إلى إشعار عملك؟"
+     },
+     "options": [
+      {
+       "en": "It takes time to get your train of thought back afterwards",
+       "ar": "لأن استعادة تسلسل أفكارك بعدها تستغرق وقتًا"
+      },
+      {
+       "en": "It drains your phone battery much faster than normal",
+       "ar": "لأنها تستنزف بطارية هاتفك أسرع بكثير من المعتاد"
+      },
+      {
+       "en": "It makes the next notification arrive sooner",
+       "ar": "لأنها تجعل الإشعار التالي يصل أبكر"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "The glance is short, but switching away from a task and back costs far more time than the glance itself.",
+      "ar": "النظرة قصيرة، لكن الانتقال بعيدًا عن المهمة ثم العودة إليها يكلّف وقتًا أكبر بكثير من النظرة نفسها."
+     }
+    },
+    {
+     "id": "study-04-q3",
+     "question": {
+      "en": "What is a good way to handle the urge to check your phone?",
+      "ar": "ما الطريقة الجيدة للتعامل مع الرغبة في تفقّد الهاتف؟"
+     },
+     "options": [
+      {
+       "en": "Never touching your phone for the whole day, whatever happens",
+       "ar": "ألا تلمس هاتفك طوال اليوم مهما حدث"
+      },
+      {
+       "en": "Plan a time to check it, such as at your next break",
+       "ar": "أن تحدد وقتًا لتفقده، كاستراحتك القادمة"
+      },
+      {
+       "en": "Check it often but only for a few seconds",
+       "ar": "أن تتفقده كثيرًا لكن لثوانٍ قليلة فقط"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "A planned check gives the urge somewhere to go, so waiting feels easier.",
+      "ar": "التفقد المخطَّط له يمنح الرغبة متنفسًا، فيصبح الانتظار أسهل."
+     }
+    }
+   ]
+  },
+  {
+   "id": "study-05",
+   "minutes": 3,
+   "title": {
+    "en": "The Pomodoro technique",
+    "ar": "تقنية بومودورو"
+   },
+   "summary": {
+    "en": "Work in short, timed bursts with breaks. A start line and an end line make hard tasks easier to begin.",
+    "ar": "اعمل في فترات قصيرة محددة بمؤقت تتخللها استراحات. بداية ونهاية واضحتان تجعلان البدء بالمهام الصعبة أسهل."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "A tomato-shaped timer",
+      "ar": "مؤقت على شكل حبة طماطم"
+     },
+     "paragraphs": [
+      {
+       "en": "In the late 1980s, Italian student Francesco Cirillo used a tomato-shaped kitchen timer to organise his study. Pomodoro is the Italian word for tomato.",
+       "ar": "في أواخر الثمانينيات استخدم الطالب الإيطالي فرانتشيسكو تشيريلو مؤقت مطبخ على شكل حبة طماطم لتنظيم دراسته. وكلمة بومودورو تعني الطماطم بالإيطالية."
+      },
+      {
+       "en": "The idea is simple: work with full attention for a short time, then rest.",
+       "ar": "الفكرة بسيطة: اعمل بكامل انتباهك لفترة قصيرة، ثم استرح."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "How it works",
+      "ar": "كيف تعمل"
+     },
+     "paragraphs": [
+      {
+       "en": "Pick one task. Set a timer for 25 minutes and work on only that. When it rings, take a 5-minute break away from your screen.",
+       "ar": "اختر مهمة واحدة. اضبط المؤقت على 25 دقيقة واعمل عليها وحدها. وعندما يرنّ خذ استراحة مدتها 5 دقائق بعيدًا عن الشاشة."
+      },
+      {
+       "en": "After four rounds, take a longer break of about 15 to 30 minutes.",
+       "ar": "وبعد أربع جولات، خذ استراحة أطول من 15 إلى 30 دقيقة تقريبًا."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "One work round",
+        "ar": "جولة عمل واحدة"
+       },
+       "value": {
+        "en": "25 minutes",
+        "ar": "25 دقيقة"
+       }
+      },
+      {
+       "label": {
+        "en": "Short break",
+        "ar": "استراحة قصيرة"
+       },
+       "value": {
+        "en": "5 minutes",
+        "ar": "5 دقائق"
+       }
+      },
+      {
+       "label": {
+        "en": "Longer break after four rounds",
+        "ar": "استراحة أطول بعد أربع جولات"
+       },
+       "value": {
+        "en": "15 to 30 minutes",
+        "ar": "من 15 إلى 30 دقيقة"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Why it helps, and when to bend it",
+      "ar": "لماذا تفيد ومتى تعدّلها"
+     },
+     "paragraphs": [
+      {
+       "en": "A short, fixed block feels easier to start than an open-ended evening, and the break gives your attention a rest.",
+       "ar": "الفترة القصيرة المحددة أسهل في البدء من مساء مفتوح بلا حدود، والاستراحة تمنح انتباهك فرصة للراحة."
+      },
+      {
+       "en": "The numbers are a starting point. Some people prefer 40 or 50 minutes of work. If a round ends mid-thought, finish the sentence before you stop.",
+       "ar": "الأرقام نقطة انطلاق. يفضّل بعض الناس العمل 40 أو 50 دقيقة. وإذا انتهت الجولة في منتصف فكرة، فأكمل الجملة قبل أن تتوقف."
+      }
+     ],
+     "tip": {
+      "en": "Use your break to stand up, drink water or look out of a window, not to scroll.",
+      "ar": "استغل الاستراحة في الوقوف أو شرب الماء أو النظر من النافذة، لا في تصفح الهاتف."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "study-05-q1",
+     "question": {
+      "en": "In the classic Pomodoro technique, how long is one work round?",
+      "ar": "في تقنية بومودورو الكلاسيكية، كم تدوم جولة العمل الواحدة؟"
+     },
+     "options": [
+      {
+       "en": "25 minutes",
+       "ar": "25 دقيقة"
+      },
+      {
+       "en": "Two hours, with a short break halfway through",
+       "ar": "ساعتان تتخللهما استراحة قصيرة في المنتصف"
+      },
+      {
+       "en": "10 minutes",
+       "ar": "10 دقائق"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "The classic round is 25 minutes of focused work followed by a 5-minute break.",
+      "ar": "الجولة الكلاسيكية 25 دقيقة من العمل المركّز تليها استراحة مدتها 5 دقائق."
+     }
+    },
+    {
+     "id": "study-05-q2",
+     "question": {
+      "en": "What do you do after four rounds?",
+      "ar": "ماذا تفعل بعد أربع جولات؟"
+     },
+     "options": [
+      {
+       "en": "Start a fifth round straight away without stopping",
+       "ar": "تبدأ جولة خامسة فورًا دون توقف"
+      },
+      {
+       "en": "Stop studying for the day",
+       "ar": "تتوقف عن المذاكرة لباقي اليوم"
+      },
+      {
+       "en": "Take a longer break, about 15 to 30 minutes",
+       "ar": "تأخذ استراحة أطول، من 15 إلى 30 دقيقة تقريبًا"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "After four rounds, a longer rest helps you come back with fresh attention.",
+      "ar": "بعد أربع جولات تساعدك استراحة أطول على العودة بانتباه متجدد."
+     }
+    },
+    {
+     "id": "study-05-q3",
+     "question": {
+      "en": "Why can a short timed block help when you do not feel like starting?",
+      "ar": "لماذا قد تفيد فترة قصيرة بمؤقت حين لا ترغب في البدء؟"
+     },
+     "options": [
+      {
+       "en": "It makes the task feel smaller, with a clear start and end",
+       "ar": "لأنها تجعل المهمة تبدو أصغر، ببداية ونهاية واضحتين"
+      },
+      {
+       "en": "It removes the need to take any breaks at all",
+       "ar": "لأنها تلغي الحاجة إلى أي استراحات على الإطلاق"
+      },
+      {
+       "en": "It makes difficult material easier to understand",
+       "ar": "لأنها تجعل المادة الصعبة أسهل فهمًا"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Knowing you only need to focus for 25 minutes lowers the barrier to starting.",
+      "ar": "معرفتك بأنك تحتاج إلى التركيز 25 دقيقة فقط تخفّض عتبة البدء."
+     }
+    }
+   ]
+  },
+  {
+   "id": "study-06",
+   "minutes": 4,
+   "title": {
+    "en": "Note-taking",
+    "ar": "تدوين الملاحظات"
+   },
+   "summary": {
+    "en": "Good notes are short, in your own words and set up for revision, not copied out word for word.",
+    "ar": "الملاحظات الجيدة قصيرة وبكلماتك أنت ومهيأة للمراجعة، لا منسوخة حرفيًا."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Copying is not thinking",
+      "ar": "النسخ ليس تفكيرًا"
+     },
+     "paragraphs": [
+      {
+       "en": "It is easy to copy a whole slide without understanding it. Notes work better when you stop, think and write the idea in your own words.",
+       "ar": "من السهل نسخ شريحة كاملة دون فهمها. والملاحظات تكون أفضل حين تتوقف وتفكر وتكتب الفكرة بكلماتك أنت."
+      },
+      {
+       "en": "Use short phrases, abbreviations and simple diagrams. You can fill in details after the lesson.",
+       "ar": "استخدم عبارات قصيرة واختصارات ورسومًا بسيطة. ويمكنك إضافة التفاصيل بعد الدرس."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "The Cornell method",
+      "ar": "طريقة كورنيل"
+     },
+     "paragraphs": [
+      {
+       "en": "Walter Pauk, a professor at Cornell University in the USA, developed this layout in the 1950s. Draw a line down the page to make a narrow left column, and leave a space at the bottom.",
+       "ar": "طوّر والتر باوك، الأستاذ في جامعة كورنيل الأمريكية، هذا التنسيق في خمسينيات القرن الماضي. ارسم خطًا طوليًا في الصفحة لتصنع عمودًا أيسر ضيقًا، واترك مساحة في أسفلها."
+      },
+      {
+       "en": "During the lesson, write your notes in the wide column. Afterwards, write questions in the narrow column and a two-line summary at the bottom.",
+       "ar": "أثناء الدرس اكتب ملاحظاتك في العمود العريض. وبعده اكتب أسئلة في العمود الضيق وملخصًا من سطرين في الأسفل."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Notes are for using later",
+      "ar": "الملاحظات للاستخدام لاحقًا"
+     },
+     "paragraphs": [
+      {
+       "en": "The questions in the left column turn your notes into a self-test: cover the right side and try to answer each one. That is active recall again.",
+       "ar": "الأسئلة في العمود الأيسر تحوّل ملاحظاتك إلى اختبار ذاتي: غطِّ الجانب الأيمن وحاول الإجابة عن كل سؤال. وهذا استدعاء نشط من جديد."
+      },
+      {
+       "en": "Look over your notes within a day, while the lesson is fresh, and fix anything unclear.",
+       "ar": "ألقِ نظرة على ملاحظاتك خلال يوم، والدرس ما زال طازجًا، وصحّح كل ما هو غير واضح."
+      }
+     ],
+     "tip": {
+      "en": "Leave gaps on the page. Adding to your notes later is easier than squeezing text in.",
+      "ar": "اترك فراغات في الصفحة. فالإضافة إلى ملاحظاتك لاحقًا أسهل من حشر النص حشرًا."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "study-06-q1",
+     "question": {
+      "en": "Which note-taking habit helps learning most?",
+      "ar": "أي عادة في تدوين الملاحظات تفيد التعلّم أكثر؟"
+     },
+     "options": [
+      {
+       "en": "Copying down everything the teacher says, word for word",
+       "ar": "نسخ كل ما يقوله المعلم كلمة بكلمة"
+      },
+      {
+       "en": "Writing ideas in your own words, in short phrases",
+       "ar": "كتابة الأفكار بكلماتك في عبارات قصيرة"
+      },
+      {
+       "en": "Taking notes only during the first half of each lesson",
+       "ar": "تدوين الملاحظات خلال النصف الأول من كل درس فقط"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Putting an idea in your own words forces you to understand it. Copying can happen without thinking.",
+      "ar": "صياغة الفكرة بكلماتك تُلزمك بفهمها. أما النسخ فقد يحدث دون تفكير."
+     }
+    },
+    {
+     "id": "study-06-q2",
+     "question": {
+      "en": "In the Cornell method, what goes in the narrow left column?",
+      "ar": "في طريقة كورنيل، ماذا يُكتب في العمود الأيسر الضيق؟"
+     },
+     "options": [
+      {
+       "en": "Questions and key words that cue the notes",
+       "ar": "الأسئلة والكلمات المفتاحية التي تستحضر الملاحظات"
+      },
+      {
+       "en": "The date of the lesson",
+       "ar": "تاريخ الدرس"
+      },
+      {
+       "en": "A copy of the notes from the wide column",
+       "ar": "نسخة من ملاحظات العمود العريض"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "The cue column holds questions you can use to test yourself later.",
+      "ar": "يضم عمود الإشارات أسئلة تستطيع أن تختبر بها نفسك لاحقًا."
+     }
+    },
+    {
+     "id": "study-06-q3",
+     "question": {
+      "en": "When is a good time to look over your notes and fix gaps?",
+      "ar": "متى يكون الوقت مناسبًا لمراجعة ملاحظاتك وسدّ الفجوات؟"
+     },
+     "options": [
+      {
+       "en": "A week after the lesson, once you have had time to forget some",
+       "ar": "بعد أسبوع من الدرس، بعد أن تكون قد نسيت بعض ما فيه"
+      },
+      {
+       "en": "Within a day, while the lesson is still fresh",
+       "ar": "خلال يوم، والدرس ما زال طازجًا"
+      },
+      {
+       "en": "Never, because notes should stay untouched",
+       "ar": "أبدًا، فالملاحظات يجب أن تبقى كما هي"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "A quick look soon after the lesson fixes errors while you can still remember what was said.",
+      "ar": "نظرة سريعة بعد الدرس بوقت قصير تصحح الأخطاء وأنت ما زلت تتذكر ما قيل."
+     }
+    }
+   ]
+  },
+  {
+   "id": "study-07",
+   "minutes": 4,
+   "title": {
+    "en": "Sleep and memory",
+    "ar": "النوم والذاكرة"
+   },
+   "summary": {
+    "en": "Sleep is when the brain sorts and stores what you learned. Skipping it to study often backfires.",
+    "ar": "النوم هو الوقت الذي يرتّب فيه الدماغ ما تعلمته ويخزّنه. والتضحية به من أجل المذاكرة تأتي بنتيجة عكسية غالبًا."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Learning continues while you sleep",
+      "ar": "التعلّم يستمر أثناء النوم"
+     },
+     "paragraphs": [
+      {
+       "en": "Sleep research suggests that the brain replays and strengthens new memories during sleep. That is part of how a day of studying turns into something you can remember.",
+       "ar": "تشير أبحاث النوم إلى أن الدماغ يعيد تشغيل الذكريات الجديدة ويقوّيها أثناء النوم. وهذا جزء من كيفية تحوّل يوم من المذاكرة إلى شيء تستطيع تذكّره."
+      },
+      {
+       "en": "Being short of sleep also makes it harder to concentrate the next day, so the extra hours are often wasted.",
+       "ar": "كما أن قلة النوم تجعل التركيز في اليوم التالي أصعب، فتضيع الساعات الإضافية غالبًا."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "How much is enough?",
+      "ar": "كم ساعة تكفي؟"
+     },
+     "paragraphs": [
+      {
+       "en": "The NHS says teenagers aged 13 to 18 generally need about 8 to 10 hours a night. Adults need a little less, and people vary.",
+       "ar": "تذكر هيئة الخدمات الصحية البريطانية (NHS) أن المراهقين بين 13 و18 عامًا يحتاجون عمومًا إلى نحو 8 إلى 10 ساعات كل ليلة. أما البالغون فيحتاجون إلى أقل قليلًا، والناس يختلفون."
+      },
+      {
+       "en": "A late-night cram can feel productive, but a tired brain takes in less and makes more mistakes in the exam.",
+       "ar": "قد تبدو مذاكرة آخر الليل منتجة، لكن الدماغ المتعب يستوعب أقل ويرتكب أخطاء أكثر في الامتحان."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Teenagers aged 13 to 18, per night",
+        "ar": "المراهقون من 13 إلى 18 عامًا، كل ليلة"
+       },
+       "value": {
+        "en": "About 8 to 10 hours",
+        "ar": "من 8 إلى 10 ساعات تقريبًا"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "A study-friendly evening",
+      "ar": "مساء مناسب للدراسة"
+     },
+     "paragraphs": [
+      {
+       "en": "Do your hardest studying earlier in the day. Use the last half hour before bed to glance over what you learned, then switch screens off and let sleep do its work.",
+       "ar": "اترك أصعب مذاكرتك للفترة الأبكر من اليوم. واستخدم آخر نصف ساعة قبل النوم لإلقاء نظرة سريعة على ما تعلمته، ثم أطفئ الشاشات ودع النوم يقوم بعمله."
+      },
+      {
+       "en": "Going to bed and getting up at similar times each day helps your body clock.",
+       "ar": "والنوم والاستيقاظ في أوقات متقاربة كل يوم يساعدان ساعتك البيولوجية."
+      }
+     ],
+     "tip": {
+      "en": "Before an exam, a good night's sleep is worth more than one extra hour of revision.",
+      "ar": "قبل الامتحان، ليلة نوم جيدة تساوي أكثر من ساعة مراجعة إضافية."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "study-07-q1",
+     "question": {
+      "en": "Why can giving up sleep to study backfire?",
+      "ar": "لماذا قد تأتي التضحية بالنوم من أجل المذاكرة بنتيجة عكسية؟"
+     },
+     "options": [
+      {
+       "en": "Tired brains concentrate worse, and sleep helps store what you learned",
+       "ar": "لأن الدماغ المتعب يركّز أسوأ، والنوم يساعد على تخزين ما تعلمته"
+      },
+      {
+       "en": "Sleep deletes most of the facts that you studied that day",
+       "ar": "لأن النوم يمحو معظم الحقائق التي ذاكرتها في ذلك اليوم"
+      },
+      {
+       "en": "It makes the exam itself harder and the questions trickier",
+       "ar": "لأنها تجعل الامتحان نفسه أصعب وأسئلته أكثر مكرًا"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Sleep helps the brain strengthen new memories, and being tired makes it harder to focus and recall.",
+      "ar": "النوم يساعد الدماغ على تقوية الذكريات الجديدة، والتعب يجعل التركيز والتذكّر أصعب."
+     }
+    },
+    {
+     "id": "study-07-q2",
+     "question": {
+      "en": "According to the NHS, roughly how much sleep do teenagers aged 13 to 18 need?",
+      "ar": "بحسب NHS، كم ساعة نوم يحتاج المراهقون بين 13 و18 عامًا تقريبًا؟"
+     },
+     "options": [
+      {
+       "en": "4 to 6 hours",
+       "ar": "من 4 إلى 6 ساعات"
+      },
+      {
+       "en": "6 to 7 hours, since they are busy studying",
+       "ar": "من 6 إلى 7 ساعات، لأنهم مشغولون بالدراسة"
+      },
+      {
+       "en": "8 to 10 hours",
+       "ar": "من 8 إلى 10 ساعات"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "The NHS gives about 8 to 10 hours for teenagers.",
+      "ar": "تذكر NHS نحو 8 إلى 10 ساعات للمراهقين."
+     }
+    },
+    {
+     "id": "study-07-q3",
+     "question": {
+      "en": "The night before an exam, which choice is usually wiser?",
+      "ar": "في الليلة السابقة للامتحان، أي خيار هو الأحكم عادةً؟"
+     },
+     "options": [
+      {
+       "en": "Study until 3am so that you can cover absolutely everything",
+       "ar": "المذاكرة حتى الثالثة فجرًا لتغطية كل شيء تمامًا"
+      },
+      {
+       "en": "Do a short review, then get a good night's sleep",
+       "ar": "مراجعة قصيرة ثم نوم جيد"
+      },
+      {
+       "en": "Skip revision entirely and stay up to relax",
+       "ar": "ترك المراجعة تمامًا والسهر للاسترخاء"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "A short review followed by proper sleep lets your brain store the material and be ready to use it.",
+      "ar": "مراجعة قصيرة يتبعها نوم كافٍ تتيح لدماغك تخزين المادة والاستعداد لاستخدامها."
+     }
+    }
+   ]
+  },
+  {
+   "id": "study-08",
+   "minutes": 4,
+   "title": {
+    "en": "Exam nerves",
+    "ar": "توتر الامتحانات"
+   },
+   "summary": {
+    "en": "A few nerves are normal. Practice, slow breathing and a plan for the day keep them manageable.",
+    "ar": "قليل من التوتر طبيعي. والتدرّب والتنفس البطيء وخطة لليوم تجعله قابلًا للتحكم."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Nerves are your body getting ready",
+      "ar": "التوتر هو استعداد جسمك"
+     },
+     "paragraphs": [
+      {
+       "en": "A fast heartbeat, a dry mouth and butterflies are signs of the body's stress response. A small amount can even help you stay alert.",
+       "ar": "خفقان القلب وجفاف الفم والشعور بالفراشات في المعدة علامات على استجابة الجسم للضغط. وقدر قليل منها قد يساعدك على البقاء متيقظًا."
+      },
+      {
+       "en": "It becomes a problem when it is so strong that it stops you thinking or sleeping. Then it is worth getting support.",
+       "ar": "لكنه يصبح مشكلة حين يشتد إلى درجة تمنعك من التفكير أو النوم. عندها يستحق الأمر طلب الدعم."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Calm the body, then the mind",
+      "ar": "هدّئ الجسم ثم العقل"
+     },
+     "paragraphs": [
+      {
+       "en": "Slow breathing can calm the body. Breathe in gently through your nose, then breathe out for a little longer than you breathed in. Repeat for a few minutes.",
+       "ar": "التنفس البطيء يهدّئ الجسم. استنشق بلطف من أنفك، ثم ازفر لمدة أطول قليلًا من الشهيق. كرّر ذلك لبضع دقائق."
+      },
+      {
+       "en": "The NHS also lists regular exercise, enough sleep and talking to someone as ways to manage stress.",
+       "ar": "وتذكر NHS أيضًا أن ممارسة الرياضة بانتظام والنوم الكافي والحديث إلى شخص ما من طرق التعامل مع الضغط."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Practise the real thing",
+      "ar": "تدرّب على الموقف الحقيقي"
+     },
+     "paragraphs": [
+      {
+       "en": "Nerves shrink when the situation feels familiar. Do past papers under timed conditions, and know where you need to be, what to bring and when to leave.",
+       "ar": "يقلّ التوتر حين يصبح الموقف مألوفًا. حُلّ أوراق الامتحانات السابقة بالوقت المحدد، واعرف أين ستكون وماذا تحمل ومتى تغادر."
+      },
+      {
+       "en": "In the exam, read the instructions, start with a question you can answer, and move on if you are stuck. Come back to it later.",
+       "ar": "وفي الامتحان اقرأ التعليمات، وابدأ بسؤال تستطيع الإجابة عنه، وانتقل إلى غيره إن تعثّرت، ثم عُد إليه لاحقًا."
+      }
+     ],
+     "tip": {
+      "en": "If worry is affecting your sleep or daily life, talk to your teacher, tutor or GP.",
+      "ar": "إذا كان القلق يؤثر في نومك أو حياتك اليومية، فتحدث إلى معلمك أو مرشدك أو طبيبك العام."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "study-08-q1",
+     "question": {
+      "en": "Which of these is a normal sign of exam nerves?",
+      "ar": "أي مما يلي علامة طبيعية على توتر الامتحانات؟"
+     },
+     "options": [
+      {
+       "en": "A faster heartbeat and butterflies in the stomach",
+       "ar": "خفقان أسرع في القلب وشعور بالفراشات في المعدة"
+      },
+      {
+       "en": "A sign that you have not revised nearly enough",
+       "ar": "دليل على أنك لم تراجع بما يكفي إطلاقًا"
+      },
+      {
+       "en": "A sign that you should not sit the exam at all",
+       "ar": "دليل على أنه لا ينبغي لك دخول الامتحان أصلًا"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "These are the body's normal stress response. They do not say anything about how well you will do.",
+      "ar": "هذه استجابة الجسم الطبيعية للضغط، ولا تدل على مستوى أدائك المتوقع."
+     }
+    },
+    {
+     "id": "study-08-q2",
+     "question": {
+      "en": "Which breathing pattern helps calm you down?",
+      "ar": "أي نمط من التنفس يساعد على تهدئتك؟"
+     },
+     "options": [
+      {
+       "en": "Quick, shallow breaths through your open mouth",
+       "ar": "أنفاس سريعة وسطحية عبر الفم المفتوح"
+      },
+      {
+       "en": "Holding your breath for as long as you possibly can",
+       "ar": "حبس نفسك أطول مدة ممكنة"
+      },
+      {
+       "en": "Breathing in gently, then breathing out for a little longer",
+       "ar": "الشهيق بلطف ثم الزفير لمدة أطول قليلًا"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "A slower breath out can help the body settle. Fast, shallow breathing tends to make nerves feel worse.",
+      "ar": "الزفير الأبطأ يمكن أن يساعد الجسم على الهدوء، أما التنفس السريع السطحي فيزيد الشعور بالتوتر عادةً."
+     }
+    },
+    {
+     "id": "study-08-q3",
+     "question": {
+      "en": "You hit a question you cannot answer. What is a sensible move?",
+      "ar": "واجهت سؤالًا لا تستطيع الإجابة عنه. ما التصرف المعقول؟"
+     },
+     "options": [
+      {
+       "en": "Spend all your time on it until you solve it",
+       "ar": "تنفق وقتك كله عليه حتى تحله"
+      },
+      {
+       "en": "Move on to others and come back to it later",
+       "ar": "تنتقل إلى غيره وتعود إليه لاحقًا"
+      },
+      {
+       "en": "Leave it blank and ignore it",
+       "ar": "تتركه فارغًا وتتجاهله"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Moving on protects your time for questions you can answer, and you can come back to the skipped question later if there is time.",
+      "ar": "الانتقال يحمي وقتك للأسئلة التي تستطيع حلها، ويمكنك العودة إلى السؤال المتروك لاحقًا إن بقي وقت."
+     }
+    }
+   ]
+  },
+  {
+   "id": "study-09",
+   "minutes": 4,
+   "title": {
+    "en": "Reading faster",
+    "ar": "القراءة الأسرع"
+   },
+   "summary": {
+    "en": "Speed-reading tricks promise a lot. Reading smarter, not just faster, is what really saves time.",
+    "ar": "حيل القراءة السريعة تعد بالكثير. أما القراءة الأذكى، لا الأسرع فقط، فهي ما يوفّر الوقت فعلًا."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "How fast do we really read?",
+      "ar": "ما سرعة قراءتنا فعلًا؟"
+     },
+     "paragraphs": [
+      {
+       "en": "A large review of studies of adult silent reading, published in 2019 by Marc Brysbaert, found an average of about 238 words per minute for non-fiction.",
+       "ar": "وجدت مراجعة كبيرة لدراسات القراءة الصامتة لدى البالغين، نشرها مارك بريسبايرت عام 2019، أن المتوسط نحو 238 كلمة في الدقيقة للنصوص غير الأدبية."
+      },
+      {
+       "en": "Some people read faster, some slower, and difficult material slows everyone down.",
+       "ar": "بعض الناس يقرؤون أسرع وبعضهم أبطأ، والمادة الصعبة تبطئ الجميع."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Average silent reading, non-fiction",
+        "ar": "متوسط القراءة الصامتة، نصوص غير أدبية"
+       },
+       "value": {
+        "en": "About 238 words per minute",
+        "ar": "نحو 238 كلمة في الدقيقة"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "The trade-off",
+      "ar": "المقايضة"
+     },
+     "paragraphs": [
+      {
+       "en": "Apps and courses that promise to double or triple your speed usually cost you understanding. Research suggests that when readers go much faster, they take in less.",
+       "ar": "التطبيقات والدورات التي تعد بمضاعفة سرعتك مرتين أو ثلاثًا تكلّفك الفهم عادةً. وتشير الأبحاث إلى أن القراء حين يسرعون كثيرًا يستوعبون أقل."
+      },
+      {
+       "en": "A better aim is to spend your reading time on the parts that matter and go quickly through the rest.",
+       "ar": "الهدف الأفضل أن تصرف وقت قراءتك على الأجزاء المهمة وتمرّ سريعًا على الباقي."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Read with a plan",
+      "ar": "اقرأ بخطة"
+     },
+     "paragraphs": [
+      {
+       "en": "Before reading, look at the title, headings, first and last paragraphs and any summary. Then write down one or two questions you want answered.",
+       "ar": "قبل القراءة، انظر إلى العنوان والعناوين الفرعية والفقرتين الأولى والأخيرة وأي ملخص. ثم دوّن سؤالًا أو سؤالين تريد الإجابة عنهما."
+      },
+      {
+       "en": "Read looking for those answers. Afterwards, close the book and say the main points aloud.",
+       "ar": "اقرأ وأنت تبحث عن تلك الإجابات. ثم أغلق الكتاب وقل النقاط الرئيسية بصوت مسموع."
+      }
+     ],
+     "tip": {
+      "en": "Skimming is a skill too. Use it to decide what deserves your slow, careful reading.",
+      "ar": "التصفح السريع مهارة أيضًا. استخدمه لتقرر ما يستحق قراءتك البطيئة المتأنية."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "study-09-q1",
+     "question": {
+      "en": "Roughly how fast does an average adult read non-fiction silently?",
+      "ar": "كم تبلغ سرعة قراءة البالغ العادي الصامتة للنصوص غير الأدبية تقريبًا؟"
+     },
+     "options": [
+      {
+       "en": "About 238 words per minute",
+       "ar": "نحو 238 كلمة في الدقيقة"
+      },
+      {
+       "en": "About 1,000 words per minute",
+       "ar": "نحو 1,000 كلمة في الدقيقة"
+      },
+      {
+       "en": "About 50 words per minute",
+       "ar": "نحو 50 كلمة في الدقيقة"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "A 2019 review of many studies found an average of about 238 words per minute.",
+      "ar": "وجدت مراجعة عام 2019 لدراسات كثيرة أن المتوسط نحو 238 كلمة في الدقيقة."
+     }
+    },
+    {
+     "id": "study-09-q2",
+     "question": {
+      "en": "Why are courses that promise to triple your reading speed often disappointing?",
+      "ar": "لماذا تخيب آمال الناس غالبًا الدورات التي تعد بمضاعفة سرعة القراءة ثلاث مرات؟"
+     },
+     "options": [
+      {
+       "en": "Their reading material is usually far too easy",
+       "ar": "لأن موادها القرائية سهلة جدًا في العادة"
+      },
+      {
+       "en": "They always need expensive equipment to work properly",
+       "ar": "لأنها تحتاج دائمًا إلى معدات باهظة لتعمل جيدًا"
+      },
+      {
+       "en": "Going much faster usually means understanding less",
+       "ar": "لأن الإسراع الشديد يعني عادةً فهمًا أقل"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "There is a trade-off between speed and understanding, so very fast reading usually loses meaning.",
+      "ar": "هناك مقايضة بين السرعة والفهم، فالقراءة السريعة جدًا تفقد المعنى عادةً."
+     }
+    },
+    {
+     "id": "study-09-q3",
+     "question": {
+      "en": "What is a good first step before reading a chapter?",
+      "ar": "ما الخطوة الأولى الجيدة قبل قراءة فصل ما؟"
+     },
+     "options": [
+      {
+       "en": "Read only the very last page of the chapter",
+       "ar": "قراءة الصفحة الأخيرة من الفصل فقط"
+      },
+      {
+       "en": "Look over the headings and set a question to answer",
+       "ar": "تصفح العناوين وتحديد سؤال للإجابة عنه"
+      },
+      {
+       "en": "Read the whole chapter as fast as you possibly can",
+       "ar": "قراءة الفصل كله بأسرع ما يمكن"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Previewing gives the chapter a shape in your mind, and a question gives your reading a purpose.",
+      "ar": "المعاينة تعطي الفصل شكلًا في ذهنك، والسؤال يمنح قراءتك هدفًا."
+     }
+    }
+   ]
+  },
+  {
+   "id": "study-10",
+   "minutes": 4,
+   "title": {
+    "en": "Teaching to learn",
+    "ar": "التعليم من أجل التعلّم"
+   },
+   "summary": {
+    "en": "Explaining an idea in simple words shows what you really understand and what you only half know.",
+    "ar": "شرح الفكرة بكلمات بسيطة يكشف ما فهمته فعلًا وما فهمته نصف فهم."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "You find the gaps by explaining",
+      "ar": "تكتشف الثغرات بالشرح"
+     },
+     "paragraphs": [
+      {
+       "en": "Many ideas feel clear in your head until you try to say them aloud. Explaining forces you to put things in order, and that is when the gaps show.",
+       "ar": "كثير من الأفكار تبدو واضحة في رأسك حتى تحاول قولها بصوت عالٍ. فالشرح يُلزمك بترتيب الأمور، وعندها تظهر الثغرات."
+      },
+      {
+       "en": "Studies have found that people who prepare to teach something often learn it better than people who only study it for themselves.",
+       "ar": "وقد وجدت دراسات أن من يستعدون لتعليم شيء ما يتعلمونه غالبًا أفضل ممن يذاكرونه لأنفسهم فقط."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "The four-step explain method",
+      "ar": "طريقة الشرح بأربع خطوات"
+     },
+     "paragraphs": [
+      {
+       "en": "Often linked to the physicist Richard Feynman, it has four steps. Choose a topic. Explain it in plain words, as if to a younger friend. Notice where you get stuck and go back to your notes. Then simplify your explanation again.",
+       "ar": "ترتبط هذه الطريقة غالبًا بالفيزيائي ريتشارد فاينمان، وهي أربع خطوات. اختر موضوعًا. اشرحه بكلمات بسيطة كأنك تخاطب صديقًا أصغر منك. لاحظ أين تتعثر وارجع إلى ملاحظاتك. ثم بسّط شرحك مرة أخرى."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "No audience needed",
+      "ar": "لا حاجة إلى جمهور"
+     },
+     "paragraphs": [
+      {
+       "en": "You can explain to a friend, a family member, a pet or an empty room. You can also write the explanation on a blank page.",
+       "ar": "يمكنك الشرح لصديق أو أحد أفراد العائلة أو حيوان أليف أو غرفة فارغة. ويمكنك أيضًا كتابة الشرح على ورقة بيضاء."
+      },
+      {
+       "en": "If you use technical words, check that you can explain what each one means. Jargon can hide a gap.",
+       "ar": "وإذا استخدمت مصطلحات تقنية، فتأكد أنك تستطيع شرح معنى كل منها. فالمصطلحات قد تخفي ثغرة في الفهم."
+      }
+     ],
+     "tip": {
+      "en": "Record a one-minute voice note explaining today's topic, then listen back and spot the weak spots.",
+      "ar": "سجّل مقطعًا صوتيًا مدته دقيقة تشرح فيه موضوع اليوم، ثم استمع إليه وحدّد نقاط الضعف."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "study-10-q1",
+     "question": {
+      "en": "Why does explaining a topic help you learn it?",
+      "ar": "لماذا يساعدك شرح موضوع ما على تعلّمه؟"
+     },
+     "options": [
+      {
+       "en": "It shows you where your understanding has gaps",
+       "ar": "لأنه يُظهر لك أين توجد ثغرات في فهمك"
+      },
+      {
+       "en": "It means you can stop studying that topic for good",
+       "ar": "لأنه يعني أنك تستطيع التوقف عن دراسة ذلك الموضوع نهائيًا"
+      },
+      {
+       "en": "It simply makes the topic shorter and easier to remember",
+       "ar": "لأنه يجعل الموضوع أقصر وأسهل تذكّرًا فحسب"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Putting an idea into plain words reveals the parts you cannot yet explain.",
+      "ar": "صياغة الفكرة بكلمات بسيطة تكشف الأجزاء التي لا تستطيع شرحها بعد."
+     }
+    },
+    {
+     "id": "study-10-q2",
+     "question": {
+      "en": "What should you do when you get stuck while explaining?",
+      "ar": "ماذا تفعل حين تتعثر أثناء الشرح؟"
+     },
+     "options": [
+      {
+       "en": "Use much harder words so that it sounds more convincing",
+       "ar": "تستخدم كلمات أصعب بكثير ليبدو الشرح مقنعًا أكثر"
+      },
+      {
+       "en": "Go back to your notes, fill the gap and try again",
+       "ar": "ترجع إلى ملاحظاتك وتسدّ الثغرة وتعيد المحاولة"
+      },
+      {
+       "en": "Move on quickly and hope that it never comes up later",
+       "ar": "تنتقل إلى غيره بسرعة وتأمل ألا يأتي لاحقًا"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "The sticking point is exactly what needs more work, so go back, fix it and explain again.",
+      "ar": "نقطة التعثر هي بالضبط ما يحتاج إلى مزيد من العمل، فارجع وأصلحها واشرح من جديد."
+     }
+    },
+    {
+     "id": "study-10-q3",
+     "question": {
+      "en": "Who can you explain a topic to?",
+      "ar": "لمن يمكنك أن تشرح موضوعًا ما؟"
+     },
+     "options": [
+      {
+       "en": "Only a teacher or a tutor who knows the subject",
+       "ar": "لمعلم أو مرشد يعرف المادة فقط"
+      },
+      {
+       "en": "Only someone who already knows the subject well",
+       "ar": "لشخص يعرف المادة جيدًا أصلًا فقط"
+      },
+      {
+       "en": "Anyone, or even an empty room or a blank page",
+       "ar": "لأي شخص، أو حتى لغرفة فارغة أو ورقة بيضاء"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "The value comes from putting the idea into words, so the audience can be anyone or no one.",
+      "ar": "تأتي الفائدة من صياغة الفكرة بالكلمات، فيمكن أن يكون الجمهور أي شخص أو لا أحد."
+     }
+    }
+   ]
+  }
+ ]
+}

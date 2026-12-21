@@ -1,5 +1,6 @@
 package app.dailylife.grow
 
+import app.dailylife.HANG_GUARD_MS
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
@@ -38,7 +39,7 @@ class GrowLookTest {
     private fun showGrow() {
         val vm = GrowViewModel(container.library, container.logs, container.settings, app.clock, container.challengeSession, newId = { "id" })
         rule.setContent { DailyLifeTheme(Lang.EN) { GrowScreen(vm) {} } }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("challenge_text")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("challenge_text")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -49,7 +50,7 @@ class GrowLookTest {
             )
         }
         showGrow()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("skill_row_cooking")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("skill_row_cooking")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("skill_row_cooking").performScrollTo().assertTextContains("2/5", substring = true)
         rule.onNodeWithTag("skill_row_cooking").assertTextContains("Step 2", substring = true)
     }
@@ -60,7 +61,7 @@ class GrowLookTest {
             container.logs.saveChallenge(ChallengeEntry(LocalDate.of(2027, 3, 19), null, null, "Talk to a stranger", true, "It was easy"))
         }
         showGrow()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("history_item")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("history_item")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("history_item").performScrollTo()
         rule.onNode(hasTestTag("history_item") and hasAnyDescendant(hasText("Talk to a stranger"))).assertExists()
         rule.onNode(hasTestTag("history_item") and hasAnyDescendant(hasText("It was easy"))).assertExists()

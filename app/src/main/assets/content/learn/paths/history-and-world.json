@@ -1,0 +1,1737 @@
+{
+ "id": "history-and-world",
+ "version": 2,
+ "topic": "history",
+ "area": "amber",
+ "icon": "globe",
+ "title": {
+  "en": "History and world",
+  "ar": "التاريخ والعالم"
+ },
+ "description": {
+  "en": "Ten short lessons on key events, inventions and facts that shaped the UK and the world.",
+  "ar": "عشرة دروس قصيرة عن أحداث واختراعات وحقائق رئيسية شكّلت المملكة المتحدة والعالم."
+ },
+ "lessons": [
+  {
+   "id": "history-01",
+   "minutes": 3,
+   "title": {
+    "en": "The printing press",
+    "ar": "المطبعة"
+   },
+   "summary": {
+    "en": "Around 1450 a German goldsmith made books quicker and cheaper to produce, and ideas began to travel much faster.",
+    "ar": "نحو عام 1450 جعل صائغ ألماني إنتاج الكتب أسرع وأرخص، فبدأت الأفكار تنتقل بسرعة أكبر بكثير."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Books before printing",
+      "ar": "الكتب قبل الطباعة"
+     },
+     "paragraphs": [
+      {
+       "en": "Before the mid-1400s, almost every book in Europe was copied out by hand. One copy could take months, so books were rare and expensive.",
+       "ar": "قبل منتصف القرن الخامس عشر، كان كل كتاب تقريبًا في أوروبا يُنسخ باليد. وقد تستغرق النسخة الواحدة شهورًا، فكانت الكتب نادرة وغالية."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Gutenberg's idea",
+      "ar": "فكرة غوتنبرغ"
+     },
+     "paragraphs": [
+      {
+       "en": "Around 1450, Johannes Gutenberg, a goldsmith in Mainz in Germany, built a press that used movable metal letters.",
+       "ar": "نحو عام 1450 صنع يوهان غوتنبرغ، وهو صائغ في ماينتس الألمانية، مطبعة تستخدم حروفًا معدنية متحركة."
+      },
+      {
+       "en": "Letters were arranged into a page, inked and pressed onto paper many times, then taken apart and used again for the next page.",
+       "ar": "كانت الحروف تُرتّب على شكل صفحة وتُحبَّر وتُضغط على الورق مرات عديدة، ثم تُفكَّك وتُستخدم من جديد لصفحة أخرى."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Printing reaches Britain",
+      "ar": "الطباعة تصل إلى بريطانيا"
+     },
+     "paragraphs": [
+      {
+       "en": "An English merchant, William Caxton, learned printing abroad and set up the first press in England, at Westminster in London.",
+       "ar": "تعلّم التاجر الإنجليزي ويليام كاكستون الطباعة في الخارج، وأقام أول مطبعة في إنجلترا، في وستمنستر بلندن."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Gutenberg's press in Mainz",
+        "ar": "مطبعة غوتنبرغ في ماينتس"
+       },
+       "value": {
+        "en": "About 1450",
+        "ar": "نحو عام 1450"
+       }
+      },
+      {
+       "label": {
+        "en": "Caxton's press in Westminster",
+        "ar": "مطبعة كاكستون في وستمنستر"
+       },
+       "value": {
+        "en": "1476",
+        "ar": "عام 1476"
+       }
+      }
+     ],
+     "tip": {
+      "en": "Cheaper books meant more people learned to read, and news and ideas spread further than ever before.",
+      "ar": "الكتب الأرخص جعلت المزيد من الناس يتعلمون القراءة، وانتشرت الأخبار والأفكار أبعد من أي وقت مضى."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "history-01-q1",
+     "question": {
+      "en": "What was new about Gutenberg's press?",
+      "ar": "ما الجديد في مطبعة غوتنبرغ؟"
+     },
+     "options": [
+      {
+       "en": "It let scribes copy pages by hand more quickly",
+       "ar": "جعلت الكتّاب ينسخون الصفحات باليد بسرعة أكبر"
+      },
+      {
+       "en": "Movable metal letters that could be reused",
+       "ar": "حروف معدنية متحركة يمكن إعادة استخدامها"
+      },
+      {
+       "en": "It printed pages using electricity",
+       "ar": "كانت تطبع الصفحات بالكهرباء"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Letters that could be rearranged and reused made printing many copies quick and cheap.",
+      "ar": "الحروف التي يمكن إعادة ترتيبها واستخدامها من جديد جعلت طباعة نسخ كثيرة سريعة ورخيصة."
+     }
+    },
+    {
+     "id": "history-01-q2",
+     "question": {
+      "en": "Who set up the first printing press in England, in 1476?",
+      "ar": "من أقام أول مطبعة في إنجلترا عام 1476؟"
+     },
+     "options": [
+      {
+       "en": "Johannes Gutenberg",
+       "ar": "يوهان غوتنبرغ"
+      },
+      {
+       "en": "Samuel Pepys",
+       "ar": "صموئيل بيبس"
+      },
+      {
+       "en": "William Caxton",
+       "ar": "ويليام كاكستون"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "William Caxton opened his press at Westminster in 1476. Gutenberg worked in Germany.",
+      "ar": "افتتح ويليام كاكستون مطبعته في وستمنستر عام 1476، أما غوتنبرغ فكان يعمل في ألمانيا."
+     }
+    },
+    {
+     "id": "history-01-q3",
+     "question": {
+      "en": "How were books made in Europe before printing?",
+      "ar": "كيف كانت الكتب تُصنع في أوروبا قبل الطباعة؟"
+     },
+     "options": [
+      {
+       "en": "Copied by hand, one at a time",
+       "ar": "تُنسخ باليد، نسخة واحدة في كل مرة"
+      },
+      {
+       "en": "Stamped out in large factories",
+       "ar": "تُصنع بالقوالب في مصانع كبيرة"
+      },
+      {
+       "en": "Typed on early typewriters",
+       "ar": "تُكتب على آلات كاتبة مبكرة"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Copies were written out by hand, which is why books took so long to make and cost so much.",
+      "ar": "كانت النسخ تُكتب باليد، ولهذا كان صنع الكتب بطيئًا وكلفتها عالية."
+     }
+    }
+   ]
+  },
+  {
+   "id": "history-02",
+   "minutes": 4,
+   "title": {
+    "en": "The Industrial Revolution (and Leeds)",
+    "ar": "الثورة الصناعية (وليدز)"
+   },
+   "summary": {
+    "en": "From the 1760s Britain began making goods with machines and steam. Leeds was one of the places where it happened.",
+    "ar": "منذ ستينيات القرن الثامن عشر بدأت بريطانيا تصنع السلع بالآلات والبخار، وكانت ليدز من الأماكن التي حدث فيها ذلك."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "A new way of making things",
+      "ar": "طريقة جديدة لصنع الأشياء"
+     },
+     "paragraphs": [
+      {
+       "en": "From about the 1760s, Britain moved from making goods by hand at home to making them with machines in factories. We call this the Industrial Revolution.",
+       "ar": "منذ ستينيات القرن الثامن عشر تقريبًا، انتقلت بريطانيا من صنع السلع باليد في البيوت إلى صنعها بالآلات في المصانع. نسمي ذلك الثورة الصناعية."
+      },
+      {
+       "en": "Machines were first driven by water wheels and then, increasingly, by steam engines burning coal.",
+       "ar": "كانت الآلات تُدار أولًا بالنواعير المائية، ثم بالمحركات البخارية التي تحرق الفحم، وبصورة متزايدة مع الوقت."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Leeds: cloth and engineering",
+      "ar": "ليدز: الأقمشة والهندسة"
+     },
+     "paragraphs": [
+      {
+       "en": "Leeds had long been a centre of the wool cloth trade. As mills and engineering works grew along the River Aire and the canals, it became a leading industrial town.",
+       "ar": "كانت ليدز منذ زمن طويل مركزًا لتجارة أقمشة الصوف. ومع نمو المطاحن والورش الهندسية على ضفاف نهر إير والقنوات، أصبحت من كبرى البلدات الصناعية."
+      },
+      {
+       "en": "Its engineers built machines for mills and, as you will see next, some of the first steam locomotives.",
+       "ar": "وصنع مهندسوها آلات للمصانع، وكذلك بعضًا من أوائل القاطرات البخارية، كما ستعرف الآن."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Steam on rails",
+      "ar": "البخار على السكك"
+     },
+     "paragraphs": [
+      {
+       "en": "In 1812 the Middleton Railway in Leeds began using steam locomotives built by Matthew Murray to haul coal. It is widely described as the first commercially successful steam railway.",
+       "ar": "في عام 1812 بدأت سكة ميدلتون الحديدية في ليدز تستخدم قاطرات بخارية صنعها ماثيو موراي لنقل الفحم. ويوصف ذلك على نطاق واسع بأنه أول سكة بخارية ناجحة تجاريًا."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "James Watt's improved steam engine patent",
+        "ar": "براءة اختراع محرك جيمس وات البخاري المحسّن"
+       },
+       "value": {
+        "en": "1769",
+        "ar": "عام 1769"
+       }
+      },
+      {
+       "label": {
+        "en": "Steam locomotives at work in Leeds",
+        "ar": "قاطرات بخارية تعمل في ليدز"
+       },
+       "value": {
+        "en": "1812",
+        "ar": "عام 1812"
+       }
+      }
+     ],
+     "tip": {
+      "en": "The Middleton Railway still runs heritage trains in south Leeds today, run by volunteers.",
+      "ar": "ما زالت سكة ميدلتون تسيّر قطارات تراثية في جنوب ليدز، ويديرها متطوعون."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "history-02-q1",
+     "question": {
+      "en": "Where and roughly when did the Industrial Revolution begin?",
+      "ar": "أين ومتى بدأت الثورة الصناعية تقريبًا؟"
+     },
+     "options": [
+      {
+       "en": "Britain, from about the 1760s",
+       "ar": "بريطانيا، منذ ستينيات القرن الثامن عشر تقريبًا"
+      },
+      {
+       "en": "France, from about the 1860s",
+       "ar": "فرنسا، منذ ستينيات القرن التاسع عشر تقريبًا"
+      },
+      {
+       "en": "The United States, around 1920",
+       "ar": "الولايات المتحدة، نحو عام 1920"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Britain was first to move on a large scale from hand-making to machines and factories, from about the 1760s.",
+      "ar": "كانت بريطانيا أول من انتقل على نطاق واسع من الصنع اليدوي إلى الآلات والمصانع، منذ ستينيات القرن الثامن عشر تقريبًا."
+     }
+    },
+    {
+     "id": "history-02-q2",
+     "question": {
+      "en": "What came to power many factories after water wheels?",
+      "ar": "ما الذي صار يشغّل كثيرًا من المصانع بعد النواعير المائية؟"
+     },
+     "options": [
+      {
+       "en": "Steam engines burning coal",
+       "ar": "محركات بخارية تحرق الفحم"
+      },
+      {
+       "en": "Solar panels",
+       "ar": "الألواح الشمسية"
+      },
+      {
+       "en": "Petrol engines in every mill",
+       "ar": "محركات البنزين في كل مصنع"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Steam engines burning coal could run machines anywhere, not only beside a river.",
+      "ar": "كانت المحركات البخارية التي تحرق الفحم قادرة على تشغيل الآلات في أي مكان، لا بجوار النهر فقط."
+     }
+    },
+    {
+     "id": "history-02-q3",
+     "question": {
+      "en": "What is the Middleton Railway in Leeds known for?",
+      "ar": "بماذا تشتهر سكة ميدلتون الحديدية في ليدز؟"
+     },
+     "options": [
+      {
+       "en": "The first underground trains",
+       "ar": "أول قطارات أنفاق"
+      },
+      {
+       "en": "Carrying passengers all the way to London",
+       "ar": "نقل الركاب طوال الطريق إلى لندن"
+      },
+      {
+       "en": "Early steam locomotives hauling coal",
+       "ar": "قاطرات بخارية مبكرة تنقل الفحم"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "It used Matthew Murray's steam locomotives to haul coal from 1812, and is widely seen as the first commercially successful steam railway.",
+      "ar": "استخدمت قاطرات ماثيو موراي البخارية لنقل الفحم منذ عام 1812، ويُنظر إليها على نطاق واسع بوصفها أول سكة بخارية ناجحة تجاريًا."
+     }
+    }
+   ]
+  },
+  {
+   "id": "history-03",
+   "minutes": 4,
+   "title": {
+    "en": "The world wars in brief",
+    "ar": "الحربان العالميتان باختصار"
+   },
+   "summary": {
+    "en": "Two global wars shaped the 20th century. Here are the main dates and how the UK remembers them.",
+    "ar": "حربان عالميتان شكّلتا القرن العشرين. إليك أهم التواريخ وكيف تُحيي المملكة المتحدة ذكراهما."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "The First World War",
+      "ar": "الحرب العالمية الأولى"
+     },
+     "paragraphs": [
+      {
+       "en": "The First World War began in July 1914 and Britain entered it on 4 August 1914. Much of the fighting on the Western Front took place in trenches in France and Belgium.",
+       "ar": "بدأت الحرب العالمية الأولى في يوليو 1914، ودخلتها بريطانيا في 4 أغسطس 1914. وجرى جزء كبير من القتال على الجبهة الغربية في خنادق داخل فرنسا وبلجيكا."
+      },
+      {
+       "en": "Fighting stopped with an armistice at 11am on 11 November 1918. Millions of soldiers and civilians died.",
+       "ar": "توقف القتال بهدنة في الساعة 11 صباحًا يوم 11 نوفمبر 1918. وقد مات ملايين الجنود والمدنيين."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "The Second World War",
+      "ar": "الحرب العالمية الثانية"
+     },
+     "paragraphs": [
+      {
+       "en": "Germany invaded Poland on 1 September 1939, and Britain and France declared war on Germany on 3 September.",
+       "ar": "غزت ألمانيا بولندا في 1 سبتمبر 1939، وأعلنت بريطانيا وفرنسا الحرب على ألمانيا في 3 سبتمبر."
+      },
+      {
+       "en": "The war in Europe ended on 8 May 1945, known as VE Day. The war ended worldwide in August and September 1945, after Japan surrendered.",
+       "ar": "انتهت الحرب في أوروبا في 8 مايو 1945، ويُعرف باسم يوم النصر في أوروبا. وانتهت عالميًا في أغسطس وسبتمبر 1945 بعد استسلام اليابان."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "First World War",
+        "ar": "الحرب العالمية الأولى"
+       },
+       "value": {
+        "en": "1914–1918",
+        "ar": "1914–1918"
+       }
+      },
+      {
+       "label": {
+        "en": "Second World War",
+        "ar": "الحرب العالمية الثانية"
+       },
+       "value": {
+        "en": "1939–1945",
+        "ar": "1939–1945"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Remembering",
+      "ar": "إحياء الذكرى"
+     },
+     "paragraphs": [
+      {
+       "en": "Every year the UK marks Remembrance Day on 11 November, and Remembrance Sunday on the second Sunday of the month. Many people wear a red poppy.",
+       "ar": "تُحيي المملكة المتحدة كل عام يوم الذكرى في 11 نوفمبر، وأحد الذكرى في ثاني يوم أحد من الشهر. ويضع كثيرون زهرة الخشخاش الحمراء."
+      },
+      {
+       "en": "At 11am a two-minute silence is kept to remember those who died in wars.",
+       "ar": "وفي الساعة 11 صباحًا يُلتزم صمت لمدة دقيقتين تكريمًا لمن ماتوا في الحروب."
+      }
+     ],
+     "tip": {
+      "en": "The date and time were chosen because the First World War armistice began at the 11th hour of the 11th day of the 11th month.",
+      "ar": "اختير هذا الموعد لأن هدنة الحرب العالمية الأولى بدأت في الساعة الحادية عشرة من اليوم الحادي عشر من الشهر الحادي عشر."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "history-03-q1",
+     "question": {
+      "en": "In which years was the First World War fought?",
+      "ar": "في أي سنوات دارت الحرب العالمية الأولى؟"
+     },
+     "options": [
+      {
+       "en": "1914 to 1918",
+       "ar": "من 1914 إلى 1918"
+      },
+      {
+       "en": "1919 to 1925",
+       "ar": "من 1919 إلى 1925"
+      },
+      {
+       "en": "1939 to 1945",
+       "ar": "من 1939 إلى 1945"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "It began in 1914 and the armistice came on 11 November 1918. The years 1939 to 1945 were the Second World War.",
+      "ar": "بدأت عام 1914 وجاءت الهدنة في 11 نوفمبر 1918. أما السنوات 1939 إلى 1945 فهي الحرب العالمية الثانية."
+     }
+    },
+    {
+     "id": "history-03-q2",
+     "question": {
+      "en": "Britain declared war on Germany on 3 September 1939 after Germany invaded which country?",
+      "ar": "أعلنت بريطانيا الحرب على ألمانيا في 3 سبتمبر 1939 بعد أن غزت ألمانيا أي بلد؟"
+     },
+     "options": [
+      {
+       "en": "Spain",
+       "ar": "إسبانيا"
+      },
+      {
+       "en": "Poland",
+       "ar": "بولندا"
+      },
+      {
+       "en": "Norway and Denmark",
+       "ar": "النرويج والدنمارك"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Germany invaded Poland on 1 September 1939, and Britain declared war two days later.",
+      "ar": "غزت ألمانيا بولندا في 1 سبتمبر 1939، وأعلنت بريطانيا الحرب بعد ذلك بيومين."
+     }
+    },
+    {
+     "id": "history-03-q3",
+     "question": {
+      "en": "What does the UK remember on 11 November?",
+      "ar": "ماذا تتذكر المملكة المتحدة في 11 نوفمبر؟"
+     },
+     "options": [
+      {
+       "en": "The end of the Second World War in Europe",
+       "ar": "نهاية الحرب العالمية الثانية في أوروبا"
+      },
+      {
+       "en": "The first day of the First World War",
+       "ar": "اليوم الأول من الحرب العالمية الأولى"
+      },
+      {
+       "en": "The 1918 armistice, ending the fighting",
+       "ar": "هدنة 1918 التي أنهت القتال"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Remembrance Day is on the date of the 1918 armistice. VE Day, 8 May, marks the end of the war in Europe in 1945.",
+      "ar": "يوم الذكرى هو في تاريخ هدنة 1918. أما يوم النصر في أوروبا، 8 مايو، فيرمز إلى نهاية الحرب في أوروبا عام 1945."
+     }
+    }
+   ]
+  },
+  {
+   "id": "history-04",
+   "minutes": 3,
+   "title": {
+    "en": "The NHS",
+    "ar": "هيئة الخدمات الصحية الوطنية (NHS)"
+   },
+   "summary": {
+    "en": "The NHS began on 5 July 1948 with a simple idea: care based on need, not on what you can pay.",
+    "ar": "بدأت الهيئة في 5 يوليو 1948 بفكرة بسيطة: الرعاية بحسب الحاجة، لا بحسب قدرتك على الدفع."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Before 1948",
+      "ar": "قبل عام 1948"
+     },
+     "paragraphs": [
+      {
+       "en": "Before the NHS, many people had to pay doctors and hospitals directly, rely on charities, or use small insurance schemes. Some went without care because they could not afford it.",
+       "ar": "قبل الهيئة، كان كثيرون يدفعون للأطباء والمستشفيات مباشرة، أو يعتمدون على الجمعيات الخيرية أو على خطط تأمين صغيرة. وبعضهم كان يتخلى عن العلاج لأنه لا يستطيع تحمل كلفته."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "5 July 1948",
+      "ar": "5 يوليو 1948"
+     },
+     "paragraphs": [
+      {
+       "en": "On 5 July 1948 Minister of Health Aneurin Bevan launched the National Health Service. Its core idea is that care is based on need, not ability to pay.",
+       "ar": "في 5 يوليو 1948 أطلق وزير الصحة أنورين بيفان الهيئة الوطنية للخدمات الصحية. وفكرتها الأساسية أن الرعاية تُقدَّم بحسب الحاجة لا بحسب القدرة على الدفع."
+      },
+      {
+       "en": "Most care is free when you use it, and it is paid for mainly through taxes.",
+       "ar": "ومعظم الرعاية مجانية عند استخدامها، وتُموَّل في الأساس من الضرائب."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "NHS launched",
+        "ar": "إطلاق الهيئة"
+       },
+       "value": {
+        "en": "5 July 1948",
+        "ar": "5 يوليو 1948"
+       }
+      },
+      {
+       "label": {
+        "en": "Cost of seeing a GP",
+        "ar": "كلفة زيارة الطبيب العام"
+       },
+       "value": {
+        "en": "£0",
+        "ar": "0 جنيه"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Four systems today",
+      "ar": "أربعة أنظمة اليوم"
+     },
+     "paragraphs": [
+      {
+       "en": "Health is run separately in each part of the UK: NHS England, NHS Scotland, NHS Wales, and Health and Social Care in Northern Ireland.",
+       "ar": "تُدار الصحة بصورة منفصلة في كل جزء من المملكة المتحدة: خدمات إنجلترا وخدمات اسكتلندا وخدمات ويلز، والصحة والرعاية الاجتماعية في أيرلندا الشمالية."
+      },
+      {
+       "en": "Small differences exist. For example, prescriptions are charged in England (with exemptions for many people), but they are free in Scotland, Wales and Northern Ireland.",
+       "ar": "وتوجد فروق صغيرة. فمثلًا تُدفع رسوم الوصفات الطبية في إنجلترا (مع إعفاءات لكثير من الناس)، بينما هي مجانية في اسكتلندا وويلز وأيرلندا الشمالية."
+      }
+     ],
+     "tip": {
+      "en": "Check the NHS website for your own nation to see what is free for you.",
+      "ar": "راجع موقع الخدمات الصحية في بلدك لتعرف ما هو مجاني لك."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "history-04-q1",
+     "question": {
+      "en": "On what date was the NHS launched?",
+      "ar": "في أي تاريخ أُطلقت هيئة الخدمات الصحية الوطنية؟"
+     },
+     "options": [
+      {
+       "en": "5 July 1948",
+       "ar": "5 يوليو 1948"
+      },
+      {
+       "en": "11 November 1918",
+       "ar": "11 نوفمبر 1918"
+      },
+      {
+       "en": "1 January 1960",
+       "ar": "1 يناير 1960"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "The NHS began on 5 July 1948, three years after the Second World War ended.",
+      "ar": "بدأت الهيئة في 5 يوليو 1948، بعد ثلاث سنوات من نهاية الحرب العالمية الثانية."
+     }
+    },
+    {
+     "id": "history-04-q2",
+     "question": {
+      "en": "Who, as Minister of Health, launched the NHS?",
+      "ar": "من الذي أطلق الهيئة بصفته وزيرًا للصحة؟"
+     },
+     "options": [
+      {
+       "en": "Winston Churchill",
+       "ar": "ونستون تشرشل"
+      },
+      {
+       "en": "Aneurin Bevan",
+       "ar": "أنورين بيفان"
+      },
+      {
+       "en": "Margaret Thatcher",
+       "ar": "مارغريت ثاتشر"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Aneurin Bevan was Minister of Health in 1948 and led the creation of the NHS.",
+      "ar": "كان أنورين بيفان وزيرًا للصحة عام 1948 وقاد إنشاء الهيئة."
+     }
+    },
+    {
+     "id": "history-04-q3",
+     "question": {
+      "en": "What is the core idea behind the NHS?",
+      "ar": "ما الفكرة الأساسية وراء الهيئة؟"
+     },
+     "options": [
+      {
+       "en": "Everyone pays the full cost of their own treatment",
+       "ar": "يدفع كل شخص كلفة علاجه كاملة"
+      },
+      {
+       "en": "Only workers with private insurance can be treated, and everyone else must go without",
+       "ar": "يُعالَج فقط العاملون الذين لديهم تأمين خاص، ويُحرَم الآخرون"
+      },
+      {
+       "en": "Care based on need, free when used and paid for by taxes",
+       "ar": "رعاية بحسب الحاجة، مجانية عند استخدامها وتُموَّل من الضرائب"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "The NHS was built so that need, not ability to pay, decides who gets care.",
+      "ar": "بُنيت الهيئة بحيث تقرر الحاجة، لا القدرة على الدفع، من يحصل على الرعاية."
+     }
+    }
+   ]
+  },
+  {
+   "id": "history-05",
+   "minutes": 4,
+   "title": {
+    "en": "The internet's history",
+    "ar": "تاريخ الإنترنت"
+   },
+   "summary": {
+    "en": "The internet began as a small research network in 1969. The web came twenty years later.",
+    "ar": "بدأ الإنترنت شبكة بحثية صغيرة عام 1969، ثم جاءت الشبكة العنكبوتية بعد عشرين عامًا."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "The internet and the web",
+      "ar": "الإنترنت والشبكة العنكبوتية"
+     },
+     "paragraphs": [
+      {
+       "en": "The internet is the global network that connects computers. The World Wide Web is something that runs on it: pages and sites you open in a browser.",
+       "ar": "الإنترنت هو الشبكة العالمية التي تربط الحواسيب. أما الشبكة العنكبوتية العالمية فهي شيء يعمل فوقه: صفحات ومواقع تفتحها في المتصفح."
+      },
+      {
+       "en": "Email and online games use the internet too, without being part of the web.",
+       "ar": "والبريد الإلكتروني والألعاب عبر الإنترنت تستخدم الإنترنت أيضًا من دون أن تكون جزءًا من الشبكة العنكبوتية."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "From ARPANET to a common language",
+      "ar": "من أربانت إلى لغة مشتركة"
+     },
+     "paragraphs": [
+      {
+       "en": "In 1969 a US research network called ARPANET sent its first message between computers at two US research sites.",
+       "ar": "في عام 1969 أرسلت شبكة بحثية أمريكية تُسمى أربانت أول رسالة بين حاسوبين في موقعين بحثيين أمريكيين."
+      },
+      {
+       "en": "On 1 January 1983 its networks switched to a shared set of rules called TCP/IP. Networks that follow those rules can all join together, which is how the internet grew.",
+       "ar": "وفي 1 يناير 1983 انتقلت شبكاتها إلى مجموعة قواعد مشتركة تُسمى TCP/IP. ويمكن لكل الشبكات التي تتبع هذه القواعد أن تتصل ببعضها، وهكذا نما الإنترنت."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "The web arrives",
+      "ar": "ظهور الشبكة العنكبوتية"
+     },
+     "paragraphs": [
+      {
+       "en": "In 1989 a British scientist, Tim Berners-Lee, proposed the web while working at CERN, the physics laboratory near Geneva. The first website went live in 1991.",
+       "ar": "في عام 1989 اقترح العالم البريطاني تيم برنرز-لي فكرة الشبكة العنكبوتية أثناء عمله في سيرن، مختبر الفيزياء قرب جنيف. وبدأ أول موقع إلكتروني عمله عام 1991."
+      },
+      {
+       "en": "On 30 April 1993 CERN put the web software in the public domain, so anyone could use it for free.",
+       "ar": "وفي 30 أبريل 1993 جعلت سيرن برمجيات الشبكة ملكية عامة، فصار بإمكان أي شخص استخدامها مجانًا."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "First ARPANET message",
+        "ar": "أول رسالة على أربانت"
+       },
+       "value": {
+        "en": "1969",
+        "ar": "1969"
+       }
+      },
+      {
+       "label": {
+        "en": "Networks adopt TCP/IP",
+        "ar": "اعتماد TCP/IP"
+       },
+       "value": {
+        "en": "1983",
+        "ar": "1983"
+       }
+      },
+      {
+       "label": {
+        "en": "Web proposed at CERN",
+        "ar": "اقتراح الشبكة العنكبوتية في سيرن"
+       },
+       "value": {
+        "en": "1989",
+        "ar": "1989"
+       }
+      },
+      {
+       "label": {
+        "en": "Web software made free",
+        "ar": "إتاحة برمجيات الشبكة مجانًا"
+       },
+       "value": {
+        "en": "1993",
+        "ar": "1993"
+       }
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "history-05-q1",
+     "question": {
+      "en": "Who proposed the World Wide Web in 1989?",
+      "ar": "من اقترح الشبكة العنكبوتية العالمية عام 1989؟"
+     },
+     "options": [
+      {
+       "en": "Tim Berners-Lee",
+       "ar": "تيم برنرز-لي"
+      },
+      {
+       "en": "Alan Turing",
+       "ar": "آلان تورينغ"
+      },
+      {
+       "en": "Isambard Kingdom Brunel",
+       "ar": "إيسامبارد كينغدوم برونيل"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Tim Berners-Lee, a British scientist at CERN, proposed the web in 1989.",
+      "ar": "اقترح تيم برنرز-لي، وهو عالم بريطاني في سيرن، الشبكة العنكبوتية عام 1989."
+     }
+    },
+    {
+     "id": "history-05-q2",
+     "question": {
+      "en": "What is the difference between the internet and the web?",
+      "ar": "ما الفرق بين الإنترنت والشبكة العنكبوتية؟"
+     },
+     "options": [
+      {
+       "en": "They are two names for exactly the same technology",
+       "ar": "هما اسمان للتقنية نفسها تمامًا"
+      },
+      {
+       "en": "The web is a service that runs on the internet",
+       "ar": "الشبكة العنكبوتية خدمة تعمل على الإنترنت"
+      },
+      {
+       "en": "The web is the older of the two, from the 1960s",
+       "ar": "الشبكة العنكبوتية هي الأقدم من الاثنين، من ستينيات القرن العشرين"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "The internet is the network. The web is one service that uses it, alongside email and others.",
+      "ar": "الإنترنت هو الشبكة. والشبكة العنكبوتية خدمة واحدة تستخدمه، إلى جانب البريد الإلكتروني وغيره."
+     }
+    },
+    {
+     "id": "history-05-q3",
+     "question": {
+      "en": "In which year was the first message sent over ARPANET?",
+      "ar": "في أي عام أُرسلت أول رسالة عبر أربانت؟"
+     },
+     "options": [
+      {
+       "en": "1969",
+       "ar": "1969"
+      },
+      {
+       "en": "1983",
+       "ar": "1983"
+      },
+      {
+       "en": "1993",
+       "ar": "1993"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "The first message was sent in 1969. 1983 is when networks adopted TCP/IP.",
+      "ar": "أُرسلت أول رسالة عام 1969. أما عام 1983 فهو عام اعتماد TCP/IP."
+     }
+    }
+   ]
+  },
+  {
+   "id": "history-06",
+   "minutes": 3,
+   "title": {
+    "en": "The Moon landing",
+    "ar": "الهبوط على القمر"
+   },
+   "summary": {
+    "en": "On 20 July 1969 two people from Apollo 11 became the first humans to walk on the Moon.",
+    "ar": "في 20 يوليو 1969 صار شخصان من مهمة أبولو 11 أول بشر يمشون على القمر."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "The Space Race",
+      "ar": "سباق الفضاء"
+     },
+     "paragraphs": [
+      {
+       "en": "In the 1960s the United States and the Soviet Union competed to lead in space. NASA's Apollo programme aimed to land people on the Moon and bring them home safely.",
+       "ar": "في ستينيات القرن العشرين تنافست الولايات المتحدة والاتحاد السوفييتي على الريادة في الفضاء. وهدف برنامج أبولو التابع لناسا إلى إنزال بشر على القمر وإعادتهم سالمين."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "20 July 1969",
+      "ar": "20 يوليو 1969"
+     },
+     "paragraphs": [
+      {
+       "en": "Apollo 11 launched on 16 July 1969 with Neil Armstrong, Buzz Aldrin and Michael Collins. On 20 July the lunar module Eagle landed, and Armstrong became the first person to step onto the Moon, followed by Aldrin.",
+       "ar": "أُطلقت أبولو 11 في 16 يوليو 1969 وعلى متنها نيل أرمسترونغ وباز ألدرين ومايكل كولينز. وفي 20 يوليو هبطت المركبة القمرية «النسر»، وصار أرمسترونغ أول شخص يضع قدمه على القمر، ثم تبعه ألدرين."
+      },
+      {
+       "en": "Collins stayed in orbit in the command module. Millions watched on television around the world.",
+       "ar": "وبقي كولينز في المدار داخل وحدة القيادة. وشاهد الملايين الحدث على التلفزيون حول العالم."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Twelve people, six landings",
+      "ar": "اثنا عشر شخصًا، ست رحلات هبوط"
+     },
+     "paragraphs": [
+      {
+       "en": "Between 1969 and 1972 six Apollo missions landed on the Moon. Twelve people in total have walked on its surface. Apollo 17, in December 1972, was the final Apollo landing.",
+       "ar": "بين عامي 1969 و1972 هبطت ست مهمات من أبولو على القمر، ومشى على سطحه اثنا عشر شخصًا في المجموع. وكانت أبولو 17 في ديسمبر 1972 آخر هبوط ضمن برنامج أبولو."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Apollo 11 landing",
+        "ar": "هبوط أبولو 11"
+       },
+       "value": {
+        "en": "20 July 1969",
+        "ar": "20 يوليو 1969"
+       }
+      },
+      {
+       "label": {
+        "en": "People who have walked on the Moon",
+        "ar": "من مشوا على القمر"
+       },
+       "value": {
+        "en": "12",
+        "ar": "12"
+       }
+      },
+      {
+       "label": {
+        "en": "Final Apollo landing (Apollo 17)",
+        "ar": "آخر هبوط ضمن أبولو (أبولو 17)"
+       },
+       "value": {
+        "en": "December 1972",
+        "ar": "ديسمبر 1972"
+       }
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "history-06-q1",
+     "question": {
+      "en": "Who was the first person to walk on the Moon?",
+      "ar": "من أول شخص مشى على القمر؟"
+     },
+     "options": [
+      {
+       "en": "Buzz Aldrin",
+       "ar": "باز ألدرين"
+      },
+      {
+       "en": "Neil Armstrong",
+       "ar": "نيل أرمسترونغ"
+      },
+      {
+       "en": "Michael Collins",
+       "ar": "مايكل كولينز"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Neil Armstrong stepped out first. Buzz Aldrin followed, while Michael Collins stayed in orbit.",
+      "ar": "خرج نيل أرمسترونغ أولًا، وتبعه باز ألدرين، بينما بقي مايكل كولينز في المدار."
+     }
+    },
+    {
+     "id": "history-06-q2",
+     "question": {
+      "en": "On what date did Apollo 11 land on the Moon?",
+      "ar": "في أي تاريخ هبطت أبولو 11 على القمر؟"
+     },
+     "options": [
+      {
+       "en": "16 July 1969",
+       "ar": "16 يوليو 1969"
+      },
+      {
+       "en": "24 July 1969",
+       "ar": "24 يوليو 1969"
+      },
+      {
+       "en": "20 July 1969",
+       "ar": "20 يوليو 1969"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "The landing was on 20 July 1969. It launched on 16 July and the crew returned to Earth on 24 July.",
+      "ar": "كان الهبوط في 20 يوليو 1969. وقد انطلقت المهمة في 16 يوليو وعاد الطاقم إلى الأرض في 24 يوليو."
+     }
+    },
+    {
+     "id": "history-06-q3",
+     "question": {
+      "en": "How many people have walked on the Moon in total?",
+      "ar": "كم شخصًا مشى على القمر في المجموع؟"
+     },
+     "options": [
+      {
+       "en": "Twelve",
+       "ar": "اثنا عشر"
+      },
+      {
+       "en": "Two",
+       "ar": "اثنان"
+      },
+      {
+       "en": "Twenty-four",
+       "ar": "أربعة وعشرون"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Six Apollo missions landed two people each, so twelve have walked on the Moon.",
+      "ar": "هبطت ست مهمات من أبولو بشخصين لكل منها، فمشى على القمر اثنا عشر شخصًا."
+     }
+    }
+   ]
+  },
+  {
+   "id": "history-07",
+   "minutes": 4,
+   "title": {
+    "en": "Brexit in brief",
+    "ar": "بريكست باختصار"
+   },
+   "summary": {
+    "en": "The key dates and figures of the UK leaving the EU, as facts only.",
+    "ar": "أهم تواريخ وأرقام خروج المملكة المتحدة من الاتحاد الأوروبي، كحقائق فقط."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "The vote",
+      "ar": "التصويت"
+     },
+     "paragraphs": [
+      {
+       "en": "On 23 June 2016 the UK held a referendum on whether to remain in the European Union or leave it. Voters across the UK, and in Gibraltar, took part.",
+       "ar": "في 23 يونيو 2016 أجرت المملكة المتحدة استفتاءً حول البقاء في الاتحاد الأوروبي أو الخروج منه. وشارك الناخبون في أنحاء المملكة المتحدة وفي جبل طارق."
+      },
+      {
+       "en": "The turnout was 72.2%, one of the highest for a UK-wide vote in many years.",
+       "ar": "بلغت نسبة المشاركة 72.2%، وهي من أعلى النسب في تصويت على مستوى المملكة المتحدة منذ سنوات طويلة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "The result",
+      "ar": "النتيجة"
+     },
+     "paragraphs": [
+      {
+       "en": "Leave won with 51.9% of the votes, about 17.4 million. Remain had 48.1%, about 16.1 million.",
+       "ar": "فاز خيار الخروج بنسبة 51.9% من الأصوات، أي نحو 17.4 مليون صوت. وحصل خيار البقاء على 48.1%، أي نحو 16.1 مليون صوت."
+      },
+      {
+       "en": "England and Wales voted mostly to leave, and Scotland and Northern Ireland voted mostly to remain.",
+       "ar": "صوّتت إنجلترا وويلز في أغلبهما لصالح الخروج، وصوّتت اسكتلندا وأيرلندا الشمالية في أغلبهما لصالح البقاء."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Leave",
+        "ar": "الخروج"
+       },
+       "value": {
+        "en": "51.9%",
+        "ar": "51.9%"
+       }
+      },
+      {
+       "label": {
+        "en": "Remain",
+        "ar": "البقاء"
+       },
+       "value": {
+        "en": "48.1%",
+        "ar": "48.1%"
+       }
+      },
+      {
+       "label": {
+        "en": "Turnout",
+        "ar": "نسبة المشاركة"
+       },
+       "value": {
+        "en": "72.2%",
+        "ar": "72.2%"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "From vote to exit",
+      "ar": "من التصويت إلى الخروج"
+     },
+     "paragraphs": [
+      {
+       "en": "The UK gave formal notice of leaving on 29 March 2017. It left the EU on 31 January 2020.",
+       "ar": "قدمت المملكة المتحدة إشعار الخروج الرسمي في 29 مارس 2017، وخرجت من الاتحاد الأوروبي في 31 يناير 2020."
+      },
+      {
+       "en": "A transition period then kept most rules the same until 31 December 2020. New arrangements, including a trade agreement with the EU, applied from 1 January 2021.",
+       "ar": "ثم أبقت فترة انتقالية معظم القواعد كما هي حتى 31 ديسمبر 2020. وسرت ترتيبات جديدة، منها اتفاق تجاري مع الاتحاد الأوروبي، اعتبارًا من 1 يناير 2021."
+      }
+     ],
+     "tip": {
+      "en": "This lesson sticks to dates and figures. What people think about Brexit is a matter of opinion, and informed people disagree.",
+      "ar": "يكتفي هذا الدرس بالتواريخ والأرقام. وآراء الناس في بريكست مسألة تقدير، ويختلف فيها أصحاب الاطلاع."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "history-07-q1",
+     "question": {
+      "en": "On what date was the EU referendum held?",
+      "ar": "في أي تاريخ أُجري استفتاء الاتحاد الأوروبي؟"
+     },
+     "options": [
+      {
+       "en": "23 June 2016",
+       "ar": "23 يونيو 2016"
+      },
+      {
+       "en": "31 January 2020",
+       "ar": "31 يناير 2020"
+      },
+      {
+       "en": "5 May 2015",
+       "ar": "5 مايو 2015"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "The referendum was on 23 June 2016. 31 January 2020 is the date the UK left the EU.",
+      "ar": "أُجري الاستفتاء في 23 يونيو 2016. أما 31 يناير 2020 فهو تاريخ خروج المملكة المتحدة من الاتحاد."
+     }
+    },
+    {
+     "id": "history-07-q2",
+     "question": {
+      "en": "What share of votes did Leave get in the 2016 referendum?",
+      "ar": "ما نسبة الأصوات التي حصل عليها خيار الخروج في استفتاء 2016؟"
+     },
+     "options": [
+      {
+       "en": "About 40%",
+       "ar": "نحو 40%"
+      },
+      {
+       "en": "About 52%",
+       "ar": "نحو 52%"
+      },
+      {
+       "en": "About 65%",
+       "ar": "نحو 65%"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Leave got 51.9% and Remain 48.1%, so the result was close.",
+      "ar": "حصل الخروج على 51.9% والبقاء على 48.1%، فكانت النتيجة متقاربة."
+     }
+    },
+    {
+     "id": "history-07-q3",
+     "question": {
+      "en": "When did the transition period end?",
+      "ar": "متى انتهت الفترة الانتقالية؟"
+     },
+     "options": [
+      {
+       "en": "31 January 2020",
+       "ar": "31 يناير 2020"
+      },
+      {
+       "en": "23 June 2016",
+       "ar": "23 يونيو 2016"
+      },
+      {
+       "en": "31 December 2020",
+       "ar": "31 ديسمبر 2020"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "The UK left on 31 January 2020, and the transition period ran on until 31 December 2020.",
+      "ar": "خرجت المملكة المتحدة في 31 يناير 2020، واستمرت الفترة الانتقالية حتى 31 ديسمبر 2020."
+     }
+    }
+   ]
+  },
+  {
+   "id": "history-08",
+   "minutes": 3,
+   "title": {
+    "en": "World population",
+    "ar": "سكان العالم"
+   },
+   "summary": {
+    "en": "The number of people on Earth passed 8 billion in 2022. The UN expects growth to slow and then stop.",
+    "ar": "تجاوز عدد سكان الأرض 8 مليارات عام 2022، وتتوقع الأمم المتحدة أن يتباطأ النمو ثم يتوقف."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Faster and faster, then slower",
+      "ar": "أسرع فأسرع، ثم أبطأ"
+     },
+     "paragraphs": [
+      {
+       "en": "For most of history the world had far fewer people. The population passed 1 billion in about 1800, reached 7 billion in 2011, and passed 8 billion in 2022.",
+       "ar": "كان عدد سكان العالم أقل بكثير في معظم التاريخ. وتجاوز المليار نحو عام 1800، وبلغ 7 مليارات عام 2011، وتجاوز 8 مليارات عام 2022."
+      },
+      {
+       "en": "The United Nations marked 15 November 2022 as the day the world reached 8 billion.",
+       "ar": "وحددت الأمم المتحدة يوم 15 نوفمبر 2022 موعدًا لبلوغ العالم 8 مليارات نسمة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Why it grew",
+      "ar": "لماذا نما"
+     },
+     "paragraphs": [
+      {
+       "en": "In the last two centuries, better food, clean water, medicine and vaccines meant far fewer children died and people lived longer. That made the population grow quickly.",
+       "ar": "في القرنين الماضيين، أدى تحسّن الغذاء والمياه النظيفة والطب واللقاحات إلى انخفاض كبير في وفيات الأطفال وإلى حياة أطول للناس، فنما عدد السكان بسرعة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "What the UN expects",
+      "ar": "ما تتوقعه الأمم المتحدة"
+     },
+     "paragraphs": [
+      {
+       "en": "Growth is now slowing, because on average families are having fewer children. The UN projects that the population will peak in the mid-2080s and then begin to fall.",
+       "ar": "ينمو العدد الآن ببطء، لأن الأسر تنجب في المتوسط عددًا أقل من الأطفال. وتتوقع الأمم المتحدة أن يبلغ عدد السكان ذروته في منتصف ثمانينيات هذا القرن ثم يبدأ بالانخفاض."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Passed 8 billion",
+        "ar": "تجاوز 8 مليارات"
+       },
+       "value": {
+        "en": "15 November 2022",
+        "ar": "15 نوفمبر 2022"
+       }
+      },
+      {
+       "label": {
+        "en": "UN estimate for 2024",
+        "ar": "تقدير الأمم المتحدة لعام 2024"
+       },
+       "value": {
+        "en": "8.2 billion",
+        "ar": "8.2 مليار"
+       }
+      },
+      {
+       "label": {
+        "en": "Projected peak, mid-2080s",
+        "ar": "الذروة المتوقعة في منتصف الثمانينيات"
+       },
+       "value": {
+        "en": "About 10.3 billion",
+        "ar": "نحو 10.3 مليار"
+       }
+      }
+     ],
+     "tip": {
+      "en": "These are projections, not certainties. The UN updates them every two years.",
+      "ar": "هذه توقعات وليست يقينًا. وتحدّثها الأمم المتحدة كل عامين."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "history-08-q1",
+     "question": {
+      "en": "When did the world population pass 8 billion, according to the UN?",
+      "ar": "متى تجاوز عدد سكان العالم 8 مليارات بحسب الأمم المتحدة؟"
+     },
+     "options": [
+      {
+       "en": "In 2022",
+       "ar": "عام 2022"
+      },
+      {
+       "en": "In 2011",
+       "ar": "عام 2011"
+      },
+      {
+       "en": "In 1999",
+       "ar": "عام 1999"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "The UN marked 15 November 2022. The population reached 7 billion in 2011.",
+      "ar": "حددت الأمم المتحدة يوم 15 نوفمبر 2022. وبلغ عدد السكان 7 مليارات عام 2011."
+     }
+    },
+    {
+     "id": "history-08-q2",
+     "question": {
+      "en": "What does the UN expect to happen to world population later this century?",
+      "ar": "ماذا تتوقع الأمم المتحدة لعدد سكان العالم في وقت لاحق من هذا القرن؟"
+     },
+     "options": [
+      {
+       "en": "It will keep growing at the same speed for the next 200 years",
+       "ar": "سيواصل النمو بالسرعة نفسها خلال المئتي سنة القادمة"
+      },
+      {
+       "en": "It will peak near 10.3 billion in the mid-2080s",
+       "ar": "سيبلغ ذروته قرب 10.3 مليار في منتصف الثمانينيات"
+      },
+      {
+       "en": "It will fall below 5 billion by 2050",
+       "ar": "سينخفض إلى أقل من 5 مليارات بحلول 2050"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "UN projections show growth slowing, then peaking at about 10.3 billion in the mid-2080s.",
+      "ar": "تُظهر توقعات الأمم المتحدة تباطؤ النمو ثم بلوغ ذروة عند نحو 10.3 مليار في منتصف الثمانينيات."
+     }
+    },
+    {
+     "id": "history-08-q3",
+     "question": {
+      "en": "Which change helped the population grow over the last two centuries?",
+      "ar": "أي تغيير ساعد على نمو عدد السكان في القرنين الماضيين؟"
+     },
+     "options": [
+      {
+       "en": "People moving to live on other planets in large numbers",
+       "ar": "انتقال أعداد كبيرة من الناس للعيش على كواكب أخرى"
+      },
+      {
+       "en": "A big rise in wars and outbreaks of disease",
+       "ar": "ازدياد كبير في الحروب وتفشي الأمراض"
+      },
+      {
+       "en": "Fewer children dying and people living longer",
+       "ar": "انخفاض وفيات الأطفال وحياة أطول"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Better food, clean water and medicine cut child deaths and lengthened lives.",
+      "ar": "حسّن الغذاء والمياه النظيفة والطب فخفّضت وفيات الأطفال وطالت الأعمار."
+     }
+    }
+   ]
+  },
+  {
+   "id": "history-09",
+   "minutes": 4,
+   "title": {
+    "en": "Climate basics",
+    "ar": "أساسيات المناخ"
+   },
+   "summary": {
+    "en": "Greenhouse gases trap heat. Burning coal, oil and gas has added to them, and the planet has warmed by about 1.1°C compared with 1850–1900.",
+    "ar": "الغازات الدفيئة تحبس الحرارة. وحرق الفحم والنفط والغاز زاد منها، وارتفعت حرارة الكوكب نحو 1.1 درجة مئوية مقارنةً بالفترة 1850–1900."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "The greenhouse effect",
+      "ar": "تأثير الدفيئة"
+     },
+     "paragraphs": [
+      {
+       "en": "Gases such as carbon dioxide and methane trap some of the Sun's heat near Earth, a bit like a blanket. This effect is natural and keeps the planet warm enough to live on.",
+       "ar": "تحبس غازات مثل ثاني أكسيد الكربون والميثان جزءًا من حرارة الشمس قرب الأرض، كما يفعل غطاء. وهذا التأثير طبيعي ويُبقي الكوكب دافئًا بما يكفي للحياة."
+      },
+      {
+       "en": "Burning coal, oil and gas releases extra carbon dioxide, so more heat is trapped.",
+       "ar": "وحرق الفحم والنفط والغاز يطلق كمية إضافية من ثاني أكسيد الكربون، فتُحبس حرارة أكبر."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Two numbers to remember",
+      "ar": "رقمان للتذكّر"
+     },
+     "paragraphs": [
+      {
+       "en": "Before industry, carbon dioxide in the air was about 280 parts per million. Today it is above 420. The IPCC, the UN's climate science panel, reports that global surface temperature in 2011–2020 was about 1.1°C above 1850–1900.",
+       "ar": "قبل الصناعة كان ثاني أكسيد الكربون في الهواء نحو 280 جزءًا في المليون، وهو اليوم أعلى من 420. ويفيد الفريق الحكومي الدولي المعني بتغير المناخ (IPCC)، وهو هيئة علوم المناخ التابعة للأمم المتحدة، بأن حرارة سطح الأرض في 2011–2020 كانت أعلى بنحو 1.1 درجة مئوية مما كانت عليه في 1850–1900."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Carbon dioxide before industry",
+        "ar": "ثاني أكسيد الكربون قبل الصناعة"
+       },
+       "value": {
+        "en": "About 280 ppm",
+        "ar": "نحو 280 جزءًا في المليون"
+       }
+      },
+      {
+       "label": {
+        "en": "Carbon dioxide today",
+        "ar": "ثاني أكسيد الكربون اليوم"
+       },
+       "value": {
+        "en": "Above 420 ppm",
+        "ar": "أكثر من 420 جزءًا في المليون"
+       }
+      },
+      {
+       "label": {
+        "en": "Warming so far (2011–2020)",
+        "ar": "الاحترار حتى الآن (2011–2020)"
+       },
+       "value": {
+        "en": "About 1.1°C",
+        "ar": "نحو 1.1 درجة مئوية"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Climate is not weather",
+      "ar": "المناخ ليس الطقس"
+     },
+     "paragraphs": [
+      {
+       "en": "Weather is what happens today or this week. Climate is the pattern over many years, usually 30 or more. One cold day does not change the climate trend.",
+       "ar": "الطقس هو ما يحدث اليوم أو هذا الأسبوع. أما المناخ فهو النمط على مدى سنوات كثيرة، عادةً 30 سنة أو أكثر. ويوم بارد واحد لا يغيّر اتجاه المناخ."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Targets",
+      "ar": "الأهداف"
+     },
+     "paragraphs": [
+      {
+       "en": "In the 2015 Paris Agreement, countries aimed to keep warming well below 2°C and to try for 1.5°C. UK law sets a net zero emissions target for 2050. Scotland's own target is 2045.",
+       "ar": "في اتفاق باريس عام 2015 هدفت الدول إلى إبقاء الاحترار أقل بكثير من درجتين مئويتين والسعي إلى 1.5 درجة. ويحدد قانون المملكة المتحدة هدف صفر انبعاثات صافية بحلول عام 2050، وهدف اسكتلندا الخاص هو عام 2045."
+      }
+     ],
+     "tip": {
+      "en": "Net zero means any greenhouse gases still released are balanced by removing the same amount.",
+      "ar": "صفر الانبعاثات الصافية يعني أن أي غازات دفيئة ما زالت تنطلق تُوازَن بإزالة الكمية نفسها."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "history-09-q1",
+     "question": {
+      "en": "Which gas, released by burning fossil fuels, is the main driver of recent warming?",
+      "ar": "أي غاز ينطلق من حرق الوقود الأحفوري هو المحرك الرئيسي للاحترار الأخير؟"
+     },
+     "options": [
+      {
+       "en": "Oxygen released by plants",
+       "ar": "الأكسجين الذي تطلقه النباتات"
+      },
+      {
+       "en": "Carbon dioxide",
+       "ar": "ثاني أكسيد الكربون"
+      },
+      {
+       "en": "Nitrogen, the most common gas in air",
+       "ar": "النيتروجين، أكثر الغازات شيوعًا في الهواء"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Carbon dioxide is the main greenhouse gas from burning coal, oil and gas. Oxygen and nitrogen do not trap heat in this way.",
+      "ar": "ثاني أكسيد الكربون هو الغاز الدفيئ الرئيسي الناتج عن حرق الفحم والنفط والغاز. أما الأكسجين والنيتروجين فلا يحبسان الحرارة بهذه الطريقة."
+     }
+    },
+    {
+     "id": "history-09-q2",
+     "question": {
+      "en": "About how much has global temperature risen above 1850–1900 levels, according to the IPCC (2011–2020)?",
+      "ar": "بنحو كم ارتفعت حرارة الأرض فوق مستوى 1850–1900 بحسب IPCC (2011–2020)؟"
+     },
+     "options": [
+      {
+       "en": "About 1.1°C",
+       "ar": "نحو 1.1 درجة مئوية"
+      },
+      {
+       "en": "About 0.1°C",
+       "ar": "نحو 0.1 درجة مئوية"
+      },
+      {
+       "en": "About 11°C",
+       "ar": "نحو 11 درجة مئوية"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "The IPCC puts warming at about 1.1°C. 11°C would be a huge change and is not what has happened.",
+      "ar": "يقدّر IPCC الاحترار بنحو 1.1 درجة مئوية. أما 11 درجة فتغيّر هائل لم يحدث."
+     }
+    },
+    {
+     "id": "history-09-q3",
+     "question": {
+      "en": "What is the difference between weather and climate?",
+      "ar": "ما الفرق بين الطقس والمناخ؟"
+     },
+     "options": [
+      {
+       "en": "They are the same thing, just measured in different places",
+       "ar": "هما الشيء نفسه، لكنهما يُقاسان في أماكن مختلفة"
+      },
+      {
+       "en": "Weather is only about rain, while climate is only about snow",
+       "ar": "الطقس يخص المطر فقط، والمناخ يخص الثلج فقط"
+      },
+      {
+       "en": "Climate is the long-term pattern, weather is daily",
+       "ar": "المناخ هو النمط الطويل الأمد، والطقس يومي"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Weather changes daily. Climate is the average pattern over about 30 years or more.",
+      "ar": "الطقس يتغير يوميًا. أما المناخ فهو النمط المتوسط على مدى نحو 30 سنة أو أكثر."
+     }
+    }
+   ]
+  },
+  {
+   "id": "history-10",
+   "minutes": 4,
+   "title": {
+    "en": "Big inventions",
+    "ar": "اختراعات كبرى"
+   },
+   "summary": {
+    "en": "A few inventions changed daily life. Each built on earlier ideas, and several came from Britain.",
+    "ar": "اختراعات قليلة غيّرت الحياة اليومية. وقد بنى كلٌّ منها على أفكار سابقة، وجاء عدد منها من بريطانيا."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Ideas build on ideas",
+      "ar": "الأفكار تبني على الأفكار"
+     },
+     "paragraphs": [
+      {
+       "en": "The wheel was in use in Mesopotamia by about 3500 BC. Writing, printing, the steam engine and many others followed, each helping people to make the next one.",
+       "ar": "كانت العجلة مستخدمة في بلاد ما بين النهرين بحلول نحو 3500 قبل الميلاد. ثم تبعتها الكتابة والطباعة والمحرك البخاري وغيرها، وساعد كلٌّ منها الناس على صنع التالي."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Talking and healing",
+      "ar": "التواصل والعلاج"
+     },
+     "paragraphs": [
+      {
+       "en": "In 1876 Alexander Graham Bell, who was born in Edinburgh, was granted a patent for the telephone.",
+       "ar": "في عام 1876 مُنح ألكسندر غراهام بيل، المولود في إدنبرة، براءة اختراع الهاتف."
+      },
+      {
+       "en": "In 1928 the Scottish scientist Alexander Fleming noticed that a mould in his London laboratory killed bacteria. This led to penicillin, the first widely used antibiotic. It came into wide use in the 1940s after work by Howard Florey and Ernst Chain.",
+       "ar": "في عام 1928 لاحظ العالم الاسكتلندي ألكسندر فليمنغ أن عفنًا في مختبره في لندن يقتل البكتيريا. وقاد ذلك إلى البنسلين، أول مضاد حيوي واسع الاستخدام. وانتشر استخدامه في أربعينيات القرن العشرين بعد أعمال هاورد فلوري وإرنست تشين."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Light and the web",
+      "ar": "الضوء والشبكة"
+     },
+     "paragraphs": [
+      {
+       "en": "Joseph Swan in Newcastle and Thomas Edison in the United States both developed practical electric light bulbs around 1878 to 1879.",
+       "ar": "طوّر جوزيف سوان في نيوكاسل وتوماس إديسون في الولايات المتحدة مصابيح كهربائية عملية نحو عامي 1878 و1879."
+      },
+      {
+       "en": "In 1989 Tim Berners-Lee proposed the World Wide Web.",
+       "ar": "وفي عام 1989 اقترح تيم برنرز-لي الشبكة العنكبوتية العالمية."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Telephone patent (Bell)",
+        "ar": "براءة الهاتف (بيل)"
+       },
+       "value": {
+        "en": "1876",
+        "ar": "1876"
+       }
+      },
+      {
+       "label": {
+        "en": "Practical light bulbs (Swan, Edison)",
+        "ar": "المصابيح العملية (سوان وإديسون)"
+       },
+       "value": {
+        "en": "About 1879",
+        "ar": "نحو 1879"
+       }
+      },
+      {
+       "label": {
+        "en": "Penicillin noticed (Fleming)",
+        "ar": "ملاحظة البنسلين (فليمنغ)"
+       },
+       "value": {
+        "en": "1928",
+        "ar": "1928"
+       }
+      },
+      {
+       "label": {
+        "en": "World Wide Web proposed",
+        "ar": "اقتراح الشبكة العنكبوتية"
+       },
+       "value": {
+        "en": "1989",
+        "ar": "1989"
+       }
+      }
+     ],
+     "tip": {
+      "en": "Many big inventions had several people working on them at once, so credit is often shared.",
+      "ar": "كثير من الاختراعات الكبرى عمل عليها عدة أشخاص في الوقت نفسه، ولذلك يكون الفضل غالبًا مشتركًا."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "history-10-q1",
+     "question": {
+      "en": "Who noticed in 1928 the mould that led to penicillin?",
+      "ar": "من لاحظ عام 1928 العفن الذي قاد إلى البنسلين؟"
+     },
+     "options": [
+      {
+       "en": "Charles Darwin",
+       "ar": "تشارلز داروين"
+      },
+      {
+       "en": "Alexander Graham Bell",
+       "ar": "ألكسندر غراهام بيل"
+      },
+      {
+       "en": "Alexander Fleming",
+       "ar": "ألكسندر فليمنغ"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Alexander Fleming noticed the mould killing bacteria in 1928. Florey and Chain later helped turn it into a medicine.",
+      "ar": "لاحظ ألكسندر فليمنغ العفن وهو يقتل البكتيريا عام 1928. وساعد فلوري وتشين لاحقًا على تحويله إلى دواء."
+     }
+    },
+    {
+     "id": "history-10-q2",
+     "question": {
+      "en": "Which invention is linked to Alexander Graham Bell and the year 1876?",
+      "ar": "أي اختراع يرتبط بألكسندر غراهام بيل وعام 1876؟"
+     },
+     "options": [
+      {
+       "en": "The telephone",
+       "ar": "الهاتف"
+      },
+      {
+       "en": "The steam locomotive",
+       "ar": "القاطرة البخارية"
+      },
+      {
+       "en": "The television",
+       "ar": "التلفاز"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Bell was granted a patent for the telephone in 1876.",
+      "ar": "مُنح بيل براءة اختراع الهاتف عام 1876."
+     }
+    },
+    {
+     "id": "history-10-q3",
+     "question": {
+      "en": "Joseph Swan and Thomas Edison both worked on which invention?",
+      "ar": "على أي اختراع عمل جوزيف سوان وتوماس إديسون معًا في الوقت نفسه؟"
+     },
+     "options": [
+      {
+       "en": "The steam-powered printing press",
+       "ar": "المطبعة التي تعمل بالبخار"
+      },
+      {
+       "en": "The electric light bulb",
+       "ar": "المصباح الكهربائي"
+      },
+      {
+       "en": "The jet engine for aeroplanes",
+       "ar": "المحرك النفاث للطائرات"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Both developed practical electric light bulbs at about the same time, around 1878 to 1879.",
+      "ar": "طوّر كلاهما مصابيح كهربائية عملية في الوقت نفسه تقريبًا، نحو عامي 1878 و1879."
+     }
+    }
+   ]
+  }
+ ]
+}

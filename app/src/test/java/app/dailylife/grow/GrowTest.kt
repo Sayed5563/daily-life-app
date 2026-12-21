@@ -1,5 +1,6 @@
 package app.dailylife.grow
 
+import app.dailylife.HANG_GUARD_MS
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
@@ -89,7 +90,7 @@ class GrowTest {
         return vm
     }
 
-    private fun waitFor(tag: String) = rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun text(tag: String) =
         rule.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text }
@@ -103,9 +104,9 @@ class GrowTest {
     private fun practice() = runBlocking { container.logs.logs(Today, Today).first().practice }
 
     private fun <T> eventually(read: () -> T, ok: (T) -> Boolean): T {
-        val deadline = System.currentTimeMillis() + 5_000
+        val deadline = System.currentTimeMillis() + HANG_GUARD_MS
         while (!ok(read())) {
-            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied after 5000 ms" }
+            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied after $HANG_GUARD_MS ms" }
             rule.waitForIdle()
             Thread.sleep(50)
         }
@@ -155,7 +156,7 @@ class GrowTest {
     fun anotherIdeaChangesSuggestionAndStaysForTheDay() {
         showGrow()
         click("challenge_another")
-        rule.waitUntil(5_000) { text("challenge_text") == ChallengePicker.forDate(Today, emptySet(), 1).en }
+        rule.waitUntil(HANG_GUARD_MS) { text("challenge_text") == ChallengePicker.forDate(Today, emptySet(), 1).en }
         assertTrue(challenges().isEmpty())
     }
 
@@ -167,7 +168,7 @@ class GrowTest {
         click("challenge_own_save")
         val saved = eventually({ challenges() }) { it.isNotEmpty() }.single()
         assertEquals(ChallengeEntry(Today, null, null, "Call my uncle", false, ""), saved)
-        rule.waitUntil(5_000) { text("challenge_text") == "Call my uncle" }
+        rule.waitUntil(HANG_GUARD_MS) { text("challenge_text") == "Call my uncle" }
     }
 
     @Test
@@ -268,7 +269,7 @@ class GrowTest {
             l.saveChallenge(ChallengeEntry(Today.minusDays(1), null, null, "newest", true, ""))
         }
         val vm = showGrow()
-        rule.waitUntil(5_000) { vm.state.value?.history?.size == 3 }
+        rule.waitUntil(HANG_GUARD_MS) { vm.state.value?.history?.size == 3 }
         assertEquals(listOf("newest", "middle", "oldest kept"), vm.state.value!!.history.map { it.text })
         rule.onNodeWithTag("history").performScrollTo()
         rule.onAllNodesWithTag("history_item").assertCountEquals(3)
@@ -280,7 +281,7 @@ class GrowTest {
         runBlocking { container.logs.saveChallenge(ChallengeEntry(Today.minusDays(2), first.id, null, "x", true, "")) }
         showGrow()
         val expected = ChallengePicker.forDate(Today, setOf(first.id), 0)
-        rule.waitUntil(5_000) { text("challenge_text") == expected.en }
+        rule.waitUntil(HANG_GUARD_MS) { text("challenge_text") == expected.en }
         assertTrue(expected.id != first.id)
     }
 

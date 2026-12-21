@@ -1,5 +1,6 @@
 package app.dailylife.reading
 
+import app.dailylife.HANG_GUARD_MS
 import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
@@ -75,7 +76,7 @@ class NightReadingTest {
         container.library.setCurrent("alchemist")
     }
 
-    private fun waitFor(tag: String) = rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun readingEntries() = runBlocking {
         container.logs.logs(LocalDate.of(2027, 3, 1), LocalDate.of(2027, 3, 31)).first().reading
@@ -99,7 +100,7 @@ class NightReadingTest {
         rule.onNodeWithText("118 / 208").assertIsDisplayed()
         app.clock.advance(Duration.ofMinutes(20))
         rule.onNodeWithTag("reading_save").performClick()
-        rule.waitUntil(5_000) { readingEntries().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { readingEntries().isNotEmpty() }
 
         assertEquals(listOf(ReadingEntry(LocalDate.of(2027, 3, 20), "alchemist", 6, 20)), readingEntries())
         assertEquals(118, runBlocking { container.library.currentBook.first() }!!.currentPage)
@@ -112,7 +113,7 @@ class NightReadingTest {
         launch("reading")
         waitFor("reading_book")
         rule.onNodeWithTag("reading_save").performClick()
-        rule.waitUntil(5_000) { scenario!!.state == androidx.lifecycle.Lifecycle.State.DESTROYED || run {
+        rule.waitUntil(HANG_GUARD_MS) { scenario!!.state == androidx.lifecycle.Lifecycle.State.DESTROYED || run {
             var f = false; scenario!!.onActivity { f = it.isFinishing }; f
         } }
         assertTrue(readingEntries().isEmpty())
@@ -217,7 +218,7 @@ class NightReadingTest {
         scenario!!.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
         app.clock.advance(Duration.ofMinutes(5))
         rule.onNodeWithTag("reading_save").performClick()
-        rule.waitUntil(5_000) { readingEntries().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { readingEntries().isNotEmpty() }
         assertEquals(15, readingEntries().single().minutes)
     }
 

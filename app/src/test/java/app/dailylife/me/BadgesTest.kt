@@ -1,5 +1,6 @@
 package app.dailylife.me
 
+import app.dailylife.HANG_GUARD_MS
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
@@ -15,7 +16,12 @@ import app.dailylife.core.programme.Level
 import app.dailylife.core.prayer.Coordinates
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.settings.Place
+import app.dailylife.learn.LearnBadge
+import app.dailylife.learn.LearnFixture
 import app.dailylife.lock.MutableClock
+import app.dailylife.data.LearnPathDoneEntity
+import java.time.LocalDate
+import org.junit.After
 import app.dailylife.programme.HistoryScreen
 import app.dailylife.programme.Run
 import app.dailylife.programme.ProgrammesViewModel
@@ -66,15 +72,15 @@ class BadgesTest {
 
     private fun programmesVm() = ProgrammesViewModel(container.programmes, container.programmeLibrary, app.clock, container.photos)
 
-    private fun showMe(programmes: ProgrammesViewModel, onOpen: (String) -> Unit = {}) {
+    private fun showMe(programmes: ProgrammesViewModel, learnBadges: List<LearnBadge> = emptyList(), onOpen: (String) -> Unit = {}) {
         val vm = MeViewModel(
             container.settings, container.logs, container.plan, FakeLocationFinder(), { emptyList() }, { }, app.clock,
         )
-        rule.setContent { DailyLifeTheme(Lang.EN) { MeScreen(vm, onOpen = onOpen, programmes = programmes) } }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("badges")).fetchSemanticsNodes().isNotEmpty() }
+        rule.setContent { DailyLifeTheme(Lang.EN) { MeScreen(vm, onOpen = onOpen, programmes = programmes, learnBadges = learnBadges) } }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("badges")).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    private fun waitFor(tag: String) = rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun earnedRunShowsMedal() {
@@ -134,5 +140,53 @@ class BadgesTest {
         val vm = programmesVm()
         rule.setContent { DailyLifeTheme(Lang.EN) { HistoryScreen(vm, onBack = {}, onOpen = { _, _ -> }) } }
         waitFor("history_empty")
+    }
+
+    private val fixtures = mutableListOf<LearnFixture>()
+
+    @After
+    fun closeFixtures() = fixtures.forEach { it.close() }
+
+    private fun badges(f: LearnFixture): List<LearnBadge> {
+        fixtures += f
+        f.await("learn ui") { f.learn.ui.value != null }
+        return f.learn.badges.value
+    }
+
+    @Test
+    fun learnMedalShownByPathName() {
+        val f = LearnFixture()
+        runBlocking { f.db.learnDao().insertPathDone(LearnPathDoneEntity(f.path.id, LocalDate.of(2027, 1, 12).toEpochDay())) }
+        f.await("badge") { f.learn.badges.value.isNotEmpty() }
+        val list = badges(f)
+        showMe(programmesVm(), learnBadges = list)
+        rule.onNodeWithTag("learn_badge_name_${f.path.id}", useUnmergedTree = true).assertTextContains(f.path.title.en)
+        rule.onNodeWithTag("learn_badge_meta_${f.path.id}", useUnmergedTree = true).assertTextContains("12 Jan 2027", substring = true)
+        rule.onAllNodesWithTag("badges_empty").assertCountEquals(0)
+    }
+
+    @Test
+    fun badgeKeptWhenPathRemoved() {
+        val f = LearnFixture()
+        runBlocking { f.db.learnDao().insertPathDone(LearnPathDoneEntity("gone-path", LocalDate.of(2027, 1, 5).toEpochDay())) }
+        f.await("badge") { f.learn.badges.value.isNotEmpty() }
+        showMe(programmesVm(), learnBadges = badges(f))
+        rule.onNodeWithTag("learn_badge_name_gone-path", useUnmergedTree = true).assertTextContains("gone-path")
+    }
+
+    @Test
+    fun emptyLineOnlyWhenNoBadgesAtAll() {
+        val f = LearnFixture()
+        runBlocking { f.db.learnDao().insertPathDone(LearnPathDoneEntity(f.path.id, LocalDate.of(2027, 1, 12).toEpochDay())) }
+        f.await("badge") { f.learn.badges.value.isNotEmpty() }
+        val earned = badges(f)
+        val shown = androidx.compose.runtime.mutableStateOf(emptyList<LearnBadge>())
+        val meVm = MeViewModel(container.settings, container.logs, container.plan, FakeLocationFinder(), { emptyList() }, { }, app.clock)
+        val programmes = programmesVm()
+        rule.setContent { DailyLifeTheme(Lang.EN) { MeScreen(meVm, onOpen = {}, programmes = programmes, learnBadges = shown.value) } }
+        waitFor("badges_empty")
+        // A learn medal alone is enough to hide the line.
+        shown.value = earned
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("badges_empty"), useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
     }
 }

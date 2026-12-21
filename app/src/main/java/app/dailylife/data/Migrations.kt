@@ -20,3 +20,22 @@ val MIGRATION_1_2: Migration = object : Migration(1, 2) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_programme_days_runId` ON `programme_days` (`runId`)")
     }
 }
+
+/** v2 to v3: Learn progress, reviews, streak days and path badges. Only adds tables. */
+val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `learn_lessons` (`pathId` TEXT NOT NULL, `lessonId` TEXT NOT NULL, " +
+                "`firstDoneDate` INTEGER NOT NULL, `bestScore` INTEGER NOT NULL, `lastDoneDate` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`pathId`, `lessonId`))",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `learn_reviews` (`questionId` TEXT NOT NULL, `pathId` TEXT NOT NULL, " +
+                "`lessonId` TEXT NOT NULL, `dueDate` INTEGER NOT NULL, `step` INTEGER NOT NULL, PRIMARY KEY(`questionId`))",
+        )
+        db.execSQL("CREATE TABLE IF NOT EXISTS `learn_days` (`date` INTEGER NOT NULL, PRIMARY KEY(`date`))")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `learn_paths_done` (`pathId` TEXT NOT NULL, `date` INTEGER NOT NULL, PRIMARY KEY(`pathId`))",
+        )
+    }
+}

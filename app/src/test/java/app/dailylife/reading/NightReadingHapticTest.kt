@@ -1,5 +1,6 @@
 package app.dailylife.reading
 
+import app.dailylife.HANG_GUARD_MS
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -47,7 +48,7 @@ class NightReadingHapticTest {
                 CompositionLocalProvider(LocalHaptic provides haptic) { NightReadingScreen(vm, container.clock) { done++ } }
             }
         }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("reading_book")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("reading_book")).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
         assertEquals(0, haptic.ticks)
         rule.onNodeWithTag("reading_plus").performClick()
