@@ -1,0 +1,1753 @@
+{
+ "id": "money-basics",
+ "version": 1,
+ "topic": "money",
+ "area": "cyan",
+ "icon": "coin",
+ "title": {
+  "en": "Money basics",
+  "ar": "أساسيات المال"
+ },
+ "description": {
+  "en": "Ten short lessons on budgeting, borrowing, tax and staying safe with money in the UK.",
+  "ar": "عشرة دروس قصيرة عن الميزانية والاقتراض والضريبة والأمان المالي في المملكة المتحدة."
+ },
+ "lessons": [
+  {
+   "id": "money-01",
+   "minutes": 3,
+   "title": {
+    "en": "Where your money goes",
+    "ar": "أين يذهب مالك"
+   },
+   "summary": {
+    "en": "Small spends add up. Tracking them for a month shows where your money really goes.",
+    "ar": "المصروفات الصغيرة تتراكم. تسجيلها لمدة شهر يكشف أين يذهب مالك فعلًا."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Money leaks quietly",
+      "ar": "المال يتسرب بهدوء"
+     },
+     "paragraphs": [
+      {
+       "en": "Most people can name their big bills, such as rent and phone contract, but not what they spent on small things last week.",
+       "ar": "معظم الناس يعرفون فواتيرهم الكبيرة، مثل الإيجار وعقد الهاتف، لكنهم لا يعرفون كم أنفقوا على الأشياء الصغيرة في الأسبوع الماضي."
+      },
+      {
+       "en": "Writing down every spend for one month, or reading your bank app's monthly summary, shows the pattern without any judging.",
+       "ar": "تسجيل كل مصروف لمدة شهر، أو قراءة الملخص الشهري في تطبيق البنك، يُظهر النمط بوضوح ومن دون لوم للنفس."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Three kinds of spending",
+      "ar": "ثلاثة أنواع من الإنفاق"
+     },
+     "paragraphs": [
+      {
+       "en": "Fixed costs stay the same each month: rent, a phone contract, a bus pass. Flexible costs change: food, transport, clothes. Extras are the nice-to-haves: takeaways, streaming, games.",
+       "ar": "التكاليف الثابتة لا تتغير كل شهر: الإيجار وعقد الهاتف وبطاقة المواصلات. التكاليف المرنة تتغير: الطعام والمواصلات والملابس. أما الكماليات فهي ما يمكن الاستغناء عنه: الوجبات الجاهزة والبث والألعاب."
+      },
+      {
+       "en": "Subscriptions are worth checking first. They renew quietly, and cancelling one takes a minute.",
+       "ar": "الاشتراكات تستحق الفحص أولًا. فهي تتجدد بصمت، وإلغاء أحدها لا يستغرق إلا دقيقة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "A small spend, a big total",
+      "ar": "مبلغ صغير، مجموع كبير"
+     },
+     "paragraphs": [
+      {
+       "en": "Take a £4 drink bought on the way to work or study, five days a week.",
+       "ar": "تخيّل مشروبًا بسعر 4 جنيهات تشتريه في طريقك إلى العمل أو الدراسة خمسة أيام في الأسبوع."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "One drink",
+        "ar": "مشروب واحد"
+       },
+       "value": {
+        "en": "£4",
+        "ar": "4 جنيهات"
+       }
+      },
+      {
+       "label": {
+        "en": "Five days a week",
+        "ar": "خمسة أيام في الأسبوع"
+       },
+       "value": {
+        "en": "£20",
+        "ar": "20 جنيهًا"
+       }
+      },
+      {
+       "label": {
+        "en": "Over 52 weeks",
+        "ar": "على مدى 52 أسبوعًا"
+       },
+       "value": {
+        "en": "£1,040",
+        "ar": "1,040 جنيه"
+       }
+      }
+     ],
+     "tip": {
+      "en": "This is not a reason to never buy one. It is a reason to choose it on purpose.",
+      "ar": "هذا ليس سببًا لعدم شرائه أبدًا، بل سبب لتختاره عن قصد."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "money-01-q1",
+     "question": {
+      "en": "What is a good first step to see where your money goes?",
+      "ar": "ما أفضل خطوة أولى لمعرفة أين يذهب مالك؟"
+     },
+     "options": [
+      {
+       "en": "Stop spending on everything",
+       "ar": "التوقف عن الإنفاق على كل شيء"
+      },
+      {
+       "en": "Track your spending for a month",
+       "ar": "تتبّع إنفاقك لمدة شهر"
+      },
+      {
+       "en": "Open another bank account",
+       "ar": "فتح حساب بنكي آخر"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "You cannot change a pattern you cannot see. A month of tracking shows it.",
+      "ar": "لا يمكنك تغيير نمط لا تراه. تتبّع شهر كامل يُظهره لك."
+     }
+    },
+    {
+     "id": "money-01-q2",
+     "question": {
+      "en": "Which of these is a fixed cost?",
+      "ar": "أيٌّ مما يلي تكلفة ثابتة؟"
+     },
+     "options": [
+      {
+       "en": "Takeaways",
+       "ar": "الوجبات الجاهزة"
+      },
+      {
+       "en": "Cinema tickets",
+       "ar": "تذاكر السينما"
+      },
+      {
+       "en": "Rent",
+       "ar": "الإيجار"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Rent is the same amount every month. Takeaways and cinema trips change.",
+      "ar": "الإيجار مبلغ ثابت كل شهر، أما الوجبات الجاهزة والسينما فتتغير."
+     }
+    },
+    {
+     "id": "money-01-q3",
+     "question": {
+      "en": "A £4 drink, five days a week for 52 weeks, costs about:",
+      "ar": "مشروب بسعر 4 جنيهات، خمسة أيام في الأسبوع على مدى 52 أسبوعًا، يكلّف نحو:"
+     },
+     "options": [
+      {
+       "en": "£104",
+       "ar": "104 جنيهات"
+      },
+      {
+       "en": "£520",
+       "ar": "520 جنيهًا"
+      },
+      {
+       "en": "£1,040",
+       "ar": "1,040 جنيه"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "£4 × 5 days = £20 a week, and £20 × 52 weeks = £1,040.",
+      "ar": "4 × 5 أيام = 20 جنيهًا في الأسبوع، و20 × 52 أسبوعًا = 1,040 جنيه."
+     }
+    }
+   ]
+  },
+  {
+   "id": "money-02",
+   "minutes": 4,
+   "title": {
+    "en": "The 50/30/20 budget",
+    "ar": "ميزانية 50/30/20"
+   },
+   "summary": {
+    "en": "A simple way to split your take-home pay between needs, wants and savings.",
+    "ar": "طريقة بسيطة لتقسيم راتبك الصافي بين الاحتياجات والرغبات والادخار."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "One simple split",
+      "ar": "تقسيم بسيط"
+     },
+     "paragraphs": [
+      {
+       "en": "The 50/30/20 rule is a rule of thumb. Of your take-home pay, about 50% goes on needs, 30% on wants and 20% on savings and paying off debt.",
+       "ar": "قاعدة 50/30/20 قاعدة تقريبية. من راتبك الصافي، يذهب نحو 50% إلى الاحتياجات و30% إلى الرغبات و20% إلى الادخار وسداد القروض."
+      },
+      {
+       "en": "It was popularised by Elizabeth Warren and Amelia Warren Tyagi in their 2005 book All Your Worth.",
+       "ar": "اشتهرت هذه القاعدة بفضل إليزابيث وارن وأميليا وارن تياغي في كتابهما All Your Worth الصادر عام 2005."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Needs, wants, savings",
+      "ar": "احتياجات ورغبات وادخار"
+     },
+     "paragraphs": [
+      {
+       "en": "Needs are things you must pay: rent, food shopping, bills, travel to work or study. Wants are choices: eating out, new clothes, streaming. Savings include emergency money and any extra debt payments.",
+       "ar": "الاحتياجات هي ما يجب أن تدفعه: الإيجار والبقالة والفواتير والتنقل إلى العمل أو الدراسة. الرغبات اختيارات: الأكل خارج المنزل والملابس الجديدة والبث. والادخار يشمل مال الطوارئ وأي دفعات إضافية لسداد القروض."
+      },
+      {
+       "en": "Take-home pay means what lands in your account after tax, not your headline salary.",
+       "ar": "الراتب الصافي هو ما يصل إلى حسابك بعد الضريبة، وليس الراتب المعلن."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "An example month",
+      "ar": "مثال على شهر"
+     },
+     "paragraphs": [
+      {
+       "en": "Say your take-home pay is £1,800 a month.",
+       "ar": "لنفترض أن راتبك الصافي 1,800 جنيه شهريًا."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Needs (50%)",
+        "ar": "الاحتياجات (50%)"
+       },
+       "value": {
+        "en": "£900",
+        "ar": "900 جنيه"
+       }
+      },
+      {
+       "label": {
+        "en": "Wants (30%)",
+        "ar": "الرغبات (30%)"
+       },
+       "value": {
+        "en": "£540",
+        "ar": "540 جنيهًا"
+       }
+      },
+      {
+       "label": {
+        "en": "Savings and debt (20%)",
+        "ar": "الادخار والقروض (20%)"
+       },
+       "value": {
+        "en": "£360",
+        "ar": "360 جنيهًا"
+       }
+      }
+     ],
+     "tip": {
+      "en": "It is a guide, not a law. If rent is high, adjust the split and still keep something for savings.",
+      "ar": "هي دليل لا قانون. إذا كان الإيجار مرتفعًا فعدّل التقسيم وأبقِ شيئًا للادخار."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "money-02-q1",
+     "question": {
+      "en": "In the 50/30/20 rule, what is the 20% for?",
+      "ar": "في قاعدة 50/30/20، لماذا تُخصَّص نسبة الـ 20%؟"
+     },
+     "options": [
+      {
+       "en": "Wants",
+       "ar": "الرغبات"
+      },
+      {
+       "en": "Savings and paying off debt",
+       "ar": "الادخار وسداد القروض"
+      },
+      {
+       "en": "Income tax",
+       "ar": "ضريبة الدخل"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "The 20% is for your future: savings and paying down debt.",
+      "ar": "نسبة الـ 20% لمستقبلك: الادخار وسداد القروض."
+     }
+    },
+    {
+     "id": "money-02-q2",
+     "question": {
+      "en": "On £1,800 take-home pay, how much is 50% for needs?",
+      "ar": "على راتب صافٍ قدره 1,800 جنيه، كم تبلغ نسبة 50% للاحتياجات؟"
+     },
+     "options": [
+      {
+       "en": "£360",
+       "ar": "360 جنيهًا"
+      },
+      {
+       "en": "£540",
+       "ar": "540 جنيهًا"
+      },
+      {
+       "en": "£900",
+       "ar": "900 جنيه"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Half of £1,800 is £900.",
+      "ar": "نصف 1,800 جنيه هو 900 جنيه."
+     }
+    },
+    {
+     "id": "money-02-q3",
+     "question": {
+      "en": "Your rent takes more than 50% of your pay. What fits the rule's spirit?",
+      "ar": "إيجارك يأخذ أكثر من 50% من راتبك. ما الذي يتفق مع روح القاعدة؟"
+     },
+     "options": [
+      {
+       "en": "Adjust the split but still keep something for savings",
+       "ar": "تعديل التقسيم مع الإبقاء على شيء للادخار"
+      },
+      {
+       "en": "Give up on budgeting",
+       "ar": "التخلي عن الميزانية"
+      },
+      {
+       "en": "Borrow to pay for the wants",
+       "ar": "الاقتراض لتغطية الرغبات"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "It is a rule of thumb. The point is to plan your money, including a little for savings.",
+      "ar": "هي قاعدة تقريبية. الهدف أن تخطط لمالك وتُبقي شيئًا للادخار."
+     }
+    }
+   ]
+  },
+  {
+   "id": "money-03",
+   "minutes": 4,
+   "title": {
+    "en": "Interest on interest",
+    "ar": "فائدة على الفائدة"
+   },
+   "summary": {
+    "en": "Compound interest makes savings grow faster, and debts too. Time is the key.",
+    "ar": "الفائدة المركّبة تجعل المدخرات تنمو أسرع، وكذلك القروض. والوقت هو العامل الحاسم."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Simple or compound",
+      "ar": "بسيطة أم مركّبة"
+     },
+     "paragraphs": [
+      {
+       "en": "Simple interest is paid only on the money you first put in. Compound interest is paid on that money and on the interest it has already earned.",
+       "ar": "الفائدة البسيطة تُحسب على المبلغ الأصلي فقط. أما الفائدة المركّبة فتُحسب على المبلغ الأصلي وعلى الفائدة التي كسبها سابقًا."
+      },
+      {
+       "en": "So each year's interest is a little bigger than the year before.",
+       "ar": "لذلك تكون فائدة كل سنة أكبر قليلًا من فائدة السنة التي قبلها."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "£1,000 for ten years",
+      "ar": "ألف جنيه لعشر سنوات"
+     },
+     "paragraphs": [
+      {
+       "en": "Put £1,000 in an account paying 5% a year and leave it alone.",
+       "ar": "ضع ألف جنيه في حساب يدفع 5% سنويًا واتركه."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Simple interest",
+        "ar": "فائدة بسيطة"
+       },
+       "value": {
+        "en": "£1,500",
+        "ar": "1,500 جنيه"
+       }
+      },
+      {
+       "label": {
+        "en": "Compound interest",
+        "ar": "فائدة مركّبة"
+       },
+       "value": {
+        "en": "£1,629",
+        "ar": "1,629 جنيهًا"
+       }
+      },
+      {
+       "label": {
+        "en": "Extra from compounding",
+        "ar": "الزيادة من التركيب"
+       },
+       "value": {
+        "en": "£129",
+        "ar": "129 جنيهًا"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "It works both ways",
+      "ar": "تعمل في الاتجاهين"
+     },
+     "paragraphs": [
+      {
+       "en": "Compounding grows savings, but it also grows debts you do not pay off. The longer the time, the bigger the effect, so starting early matters more than starting big.",
+       "ar": "التركيب ينمّي المدخرات، لكنه ينمّي أيضًا القروض التي لا تسددها. وكلما طالت المدة كبر الأثر، لذا البدء مبكرًا أهم من البدء بمبلغ كبير."
+      }
+     ],
+     "tip": {
+      "en": "Rule of 72: divide 72 by the yearly rate to estimate years to double. At 6%, about 12 years.",
+      "ar": "قاعدة الـ 72: اقسم 72 على نسبة الفائدة السنوية لتقدير سنوات التضاعف. عند 6% تقريبًا 12 سنة."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "money-03-q1",
+     "question": {
+      "en": "What does compound interest mean?",
+      "ar": "ماذا تعني الفائدة المركّبة؟"
+     },
+     "options": [
+      {
+       "en": "Interest only on the original amount",
+       "ar": "فائدة على المبلغ الأصلي فقط"
+      },
+      {
+       "en": "Interest on the original amount and on past interest",
+       "ar": "فائدة على المبلغ الأصلي وعلى الفائدة السابقة"
+      },
+      {
+       "en": "A fixed fee each month",
+       "ar": "رسم ثابت كل شهر"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Compounding means earned interest also starts earning interest.",
+      "ar": "التركيب يعني أن الفائدة المكتسبة تبدأ بدورها في كسب فائدة."
+     }
+    },
+    {
+     "id": "money-03-q2",
+     "question": {
+      "en": "£1,000 at 5% compound for 10 years grows to about:",
+      "ar": "ألف جنيه بفائدة مركّبة 5% لمدة 10 سنوات تصبح نحو:"
+     },
+     "options": [
+      {
+       "en": "£1,500",
+       "ar": "1,500 جنيه"
+      },
+      {
+       "en": "£2,000",
+       "ar": "2,000 جنيه"
+      },
+      {
+       "en": "£1,629",
+       "ar": "1,629 جنيهًا"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "£1,000 × 1.05 ten times is about £1,629. Simple interest would give £1,500.",
+      "ar": "1,000 × 1.05 عشر مرات يساوي نحو 1,629 جنيهًا، بينما تعطي الفائدة البسيطة 1,500."
+     }
+    },
+    {
+     "id": "money-03-q3",
+     "question": {
+      "en": "By the rule of 72, money earning 6% a year doubles in about:",
+      "ar": "وفق قاعدة الـ 72، المال الذي يكسب 6% سنويًا يتضاعف خلال نحو:"
+     },
+     "options": [
+      {
+       "en": "6 years",
+       "ar": "6 سنوات"
+      },
+      {
+       "en": "12 years",
+       "ar": "12 سنة"
+      },
+      {
+       "en": "72 years",
+       "ar": "72 سنة"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "72 ÷ 6 = 12 years. It is an estimate, not an exact figure.",
+      "ar": "72 ÷ 6 = 12 سنة. هذا تقدير وليس رقمًا دقيقًا."
+     }
+    }
+   ]
+  },
+  {
+   "id": "money-04",
+   "minutes": 4,
+   "title": {
+    "en": "Good debt, bad debt",
+    "ar": "الاقتراض النافع والاقتراض المكلف"
+   },
+   "summary": {
+    "en": "Debt has a price. Knowing the price helps you tell useful borrowing from costly borrowing.",
+    "ar": "للاقتراض ثمن. معرفة الثمن تساعدك على التمييز بين الاقتراض النافع والمكلف."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Debt has a price",
+      "ar": "للاقتراض ثمن"
+     },
+     "paragraphs": [
+      {
+       "en": "When you borrow, you pay interest. The APR (annual percentage rate) shows the yearly cost of borrowing as a percentage, so you can compare offers.",
+       "ar": "عندما تقترض تدفع فائدة. تُظهر نسبة APR (النسبة السنوية) تكلفة الاقتراض السنوية، لتتمكن من المقارنة بين العروض."
+      },
+      {
+       "en": "A lower APR means cheaper borrowing, all else equal.",
+       "ar": "كلما انخفضت النسبة كان الاقتراض أرخص، مع بقاء الأمور الأخرى متساوية."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Useful or costly?",
+      "ar": "نافع أم مكلف؟"
+     },
+     "paragraphs": [
+      {
+       "en": "Borrowing can be useful when it pays for something lasting or something that helps your earning, at a fair rate, such as a sensible mortgage. It becomes costly when you carry a high-rate balance on things you have already used up.",
+       "ar": "قد يكون الاقتراض نافعًا حين يموّل شيئًا يدوم أو يساعد دخلك، بسعر معقول، كرهن عقاري مدروس. ويصبح مكلفًا حين تُبقي رصيدًا بفائدة عالية على أشياء استهلكتها بالفعل."
+      },
+      {
+       "en": "This is general education, not advice for your situation.",
+       "ar": "هذا تعليم عام وليس نصيحة لوضعك الخاص."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "What a credit card balance costs",
+      "ar": "كم يكلّف رصيد بطاقة الائتمان"
+     },
+     "paragraphs": [
+      {
+       "en": "Imagine a card balance left unpaid for a year at a high rate.",
+       "ar": "تخيّل رصيد بطاقة ائتمان تُرك دون سداد لمدة سنة بفائدة مرتفعة."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Balance",
+        "ar": "الرصيد"
+       },
+       "value": {
+        "en": "£2,000",
+        "ar": "2,000 جنيه"
+       }
+      },
+      {
+       "label": {
+        "en": "APR",
+        "ar": "النسبة السنوية"
+       },
+       "value": {
+        "en": "24%",
+        "ar": "24%"
+       }
+      },
+      {
+       "label": {
+        "en": "Interest after a year with no payments",
+        "ar": "الفائدة بعد سنة دون سداد"
+       },
+       "value": {
+        "en": "about £480",
+        "ar": "نحو 480 جنيهًا"
+       }
+      }
+     ],
+     "tip": {
+      "en": "Only borrow from lenders on the FCA Register, the list of firms authorised by the Financial Conduct Authority.",
+      "ar": "اقترض فقط من جهات مسجّلة في سجل FCA، وهو قائمة الشركات المرخّصة من هيئة السلوك المالي."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "money-04-q1",
+     "question": {
+      "en": "What does the APR of a loan show?",
+      "ar": "ماذا تُظهر النسبة السنوية APR للقرض؟"
+     },
+     "options": [
+      {
+       "en": "The yearly cost of borrowing, as a percentage",
+       "ar": "تكلفة الاقتراض السنوية كنسبة مئوية"
+      },
+      {
+       "en": "How many months the loan lasts",
+       "ar": "عدد أشهر القرض"
+      },
+      {
+       "en": "How much you can borrow",
+       "ar": "المبلغ الذي يمكنك اقتراضه"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "APR lets you compare the yearly cost of different loans and cards.",
+      "ar": "تتيح لك APR مقارنة التكلفة السنوية للقروض والبطاقات المختلفة."
+     }
+    },
+    {
+     "id": "money-04-q2",
+     "question": {
+      "en": "Which is usually the most costly way to borrow?",
+      "ar": "أيٌّ مما يلي هو الأغلى عادةً؟"
+     },
+     "options": [
+      {
+       "en": "A mortgage at a fair rate",
+       "ar": "رهن عقاري بسعر معقول"
+      },
+      {
+       "en": "Carrying a high-rate credit card balance month to month",
+       "ar": "إبقاء رصيد بطاقة ائتمان بفائدة عالية من شهر لآخر"
+      },
+      {
+       "en": "A card paid off in full every month",
+       "ar": "بطاقة تُسدَّد بالكامل كل شهر"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "A balance carried at a high APR keeps adding interest. Paying in full usually avoids it.",
+      "ar": "الرصيد المُرحَّل بنسبة عالية يواصل إضافة الفائدة، أما السداد الكامل فيتجنبها عادةً."
+     }
+    },
+    {
+     "id": "money-04-q3",
+     "question": {
+      "en": "Before borrowing, what is a sensible check on the lender?",
+      "ar": "قبل الاقتراض، ما الفحص المعقول للجهة المُقرِضة؟"
+     },
+     "options": [
+      {
+       "en": "That the website looks smart",
+       "ar": "أن يبدو موقعها أنيقًا"
+      },
+      {
+       "en": "That a friend has used them",
+       "ar": "أن صديقًا تعامل معها"
+      },
+      {
+       "en": "That they are on the FCA Register",
+       "ar": "أنها مسجّلة في سجل FCA"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "The FCA Register shows whether a firm is authorised. Looks and word of mouth do not.",
+      "ar": "سجل FCA يبيّن إن كانت الشركة مرخّصة، أما المظهر والسمعة الشفهية فلا."
+     }
+    }
+   ]
+  },
+  {
+   "id": "money-05",
+   "minutes": 4,
+   "title": {
+    "en": "Credit scores",
+    "ar": "التصنيف الائتماني"
+   },
+   "summary": {
+    "en": "There is no single UK credit score. Lenders look at your credit file and your habits.",
+    "ar": "لا يوجد تصنيف ائتماني واحد في المملكة المتحدة. الجهات المُقرِضة تنظر إلى ملفك الائتماني وسلوكك."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "What a credit score is",
+      "ar": "ما التصنيف الائتماني"
+     },
+     "paragraphs": [
+      {
+       "en": "A credit score is a guide to how reliably you repay what you borrow. In the UK, three credit reference agencies hold your file: Experian, Equifax and TransUnion.",
+       "ar": "التصنيف الائتماني مؤشر على مدى انتظامك في سداد ما تقترضه. في المملكة المتحدة تحتفظ ثلاث وكالات مرجعية بملفك: Experian وEquifax وTransUnion."
+      },
+      {
+       "en": "There is no single national score. Each agency uses its own scale, and each lender decides using its own rules.",
+       "ar": "لا يوجد تصنيف وطني واحد. لكل وكالة مقياسها، وكل جهة مُقرِضة تقرر وفق قواعدها."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "What usually helps",
+      "ar": "ما الذي يساعد عادةً"
+     },
+     "paragraphs": [
+      {
+       "en": "Paying on time, for example by Direct Debit, is the biggest habit. Being on the electoral roll at your address helps lenders check who you are. Not using all of your card limit also looks better.",
+       "ar": "الدفع في الموعد، مثلًا بالخصم المباشر، هو العادة الأهم. والتسجيل في السجل الانتخابي بعنوانك يساعد الجهات المُقرِضة على التحقق من هويتك. كما أن عدم استنفاد كامل حد البطاقة يبدو أفضل."
+      },
+      {
+       "en": "Many applications close together can look risky, so apply only when you need to.",
+       "ar": "تقديم طلبات كثيرة متقاربة قد يبدو مخاطرة، فقدّم فقط عند الحاجة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Know your file",
+      "ar": "اعرف ملفك"
+     },
+     "paragraphs": [
+      {
+       "en": "You can check your file for mistakes. A wrong address or an account that is not yours is worth correcting.",
+       "ar": "يمكنك فحص ملفك بحثًا عن أخطاء. عنوان خاطئ أو حساب ليس لك يستحق التصحيح."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Credit reference agencies",
+        "ar": "الوكالات المرجعية"
+       },
+       "value": {
+        "en": "3",
+        "ar": "3"
+       }
+      },
+      {
+       "label": {
+        "en": "A missed payment can stay on file",
+        "ar": "قد تبقى الدفعة الفائتة في الملف"
+       },
+       "value": {
+        "en": "6 years",
+        "ar": "6 سنوات"
+       }
+      },
+      {
+       "label": {
+        "en": "Your statutory credit report",
+        "ar": "تقريرك الائتماني القانوني"
+       },
+       "value": {
+        "en": "free",
+        "ar": "مجاني"
+       }
+      }
+     ],
+     "tip": {
+      "en": "Be wary of paying for credit checks you can get free.",
+      "ar": "احذر من دفع مقابل فحوصات ائتمانية يمكنك الحصول عليها مجانًا."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "money-05-q1",
+     "question": {
+      "en": "Who sets the one credit score everyone in the UK has?",
+      "ar": "من يحدد التصنيف الائتماني الواحد الذي يملكه كل شخص في المملكة المتحدة؟"
+     },
+     "options": [
+      {
+       "en": "Nobody. There is no single score, and each agency has its own",
+       "ar": "لا أحد. لا يوجد تصنيف واحد، ولكل وكالة تصنيفها"
+      },
+      {
+       "en": "The government",
+       "ar": "الحكومة"
+      },
+      {
+       "en": "The Bank of England",
+       "ar": "بنك إنجلترا"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Experian, Equifax and TransUnion each use their own scale, and lenders use their own rules too.",
+      "ar": "كل من Experian وEquifax وTransUnion يستخدم مقياسه، والجهات المُقرِضة لها قواعدها أيضًا."
+     }
+    },
+    {
+     "id": "money-05-q2",
+     "question": {
+      "en": "Which habit usually helps your credit file?",
+      "ar": "أيّ عادة تساعد ملفك الائتماني عادةً؟"
+     },
+     "options": [
+      {
+       "en": "Applying for many cards in one week",
+       "ar": "تقديم طلبات بطاقات كثيرة في أسبوع واحد"
+      },
+      {
+       "en": "Missing payments now and then",
+       "ar": "تفويت الدفعات من حين لآخر"
+      },
+      {
+       "en": "Paying on time and being on the electoral roll",
+       "ar": "الدفع في الموعد والتسجيل في السجل الانتخابي"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "On-time payments show reliability, and the electoral roll helps confirm your address.",
+      "ar": "الدفع في الموعد يُظهر الانتظام، والسجل الانتخابي يؤكد عنوانك."
+     }
+    },
+    {
+     "id": "money-05-q3",
+     "question": {
+      "en": "How long can a missed payment stay on your credit file?",
+      "ar": "كم من الوقت قد تبقى الدفعة الفائتة في ملفك الائتماني؟"
+     },
+     "options": [
+      {
+       "en": "6 months",
+       "ar": "6 أشهر"
+      },
+      {
+       "en": "6 years",
+       "ar": "6 سنوات"
+      },
+      {
+       "en": "Forever",
+       "ar": "إلى الأبد"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Most negative marks stay on file for 6 years, so one slip does not follow you for ever.",
+      "ar": "معظم السجلات السلبية تبقى 6 سنوات، لذا لا تلاحقك زلة واحدة إلى الأبد."
+     }
+    }
+   ]
+  },
+  {
+   "id": "money-06",
+   "minutes": 4,
+   "title": {
+    "en": "Student loans: Plan 5 basics",
+    "ar": "القروض الدراسية: أساسيات Plan 5"
+   },
+   "summary": {
+    "en": "A Plan 5 loan is repaid from your income, not by a fixed monthly bill.",
+    "ar": "قرض Plan 5 يُسدَّد من دخلك، وليس بقسط شهري ثابت."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "A different kind of loan",
+      "ar": "قرض من نوع مختلف"
+     },
+     "paragraphs": [
+      {
+       "en": "Plan 5 is the student loan plan for people in England who started a course on or after 1 August 2023. Repayments are not set by the size of the loan. They depend on how much you earn.",
+       "ar": "Plan 5 هي خطة القرض الدراسي لمن بدأ دراسته في إنجلترا في 1 أغسطس 2023 أو بعده. لا يتحدد السداد بحجم القرض، بل بمقدار ما تكسبه."
+      },
+      {
+       "en": "When you work, repayments are taken from your pay automatically by your employer.",
+       "ar": "عندما تعمل، يقتطع صاحب العمل أقساط السداد من راتبك تلقائيًا."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "9% over the threshold",
+      "ar": "9% فوق الحد الأدنى"
+     },
+     "paragraphs": [
+      {
+       "en": "You repay 9% of your income above the threshold, which is £25,000 a year in the 2026/27 tax year. If you earn less than that, you repay nothing.",
+       "ar": "تسدّد 9% من دخلك الذي يزيد على الحد الأدنى، وهو 25,000 جنيه سنويًا في السنة الضريبية 2026/27. وإذا كان دخلك أقل فلا تسدّد شيئًا."
+      },
+      {
+       "en": "Example: on £30,000 a year, only the £5,000 above the threshold counts.",
+       "ar": "مثال: بدخل 30,000 جنيه سنويًا، يُحتسب فقط مبلغ الـ 5,000 جنيه الذي يزيد على الحد."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Income above £25,000",
+        "ar": "الدخل فوق 25,000 جنيه"
+       },
+       "value": {
+        "en": "£5,000",
+        "ar": "5,000 جنيه"
+       }
+      },
+      {
+       "label": {
+        "en": "9% of that, per year",
+        "ar": "9% منه في السنة"
+       },
+       "value": {
+        "en": "£450",
+        "ar": "450 جنيهًا"
+       }
+      },
+      {
+       "label": {
+        "en": "Per month",
+        "ar": "في الشهر"
+       },
+       "value": {
+        "en": "£37.50",
+        "ar": "37.50 جنيه"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Interest and write-off",
+      "ar": "الفائدة والإلغاء"
+     },
+     "paragraphs": [
+      {
+       "en": "Interest on Plan 5 loans is set at RPI, a measure of inflation. Whatever is left is written off 40 years after the April you were first due to repay.",
+       "ar": "فائدة قروض Plan 5 تساوي معدل RPI، وهو مقياس للتضخم. وما يتبقى يُلغى بعد 40 سنة من شهر أبريل الذي كان عليك فيه بدء السداد لأول مرة."
+      },
+      {
+       "en": "For details about your own loan, use GOV.UK or the Student Loans Company.",
+       "ar": "لمعرفة تفاصيل قرضك، استخدم موقع GOV.UK أو شركة القروض الدراسية."
+      }
+     ],
+     "tip": {
+      "en": "Thresholds change over time, so check GOV.UK for the current figure.",
+      "ar": "تتغير الحدود مع الوقت، فتحقق من GOV.UK للرقم الحالي."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "money-06-q1",
+     "question": {
+      "en": "How much do you repay on a Plan 5 loan?",
+      "ar": "كم تسدّد من قرض Plan 5؟"
+     },
+     "options": [
+      {
+       "en": "9% of your income above the threshold",
+       "ar": "9% من دخلك الذي يزيد على الحد الأدنى"
+      },
+      {
+       "en": "9% of all your income",
+       "ar": "9% من كامل دخلك"
+      },
+      {
+       "en": "A fixed £100 a month",
+       "ar": "مبلغًا ثابتًا قدره 100 جنيه شهريًا"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Repayments apply only to income above the threshold, so earning less means paying less.",
+      "ar": "السداد يخص الدخل فوق الحد فقط، فكلما قلّ دخلك قلّ سدادك."
+     }
+    },
+    {
+     "id": "money-06-q2",
+     "question": {
+      "en": "With a £25,000 threshold, how much is repaid in a year on a £30,000 income?",
+      "ar": "بحد أدنى 25,000 جنيه، كم يُسدَّد في السنة من دخل قدره 30,000 جنيه؟"
+     },
+     "options": [
+      {
+       "en": "£2,700",
+       "ar": "2,700 جنيه"
+      },
+      {
+       "en": "£450",
+       "ar": "450 جنيهًا"
+      },
+      {
+       "en": "£1,500",
+       "ar": "1,500 جنيه"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "£30,000 − £25,000 = £5,000, and 9% of £5,000 is £450.",
+      "ar": "30,000 − 25,000 = 5,000، و9% من 5,000 يساوي 450 جنيهًا."
+     }
+    },
+    {
+     "id": "money-06-q3",
+     "question": {
+      "en": "What happens to a Plan 5 balance that is still unpaid after 40 years?",
+      "ar": "ماذا يحدث لرصيد Plan 5 الذي بقي غير مسدَّد بعد 40 سنة؟"
+     },
+     "options": [
+      {
+       "en": "It passes to your family",
+       "ar": "ينتقل إلى أسرتك"
+      },
+      {
+       "en": "You keep paying until it is cleared",
+       "ar": "تواصل السداد حتى ينتهي"
+      },
+      {
+       "en": "It is written off",
+       "ar": "يُلغى"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Plan 5 loans are written off 40 years after the April you were first due to repay.",
+      "ar": "قروض Plan 5 تُلغى بعد 40 سنة من شهر أبريل الذي كان عليك فيه بدء السداد."
+     }
+    }
+   ]
+  },
+  {
+   "id": "money-07",
+   "minutes": 4,
+   "title": {
+    "en": "Spotting scams",
+    "ar": "اكتشاف الاحتيال"
+   },
+   "summary": {
+    "en": "Scammers rely on pressure. Slowing down and checking is your best defence.",
+    "ar": "المحتالون يعتمدون على الضغط. التمهّل والتحقق هو أفضل دفاع لك."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Pressure is the clue",
+      "ar": "الضغط هو العلامة"
+     },
+     "paragraphs": [
+      {
+       "en": "Scam calls, texts and emails often pretend to be your bank, HMRC or a delivery firm. They create urgency: act now, or your account is at risk.",
+       "ar": "مكالمات الاحتيال ورسائله تدّعي غالبًا أنها من البنك أو HMRC أو شركة توصيل. وتخلق استعجالًا: تصرّف الآن وإلا تعرّض حسابك للخطر."
+      },
+      {
+       "en": "A real bank will never ask you to move money to a safe account, or ask for your full PIN or password.",
+       "ar": "البنك الحقيقي لن يطلب منك أبدًا نقل أموالك إلى حساب آمن، ولن يطلب رقمك السري كاملًا أو كلمة المرور."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Stop, hang up, check",
+      "ar": "توقّف، أنهِ المكالمة، تحقّق"
+     },
+     "paragraphs": [
+      {
+       "en": "If you are unsure, end the call or ignore the message. Then contact the firm yourself using a number you trust, such as the one on the back of your card, or dial 159, which connects you to your bank.",
+       "ar": "إذا ساورك شك، فأنهِ المكالمة أو تجاهل الرسالة. ثم تواصل مع الجهة بنفسك عبر رقم موثوق، مثل الرقم على ظهر بطاقتك، أو اتصل بالرقم 159 الذي يوصلك ببنكك."
+      },
+      {
+       "en": "Do not click links in messages you did not expect.",
+       "ar": "لا تضغط على الروابط في رسائل لم تكن تتوقعها."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Where to report",
+      "ar": "أين تُبلّغ"
+     },
+     "paragraphs": [
+      {
+       "en": "Tell your bank at once if you have paid or shared details. You can also report to the police-backed Report Fraud service, which took over from Action Fraud.",
+       "ar": "أبلغ بنكك فورًا إن كنت قد دفعت أو شاركت بياناتك. ويمكنك أيضًا الإبلاغ عبر خدمة Report Fraud المدعومة من الشرطة، التي حلّت محل Action Fraud."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Forward scam texts (free)",
+        "ar": "إعادة توجيه رسائل الاحتيال (مجانًا)"
+       },
+       "value": {
+        "en": "7726",
+        "ar": "7726"
+       }
+      },
+      {
+       "label": {
+        "en": "Reach your bank",
+        "ar": "للوصول إلى بنكك"
+       },
+       "value": {
+        "en": "159",
+        "ar": "159"
+       }
+      },
+      {
+       "label": {
+        "en": "Report Fraud",
+        "ar": "Report Fraud"
+       },
+       "value": {
+        "en": "0300 123 2040",
+        "ar": "0300 123 2040"
+       }
+      }
+     ],
+     "tip": {
+      "en": "Forward scam emails to report@phishing.gov.uk.",
+      "ar": "أعد توجيه رسائل البريد الاحتيالية إلى report@phishing.gov.uk."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "money-07-q1",
+     "question": {
+      "en": "A caller says they are from your bank's fraud team and asks you to move money to a safe account. What do you do?",
+      "ar": "يقول متصل إنه من فريق مكافحة الاحتيال في بنكك ويطلب منك نقل أموالك إلى حساب آمن. ماذا تفعل؟"
+     },
+     "options": [
+      {
+       "en": "Move it quickly to be safe",
+       "ar": "تنقلها بسرعة للاحتياط"
+      },
+      {
+       "en": "Hang up and contact your bank on a number you trust",
+       "ar": "تنهي المكالمة وتتصل ببنكك على رقم موثوق"
+      },
+      {
+       "en": "Read out your PIN to prove who you are",
+       "ar": "تذكر رقمك السري لإثبات هويتك"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Banks never ask you to move money to a safe account. Ending the call and phoning your bank yourself is the safe check.",
+      "ar": "البنوك لا تطلب أبدًا نقل الأموال إلى حساب آمن. إنهاء المكالمة والاتصال ببنكك بنفسك هو التحقق الآمن."
+     }
+    },
+    {
+     "id": "money-07-q2",
+     "question": {
+      "en": "Which number do you forward suspicious text messages to, free of charge?",
+      "ar": "إلى أي رقم تعيد توجيه الرسائل النصية المشبوهة مجانًا؟"
+     },
+     "options": [
+      {
+       "en": "159",
+       "ar": "159"
+      },
+      {
+       "en": "999",
+       "ar": "999"
+      },
+      {
+       "en": "7726",
+       "ar": "7726"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "7726 spells SPAM on a phone keypad. Your mobile provider can investigate and block the sender.",
+      "ar": "الرقم 7726 يقابل كلمة SPAM على لوحة المفاتيح. ويمكن لمزوّد خدمتك التحقيق وحظر المرسل."
+     }
+    },
+    {
+     "id": "money-07-q3",
+     "question": {
+      "en": "Which is a typical scam warning sign?",
+      "ar": "أيٌّ مما يلي علامة تحذير شائعة للاحتيال؟"
+     },
+     "options": [
+      {
+       "en": "Pressure to act immediately",
+       "ar": "الضغط للتصرف فورًا"
+      },
+      {
+       "en": "A message that gives you time to think",
+       "ar": "رسالة تمنحك وقتًا للتفكير"
+      },
+      {
+       "en": "A call you were expecting",
+       "ar": "مكالمة كنت تتوقعها"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Urgency stops you thinking and checking. That is why scammers use it.",
+      "ar": "الاستعجال يمنعك من التفكير والتحقق، ولهذا يستخدمه المحتالون."
+     }
+    }
+   ]
+  },
+  {
+   "id": "money-08",
+   "minutes": 4,
+   "title": {
+    "en": "Payslips and tax",
+    "ar": "قسيمة الراتب والضريبة"
+   },
+   "summary": {
+    "en": "Read your payslip: what you earn, what is taken off, and what you keep.",
+    "ar": "اقرأ قسيمة راتبك: ما تكسبه، وما يُخصم، وما يبقى لك."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Gross and net",
+      "ar": "الإجمالي والصافي"
+     },
+     "paragraphs": [
+      {
+       "en": "Gross pay is what you earn before anything is taken off. Deductions can include income tax, National Insurance, a pension and a student loan. Net pay, or take-home pay, is what reaches your bank.",
+       "ar": "الأجر الإجمالي هو ما تكسبه قبل أي خصم. وقد تشمل الخصومات ضريبة الدخل والتأمين الوطني والمعاش التقاعدي والقرض الدراسي. أما الأجر الصافي فهو ما يصل إلى بنكك."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "The main rates",
+      "ar": "النسب الرئيسية"
+     },
+     "paragraphs": [
+      {
+       "en": "In the 2026/27 tax year the Personal Allowance is £12,570. You pay no income tax on that, and 20% on income from there up to £50,270. A tax code of 1257L is the standard one.",
+       "ar": "في السنة الضريبية 2026/27 يبلغ البدل الشخصي 12,570 جنيهًا. لا تدفع ضريبة دخل عليه، وتدفع 20% على الدخل بعده حتى 50,270 جنيهًا. ورمز الضريبة 1257L هو الرمز المعتاد."
+      },
+      {
+       "en": "Most employees also pay National Insurance at 8% on earnings between £12,570 and £50,270 a year.",
+       "ar": "ويدفع معظم الموظفين أيضًا التأمين الوطني بنسبة 8% على الدخل بين 12,570 و50,270 جنيهًا سنويًا."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "An example payslip",
+      "ar": "مثال على قسيمة راتب"
+     },
+     "paragraphs": [
+      {
+       "en": "Take a £30,000 salary, which is £2,500 a month before deductions. This ignores pension and student loan.",
+       "ar": "لنأخذ راتبًا قدره 30,000 جنيه، أي 2,500 جنيه شهريًا قبل الخصم. هذا المثال يتجاهل المعاش التقاعدي والقرض الدراسي."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Income tax per month",
+        "ar": "ضريبة الدخل شهريًا"
+       },
+       "value": {
+        "en": "£290.50",
+        "ar": "290.50 جنيه"
+       }
+      },
+      {
+       "label": {
+        "en": "National Insurance per month",
+        "ar": "التأمين الوطني شهريًا"
+       },
+       "value": {
+        "en": "£116.20",
+        "ar": "116.20 جنيه"
+       }
+      },
+      {
+       "label": {
+        "en": "Take-home per month",
+        "ar": "الصافي شهريًا"
+       },
+       "value": {
+        "en": "£2,093.30",
+        "ar": "2,093.30 جنيه"
+       }
+      }
+     ],
+     "tip": {
+      "en": "Check your tax code on each payslip. If it looks wrong, tell HMRC.",
+      "ar": "تحقق من رمز الضريبة في كل قسيمة. وإذا بدا خاطئًا فأبلغ HMRC."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "money-08-q1",
+     "question": {
+      "en": "What is net pay?",
+      "ar": "ما الأجر الصافي؟"
+     },
+     "options": [
+      {
+       "en": "Pay before any deductions",
+       "ar": "الأجر قبل أي خصم"
+      },
+      {
+       "en": "Pay after tax and other deductions",
+       "ar": "الأجر بعد الضريبة والخصومات الأخرى"
+      },
+      {
+       "en": "Only the tax you paid",
+       "ar": "الضريبة التي دفعتها فقط"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Net pay is what is left after deductions. Gross pay is the amount before them.",
+      "ar": "الأجر الصافي هو ما يتبقى بعد الخصومات، والإجمالي هو المبلغ قبلها."
+     }
+    },
+    {
+     "id": "money-08-q2",
+     "question": {
+      "en": "The standard tax code 1257L reflects which amount?",
+      "ar": "ما المبلغ الذي يعكسه رمز الضريبة المعتاد 1257L؟"
+     },
+     "options": [
+      {
+       "en": "A yearly tax bill of £1,257",
+       "ar": "فاتورة ضريبة سنوية قدرها 1,257 جنيهًا"
+      },
+      {
+       "en": "A tax rate of 12.57%",
+       "ar": "نسبة ضريبة 12.57%"
+      },
+      {
+       "en": "A £12,570 tax-free Personal Allowance",
+       "ar": "بدل شخصي معفى من الضريبة قدره 12,570 جنيهًا"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "The numbers in the code, 1257, are the allowance of £12,570 divided by ten.",
+      "ar": "الأرقام في الرمز، 1257، هي البدل 12,570 جنيهًا مقسومًا على عشرة."
+     }
+    },
+    {
+     "id": "money-08-q3",
+     "question": {
+      "en": "What is the basic rate of income tax in 2026/27?",
+      "ar": "ما نسبة ضريبة الدخل الأساسية في 2026/27؟"
+     },
+     "options": [
+      {
+       "en": "20%",
+       "ar": "20%"
+      },
+      {
+       "en": "8%",
+       "ar": "8%"
+      },
+      {
+       "en": "40%",
+       "ar": "40%"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Income above the Personal Allowance, up to £50,270, is taxed at 20%. The 8% is National Insurance.",
+      "ar": "الدخل الذي يزيد على البدل الشخصي حتى 50,270 جنيهًا يُفرض عليه 20%. أما الـ 8% فهي التأمين الوطني."
+     }
+    }
+   ]
+  },
+  {
+   "id": "money-09",
+   "minutes": 4,
+   "title": {
+    "en": "Saving for emergencies",
+    "ar": "الادخار للطوارئ"
+   },
+   "summary": {
+    "en": "A small cushion stops a surprise bill from becoming a debt.",
+    "ar": "وسادة مالية صغيرة تمنع الفاتورة المفاجئة من أن تتحول إلى قرض."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Why a cushion matters",
+      "ar": "لماذا الوسادة المالية مهمة"
+     },
+     "paragraphs": [
+      {
+       "en": "A broken laptop, a car repair or a gap between jobs can happen to anyone. Without savings, many people borrow, often at a high rate.",
+       "ar": "قد يحدث لأي شخص عطل في حاسوب أو إصلاح لسيارة أو فترة بلا عمل. وبدون مدخرات يقترض كثيرون، وغالبًا بفائدة عالية."
+      },
+      {
+       "en": "Even a small pot helps. A first goal of £500 is a good start.",
+       "ar": "حتى المبلغ الصغير يفيد. وهدف أول قدره 500 جنيه بداية جيدة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "How much is enough",
+      "ar": "كم يكفي"
+     },
+     "paragraphs": [
+      {
+       "en": "MoneyHelper suggests a rule of thumb of three to six months of essential outgoings: rent, food, heating, travel and other must-pay costs.",
+       "ar": "يقترح MoneyHelper قاعدة تقريبية هي ثلاثة إلى ستة أشهر من المصروفات الأساسية: الإيجار والطعام والتدفئة والمواصلات وسائر ما يجب دفعه."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Essential outgoings",
+        "ar": "المصروفات الأساسية"
+       },
+       "value": {
+        "en": "£1,000 a month",
+        "ar": "1,000 جنيه شهريًا"
+       }
+      },
+      {
+       "label": {
+        "en": "Three months",
+        "ar": "ثلاثة أشهر"
+       },
+       "value": {
+        "en": "£3,000",
+        "ar": "3,000 جنيه"
+       }
+      },
+      {
+       "label": {
+        "en": "Six months",
+        "ar": "ستة أشهر"
+       },
+       "value": {
+        "en": "£6,000",
+        "ar": "6,000 جنيه"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Where to keep it",
+      "ar": "أين تحفظه"
+     },
+     "paragraphs": [
+      {
+       "en": "An instant-access savings account lets you reach the money when you need it. Savings in a UK-authorised bank, building society or credit union are protected by the FSCS up to £120,000 per person, per firm.",
+       "ar": "حساب الادخار الفوري يتيح لك الوصول إلى المال وقت الحاجة. والمدخرات في بنك أو جمعية بناء أو اتحاد ائتماني مرخّص في المملكة المتحدة محمية من FSCS حتى 120,000 جنيه للشخص الواحد لدى كل جهة."
+      },
+      {
+       "en": "A standing order on payday makes saving automatic.",
+       "ar": "أمر دفع دائم في يوم الراتب يجعل الادخار تلقائيًا."
+      }
+     ],
+     "tip": {
+      "en": "Treat it as emergency money only, so it is there when you need it.",
+      "ar": "اعتبره مال طوارئ فقط، ليكون جاهزًا عند الحاجة."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "money-09-q1",
+     "question": {
+      "en": "Where is a sensible place for emergency savings?",
+      "ar": "ما المكان المناسب لمدخرات الطوارئ؟"
+     },
+     "options": [
+      {
+       "en": "A five-year locked bond",
+       "ar": "سند مقفل لمدة خمس سنوات"
+      },
+      {
+       "en": "Risky shares",
+       "ar": "أسهم عالية المخاطرة"
+      },
+      {
+       "en": "An instant-access savings account",
+       "ar": "حساب ادخار فوري"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Emergency money must be reachable quickly and not lose value on a bad day.",
+      "ar": "مال الطوارئ يجب أن يكون متاحًا بسرعة ولا يخسر قيمته في يوم سيئ."
+     }
+    },
+    {
+     "id": "money-09-q2",
+     "question": {
+      "en": "If essentials cost £1,200 a month, what is a three-to-six-month target?",
+      "ar": "إذا كانت الأساسيات تكلّف 1,200 جنيه شهريًا، فما الهدف لثلاثة إلى ستة أشهر؟"
+     },
+     "options": [
+      {
+       "en": "£1,200 to £2,400",
+       "ar": "من 1,200 إلى 2,400 جنيه"
+      },
+      {
+       "en": "£3,600 to £7,200",
+       "ar": "من 3,600 إلى 7,200 جنيه"
+      },
+      {
+       "en": "£14,400",
+       "ar": "14,400 جنيه"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "3 × £1,200 = £3,600 and 6 × £1,200 = £7,200.",
+      "ar": "3 × 1,200 = 3,600 و6 × 1,200 = 7,200."
+     }
+    },
+    {
+     "id": "money-09-q3",
+     "question": {
+      "en": "How much of your savings does the FSCS protect at a UK-authorised bank?",
+      "ar": "كم من مدخراتك يحميه FSCS لدى بنك مرخّص في المملكة المتحدة؟"
+     },
+     "options": [
+      {
+       "en": "Up to £120,000 per person, per firm",
+       "ar": "حتى 120,000 جنيه للشخص الواحد لدى كل جهة"
+      },
+      {
+       "en": "Up to £20,000 in total",
+       "ar": "حتى 20,000 جنيه إجمالًا"
+      },
+      {
+       "en": "Everything, with no limit",
+       "ar": "كل شيء دون حد أقصى"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "The FSCS limit rose to £120,000 on 1 December 2025. Above it, savings are not covered.",
+      "ar": "ارتفع حد FSCS إلى 120,000 جنيه في 1 ديسمبر 2025، وما فوقه غير مغطى."
+     }
+    }
+   ]
+  },
+  {
+   "id": "money-10",
+   "minutes": 4,
+   "title": {
+    "en": "Buying smart",
+    "ar": "الشراء بذكاء"
+   },
+   "summary": {
+    "en": "Compare prices fairly, know your rights, and give big buys a pause.",
+    "ar": "قارن الأسعار بإنصاف، واعرف حقوقك، وامنح المشتريات الكبيرة مهلة."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Compare like with like",
+      "ar": "قارن بين متماثلين"
+     },
+     "paragraphs": [
+      {
+       "en": "Shelf labels show a unit price, such as per 100g or per litre. It lets you compare different pack sizes. The bigger pack is not always cheaper.",
+       "ar": "تُظهر بطاقات الرفوف سعر الوحدة، كالسعر لكل 100 غرام أو لكل لتر. وهو يتيح مقارنة العبوات المختلفة الحجم. والعبوة الأكبر ليست دائمًا الأرخص."
+      },
+      {
+       "en": "The same goes for deals. A \"3 for 2\" is only a saving if you would use all three.",
+       "ar": "وينطبق الأمر نفسه على العروض. عرض \"3 بسعر 2\" لا يوفّر إلا إذا كنت ستستخدم الثلاثة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Your rights",
+      "ar": "حقوقك"
+     },
+     "paragraphs": [
+      {
+       "en": "Under UK law you can cancel most online orders within 14 days of delivery. If you buy faulty goods, you have a short-term right to reject it for a full refund within 30 days under the Consumer Rights Act 2015.",
+       "ar": "بموجب القانون البريطاني يمكنك إلغاء معظم الطلبات عبر الإنترنت خلال 14 يومًا من التسليم. وإذا اشتريت سلعة معيبة فلديك حق قصير الأجل في رفضها واسترداد كامل المبلغ خلال 30 يومًا بموجب قانون حقوق المستهلك لعام 2015."
+      },
+      {
+       "en": "Paying by credit card for items costing £100 to £30,000 gives extra protection: under Section 75, the card company is jointly responsible if something goes wrong.",
+       "ar": "والدفع ببطاقة ائتمان لسلع تتراوح كلفتها بين 100 و30,000 جنيه يمنح حماية إضافية: بموجب المادة 75، تتحمل شركة البطاقة المسؤولية مع البائع إذا حدث خلل."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Cancel most online orders",
+        "ar": "إلغاء معظم الطلبات عبر الإنترنت"
+       },
+       "value": {
+        "en": "14 days",
+        "ar": "14 يومًا"
+       }
+      },
+      {
+       "label": {
+        "en": "Reject a faulty item for a refund",
+        "ar": "رفض سلعة معيبة واسترداد المبلغ"
+       },
+       "value": {
+        "en": "30 days",
+        "ar": "30 يومًا"
+       }
+      },
+      {
+       "label": {
+        "en": "Section 75 covers items costing",
+        "ar": "المادة 75 تغطي السلع التي تكلّف"
+       },
+       "value": {
+        "en": "£100 to £30,000",
+        "ar": "من 100 إلى 30,000 جنيه"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Give it a pause",
+      "ar": "امنحها مهلة"
+     },
+     "paragraphs": [
+      {
+       "en": "For a non-essential buy that is more than a small treat, wait 24 hours. Ask: do I still want it, and where will the money come from? Many urges fade overnight.",
+       "ar": "قبل شراء غير ضروري يتجاوز المتعة الصغيرة، انتظر 24 ساعة. اسأل نفسك: هل ما زلت أريده؟ ومن أين سيأتي المال؟ كثير من الرغبات تزول بين ليلة وضحاها."
+      }
+     ],
+     "tip": {
+      "en": "Keep receipts and order emails. You will need them if you have to return something.",
+      "ar": "احتفظ بالإيصالات ورسائل الطلب. ستحتاجها إن اضطررت لإرجاع شيء."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "money-10-q1",
+     "question": {
+      "en": "What does a unit price help you do?",
+      "ar": "ما الذي يساعدك سعر الوحدة على فعله؟"
+     },
+     "options": [
+      {
+       "en": "Check the brand is well known",
+       "ar": "التأكد من شهرة العلامة التجارية"
+      },
+      {
+       "en": "See which items are on offer",
+       "ar": "معرفة السلع المعروضة بعرض خاص"
+      },
+      {
+       "en": "Compare the cost of different pack sizes",
+       "ar": "مقارنة تكلفة العبوات المختلفة الحجم"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "A price per 100g or per litre puts different sizes on the same scale.",
+      "ar": "السعر لكل 100 غرام أو لكل لتر يضع الأحجام المختلفة على مقياس واحد."
+     }
+    },
+    {
+     "id": "money-10-q2",
+     "question": {
+      "en": "You buy a faulty item from a shop and notice within 30 days. What can you usually do?",
+      "ar": "اشتريت سلعة معيبة من متجر ولاحظت ذلك خلال 30 يومًا. ماذا يمكنك عادةً أن تفعل؟"
+     },
+     "options": [
+      {
+       "en": "Only accept a repair",
+       "ar": "تقبل الإصلاح فقط"
+      },
+      {
+       "en": "Reject it and ask for a full refund",
+       "ar": "ترفضها وتطلب استرداد كامل المبلغ"
+      },
+      {
+       "en": "Nothing, because you opened it",
+       "ar": "لا شيء، لأنك فتحتها"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "The short-term right to reject lasts 30 days for faulty goods under the Consumer Rights Act 2015.",
+      "ar": "الحق قصير الأجل في الرفض يستمر 30 يومًا للسلع المعيبة بموجب قانون حقوق المستهلك لعام 2015."
+     }
+    },
+    {
+     "id": "money-10-q3",
+     "question": {
+      "en": "Section 75 protection applies to credit card purchases costing:",
+      "ar": "تنطبق حماية المادة 75 على مشتريات بطاقة الائتمان التي تكلّف:"
+     },
+     "options": [
+      {
+       "en": "£100 to £30,000",
+       "ar": "من 100 إلى 30,000 جنيه"
+      },
+      {
+       "en": "Under £50",
+       "ar": "أقل من 50 جنيهًا"
+      },
+      {
+       "en": "Over £30,000 only",
+       "ar": "أكثر من 30,000 جنيه فقط"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Items from £100 up to £30,000 are covered, which is why big purchases can be safer on a credit card.",
+      "ar": "السلع من 100 حتى 30,000 جنيه مشمولة، ولهذا قد تكون المشتريات الكبيرة أكثر أمانًا ببطاقة ائتمان."
+     }
+    }
+   ]
+  }
+ ]
+}
