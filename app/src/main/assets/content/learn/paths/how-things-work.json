@@ -1,0 +1,1599 @@
+{
+ "id": "how-things-work",
+ "version": 1,
+ "topic": "how",
+ "area": "slate",
+ "icon": "cog",
+ "title": {
+  "en": "How things work",
+  "ar": "كيف تعمل الأشياء"
+ },
+ "description": {
+  "en": "Ten short lessons on the internet, phones, power, cars, planes and the apps you use every day.",
+  "ar": "عشرة دروس قصيرة عن الإنترنت والهواتف والكهرباء والسيارات والطائرات والتطبيقات التي تستخدمها كل يوم."
+ },
+ "lessons": [
+  {
+   "id": "how-01",
+   "minutes": 4,
+   "title": {
+    "en": "How the internet works",
+    "ar": "كيف يعمل الإنترنت"
+   },
+   "summary": {
+    "en": "The internet is a huge network of networks. Your messages travel across it in small pieces called packets.",
+    "ar": "الإنترنت شبكة ضخمة من الشبكات. وتنتقل رسائلك عبرها على شكل قطع صغيرة تُسمى الحزم."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "A network of networks",
+      "ar": "شبكة من الشبكات"
+     },
+     "paragraphs": [
+      {
+       "en": "The internet is millions of networks joined together: homes, schools, companies and data centres, linked by cables and radio. Many of the main links are cables laid under the sea.",
+       "ar": "الإنترنت ملايين الشبكات المتصلة ببعضها: منازل ومدارس وشركات ومراكز بيانات، تربطها كابلات وموجات راديو. ومن أهم الروابط كابلات تُمدّ تحت البحر."
+      },
+      {
+       "en": "The web is not the same thing. The web is the pages and apps that run on the internet. Email and online games use the internet too, but they are not the web.",
+       "ar": "الويب ليس الشيء نفسه. الويب هو الصفحات والتطبيقات التي تعمل فوق الإنترنت. والبريد الإلكتروني والألعاب عبر الإنترنت تستخدمه أيضًا، لكنها ليست جزءًا من الويب."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Data travels in packets",
+      "ar": "البيانات تنتقل في حزم"
+     },
+     "paragraphs": [
+      {
+       "en": "When you send a photo, it is cut into thousands of small packets. Each packet carries the address it is going to and is passed from router to router.",
+       "ar": "عندما ترسل صورة، تُقطَّع إلى آلاف الحزم الصغيرة. وتحمل كل حزمة عنوان وجهتها وتنتقل من موجّه إلى آخر."
+      },
+      {
+       "en": "Packets can take different routes. At the other end they are put back in order, and any that went missing are sent again.",
+       "ar": "قد تسلك الحزم طرقًا مختلفة. وفي الطرف الآخر يُعاد ترتيبها، وتُرسل من جديد أي حزمة ضاعت."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Names and numbers",
+      "ar": "الأسماء والأرقام"
+     },
+     "paragraphs": [
+      {
+       "en": "Every connected device has an IP address, which is a number. People prefer names, so a system called DNS works like a phone book and turns bbc.co.uk into the right number.",
+       "ar": "لكل جهاز متصل عنوان IP وهو رقم. ولأن الناس يفضلون الأسماء، يعمل نظام اسمه DNS مثل دليل الهاتف ويحوّل bbc.co.uk إلى الرقم المناسب."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "The web was proposed",
+        "ar": "اقتراح الويب"
+       },
+       "value": {
+        "en": "1989",
+        "ar": "عام 1989"
+       }
+      },
+      {
+       "label": {
+        "en": "By",
+        "ar": "على يد"
+       },
+       "value": {
+        "en": "Tim Berners-Lee, at CERN",
+        "ar": "تيم بيرنرز لي في سيرن"
+       }
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "how-01-q1",
+     "question": {
+      "en": "What is the difference between the internet and the web?",
+      "ar": "ما الفرق بين الإنترنت والويب؟"
+     },
+     "options": [
+      {
+       "en": "The internet is the network; the web is what runs on it",
+       "ar": "الإنترنت هو الشبكة، والويب هو ما يعمل فوقها"
+      },
+      {
+       "en": "They are two names for exactly the same thing",
+       "ar": "هما اسمان للشيء نفسه تمامًا"
+      },
+      {
+       "en": "The web is the cables, and the internet is the websites you visit",
+       "ar": "الويب هو الكابلات، والإنترنت هو المواقع التي تزورها"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "The internet is the underlying network. The web is just one of the services that use it.",
+      "ar": "الإنترنت هو الشبكة الأساسية، والويب مجرد خدمة واحدة من الخدمات التي تستخدمها."
+     }
+    },
+    {
+     "id": "how-01-q2",
+     "question": {
+      "en": "Why are messages split into packets?",
+      "ar": "لماذا تُقسَّم الرسائل إلى حزم؟"
+     },
+     "options": [
+      {
+       "en": "To make the file smaller so that it sends faster",
+       "ar": "لتصغير حجم الملف حتى يُرسل أسرع"
+      },
+      {
+       "en": "Pieces can take their own routes; only lost ones are resent",
+       "ar": "يمكن للقطع أن تسلك طرقًا مختلفة، ولا تُعاد إلا المفقودة"
+      },
+      {
+       "en": "So that only the sender can read it, like a secret code",
+       "ar": "ليتمكن المرسل وحده من قراءتها، كأنها شيفرة سرية"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Small packets can use whichever route is free, and a lost one can be resent without starting again.",
+      "ar": "تستطيع الحزم الصغيرة استخدام أي طريق خالٍ، ويمكن إعادة إرسال المفقود منها دون البدء من جديد."
+     }
+    },
+    {
+     "id": "how-01-q3",
+     "question": {
+      "en": "What does DNS do?",
+      "ar": "ماذا يفعل نظام DNS؟"
+     },
+     "options": [
+      {
+       "en": "Turns names like bbc.co.uk into IP addresses",
+       "ar": "يحوّل اسمًا مثل bbc.co.uk إلى عنوان IP"
+      },
+      {
+       "en": "Makes your connection faster on busy evenings",
+       "ar": "يجعل اتصالك أسرع في أمسيات الازدحام"
+      },
+      {
+       "en": "Blocks harmful websites from loading for you",
+       "ar": "يمنع تحميل المواقع الضارة نيابةً عنك"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "DNS is the internet's phone book: it matches names people use with the numbers computers use.",
+      "ar": "DNS هو دليل الهاتف في الإنترنت: يربط الأسماء التي يستخدمها الناس بالأرقام التي تستخدمها الحواسيب."
+     }
+    }
+   ]
+  },
+  {
+   "id": "how-02",
+   "minutes": 3,
+   "title": {
+    "en": "How Wi-Fi works",
+    "ar": "كيف يعمل الواي فاي"
+   },
+   "summary": {
+    "en": "Wi-Fi is radio between your device and your router. It is the last few metres, not the internet itself.",
+    "ar": "الواي فاي موجات راديو بين جهازك والموجّه. إنه آخر بضعة أمتار من الطريق، وليس الإنترنت نفسه."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Radio, not magic",
+      "ar": "راديو وليس سحرًا"
+     },
+     "paragraphs": [
+      {
+       "en": "Your router is joined to the internet by a cable or phone line. It turns that data into radio waves, and your phone or laptop picks them up and answers back.",
+       "ar": "يتصل الموجّه بالإنترنت عبر كابل أو خط هاتف. ويحوّل تلك البيانات إلى موجات راديو يلتقطها هاتفك أو حاسوبك ويرد عليها."
+      },
+      {
+       "en": "So Wi-Fi and the internet are different. If the line outside goes down, your devices can still reach the router, but nothing online will load.",
+       "ar": "لذلك فالواي فاي والإنترنت أمران مختلفان. فإذا انقطع الخط الخارجي، تبقى أجهزتك متصلة بالموجّه، لكن لا يُحمَّل أي شيء من الإنترنت."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Two common bands",
+      "ar": "نطاقان شائعان"
+     },
+     "paragraphs": [
+      {
+       "en": "Most routers use two radio bands. Lower frequencies pass through walls better. Higher ones carry more data but are stopped more easily.",
+       "ar": "تستخدم معظم الموجّهات نطاقين راديويين. الترددات المنخفضة تخترق الجدران بشكل أفضل. والترددات الأعلى تنقل بيانات أكثر لكن تعترضها العوائق بسهولة أكبر."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "2.4 GHz",
+        "ar": "2.4 جيجاهرتز"
+       },
+       "value": {
+        "en": "Longer range, slower",
+        "ar": "مدى أبعد وسرعة أقل"
+       }
+      },
+      {
+       "label": {
+        "en": "5 GHz",
+        "ar": "5 جيجاهرتز"
+       },
+       "value": {
+        "en": "Faster, shorter range",
+        "ar": "أسرع ومدى أقصر"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Getting a better signal",
+      "ar": "للحصول على إشارة أفضل"
+     },
+     "paragraphs": [
+      {
+       "en": "Walls, floors, mirrors and fish tanks all weaken the signal, and so do other devices on the same band. Your neighbours' routers share the air too.",
+       "ar": "الجدران والأرضيات والمرايا وأحواض السمك كلها تضعف الإشارة، وكذلك الأجهزة الأخرى على النطاق نفسه. وموجّهات الجيران تشاركك الهواء أيضًا."
+      }
+     ],
+     "tip": {
+      "en": "Put the router high up, in the open and near the middle of the home, not tucked behind the TV.",
+      "ar": "ضع الموجّه في مكان مرتفع ومكشوف وقريب من منتصف المنزل، لا خلف التلفاز."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "how-02-q1",
+     "question": {
+      "en": "Which Wi-Fi band usually reaches further through walls?",
+      "ar": "أي نطاق واي فاي يصل عادةً إلى مسافة أبعد عبر الجدران؟"
+     },
+     "options": [
+      {
+       "en": "5 GHz",
+       "ar": "5 جيجاهرتز"
+      },
+      {
+       "en": "2.4 GHz",
+       "ar": "2.4 جيجاهرتز"
+      },
+      {
+       "en": "Neither; walls make no difference",
+       "ar": "لا أحد منهما، فالجدران لا تؤثر"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Lower frequencies pass through walls better, which is why 2.4 GHz has the longer range.",
+      "ar": "الترددات المنخفضة تخترق الجدران بشكل أفضل، ولهذا يملك نطاق 2.4 جيجاهرتز مدى أبعد."
+     }
+    },
+    {
+     "id": "how-02-q2",
+     "question": {
+      "en": "The broadband line goes down but the router stays on. What happens?",
+      "ar": "انقطع خط الإنترنت لكن الموجّه ما زال يعمل. ماذا يحدث؟"
+     },
+     "options": [
+      {
+       "en": "Devices still join, but nothing online loads",
+       "ar": "تتصل الأجهزة بالشبكة، لكن لا يُحمَّل شيء من الإنترنت"
+      },
+      {
+       "en": "The Wi-Fi signal disappears straight away",
+       "ar": "تختفي إشارة الواي فاي فورًا"
+      },
+      {
+       "en": "Everything works as normal, just a bit slower",
+       "ar": "كل شيء يعمل كالمعتاد لكن أبطأ قليلًا"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Wi-Fi only links your devices to the router. The internet comes through a separate line.",
+      "ar": "الواي فاي يربط أجهزتك بالموجّه فقط. أما الإنترنت فيصل عبر خط منفصل."
+     }
+    },
+    {
+     "id": "how-02-q3",
+     "question": {
+      "en": "Where is the best place for a router?",
+      "ar": "ما أفضل مكان للموجّه؟"
+     },
+     "options": [
+      {
+       "en": "Inside a cupboard, to keep it out of sight",
+       "ar": "داخل خزانة لإبعاده عن الأنظار"
+      },
+      {
+       "en": "Right next to the microwave, where it is warm",
+       "ar": "بجوار الميكروويف مباشرةً حيث الجو دافئ"
+      },
+      {
+       "en": "High up, in the open, near the middle of the home",
+       "ar": "في مكان مرتفع ومكشوف قرب منتصف المنزل"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Fewer obstacles between router and device means a stronger signal. Cupboards and thick walls weaken it.",
+      "ar": "كلما قلّت العوائق بين الموجّه والجهاز قويت الإشارة. والخزائن والجدران السميكة تضعفها."
+     }
+    }
+   ]
+  },
+  {
+   "id": "how-03",
+   "minutes": 4,
+   "title": {
+    "en": "Phones and batteries",
+    "ar": "الهواتف والبطاريات"
+   },
+   "summary": {
+    "en": "Phone batteries wear out slowly. Heat is the biggest enemy, and a few simple habits help them last.",
+    "ar": "بطاريات الهواتف تتآكل ببطء. والحرارة أكبر أعدائها، وبضع عادات بسيطة تُطيل عمرها."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "What is inside",
+      "ar": "ما بداخلها"
+     },
+     "paragraphs": [
+      {
+       "en": "Phones use lithium-ion batteries. When you charge, lithium ions are pushed into one layer of the battery. When you use the phone, they flow back and power it.",
+       "ar": "تستخدم الهواتف بطاريات الليثيوم أيون. عند الشحن تُدفع أيونات الليثيوم إلى إحدى طبقات البطارية. وعند استخدام الهاتف تعود وتغذّيه بالطاقة."
+      },
+      {
+       "en": "Each trip back and forth wears the layers a tiny bit, so after a few years the battery holds less than when it was new.",
+       "ar": "وكل رحلة ذهابًا وإيابًا تُرهق الطبقات قليلًا، فبعد بضع سنوات تحمل البطارية شحنًا أقل مما كانت تحمله وهي جديدة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Heat is the enemy",
+      "ar": "الحرارة هي العدو"
+     },
+     "paragraphs": [
+      {
+       "en": "Hot batteries age faster. A phone left on a car dashboard in summer, or charged under a pillow, can lose capacity quicker.",
+       "ar": "البطاريات الساخنة تشيخ أسرع. والهاتف المتروك على لوحة السيارة في الصيف، أو المشحون تحت الوسادة، قد يفقد سعته بسرعة أكبر."
+      },
+      {
+       "en": "Fast charging makes more heat, so it is handy when you are in a hurry but not needed every night.",
+       "ar": "الشحن السريع يولّد حرارة أكثر، فهو مفيد عند الاستعجال لكنه غير لازم كل ليلة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Habits that help",
+      "ar": "عادات مفيدة"
+     },
+     "paragraphs": [
+      {
+       "en": "Keeping the charge roughly between 20% and 80% is gentler than going from empty to full every time. Many phones now have a setting that stops at 80% for you.",
+       "ar": "إبقاء الشحن بين 20% و80% تقريبًا ألطف على البطارية من الانتقال من الفراغ إلى الامتلاء في كل مرة. وفي كثير من الهواتف اليوم إعداد يتوقف عند 80% تلقائيًا."
+      },
+      {
+       "en": "Charging overnight will not make a modern phone explode. It stops charging when full.",
+       "ar": "الشحن طوال الليل لن يجعل الهاتف الحديث ينفجر. فهو يتوقف عن الشحن عند الامتلاء."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "A gentler range",
+        "ar": "نطاق ألطف"
+       },
+       "value": {
+        "en": "About 20% to 80%",
+        "ar": "نحو 20% إلى 80%"
+       }
+      }
+     ],
+     "tip": {
+      "en": "Avoid charging in direct sun or under a pillow, and take a thick case off if the phone gets hot.",
+      "ar": "تجنب الشحن تحت الشمس المباشرة أو تحت الوسادة، وانزع الغطاء السميك إن سخن الهاتف."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "how-03-q1",
+     "question": {
+      "en": "What harms a phone battery most?",
+      "ar": "ما أكثر ما يضر بطارية الهاتف؟"
+     },
+     "options": [
+      {
+       "en": "Using it while it charges",
+       "ar": "استخدامه أثناء الشحن"
+      },
+      {
+       "en": "Heat",
+       "ar": "الحرارة"
+      },
+      {
+       "en": "Leaving it switched on",
+       "ar": "تركه قيد التشغيل"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "High temperatures speed up the wear inside a lithium-ion battery, so keeping a phone cool helps it last.",
+      "ar": "ارتفاع الحرارة يسرّع التآكل داخل بطارية الليثيوم أيون، لذا فإبقاء الهاتف باردًا يطيل عمره."
+     }
+    },
+    {
+     "id": "how-03-q2",
+     "question": {
+      "en": "What moves between the layers of a lithium-ion battery?",
+      "ar": "ما الذي ينتقل بين طبقات بطارية الليثيوم أيون؟"
+     },
+     "options": [
+      {
+       "en": "Lithium ions",
+       "ar": "أيونات الليثيوم"
+      },
+      {
+       "en": "Liquid fuel",
+       "ar": "وقود سائل"
+      },
+      {
+       "en": "Tiny magnets",
+       "ar": "مغناطيسات صغيرة"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Charging moves lithium ions to one layer and using the phone lets them flow back, which releases energy.",
+      "ar": "الشحن ينقل أيونات الليثيوم إلى طبقة، واستخدام الهاتف يتيح لها العودة فتتحرر الطاقة."
+     }
+    },
+    {
+     "id": "how-03-q3",
+     "question": {
+      "en": "Is charging a modern phone overnight dangerous?",
+      "ar": "هل الشحن طوال الليل لهاتف حديث خطر؟"
+     },
+     "options": [
+      {
+       "en": "Yes, it keeps pumping power in and can explode",
+       "ar": "نعم، فهو يواصل ضخ الطاقة وقد ينفجر"
+      },
+      {
+       "en": "No, it stops when full, though heat still wears the battery",
+       "ar": "لا، فهو يتوقف عند الامتلاء، لكن الحرارة تظل تُرهق البطارية"
+      },
+      {
+       "en": "Only if you use a fast charger and a thick case",
+       "ar": "فقط إذا استخدمت شاحنًا سريعًا وغطاءً سميكًا"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Charging circuits cut off at full. The real concern is heat, not the length of time on the charger.",
+      "ar": "دوائر الشحن تتوقف عند الامتلاء. والمشكلة الحقيقية هي الحرارة وليس مدة بقاء الهاتف على الشاحن."
+     }
+    }
+   ]
+  },
+  {
+   "id": "how-04",
+   "minutes": 4,
+   "title": {
+    "en": "How GPS works",
+    "ar": "كيف يعمل نظام GPS"
+   },
+   "summary": {
+    "en": "GPS works out where you are by timing signals from satellites. Your phone only listens.",
+    "ar": "يحدد GPS مكانك بقياس زمن وصول إشارات من الأقمار الصناعية. وهاتفك يستمع فقط."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Satellites that shout the time",
+      "ar": "أقمار تعلن الوقت"
+     },
+     "paragraphs": [
+      {
+       "en": "Around 30 working GPS satellites circle the Earth, each broadcasting its position and the exact time. Your phone listens to several of them.",
+       "ar": "يدور نحو 30 قمرًا صناعيًا عاملًا للـ GPS حول الأرض، ويبث كل منها موقعه والوقت بدقة. ويستمع هاتفك إلى عدة أقمار منها."
+      },
+      {
+       "en": "Signals travel at the speed of light, so a signal from a nearer satellite arrives a tiny bit sooner. Comparing those delays tells the phone how far away each satellite is.",
+       "ar": "تنتقل الإشارات بسرعة الضوء، فتصل إشارة القمر الأقرب قبل غيرها بقليل. ومقارنة هذه الفروق تخبر الهاتف بمدى بُعد كل قمر."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Working satellites",
+        "ar": "أقمار عاملة"
+       },
+       "value": {
+        "en": "About 30",
+        "ar": "نحو 30"
+       }
+      },
+      {
+       "label": {
+        "en": "Height above Earth",
+        "ar": "الارتفاع عن الأرض"
+       },
+       "value": {
+        "en": "About 20,000 km",
+        "ar": "نحو 20,000 كم"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Why four satellites",
+      "ar": "لماذا أربعة أقمار"
+     },
+     "paragraphs": [
+      {
+       "en": "Distances from three satellites are enough to fix a point in space, like three circles crossing. A fourth satellite corrects the phone's own cheap clock, which is not accurate enough by itself.",
+       "ar": "المسافات إلى ثلاثة أقمار تكفي لتحديد نقطة في الفضاء، مثل ثلاث دوائر تتقاطع. ويصحح القمر الرابع ساعة الهاتف الرخيصة التي لا تكفي دقتها وحدها."
+      },
+      {
+       "en": "Under open sky a phone is usually accurate to within a few metres.",
+       "ar": "وتحت السماء المفتوحة يكون الهاتف دقيقًا عادةً ضمن بضعة أمتار."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Listening, not talking",
+      "ar": "يستمع ولا يتكلم"
+     },
+     "paragraphs": [
+      {
+       "en": "GPS is one-way. Your phone receives signals and sends nothing back to the satellites. Maps apps only share your location if you let them.",
+       "ar": "نظام GPS باتجاه واحد. هاتفك يستقبل الإشارات ولا يرسل شيئًا إلى الأقمار. وتطبيقات الخرائط لا تشارك موقعك إلا إذا سمحت لها."
+      },
+      {
+       "en": "Signals are weak, so they fade in tunnels and inside buildings. Phones then lean on nearby Wi-Fi and mobile masts to guess where you are. GPS is the American system; Europe's is called Galileo, and many phones use both.",
+       "ar": "الإشارات ضعيفة، فتتلاشى في الأنفاق وداخل المباني. عندها يستعين الهاتف بشبكات الواي فاي وأبراج الاتصال القريبة ليخمّن مكانك. و GPS هو النظام الأمريكي، أما النظام الأوروبي فاسمه غاليليو، وكثير من الهواتف تستخدم الاثنين."
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "how-04-q1",
+     "question": {
+      "en": "What does a phone measure to work out where it is?",
+      "ar": "ماذا يقيس الهاتف ليعرف مكانه؟"
+     },
+     "options": [
+      {
+       "en": "How strong the satellite signal feels to the phone",
+       "ar": "مدى قوة إشارة القمر الصناعي كما يشعر بها الهاتف"
+      },
+      {
+       "en": "How long each satellite's signal took to arrive",
+       "ar": "الزمن الذي استغرقته إشارة كل قمر حتى وصلت"
+      },
+      {
+       "en": "The speed of the car or train it is in",
+       "ar": "سرعة السيارة أو القطار الذي يركبه"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Each signal carries a time stamp. The delay shows the distance, and several distances fix your position.",
+      "ar": "تحمل كل إشارة ختمًا زمنيًا. والتأخير يدل على المسافة، وعدة مسافات تحدد موقعك."
+     }
+    },
+    {
+     "id": "how-04-q2",
+     "question": {
+      "en": "Does your phone send a signal up to the GPS satellites?",
+      "ar": "هل يرسل هاتفك إشارة إلى أقمار GPS؟"
+     },
+     "options": [
+      {
+       "en": "Yes, so the satellites can track it",
+       "ar": "نعم، حتى تتتبعه الأقمار"
+      },
+      {
+       "en": "Only when a maps app is open",
+       "ar": "فقط عند فتح تطبيق خرائط"
+      },
+      {
+       "en": "No, it only receives",
+       "ar": "لا، فهو يستقبل فقط"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "GPS is receive-only. The satellites broadcast to everyone and never learn who is listening.",
+      "ar": "نظام GPS للاستقبال فقط. تبث الأقمار للجميع ولا تعرف من يستمع."
+     }
+    },
+    {
+     "id": "how-04-q3",
+     "question": {
+      "en": "Why can GPS go wrong inside a tunnel?",
+      "ar": "لماذا قد يخطئ GPS داخل النفق؟"
+     },
+     "options": [
+      {
+       "en": "Signals are weak and get blocked",
+       "ar": "لأن الإشارات ضعيفة وتُحجب"
+      },
+      {
+       "en": "The satellites switch off when underground",
+       "ar": "لأن الأقمار تتوقف عن العمل عندما يكون الهاتف تحت الأرض"
+      },
+      {
+       "en": "Phones can only use GPS during the daytime",
+       "ar": "لأن الهواتف لا تستخدم GPS إلا خلال النهار"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "The signals come from about 20,000 km away and are faint, so roofs and tunnels can block them.",
+      "ar": "تأتي الإشارات من نحو 20,000 كم وهي خافتة، فقد تحجبها الأسقف والأنفاق."
+     }
+    }
+   ]
+  },
+  {
+   "id": "how-05",
+   "minutes": 5,
+   "title": {
+    "en": "Electricity at home",
+    "ar": "الكهرباء في المنزل"
+   },
+   "summary": {
+    "en": "Watts show how fast energy is used, and kilowatt-hours show how much. Bills are measured in kilowatt-hours.",
+    "ar": "الواط يبيّن سرعة استهلاك الطاقة، والكيلوواط ساعة يبيّن كميتها. وتُحسب الفواتير بالكيلوواط ساعة."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Power and energy",
+      "ar": "القدرة والطاقة"
+     },
+     "paragraphs": [
+      {
+       "en": "A watt (W) measures power: how fast a device uses energy. A kettle might be 3,000 W, which is 3 kilowatts (kW). A phone charger uses a few watts.",
+       "ar": "الواط (W) يقيس القدرة، أي سرعة استهلاك الجهاز للطاقة. قد تكون قدرة الغلاية 3,000 واط أي 3 كيلوواط (kW). أما شاحن الهاتف فيستهلك بضعة واطات."
+      },
+      {
+       "en": "Energy is power multiplied by time. One kilowatt-hour (kWh) is one kilowatt used for one hour. This is the unit on your energy bill.",
+       "ar": "الطاقة هي القدرة مضروبة في الزمن. والكيلوواط ساعة (kWh) هو كيلوواط واحد يُستخدم لمدة ساعة. وهذه هي الوحدة في فاتورة الطاقة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Working out a cost",
+      "ar": "حساب التكلفة"
+     },
+     "paragraphs": [
+      {
+       "en": "Multiply the kilowatts by the hours to get kWh, then by your unit price. Your price is on your bill or supplier app, and it changes over time.",
+       "ar": "اضرب الكيلوواط في الساعات لتحصل على kWh، ثم اضرب في سعر الوحدة. ستجد سعرك في الفاتورة أو في تطبيق المورّد، وهو يتغير مع الوقت."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "3 kW kettle for 3 minutes",
+        "ar": "غلاية 3 كيلوواط لمدة 3 دقائق"
+       },
+       "value": {
+        "en": "0.15 kWh",
+        "ar": "0.15 كيلوواط ساعة"
+       }
+      },
+      {
+       "label": {
+        "en": "2 kW heater for 3 hours",
+        "ar": "مدفأة 2 كيلوواط لمدة 3 ساعات"
+       },
+       "value": {
+        "en": "6 kWh",
+        "ar": "6 كيلوواط ساعة"
+       }
+      }
+     ],
+     "tip": {
+      "en": "Heating things, such as kettles, heaters and tumble dryers, usually uses far more than electronics.",
+      "ar": "الأجهزة التي تسخّن، مثل الغلايات والمدافئ ومجففات الملابس، تستهلك عادةً أكثر بكثير من الأجهزة الإلكترونية."
+     }
+    },
+    {
+     "title": {
+      "en": "Mains and safety",
+      "ar": "التيار الكهربائي والأمان"
+     },
+     "paragraphs": [
+      {
+       "en": "Mains electricity in UK homes is 230 volts. The fuse in a three-pin plug, usually 3, 5 or 13 amps, melts if too much current flows, to stop the appliance's cable overheating.",
+       "ar": "التيار الكهربائي في المنازل البريطانية 230 فولت. والمصهر في القابس ذي الأطراف الثلاثة، وهو غالبًا 3 أو 5 أو 13 أمبير، ينصهر إذا مرّ تيار زائد، لمنع سخونة كابل الجهاز."
+      },
+      {
+       "en": "An RCD, a safety switch in the fuse box or a socket, cuts the power in a fraction of a second if current leaks, for example through a person. It protects people, not just wires.",
+       "ar": "جهاز RCD، وهو مفتاح أمان في لوحة الفيوزات أو في المقبس، يقطع الكهرباء في جزء من الثانية إذا تسرّب التيار، كأن يمر عبر شخص. فهو يحمي الناس وليس الأسلاك فقط."
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "how-05-q1",
+     "question": {
+      "en": "What is one kilowatt-hour?",
+      "ar": "ما هو الكيلوواط ساعة؟"
+     },
+     "options": [
+      {
+       "en": "One kilowatt of power used for an hour",
+       "ar": "كيلوواط واحد من القدرة يُستخدم لمدة ساعة"
+      },
+      {
+       "en": "A thousand volts of mains electricity",
+       "ar": "ألف فولت من الكهرباء الرئيسية"
+      },
+      {
+       "en": "A machine that makes one kilowatt of power",
+       "ar": "جهاز ينتج كيلوواط واحدًا من القدرة"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Energy is power times time, so 1 kW running for 1 hour is 1 kWh.",
+      "ar": "الطاقة هي القدرة مضروبة في الزمن، فتشغيل 1 كيلوواط لساعة واحدة يساوي 1 kWh."
+     }
+    },
+    {
+     "id": "how-05-q2",
+     "question": {
+      "en": "A 2 kW heater runs for 3 hours. How much energy does it use?",
+      "ar": "مدفأة قدرتها 2 كيلوواط تعمل 3 ساعات. كم تستهلك من الطاقة؟"
+     },
+     "options": [
+      {
+       "en": "2 kWh",
+       "ar": "2 كيلوواط ساعة"
+      },
+      {
+       "en": "5 kWh",
+       "ar": "5 كيلوواط ساعة"
+      },
+      {
+       "en": "6 kWh",
+       "ar": "6 كيلوواط ساعة"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "2 kW × 3 hours = 6 kWh.",
+      "ar": "2 كيلوواط × 3 ساعات = 6 كيلوواط ساعة."
+     }
+    },
+    {
+     "id": "how-05-q3",
+     "question": {
+      "en": "What does an RCD do?",
+      "ar": "ماذا يفعل جهاز RCD؟"
+     },
+     "options": [
+      {
+       "en": "Makes appliances use less electricity and cost less",
+       "ar": "يجعل الأجهزة تستهلك كهرباء أقل وتكلّف أقل"
+      },
+      {
+       "en": "Cuts the power quickly if current leaks, to protect people",
+       "ar": "يقطع الكهرباء بسرعة عند تسرّب التيار لحماية الناس"
+      },
+      {
+       "en": "Raises the voltage whenever the lights start to dim",
+       "ar": "يرفع الجهد كلما بدأت الأضواء تخفت"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "It spots current going where it should not, for example through a person, and cuts the power almost at once.",
+      "ar": "يكتشف تيارًا يسلك طريقًا غير مقصود، كأن يمر عبر شخص، ويقطع الكهرباء فورًا تقريبًا."
+     }
+    }
+   ]
+  },
+  {
+   "id": "how-06",
+   "minutes": 4,
+   "title": {
+    "en": "Engines and electric cars",
+    "ar": "المحركات والسيارات الكهربائية"
+   },
+   "summary": {
+    "en": "A petrol engine wastes most of its energy as heat. An electric motor wastes far less.",
+    "ar": "محرك البنزين يهدر معظم طاقته على شكل حرارة. أما المحرك الكهربائي فيهدر أقل بكثير."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Burning fuel to push pistons",
+      "ar": "حرق الوقود لدفع المكابس"
+     },
+     "paragraphs": [
+      {
+       "en": "In a petrol or diesel engine, fuel burns inside cylinders. The hot gas expands and pushes pistons, and the pistons turn the wheels through the gearbox.",
+       "ar": "في محرك البنزين أو الديزل يحترق الوقود داخل الأسطوانات. يتمدد الغاز الساخن فيدفع المكابس، وتدير المكابس العجلات عبر علبة التروس."
+      },
+      {
+       "en": "It is a clever machine, but most of the fuel's energy leaves as heat out of the exhaust and radiator.",
+       "ar": "إنها آلة بارعة، لكن معظم طاقة الوقود تخرج حرارةً عبر العادم والمبرّد."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Petrol engine: energy that moves the car",
+        "ar": "محرك البنزين: الطاقة التي تحرّك السيارة"
+       },
+       "value": {
+        "en": "Roughly 25–30%",
+        "ar": "نحو 25–30%"
+       }
+      },
+      {
+       "label": {
+        "en": "Electric motor: energy that moves the car",
+        "ar": "المحرك الكهربائي: الطاقة التي تحرّك السيارة"
+       },
+       "value": {
+        "en": "Around 85–90%",
+        "ar": "نحو 85–90%"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Magnets instead of flames",
+      "ar": "مغناطيسات بدل النار"
+     },
+     "paragraphs": [
+      {
+       "en": "An electric car stores energy in a battery. Electricity flows through coils and creates magnetic fields that make the motor spin. There is no burning, so there is far less wasted heat and no gearbox with many gears.",
+       "ar": "تخزّن السيارة الكهربائية الطاقة في بطارية. ويمر التيار في ملفات فيولّد مجالات مغناطيسية تدير المحرك. لا يوجد احتراق، فالحرارة المهدرة أقل بكثير ولا حاجة إلى علبة تروس متعددة."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Getting energy back",
+      "ar": "استعادة الطاقة"
+     },
+     "paragraphs": [
+      {
+       "en": "When you lift off the pedal or brake, an electric car can run its motor backwards as a generator. This is called regenerative braking, and it puts some energy back in the battery.",
+       "ar": "عندما ترفع قدمك عن الدواسة أو تفرمل، تستطيع السيارة الكهربائية تشغيل محركها بالعكس كمولّد. يُسمى هذا الفرملة المتجددة، وهو يعيد بعض الطاقة إلى البطارية."
+      },
+      {
+       "en": "An electric car has no exhaust pipe, so no fumes on the street. Making the battery and the electricity still has an impact, which varies with how the power is generated.",
+       "ar": "لا يوجد عادم في السيارة الكهربائية، فلا أدخنة في الشارع. لكن صناعة البطارية وتوليد الكهرباء لهما أثر أيضًا، ويختلف بحسب مصدر الطاقة."
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "how-06-q1",
+     "question": {
+      "en": "Where does most of the energy in a petrol engine end up?",
+      "ar": "أين تذهب معظم الطاقة في محرك البنزين؟"
+     },
+     "options": [
+      {
+       "en": "As heat",
+       "ar": "على شكل حرارة"
+      },
+      {
+       "en": "Turning the wheels",
+       "ar": "في تدوير العجلات"
+      },
+      {
+       "en": "Back into the fuel tank",
+       "ar": "تعود إلى خزان الوقود"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Only about a quarter to a third of the fuel's energy moves the car. The rest leaves as heat.",
+      "ar": "ربع طاقة الوقود إلى ثلثها فقط يحرّك السيارة. والباقي يخرج حرارة."
+     }
+    },
+    {
+     "id": "how-06-q2",
+     "question": {
+      "en": "What is regenerative braking?",
+      "ar": "ما الفرملة المتجددة؟"
+     },
+     "options": [
+      {
+       "en": "Brakes made of a material that never wears out",
+       "ar": "فرامل من مادة لا تتآكل أبدًا"
+      },
+      {
+       "en": "Using the motor as a generator when slowing, to recharge a bit",
+       "ar": "استخدام المحرك كمولّد عند التباطؤ لإعادة شحن قليل"
+      },
+      {
+       "en": "A switch that makes the car stop much harder in an emergency",
+       "ar": "مفتاح يجعل السيارة تتوقف بقوة أكبر في الطوارئ"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Slowing down turns the car's movement back into electricity, which goes into the battery.",
+      "ar": "التباطؤ يحوّل حركة السيارة إلى كهرباء تذهب إلى البطارية."
+     }
+    },
+    {
+     "id": "how-06-q3",
+     "question": {
+      "en": "Which statement about electric cars is fair?",
+      "ar": "أي عبارة عن السيارات الكهربائية منصفة؟"
+     },
+     "options": [
+      {
+       "en": "No tailpipe emissions, but the battery and power still have an impact",
+       "ar": "لا انبعاثات من العادم، لكن للبطارية والكهرباء أثرًا"
+      },
+      {
+       "en": "They cause no pollution anywhere in their whole life",
+       "ar": "لا تسبب أي تلوث طوال عمرها"
+      },
+      {
+       "en": "They are no more efficient than petrol cars, just quieter",
+       "ar": "ليست أكفأ من سيارات البنزين، لكنها أهدأ"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Local air is cleaner, but the full picture includes how the battery is made and how the electricity is generated.",
+      "ar": "هواء الشوارع يصبح أنظف، لكن الصورة الكاملة تشمل كيفية صنع البطارية وتوليد الكهرباء."
+     }
+    }
+   ]
+  },
+  {
+   "id": "how-07",
+   "minutes": 4,
+   "title": {
+    "en": "How planes fly",
+    "ar": "كيف تطير الطائرات"
+   },
+   "summary": {
+    "en": "Wings push air downwards, and the air pushes the wing up. Engines keep the plane moving fast enough for that to work.",
+    "ar": "تدفع الأجنحة الهواء إلى الأسفل، فيدفع الهواء الجناح إلى الأعلى. وتبقي المحركات الطائرة سريعة بما يكفي لحدوث ذلك."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Four forces",
+      "ar": "أربع قوى"
+     },
+     "paragraphs": [
+      {
+       "en": "Four forces act on a plane. Weight pulls it down. Lift holds it up. Thrust from the engines pushes it forward. Drag, the resistance of the air, slows it down.",
+       "ar": "تؤثر في الطائرة أربع قوى. الوزن يسحبها إلى الأسفل. والرفع يبقيها في الأعلى. والدفع من المحركات يدفعها إلى الأمام. والسحب، وهو مقاومة الهواء، يبطئها."
+      },
+      {
+       "en": "In steady flight, lift equals weight and thrust equals drag.",
+       "ar": "في الطيران المستقر يتساوى الرفع مع الوزن ويتساوى الدفع مع السحب."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Where lift comes from",
+      "ar": "من أين يأتي الرفع"
+     },
+     "paragraphs": [
+      {
+       "en": "A wing is shaped and tilted so that, as it moves forward, it bends the airflow downwards. By Newton's third law, the air pushes the wing upwards.",
+       "ar": "الجناح مصمم ومائل بحيث يحني تدفق الهواء إلى الأسفل أثناء تقدمه. وبحسب قانون نيوتن الثالث يدفع الهواء الجناح إلى الأعلى."
+      },
+      {
+       "en": "A wing only makes lift while air flows past it. That is why a plane needs a fast run along the runway before take-off.",
+       "ar": "الجناح لا يولّد رفعًا إلا بوجود هواء يمر عليه. ولهذا تحتاج الطائرة إلى انطلاق سريع على المدرج قبل الإقلاع."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Why fly so high",
+      "ar": "لماذا التحليق عاليًا"
+     },
+     "paragraphs": [
+      {
+       "en": "Airliners cruise where the air is thin, so there is less drag and they use less fuel. The air outside is extremely cold, so cabins are heated and pressurised so that passengers can breathe comfortably.",
+       "ar": "تحلّق الطائرات التجارية حيث الهواء رقيق، فيقل السحب ويقل استهلاك الوقود. والهواء في الخارج شديد البرودة، لذا تُدفأ المقصورات وتُضغط ليتنفس الركاب بارتياح."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Cruising height",
+        "ar": "ارتفاع التحليق"
+       },
+       "value": {
+        "en": "About 10,000–12,000 m",
+        "ar": "نحو 10,000–12,000 م"
+       }
+      },
+      {
+       "label": {
+        "en": "Cruising speed",
+        "ar": "سرعة التحليق"
+       },
+       "value": {
+        "en": "Around 900 km/h",
+        "ar": "نحو 900 كم/س"
+       }
+      },
+      {
+       "label": {
+        "en": "Outside temperature",
+        "ar": "الحرارة في الخارج"
+       },
+       "value": {
+        "en": "Below −50°C",
+        "ar": "أقل من −50 درجة مئوية"
+       }
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "how-07-q1",
+     "question": {
+      "en": "What mainly creates lift?",
+      "ar": "ما الذي يولّد الرفع بشكل أساسي؟"
+     },
+     "options": [
+      {
+       "en": "The engines pushing the plane straight up",
+       "ar": "المحركات تدفع الطائرة إلى الأعلى مباشرة"
+      },
+      {
+       "en": "Wings bending air downwards as they move",
+       "ar": "الأجنحة تحني الهواء إلى الأسفل أثناء حركتها"
+      },
+      {
+       "en": "Hot air trapped in the cabin by the roof",
+       "ar": "الهواء الساخن المحبوس في المقصورة تحت السقف"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "The wing deflects air down, and the air pushes the wing up in return.",
+      "ar": "يحرف الجناح الهواء إلى الأسفل، فيدفعه الهواء إلى الأعلى بالمقابل."
+     }
+    },
+    {
+     "id": "how-07-q2",
+     "question": {
+      "en": "Why do airliners cruise so high?",
+      "ar": "لماذا تحلّق الطائرات التجارية على ارتفاع كبير؟"
+     },
+     "options": [
+      {
+       "en": "Thin air means less drag and less fuel used",
+       "ar": "الهواء الرقيق يعني سحبًا أقل ووقودًا أقل"
+      },
+      {
+       "en": "Gravity is much weaker at that height",
+       "ar": "لأن الجاذبية أضعف بكثير على ذلك الارتفاع"
+      },
+      {
+       "en": "It is warmer and easier to fly up high",
+       "ar": "لأن الجو أدفأ وأسهل للطيران في الأعلى"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Less air to push through lets the plane fly faster for the same fuel. It is actually much colder up there.",
+      "ar": "قلة الهواء تتيح للطائرة أن تطير أسرع بالوقود نفسه. والجو أبرد بكثير في الأعلى في الحقيقة."
+     }
+    },
+    {
+     "id": "how-07-q3",
+     "question": {
+      "en": "Which force comes from the engines?",
+      "ar": "أي قوة تأتي من المحركات؟"
+     },
+     "options": [
+      {
+       "en": "Lift",
+       "ar": "الرفع"
+      },
+      {
+       "en": "Drag",
+       "ar": "السحب"
+      },
+      {
+       "en": "Thrust",
+       "ar": "الدفع"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Thrust pushes the plane forward. Drag is the air resisting that movement.",
+      "ar": "الدفع يدفع الطائرة إلى الأمام، والسحب هو مقاومة الهواء لهذه الحركة."
+     }
+    }
+   ]
+  },
+  {
+   "id": "how-08",
+   "minutes": 3,
+   "title": {
+    "en": "How a fridge works",
+    "ar": "كيف تعمل الثلاجة"
+   },
+   "summary": {
+    "en": "A fridge does not make cold. It moves heat from inside to outside. Set it to 5°C or below.",
+    "ar": "الثلاجة لا تصنع البرودة، بل تنقل الحرارة من الداخل إلى الخارج. اضبطها على 5 درجات مئوية أو أقل."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Moving heat out",
+      "ar": "إخراج الحرارة"
+     },
+     "paragraphs": [
+      {
+       "en": "A special liquid called a refrigerant loops through pipes. Inside the fridge it evaporates and soaks up heat from your food. A compressor then squeezes the gas, which makes it hot.",
+       "ar": "يدور سائل خاص اسمه غاز التبريد في أنابيب. داخل الثلاجة يتبخر ويمتص الحرارة من الطعام. ثم يضغط الضاغط هذا الغاز فيسخن."
+      },
+      {
+       "en": "The hot gas passes through coils at the back or sides, gives its heat to the room and turns back into a liquid. Then the cycle starts again.",
+       "ar": "يمر الغاز الساخن في ملفات خلف الثلاجة أو على جانبيها، فيعطي حرارته للغرفة ويعود سائلًا. ثم تبدأ الدورة من جديد."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Why the back is warm",
+      "ar": "لماذا الخلف دافئ"
+     },
+     "paragraphs": [
+      {
+       "en": "All the heat taken out of the food, plus the energy the compressor uses, ends up in your kitchen. That is why the coils feel warm.",
+       "ar": "كل الحرارة المأخوذة من الطعام، مع الطاقة التي يستهلكها الضاغط، تنتهي في مطبخك. ولهذا تبدو الملفات دافئة."
+      },
+      {
+       "en": "It also explains why leaving the door open will not cool a room. The fridge would only move heat around and add some more.",
+       "ar": "وهذا يفسر أيضًا لماذا لن يبرّد ترك الباب مفتوحًا الغرفة. فالثلاجة ستنقل الحرارة فقط وتضيف إليها قليلًا."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Cold enough for safe food",
+      "ar": "برودة كافية لطعام آمن"
+     },
+     "paragraphs": [
+      {
+       "en": "Germs grow faster in the warm. The Food Standards Agency advises keeping your fridge at 5°C or below, and a cheap fridge thermometer shows whether it is.",
+       "ar": "تتكاثر الجراثيم أسرع في الدفء. وتنصح وكالة معايير الغذاء في بريطانيا بإبقاء الثلاجة عند 5 درجات مئوية أو أقل، ويكفي ميزان حرارة رخيص لمعرفة ذلك."
+      }
+     ],
+     "numbers": [
+      {
+       "label": {
+        "en": "Fridge temperature",
+        "ar": "حرارة الثلاجة"
+       },
+       "value": {
+        "en": "5°C or below",
+        "ar": "5 درجات مئوية أو أقل"
+       }
+      }
+     ],
+     "tip": {
+      "en": "Do not pack the fridge so tight that air cannot move, and wipe the door seals so they close properly.",
+      "ar": "لا تملأ الثلاجة حتى لا يتحرك الهواء، وامسح حواف الباب ليغلق جيدًا."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "how-08-q1",
+     "question": {
+      "en": "What does a fridge actually do?",
+      "ar": "ماذا تفعل الثلاجة فعلًا؟"
+     },
+     "options": [
+      {
+       "en": "Creates cold and pumps it into the food",
+       "ar": "تصنع البرودة وتضخها في الطعام"
+      },
+      {
+       "en": "Moves heat from inside to the room",
+       "ar": "تنقل الحرارة من الداخل إلى الغرفة"
+      },
+      {
+       "en": "Removes air from the food",
+       "ar": "تسحب الهواء من الطعام"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "A refrigerant carries heat out of the cabinet and releases it into the kitchen.",
+      "ar": "يحمل غاز التبريد الحرارة خارج الثلاجة ويطلقها في المطبخ."
+     }
+    },
+    {
+     "id": "how-08-q2",
+     "question": {
+      "en": "What fridge temperature does UK food safety advice recommend?",
+      "ar": "ما درجة حرارة الثلاجة التي توصي بها إرشادات سلامة الغذاء في بريطانيا؟"
+     },
+     "options": [
+      {
+       "en": "5°C or below",
+       "ar": "5 درجات مئوية أو أقل"
+      },
+      {
+       "en": "10°C",
+       "ar": "10 درجات مئوية"
+      },
+      {
+       "en": "Anything above 0°C is fine",
+       "ar": "أي درجة فوق الصفر مناسبة"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "At 5°C or below, germs grow slowly. At 10°C food is not kept safely cold.",
+      "ar": "عند 5 درجات أو أقل تنمو الجراثيم ببطء. أما عند 10 درجات فلا يبقى الطعام باردًا بما يكفي."
+     }
+    },
+    {
+     "id": "how-08-q3",
+     "question": {
+      "en": "Why do the coils at the back of a fridge feel warm?",
+      "ar": "لماذا تبدو الملفات خلف الثلاجة دافئة؟"
+     },
+     "options": [
+      {
+       "en": "They are broken",
+       "ar": "لأنها معطلة"
+      },
+      {
+       "en": "They heat the food before it is cooled",
+       "ar": "لأنها تسخّن الطعام قبل تبريده"
+      },
+      {
+       "en": "They release the heat taken from inside",
+       "ar": "لأنها تطلق الحرارة المأخوذة من الداخل"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "The heat removed from the food has to go somewhere, and it leaves through those coils.",
+      "ar": "الحرارة المأخوذة من الطعام لا بد أن تذهب إلى مكان ما، وهي تخرج عبر تلك الملفات."
+     }
+    }
+   ]
+  },
+  {
+   "id": "how-09",
+   "minutes": 4,
+   "title": {
+    "en": "How search engines work",
+    "ar": "كيف تعمل محركات البحث"
+   },
+   "summary": {
+    "en": "A search engine finds pages, stores what they contain, then ranks them for your question. It does not search the live web when you type.",
+    "ar": "يكتشف محرك البحث الصفحات، ثم يخزّن ما فيها، ثم يرتّبها حسب سؤالك. وهو لا يبحث في الويب مباشرةً عندما تكتب."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Crawl, index, rank",
+      "ar": "الزحف والفهرسة والترتيب"
+     },
+     "paragraphs": [
+      {
+       "en": "First, programs called crawlers follow links from page to page and collect what they find. Second, the engine builds an index, a bit like the index at the back of a book, listing which pages contain which words and topics.",
+       "ar": "أولًا تتنقل برامج تسمى الزواحف بين الصفحات عبر الروابط وتجمع ما تجده. ثانيًا يبني المحرك فهرسًا يشبه فهرس نهاية الكتاب، ويبيّن أي الصفحات تحتوي على أي كلمات وموضوعات."
+      },
+      {
+       "en": "Third, when you search, it looks in that index, not the live web. That is why answers come back in a fraction of a second.",
+       "ar": "ثالثًا، عندما تبحث ينظر في ذلك الفهرس لا في الويب الحي. ولهذا تصل الإجابات في جزء من الثانية."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Ranking the results",
+      "ar": "ترتيب النتائج"
+     },
+     "paragraphs": [
+      {
+       "en": "Many pages match your words, so the engine sorts them. It looks at hundreds of signals, such as how well the page matches the question, how many trusted sites link to it, how fresh it is, and where you are.",
+       "ar": "تطابق كلماتك صفحات كثيرة، فيرتبها المحرك. وينظر في مئات الإشارات، مثل مدى مطابقة الصفحة للسؤال، وعدد المواقع الموثوقة التي تشير إليها، وحداثتها، ومكانك."
+      },
+      {
+       "en": "Because of this, two people can see different results for the same search.",
+       "ar": "ولهذا قد يرى شخصان نتائج مختلفة للبحث نفسه."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Ads and good habits",
+      "ar": "الإعلانات وعادات جيدة"
+     },
+     "paragraphs": [
+      {
+       "en": "Some results at the top are paid adverts, usually marked 'Ad' or 'Sponsored'. Companies pay when people click, and that is how many search engines earn money. A result being first does not prove it is the best or the truest.",
+       "ar": "بعض النتائج في الأعلى إعلانات مدفوعة، تُوسم عادةً بكلمة «إعلان» أو «برعاية». وتدفع الشركات عند النقر، وهكذا تربح كثير من محركات البحث. وكون النتيجة الأولى لا يثبت أنها الأفضل أو الأصدق."
+      }
+     ],
+     "tip": {
+      "en": "Put an exact phrase in quotes, and add the year or place to your search to cut down the noise.",
+      "ar": "ضع العبارة الدقيقة بين علامتي اقتباس، وأضف السنة أو المكان إلى بحثك لتقليل النتائج غير المفيدة."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "how-09-q1",
+     "question": {
+      "en": "What do search engine 'crawlers' do?",
+      "ar": "ماذا تفعل «زواحف» محركات البحث؟"
+     },
+     "options": [
+      {
+       "en": "Follow links between pages to find and collect them",
+       "ar": "تتنقل عبر الروابط بين الصفحات لتجدها وتجمعها"
+      },
+      {
+       "en": "Remove false or harmful pages from the web",
+       "ar": "تحذف الصفحات الكاذبة أو الضارة من الويب"
+      },
+      {
+       "en": "Type your search into lots of other websites",
+       "ar": "تكتب بحثك في مواقع كثيرة أخرى"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Crawlers explore the web by following links, so the engine learns which pages exist.",
+      "ar": "تستكشف الزواحف الويب باتباع الروابط، فيعرف المحرك أي الصفحات موجودة."
+     }
+    },
+    {
+     "id": "how-09-q2",
+     "question": {
+      "en": "Why can a search engine answer in a fraction of a second?",
+      "ar": "لماذا يستطيع محرك البحث الإجابة في جزء من الثانية؟"
+     },
+     "options": [
+      {
+       "en": "Reads the whole internet again each time you search",
+       "ar": "يقرأ الإنترنت كله من جديد في كل مرة تبحث"
+      },
+      {
+       "en": "Checks its own ready-made index, not the live web",
+       "ar": "يفحص فهرسه الجاهز لا الويب الحي"
+      },
+      {
+       "en": "It guesses and never checks any pages",
+       "ar": "يخمّن ولا يفحص أي صفحة"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Pages are collected and indexed beforehand, so the search only has to look things up.",
+      "ar": "تُجمع الصفحات وتُفهرس مسبقًا، فلا يحتاج البحث إلا إلى الاطلاع على الفهرس."
+     }
+    },
+    {
+     "id": "how-09-q3",
+     "question": {
+      "en": "What does it mean if a top result is marked 'Ad' or 'Sponsored'?",
+      "ar": "ماذا يعني أن تكون نتيجة في الأعلى موسومة بـ«إعلان» أو «برعاية»؟"
+     },
+     "options": [
+      {
+       "en": "It is checked and guaranteed to be the most accurate",
+       "ar": "تم التحقق منها وهي الأدق"
+      },
+      {
+       "en": "The company paid for it to appear there",
+       "ar": "الشركة دفعت مقابل ظهورها هناك"
+      },
+      {
+       "en": "It is the most popular page on the web",
+       "ar": "هي أشهر صفحة على الويب"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Adverts are paid placements. Being at the top does not show the page is the best answer.",
+      "ar": "الإعلانات مواضع مدفوعة. والظهور في الأعلى لا يعني أن الصفحة أفضل إجابة."
+     }
+    }
+   ]
+  },
+  {
+   "id": "how-10",
+   "minutes": 4,
+   "title": {
+    "en": "How apps make money",
+    "ar": "كيف تربح التطبيقات"
+   },
+   "summary": {
+    "en": "Free apps still have to pay their bills. Most earn from adverts, subscriptions or in-app purchases.",
+    "ar": "التطبيقات المجانية تدفع فواتيرها أيضًا. ومعظمها يربح من الإعلانات أو الاشتراكات أو المشتريات داخل التطبيق."
+   },
+   "cards": [
+    {
+     "title": {
+      "en": "Who pays?",
+      "ar": "من يدفع؟"
+     },
+     "paragraphs": [
+      {
+       "en": "Building and running an app costs real money: developers, servers and support. So someone pays, even when the download is free.",
+       "ar": "بناء التطبيق وتشغيله يكلف مالًا حقيقيًا: مطورون وخوادم ودعم. لذلك يدفع أحدهم، حتى لو كان التنزيل مجانيًا."
+      },
+      {
+       "en": "The main routes are paid downloads, subscriptions, in-app purchases and adverts. Many apps combine several of them.",
+       "ar": "الطرق الرئيسية هي التنزيل المدفوع والاشتراكات والمشتريات داخل التطبيق والإعلانات. وكثير من التطبيقات تجمع بين عدة طرق."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Free, with a catch",
+      "ar": "مجاني مع شرط"
+     },
+     "paragraphs": [
+      {
+       "en": "Many apps are 'freemium': free to use, with extras you pay for. Often only a small share of users ever pay, and their money supports everyone else.",
+       "ar": "كثير من التطبيقات «مجانية جزئيًا»: الاستخدام مجاني مع ميزات إضافية مدفوعة. وغالبًا ما يدفع جزء صغير فقط من المستخدمين، وتدعم أموالهم الجميع."
+      },
+      {
+       "en": "Ad-funded apps earn by showing you adverts, and your attention is what they sell. Many also use information about what you do to pick which adverts to show.",
+       "ar": "التطبيقات الممولة بالإعلانات تربح بعرض الإعلانات عليك، وانتباهك هو ما تبيعه. وكثير منها يستخدم معلومات عن نشاطك لاختيار الإعلانات."
+      },
+      {
+       "en": "Free trials usually turn into paid subscriptions unless you cancel before they end.",
+       "ar": "التجارب المجانية تتحول عادةً إلى اشتراكات مدفوعة ما لم تلغِها قبل انتهائها."
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "Staying in control",
+      "ar": "الإبقاء على السيطرة"
+     },
+     "paragraphs": [
+      {
+       "en": "In the UK, data protection law gives you rights over your personal data, including the right to be told how it is used. Phone settings let you switch off ad tracking and limit permissions.",
+       "ar": "في المملكة المتحدة يمنحك قانون حماية البيانات حقوقًا على بياناتك الشخصية، منها حق معرفة كيف تُستخدم. وتتيح لك إعدادات الهاتف إيقاف تتبع الإعلانات وتحديد الأذونات."
+      },
+      {
+       "en": "App store accounts list your subscriptions in one place, so you can see and cancel them there.",
+       "ar": "وتعرض حسابات متاجر التطبيقات اشتراكاتك في مكان واحد، فتستطيع رؤيتها وإلغاءها من هناك."
+      }
+     ],
+     "tip": {
+      "en": "Set a reminder for the day before a free trial ends, and check your subscriptions every few months.",
+      "ar": "اضبط تذكيرًا قبل انتهاء التجربة المجانية بيوم، وراجع اشتراكاتك كل بضعة أشهر."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "id": "how-10-q1",
+     "question": {
+      "en": "Which of these is a common way apps make money?",
+      "ar": "أي مما يلي طريقة شائعة تربح بها التطبيقات؟"
+     },
+     "options": [
+      {
+       "en": "Charging you for the Wi-Fi that they use",
+       "ar": "فرض رسوم عليك مقابل الواي فاي الذي تستخدمه"
+      },
+      {
+       "en": "Selling your phone's battery to other people",
+       "ar": "بيع بطارية هاتفك لأشخاص آخرين"
+      },
+      {
+       "en": "Adverts, subscriptions and in-app purchases",
+       "ar": "الإعلانات والاشتراكات والمشتريات داخل التطبيق"
+      }
+     ],
+     "correct": 2,
+     "why": {
+      "en": "Those three, along with paid downloads, are the main routes. Many apps mix them.",
+      "ar": "هذه الثلاث، مع التنزيل المدفوع، هي الطرق الرئيسية. وكثير من التطبيقات يمزج بينها."
+     }
+    },
+    {
+     "id": "how-10-q2",
+     "question": {
+      "en": "What usually happens at the end of a free trial?",
+      "ar": "ماذا يحدث عادةً في نهاية التجربة المجانية؟"
+     },
+     "options": [
+      {
+       "en": "It becomes a paid subscription unless you cancel first",
+       "ar": "تصبح اشتراكًا مدفوعًا ما لم تلغِها قبل ذلك"
+      },
+      {
+       "en": "The app deletes itself from your phone",
+       "ar": "يحذف التطبيق نفسه من هاتفك"
+      },
+      {
+       "en": "It stays free for ever, with all features",
+       "ar": "تبقى مجانية إلى الأبد بكل ميزاتها"
+      }
+     ],
+     "correct": 0,
+     "why": {
+      "en": "Trials are designed to turn into paying customers, so the cancellation date matters.",
+      "ar": "صُممت التجارب لتتحول إلى عملاء يدفعون، لذا فموعد الإلغاء مهم."
+     }
+    },
+    {
+     "id": "how-10-q3",
+     "question": {
+      "en": "An app is free to download and full of adverts. What is it mainly selling?",
+      "ar": "تطبيق مجاني التنزيل ومليء بالإعلانات. ماذا يبيع أساسًا؟"
+     },
+     "options": [
+      {
+       "en": "Your phone's battery life",
+       "ar": "عمر بطارية هاتفك"
+      },
+      {
+       "en": "Your attention, sold to advertisers",
+       "ar": "انتباهك، يبيعه للمعلنين"
+      },
+      {
+       "en": "A faster internet connection",
+       "ar": "اتصال إنترنت أسرع"
+      }
+     ],
+     "correct": 1,
+     "why": {
+      "en": "Advertisers pay to reach you, so your time and attention are what make the money.",
+      "ar": "يدفع المعلنون للوصول إليك، فوقتك وانتباهك هما مصدر الربح."
+     }
+    }
+   ]
+  }
+ ]
+}

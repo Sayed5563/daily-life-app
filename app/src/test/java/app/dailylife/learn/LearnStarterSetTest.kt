@@ -25,6 +25,7 @@ class LearnStarterSetTest {
     private val expected = listOf(
         "money-basics" to "money",
         "body-and-health" to "body",
+        "how-things-work" to "how",
     )
 
     private val index get() = LearnJson.parseIndex(asset("learn/index.json"))!!
