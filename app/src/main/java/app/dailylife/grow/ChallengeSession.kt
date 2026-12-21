@@ -17,6 +17,9 @@ import kotlinx.coroutines.flow.StateFlow
 data class TodayChallenge(val entry: ChallengeEntry?, val idea: ChallengeIdea?) {
     val done: Boolean get() = entry?.done == true
 
+    /** Tells one challenge from another, whatever language it is shown in. */
+    val key: Any? get() = entry?.let { it.ideaId ?: it.text } ?: idea?.id
+
     fun text(lang: Lang): String = entry?.text ?: idea?.let { if (lang == Lang.AR) it.ar else it.en }.orEmpty()
 
     /** The idea behind the challenge, for its type label; null for an own or skill-step challenge. */

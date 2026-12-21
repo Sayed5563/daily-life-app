@@ -1,5 +1,18 @@
 package app.dailylife.today
 
+import kotlin.math.sin
+import kotlin.math.PI
+import app.dailylife.ui.motion.Motion
+import app.dailylife.ui.motion.LocalMotion
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.Path
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -104,13 +117,40 @@ internal fun SheetButton(label: String, tag: String, area: Area, filled: Boolean
     else SecondaryPill(label, area, onClick, modifier, enabled = enabled)
 }
 
-/** The round done circle: a filled disc with a tick when [checked], otherwise an empty ring. */
+/**
+ * The round done circle: a filled disc with a tick when [checked], otherwise an empty ring. Ticking fills the disc with a
+ * small pulse while the tick draws itself; unticking runs it backwards. At rest it looks exactly like the two drawings.
+ */
 @Composable
 internal fun CheckCircle(checked: Boolean, fill: Color, tick: Color, ring: Color, modifier: Modifier = Modifier) {
-    Box(
-        modifier.size(28.dp).clip(CircleShape).then(if (checked) Modifier.background(fill) else Modifier.border(2.dp, ring, CircleShape)),
-        contentAlignment = Alignment.Center,
-    ) { if (checked) Icon(FeatherCheck, null, tint = tick, modifier = Modifier.size(16.dp)) }
+    val motion = LocalMotion.current
+    val at by animateFloatAsState(if (checked) 1f else 0f, motion.tween(Motion.SCREEN), label = "check")
+    val line = remember { Path() }
+    val part = remember { Path() }
+    val measure = remember { PathMeasure() }
+    Canvas(modifier.size(28.dp).graphicsLayer {
+        // 1 -> 1.08 -> 1, only on the way in.
+        val pulse = if (checked) 1f + 0.08f * sin(at * PI).toFloat() else 1f
+        scaleX = pulse
+        scaleY = pulse
+    }) {
+        val r = size.minDimension / 2
+        if (at < 1f) drawCircle(ring, r - 1.dp.toPx(), style = Stroke(2.dp.toPx()))
+        if (at > 0f) {
+            drawCircle(fill, r * (0.4f + 0.6f * at), alpha = (at * 2f).coerceAtMost(1f))
+            // Feather's "check" on its 24-unit grid, drawn at 16 dp in the middle, starting from the short stroke.
+            val u = 16.dp.toPx() / 24f
+            val o = r - 12f * u
+            line.reset()
+            line.moveTo(o + 4f * u, o + 12f * u)
+            line.lineTo(o + 9f * u, o + 17f * u)
+            line.lineTo(o + 20f * u, o + 6f * u)
+            measure.setPath(line, false)
+            part.reset()
+            measure.getSegment(0f, measure.length * at, part, true)
+            drawPath(part, tick, style = Stroke(2f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+    }
 }
 
 /** Ticks the view model once a second, but only while the screen is on show. */

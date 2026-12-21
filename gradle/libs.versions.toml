@@ -1,6 +1,6 @@
 [versions]
 kotlin = "2.0.21"
-agp = "8.7.3"
+agp = "8.13.0"
 ksp = "2.0.21-1.0.28"
 composeBom = "2024.12.01"
 navigationCompose = "2.8.5"
@@ -12,6 +12,8 @@ junit5 = "5.11.4"
 junit4 = "4.13.2"
 serialization = "1.7.3"
 metrics = "1.0.0-beta01"
+core = "1.17.0"
+glance = "1.1.1"
 
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
@@ -35,6 +37,8 @@ compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 activity-compose = { module = "androidx.activity:activity-compose", version = "1.9.3" }
 junit4 = { module = "junit:junit", version.ref = "junit4" }
 metrics-performance = { module = "androidx.metrics:metrics-performance", version.ref = "metrics" }
+core = { module = "androidx.core:core-ktx", version.ref = "core" }
+glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

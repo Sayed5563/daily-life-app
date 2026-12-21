@@ -1,5 +1,6 @@
 package app.dailylife.today
 
+import app.dailylife.ui.motion.LocalMessages
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
@@ -95,6 +96,9 @@ private fun Content(vm: TodayViewModel, ui: TodayUi, onBack: () -> Unit, onStart
     var selected by remember { mutableStateOf<Block?>(null) }
     var editing by remember { mutableStateOf<Block?>(null) }
     var adding by remember { mutableStateOf(false) }
+    val messages = LocalMessages.current
+    val deletedText = stringResource(R.string.msg_deleted)
+    val undoText = stringResource(R.string.msg_undo)
 
     Column(Modifier.fillMaxSize().background(Canvas).verticalScroll(rememberScrollState()).testTag("full_day")) {
         Row(
@@ -131,7 +135,10 @@ private fun Content(vm: TodayViewModel, ui: TodayUi, onBack: () -> Unit, onStart
             onStopLimit = onStopLimit,
             onToggleDone = { vm.toggleDone(block) },
             onEdit = { editing = block; selected = null },
-            onRemove = { vm.removeToday(block) },
+            onRemove = {
+                vm.removeToday(block)
+                messages.show(deletedText, undoText, mergeKey = "delete") { vm.restoreToday(block, ui.blocks.indexOfFirst { it.id == block.id }) }
+            },
             onDismiss = { selected = null },
         )
     }
@@ -196,7 +203,7 @@ private fun NowMarker(ui: TodayUi) {
     }
 }
 
-private fun TimelineItem.motionKey(): String = when (this) {
+internal fun TimelineItem.motionKey(): String = when (this) {
     is TimelineItem.Prayer -> "prayer_${slot.slot.name}"
     is TimelineItem.Planned -> "block_${block.id}"
 }

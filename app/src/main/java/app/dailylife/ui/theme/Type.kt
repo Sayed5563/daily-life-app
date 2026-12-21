@@ -31,7 +31,7 @@ fun dailyLifeTypography(lang: Lang): Typography {
     val heading = if (lang == Lang.AR) CairoFamily else InterTightFamily
     val body = if (lang == Lang.AR) CairoFamily else InterFamily
     fun s(f: FontFamily, size: Int, line: Int, w: Int) =
-        TextStyle(fontFamily = f, fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(w), color = Ink)
+        TextStyle(fontFamily = f, fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(w), color = Ink, fontFeatureSettings = "tnum")
     val base = Typography()
     fun TextStyle.with(f: FontFamily) = copy(fontFamily = f)
     val mapped = Typography(

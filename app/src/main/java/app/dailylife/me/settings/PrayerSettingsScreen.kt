@@ -1,5 +1,7 @@
 package app.dailylife.me.settings
 
+import app.dailylife.ui.motion.RollingLabel
+import app.dailylife.ui.motion.RollingText
 import androidx.compose.runtime.getValue
 import app.dailylife.ui.motion.Reveal
 import app.dailylife.ui.motion.PillChip
@@ -64,7 +66,7 @@ fun PrayerSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
     val state by vm.ui.collectAsState()
     val u = state ?: return
     SettingsPage(stringResource(R.string.me_row_prayer), "prayer_settings", onBack) {
-        CityCard(vm, u.settings.place?.name)
+        CityCard(vm, u.settings.place?.nameIn(u.settings.lang))
         if (u.times.isEmpty()) {
             Text(stringResource(R.string.ps_no_place), style = MaterialTheme.typography.bodyMedium, color = InkSecondary, modifier = Modifier.testTag("ps_no_place"))
         } else {
@@ -157,14 +159,16 @@ private fun NudgeRow(line: SlotLine, vm: MeViewModel) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f)) {
             Text(slotName(line.slot), style = MaterialTheme.typography.titleMedium)
-            Text(line.time, style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("time_$key"))
+            RollingText(line.time, MaterialTheme.typography.titleLarge, Ink, Modifier.testTag("time_$key"))
         }
         StepButton(FeatherMinus, R.string.ps_earlier, "nudge_minus_$key", line.nudge > -max) { vm.nudge(line.slot, -1) }
-        Text(
-            stringResource(R.string.ps_nudge_value, if (line.nudge > 0) "+${line.nudge}" else line.nudge.toString()),
-            style = MaterialTheme.typography.labelLarge, color = InkSecondary,
-            modifier = Modifier.padding(horizontal = 4.dp).testTag("nudge_value_$key"),
-        )
+        RollingLabel(line.nudge) { n ->
+            Text(
+                stringResource(R.string.ps_nudge_value, if (n > 0) "+$n" else n.toString()),
+                style = MaterialTheme.typography.labelLarge, color = InkSecondary,
+                modifier = Modifier.padding(horizontal = 4.dp).testTag("nudge_value_$key"),
+            )
+        }
         StepButton(FeatherPlus, R.string.ps_later, "nudge_plus_$key", line.nudge < max) { vm.nudge(line.slot, 1) }
     }
 }

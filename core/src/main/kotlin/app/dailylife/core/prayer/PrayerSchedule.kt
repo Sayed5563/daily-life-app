@@ -44,7 +44,7 @@ object PrayerSchedule {
                 PrayerSource.LEEDS_SISTANI_OFFICE,
             )
         }
-        val t = PrayerCalculator.times(date, place, zone, rule)
+        val t = calculated(date, place, zone, rule)
         return PrayerDay(
             date,
             listOf(
@@ -53,6 +53,17 @@ object PrayerSchedule {
                 SlotTime(PrayerSlot.MAGHRIB_ISHA, nudged(PrayerSlot.MAGHRIB_ISHA, t.maghrib), t.midnight),
             ),
         )
+    }
+
+    private data class TimesKey(val date: LocalDate, val place: Coordinates, val zone: ZoneId, val rule: HighLatRule)
+
+    /** The last few days worked out: every screen, alarm and widget asks for the same two or three. */
+    private val recent = object : LinkedHashMap<TimesKey, SolarTimes>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<TimesKey, SolarTimes>?) = size > 12
+    }
+
+    private fun calculated(date: LocalDate, place: Coordinates, zone: ZoneId, rule: HighLatRule): SolarTimes = synchronized(recent) {
+        recent.getOrPut(TimesKey(date, place, zone, rule)) { PrayerCalculator.times(date, place, zone, rule) }
     }
 
     fun next(now: ZonedDateTime, today: PrayerDay, tomorrow: PrayerDay): NextPrayer {

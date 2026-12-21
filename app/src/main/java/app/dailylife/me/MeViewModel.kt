@@ -34,6 +34,8 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import java.util.UUID
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -93,7 +95,7 @@ class MeViewModel(
     private val templateLock = Mutex()
     private val month = MutableStateFlow(YearMonth.now(clock))
 
-    val ui: StateFlow<MeUi?> = combine(settings.settings, habit, month) { s, h, m -> Triple(s, h, m) }
+    val ui: StateFlow<MeUi?> = combine(settings.settings.map { it.copy(lang = Lang.EN) }.distinctUntilChanged(), habit, month) { s, h, m -> Triple(s, h, m) }
         .flatMapLatest { (s, h, m) ->
             val zone = s.place?.zone ?: clock.zone
             val today = LocalDate.now(clock.withZone(zone))
@@ -120,6 +122,9 @@ class MeViewModel(
                 )
             }
         }
+        // The language is applied last: a switch only re-labels what is already there.
+        .combine(settings.settings.map { it.lang }.distinctUntilChanged()) { u, lang -> u.copy(settings = u.settings.copy(lang = lang)) }
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val templates: StateFlow<Map<DayTemplate, List<Block>>> = plan.templateBlocks()
@@ -127,6 +132,9 @@ class MeViewModel(
 
     /** Phone apps that can be locked; loaded the first time the night-lock screen asks. */
     var apps by mutableStateOf<List<AppEntry>>(emptyList()); private set
+
+    /** Until the list has arrived the screen shows placeholder rows, never "no apps". */
+    var appsLoading by mutableStateOf(true); private set
     private var appsLoaded = false
 
     var locating by mutableStateOf(false); private set
@@ -269,6 +277,7 @@ class MeViewModel(
         appsLoaded = true
         viewModelScope.launch {
             apps = guarded("Could not list apps") { withContext(Dispatchers.IO) { loadApps() } } ?: emptyList()
+            appsLoading = false
         }
     }
 

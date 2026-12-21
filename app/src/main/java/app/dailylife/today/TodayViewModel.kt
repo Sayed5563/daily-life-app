@@ -26,7 +26,6 @@ import app.dailylife.data.SettingsStore
 import app.dailylife.lock.isLockServiceEnabled
 import app.dailylife.setup.batteryAllowed
 import app.dailylife.setup.notificationsGranted
-import app.dailylife.ui.setAppLanguage
 import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalTime
@@ -139,7 +138,6 @@ class TodayViewModel(
     private class DayData(
         val place: Place,
         val date: LocalDate,
-        val lang: Lang,
         val bedtime: LocalTime,
         val template: DayTemplate?,
         val blocks: List<Block>,
@@ -156,7 +154,7 @@ class TodayViewModel(
 
     private var lastDate: LocalDate? = null
 
-    val state: StateFlow<TodayState?> = settings.settings.flatMapLatest { s ->
+    val state: StateFlow<TodayState?> = settings.settings.map { it.copy(lang = Lang.EN) }.distinctUntilChanged().flatMapLatest { s ->
         val place = s.place ?: return@flatMapLatest flowOf(TodayState.NoPlace)
         val zone = place.zone
         instant.map { ZonedDateTime.ofInstant(it, zone).toLocalDate() }.distinctUntilChanged().flatMapLatest { date ->
@@ -175,7 +173,7 @@ class TodayViewModel(
                 val blocks = DayPlanner.blocksFor(date, s.week, templates, overrides)
                 val prayed = log.prayers.filter { it.date == date }.associate { it.slot to it.onTime }
                 DayData(
-                    place = place, date = date, lang = s.lang, bedtime = s.lock.bedtime, template = s.week[date.dayOfWeek],
+                    place = place, date = date, bedtime = s.lock.bedtime, template = s.week[date.dayOfWeek],
                     blocks = blocks, hasOverride = overrides.containsKey(date),
                     items = DayPlanner.timeline(blocks, today, zone, s.lock.bedtime),
                     done = done,
@@ -189,7 +187,10 @@ class TodayViewModel(
                 TodayState.Ready(compose(d, ZonedDateTime.ofInstant(inst, zone), warnings))
             }
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    // The language is applied last: a switch only re-labels what is already there.
+    }.combine(settings.settings.map { it.lang to it.place }.distinctUntilChanged()) { state, (lang, place) ->
+        if (state is TodayState.Ready) TodayState.Ready(state.ui.copy(lang = lang, placeName = place?.nameIn(lang) ?: state.ui.placeName)) else state
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** The only per-tick work: now, the next prayer and the progress bar. */
     private fun compose(d: DayData, now: ZonedDateTime, warnings: List<Warning>): TodayUi {
@@ -200,7 +201,7 @@ class TodayViewModel(
         return TodayUi(
             next = next, placeName = d.place.name, items = d.items, done = d.done, prayed = d.prayed,
             challenge = d.challenge, now = now, bedtime = d.bedtime, warnings = warnings,
-            date = d.date, lang = d.lang, template = d.template, blocks = d.blocks, challengeRemaining = challengeRemaining(d.startedAt, now.toInstant()),
+            date = d.date, lang = Lang.EN, template = d.template, blocks = d.blocks, challengeRemaining = challengeRemaining(d.startedAt, now.toInstant()),
             progress = progress, prayers = d.prayers, hasOverride = d.hasOverride,
             tiles = d.tiles,
             upNext = upNext(d.items, d.done, d.prayed, now, d.tomorrow[PrayerSlot.FAJR].start),
@@ -240,6 +241,13 @@ class TodayViewModel(
     fun removeToday(block: Block) {
         val u = ui ?: return
         viewModelScope.launch { plan.saveOverride(u.date, u.blocks.filterNot { it.id == block.id }) }
+    }
+
+    /** Undo of [removeToday]: puts [block] back at [index] in today's list as it is now. */
+    suspend fun restoreToday(block: Block, index: Int) {
+        val u = ui ?: return
+        if (u.blocks.any { it.id == block.id }) return
+        plan.saveOverride(u.date, u.blocks.toMutableList().also { it.add(index.coerceIn(0, it.size), block) })
     }
 
     fun editToday(block: Block) {
@@ -283,7 +291,6 @@ class TodayViewModel(
 
     fun setLanguage(lang: Lang) {
         viewModelScope.launch { settings.update { it.copy(lang = lang) } }
-        setAppLanguage(lang)
     }
 
     private companion object {

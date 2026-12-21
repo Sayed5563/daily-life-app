@@ -2,8 +2,10 @@ package app.dailylife
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -11,15 +13,30 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.lifecycleScope
 import app.dailylife.alarm.Notifications
 import app.dailylife.core.settings.Lang
+import app.dailylife.setup.fillCityNames
+import app.dailylife.ui.AppLanguage
+import app.dailylife.ui.LanguageCrossfade
+import app.dailylife.ui.LanguageHost
+import app.dailylife.ui.lang
 import app.dailylife.ui.motion.MotionWatcher
 import app.dailylife.ui.nav.AppNav
 import app.dailylife.ui.nav.RouteRequest
+import app.dailylife.ui.setAppLanguage
 import app.dailylife.ui.theme.DailyLifeTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
     private var request by mutableStateOf<RouteRequest?>(null)
+    private var language: AppLanguage? = null
+
+    /** The language the phone was last told, or last told us. */
+    private var synced: Lang? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,12 +50,57 @@ class MainActivity : AppCompatActivity() {
         }
         // Frame watching: on a slow phone the extra effects switch themselves off.
         MotionWatcher.attach(this)
+        val saved = savedInstanceState?.getString(KEY_LANG)?.let { runCatching { Lang.valueOf(it) }.getOrNull() }
+        val language = AppLanguage(saved ?: resources.configuration.lang)
+        this.language = language
+        synced = resources.configuration.lang
         setContent {
-            val language = LocalConfiguration.current.locales[0].language
-            DailyLifeTheme(if (language == "ar") Lang.AR else Lang.EN) {
-                AppNav(request)
+            // Changed in the phone's own settings while the app is open: follow it. Our own change arriving back is not news.
+            val outside = LocalConfiguration.current.lang
+            LaunchedEffect(outside) { if (outside != synced) { synced = outside; language.follow(outside) } }
+            LaunchedEffect(language.shown) {
+                if (language.shown == synced) return@LaunchedEffect
+                // Quick taps back and forth settle first; the phone is told once.
+                delay(SYNC_AFTER_MS)
+                syncLanguage()
+            }
+            LanguageHost(language) {
+                DailyLifeTheme(language.shown) {
+                    LanguageCrossfade(language) { AppNav(request) }
+                }
             }
         }
+        val container = (application as DailyLifeApp).container
+        lifecycleScope.launch {
+            container.settings.settings.map { it.place?.copy(names = emptyMap()) }.distinctUntilChanged().collect {
+                try {
+                    withContext(Dispatchers.IO) { fillCityNames(container.settings, container.locationFinder) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("MainActivity", "City names not found", e)
+                }
+            }
+        }
+    }
+
+    /** Tells the phone which language the app uses, and re-writes the texts prepared in advance (reminders). */
+    private fun syncLanguage() {
+        val lang = language?.shown ?: return
+        if (lang == synced) return
+        synced = lang
+        setAppLanguage(lang)
+        (application as DailyLifeApp).refreshOutside()
+    }
+
+    override fun onStop() {
+        syncLanguage()
+        super.onStop()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        language?.let { outState.putString(KEY_LANG, it.chosen.name) }
     }
 
     override fun onStart() {
@@ -60,4 +122,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun requestFrom(intent: Intent): RouteRequest? =
         intent.getStringExtra(Notifications.EXTRA_ROUTE)?.let { RouteRequest(it) }
+
+    private companion object {
+        const val KEY_LANG = "lang"
+        const val SYNC_AFTER_MS = 600L
+    }
 }

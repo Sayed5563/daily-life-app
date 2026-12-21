@@ -28,7 +28,12 @@ open class DailyLifeApp : Application() {
         container = createContainer()
         Notifications.createChannels(this)
         // Before the first unlock after a restart (direct boot) settings cannot be read; the receivers use the copy.
-        if (rescheduleOnStart && UserManagerCompat.isUserUnlocked(this)) appScope.launch {
+        if (rescheduleOnStart && UserManagerCompat.isUserUnlocked(this)) refreshOutside()
+    }
+
+    /** Re-plans every alarm and refreshes what the app shows outside itself, off the main thread. */
+    fun refreshOutside() {
+        appScope.launch {
             try {
                 AlarmScheduler(this@DailyLifeApp, container).rescheduleAll()
             } catch (e: CancellationException) {

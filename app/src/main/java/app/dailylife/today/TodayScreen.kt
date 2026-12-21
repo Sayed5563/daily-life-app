@@ -1,5 +1,24 @@
 package app.dailylife.today
 
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlin.math.roundToInt
+import java.time.temporal.ChronoUnit
+import app.dailylife.ui.motion.slideInPlace
+import app.dailylife.ui.motion.SwapText
+import app.dailylife.ui.motion.SwapButton
+import app.dailylife.ui.motion.RollingText
+import app.dailylife.ui.motion.Reveal
+import app.dailylife.ui.motion.Motion
+import app.dailylife.ui.motion.LocalMotion
+import app.dailylife.ui.rememberLanguageSwitch
+import app.dailylife.ui.LocalAppLanguage
+import androidx.compose.runtime.key
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import android.content.Intent
@@ -59,7 +78,6 @@ import app.dailylife.ui.components.LightPill
 import app.dailylife.ui.components.HeroCard
 import app.dailylife.ui.components.IconCircle
 import app.dailylife.ui.components.PrimaryPill
-import app.dailylife.ui.components.ProgressRing
 import app.dailylife.ui.components.StatTile
 import app.dailylife.ui.motion.LoadingGate
 import app.dailylife.ui.motion.PillSelector
@@ -81,13 +99,11 @@ import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.PrayerLight
-import app.dailylife.ui.theme.PrayerPale
 import app.dailylife.ui.theme.RowShapeA
 import app.dailylife.ui.theme.Spacing
 import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.area
 import app.dailylife.ui.theme.cardTitle
-import app.dailylife.ui.theme.heroNumber
 import app.dailylife.ui.theme.icon
 import app.dailylife.ui.theme.screenTitle
 import java.time.Duration
@@ -115,9 +131,10 @@ fun TodayScreen(
         onDispose { lifecycle.removeObserver(observer) }
     }
 
-    val state by vm.state.collectAsState()
+    // The ticking state is reduced to what the screen as a whole needs; only the clocks read every second.
+    val state by remember(vm) { vm.state.map { it.steady() }.distinctUntilChanged() }.collectAsState(vm.state.value.steady())
     // Placeholder shapes show at once; the content cross-fades in over them when it is ready.
-    LoadingGate(state != null, placeholder = { Box(Modifier.fillMaxSize().background(Canvas)) { ScreenSkeleton() } }) {
+    LoadingGate(state != null, placeholder = { Box(Modifier.fillMaxSize().background(Canvas)) { ScreenSkeleton(blocks = listOf(148.dp, 132.dp, 132.dp, 160.dp)) } }) {
         when (val s = state) {
             null -> Unit
             TodayState.NoPlace -> NoPlace(onSetCity)
@@ -125,6 +142,20 @@ fun TodayScreen(
         }
     }
 }
+
+/** The state without its seconds: unchanged from one tick to the next unless something on screen really changed. */
+private fun TodayState?.steady(): TodayState? = when (this) {
+    is TodayState.Ready -> TodayState.Ready(
+        ui.copy(
+            now = ui.now.truncatedTo(ChronoUnit.MINUTES), next = ui.next.copy(remaining = Duration.ZERO),
+            progress = (ui.progress * 1000).roundToInt() / 1000f,
+            challengeRemaining = ui.challengeRemaining?.let { if (it.isZero) it else CHALLENGE_RUNNING },
+        ),
+    )
+    else -> this
+}
+
+private val CHALLENGE_RUNNING: Duration = Duration.ofSeconds(1)
 
 @Composable
 private fun NoPlace(onSetCity: () -> Unit) {
@@ -147,8 +178,10 @@ private fun Dashboard(
     val context = LocalContext.current
     var guide by remember { mutableStateOf(false) }
 
+    val scroll = rememberScrollState()
+    val header = rememberPrayerHeader(scroll)
     Column(
-        Modifier.fillMaxSize().background(Canvas).verticalScroll(rememberScrollState()).padding(horizontal = Spacing.Screen)
+        Modifier.fillMaxSize().background(Canvas).verticalScroll(scroll).padding(horizontal = Spacing.Screen)
             .testTag("today_scroll"),
     ) {
         Header(ui, vm::setLanguage, Modifier.appearIn(0))
@@ -163,7 +196,7 @@ private fun Dashboard(
                 }
             }
         }
-        NextPrayerHero(ui, Modifier.padding(top = 16.dp).appearIn(1))
+        NextPrayerHero(vm, ui, header, Modifier.padding(top = 16.dp).appearIn(1))
         Tiles(ui.tiles, Modifier.padding(top = 12.dp).appearIn(2))
         ChallengeCard(vm, ui, Modifier.padding(top = 16.dp).appearIn(3))
         if (programmes != null) ProgrammeTodayCards(programmes, onOpenRun, Modifier.padding(top = 12.dp).appearIn(4))
@@ -203,9 +236,12 @@ private fun Header(ui: TodayUi, onLanguage: (Lang) -> Unit, modifier: Modifier =
             Text(greeting(ui.now.hour), style = MaterialTheme.typography.screenTitle, color = Ink)
             Text(date, style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
         }
+        val switch = rememberLanguageSwitch()
         PillSelector(
-            options = Lang.entries, selected = ui.lang, onSelect = onLanguage, pillColor = Ink, cornerRadius = 50.dp,
-            modifier = Modifier.clip(PillShape).background(Surface).padding(2.dp),
+            options = Lang.entries, selected = LocalAppLanguage.current?.chosen ?: ui.lang, onSelect = { switch(it); onLanguage(it) },
+            pillColor = Ink, cornerRadius = 50.dp,
+            // Not clipped: a clip would also cut the 48 dp touch area down to the small pill.
+            modifier = Modifier.background(Surface, PillShape).padding(2.dp),
             arrangement = Arrangement.spacedBy(0.dp), tag = { if (it == Lang.EN) "lang_en" else "lang_ar" },
         ) { lang, selected ->
             Text(
@@ -214,36 +250,6 @@ private fun Header(ui: TodayUi, onLanguage: (Lang) -> Unit, modifier: Modifier =
                 color = pillContentColor(selected, OnHero, InkSecondary),
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             )
-        }
-    }
-}
-
-private fun countdown(d: Duration): String {
-    val total = d.seconds.coerceAtLeast(0)
-    return "%d:%02d:%02d".format(total / 3600, total / 60 % 60, total % 60)
-}
-
-@Composable
-private fun NextPrayerHero(ui: TodayUi, modifier: Modifier = Modifier) {
-    HeroCard(Area.PRAYER, modifier.fillMaxWidth().testTag("today_hero")) {
-        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    stringResource(R.string.today_next, slotName(ui.next.slot)),
-                    style = MaterialTheme.typography.labelLarge, color = PrayerPale,
-                )
-                Text(
-                    countdown(Duration.between(ui.now, ui.next.at)),
-                    style = MaterialTheme.typography.heroNumber, color = OnHero, modifier = Modifier.testTag("countdown"),
-                )
-                Text(
-                    stringResource(R.string.today_next_at, ui.next.at.format(Clock24), ui.placeName),
-                    style = MaterialTheme.typography.bodyMedium, color = PrayerPale,
-                )
-            }
-            ProgressRing(ui.progress, Area.PRAYER, 88.dp, 9.dp, track = OnHero.copy(alpha = 0.25f), arc = OnHero) {
-                Icon(FeatherMoon, null, tint = OnHero, modifier = Modifier.size(28.dp))
-            }
         }
     }
 }
@@ -308,35 +314,52 @@ private fun WarningBanner(w: Warning, onOpen: () -> Unit) {
 
 @Composable
 private fun ChallengeCard(vm: TodayViewModel, ui: TodayUi, modifier: Modifier = Modifier) {
-    if (ui.challenge.done) {
-        AppCard(modifier.fillMaxWidth().testTag("challenge_done"), RowShapeA) {
-            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                IconCircle(FeatherCheck, Area.GROW, 36.dp)
-                Text(stringResource(R.string.challenge_done_row), style = MaterialTheme.typography.titleMedium, color = Area.GROW.strong)
-            }
+    val motion = LocalMotion.current
+    AnimatedContent(
+        ui.challenge.done, modifier, label = "challengeDone",
+        transitionSpec = { fadeIn(motion.tween(Motion.SCREEN)) togetherWith fadeOut(motion.tween(Motion.QUICK)) using SizeTransform(clip = false) { _, _ -> motion.tween(Motion.SCREEN) } },
+    ) { done -> if (done) ChallengeDone() else ChallengeOpen(vm, ui) }
+}
+
+@Composable
+private fun ChallengeDone() {
+    AppCard(Modifier.fillMaxWidth().testTag("challenge_done"), RowShapeA) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            IconCircle(FeatherCheck, Area.GROW, 36.dp)
+            Text(stringResource(R.string.challenge_done_row), style = MaterialTheme.typography.titleMedium, color = Area.GROW.strong)
         }
-        return
     }
-    HeroCard(Area.GROW, modifier.fillMaxWidth().testTag("challenge_card")) {
+}
+
+@Composable
+private fun ChallengeOpen(vm: TodayViewModel, ui: TodayUi) {
+    HeroCard(Area.GROW, Modifier.fillMaxWidth().testTag("challenge_card")) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(FeatherStar, null, tint = OnHero, modifier = Modifier.size(16.dp))
                 Text(stringResource(R.string.challenge_title), style = MaterialTheme.typography.labelLarge, color = OnHero)
             }
-            Text(
-                ui.challenge.text(ui.lang), style = MaterialTheme.typography.cardTitle, color = OnHero,
-                modifier = Modifier.testTag("challenge_text"),
-            )
+            SwapText(ui.challenge.key, ui.challenge.text(LocalAppLanguage.current?.shown ?: ui.lang)) {
+                Text(it, style = MaterialTheme.typography.cardTitle, color = OnHero, modifier = Modifier.testTag("challenge_text"))
+            }
             val remaining = ui.challengeRemaining
-            if (remaining != null) Text(
-                if (remaining.isZero) stringResource(R.string.challenge_time_up) else formatCountdown(remaining),
-                style = MaterialTheme.typography.titleLarge, color = OnHero, modifier = Modifier.testTag("challenge_countdown"),
-            )
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (remaining != null) {
-                    LightPill(stringResource(R.string.challenge_done), Area.GROW, vm::finishChallenge, Modifier.testTag("challenge_finish"), haptic = true)
+            Reveal(remaining != null) {
+                if (remaining?.isZero == true) {
+                    Text(
+                        stringResource(R.string.challenge_time_up), style = MaterialTheme.typography.titleLarge, color = OnHero,
+                        modifier = Modifier.testTag("challenge_countdown"),
+                    )
                 } else {
-                    LightPill(stringResource(R.string.challenge_start), Area.GROW, vm::startChallenge, Modifier.testTag("challenge_start"), haptic = true)
+                    ChallengeClock(vm)
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SwapButton(remaining != null) { running ->
+                    if (running) {
+                        LightPill(stringResource(R.string.challenge_done), Area.GROW, vm::finishChallenge, Modifier.testTag("challenge_finish"), haptic = true)
+                    } else {
+                        LightPill(stringResource(R.string.challenge_start), Area.GROW, vm::startChallenge, Modifier.testTag("challenge_start"), haptic = true)
+                    }
                 }
                 if (ui.challenge.entry == null) GlassPill(
                     stringResource(R.string.challenge_another), vm::anotherIdea, Modifier.testTag("challenge_another"),
@@ -344,6 +367,14 @@ private fun ChallengeCard(vm: TodayViewModel, ui: TodayUi, modifier: Modifier = 
             }
         }
     }
+}
+
+/** The running timer; it alone reads the ticking state. */
+@Composable
+private fun ChallengeClock(vm: TodayViewModel) {
+    val state by vm.state.collectAsState()
+    val left = (state as? TodayState.Ready)?.ui?.challengeRemaining ?: return
+    RollingText(formatCountdown(left), MaterialTheme.typography.titleLarge, OnHero, Modifier.testTag("challenge_countdown"))
 }
 
 @Composable
@@ -364,7 +395,9 @@ private fun UpNextSection(vm: TodayViewModel, ui: TodayUi, onOpenFullDay: () -> 
         }
         when (val next = ui.upNext) {
             is UpNext.Items -> Column(Modifier.testTag("up_next"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                next.items.forEach { item -> UpNextRow(vm, ui, item) }
+                next.items.forEachIndexed { i, item ->
+                    key(item.motionKey()) { Box(Modifier.appearIn(i).slideInPlace()) { UpNextRow(vm, ui, item) } }
+                }
             }
             is UpNext.DayDone -> AppCard(Modifier.fillMaxWidth().testTag("day_done"), RowShapeA) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

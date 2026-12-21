@@ -1,5 +1,6 @@
 package app.dailylife.me.settings
 
+import app.dailylife.ui.motion.Reveal
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Arrangement
@@ -27,9 +28,8 @@ fun HelpScreen(onBack: () -> Unit) {
         Card {
             Text(stringResource(R.string.help_guide_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.help_guide_sub), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
-            if (showGuide) {
-                PermissionGuide(onDone = { showGuide = false })
-            } else {
+            Reveal(showGuide) { PermissionGuide(onDone = { showGuide = false }) }
+            Reveal(!showGuide) {
                 PillButton(stringResource(R.string.help_guide_button), "help_guide_button", Modifier.fillMaxWidth()) { showGuide = true }
             }
         }

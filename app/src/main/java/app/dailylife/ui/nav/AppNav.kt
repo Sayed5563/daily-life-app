@@ -1,5 +1,13 @@
 package app.dailylife.ui.nav
 
+import app.dailylife.ui.motion.MotionPrefs
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavBackStackEntry
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.annotation.StringRes
@@ -93,10 +101,7 @@ import app.dailylife.R
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalDensity
 import app.dailylife.ui.motion.LocalMessages
 import app.dailylife.ui.motion.LocalMotion
 import app.dailylife.ui.motion.Motion
@@ -184,13 +189,15 @@ fun AppNav(request: RouteRequest? = null) {
     val start by produceState<String?>(null, container) {
         val asked = latest
         val route = startRoute(container, asked)
+        // Both libraries read and parse files the first time; wait for that off the main thread, never on it.
+        withContext(Dispatchers.IO) { container.programmeLibrary; container.learnLibrary }
         handled = asked
         value = route
     }
+    val first = start ?: return Box(Modifier.fillMaxSize().background(Canvas))
     // One for the whole app: Today cards, Grow, Me badges and the to-front finish check all share it.
     val programmes = programmesViewModel(container)
     val learn = learnViewModel(container)
-    val first = start ?: return Box(Modifier.fillMaxSize().background(Canvas))
 
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
@@ -237,8 +244,6 @@ fun AppNav(request: RouteRequest? = null) {
     }
     val messages = rememberMessageHost()
     val motion = LocalMotion.current
-    val rise = with(LocalDensity.current) { Motion.RISE.roundToPx() }
-    val ease = Motion.EaseOut
     CompositionLocalProvider(LocalMessages provides messages) {
     Scaffold(
         containerColor = Canvas,
@@ -256,15 +261,14 @@ fun AppNav(request: RouteRequest? = null) {
             }
         },
     ) { padding ->
-        // A screen fades in and rises a little over 250 ms while the old one fades out over 150 ms; back runs it the other way.
         NavHost(
             nav, startDestination = first, modifier = Modifier.padding(padding),
-            enterTransition = { fadeIn(tween(motion.screen, easing = ease)) + slideInVertically(tween(motion.screen, easing = ease)) { rise } },
-            exitTransition = { fadeOut(tween(motion.quick, easing = ease)) },
-            popEnterTransition = { fadeIn(tween(motion.screen, easing = ease)) },
-            popExitTransition = { fadeOut(tween(motion.quick, easing = ease)) + slideOutVertically(tween(motion.quick, easing = ease)) { rise } },
+            enterTransition = { if (isTabChange()) tabEnter(motion) else pageEnter(motion) },
+            exitTransition = { if (isTabChange()) tabExit(motion) else pageCovered(motion) },
+            popEnterTransition = { if (isTabChange()) tabEnter(motion) else pageUncovered(motion) },
+            popExitTransition = { if (isTabChange()) tabExit(motion) else pageExit(motion) },
         ) {
-            composable(Routes.SETUP) {
+            page(Routes.SETUP) {
                 val context = LocalContext.current.applicationContext
                 val vm = viewModel<SetupViewModel>(
                     factory = viewModelFactory {
@@ -284,7 +288,7 @@ fun AppNav(request: RouteRequest? = null) {
                     nav.navigate(Routes.TODAY) { popUpTo(Routes.SETUP) { inclusive = true } }
                 }
             }
-            composable(Routes.TODAY) {
+            page(Routes.TODAY) {
                 val vm = todayViewModel(container)
                 TodayScreen(
                     vm,
@@ -297,7 +301,7 @@ fun AppNav(request: RouteRequest? = null) {
                     onOpenLesson = { pathId, lessonId -> nav.navigate("learn/lesson/$pathId/$lessonId") },
                 )
             }
-            composable(Routes.TODAY_FULL) { backStack ->
+            page(Routes.TODAY_FULL) { backStack ->
                 val context = LocalContext.current.applicationContext
                 // The same view model as Today, so done marks and prayer answers are shared.
                 val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
@@ -324,7 +328,7 @@ fun AppNav(request: RouteRequest? = null) {
                     nav.navigate(Routes.TODAY) { popUpTo(Routes.READING) { inclusive = true } }
                 }
             }
-            composable(Routes.GROW) {
+            page(Routes.GROW) {
                 val vm = growViewModel(container)
                 GrowScreen(
                     vm,
@@ -334,7 +338,7 @@ fun AppNav(request: RouteRequest? = null) {
                     onOpenSkill = { id -> nav.navigate("grow/skill/$id") },
                 )
             }
-            composable(Routes.PROGRAMME_START) { backStack ->
+            page(Routes.PROGRAMME_START) { backStack ->
                 val id = backStack.arguments?.getString("id").orEmpty()
                 val programme = container.programmeLibrary.programme(id)
                 if (programme == null) {
@@ -350,7 +354,7 @@ fun AppNav(request: RouteRequest? = null) {
                     )
                 }
             }
-            composable(Routes.PROGRAMME) { backStack ->
+            page(Routes.PROGRAMME) { backStack ->
                 val runId = backStack.arguments?.getString("runId").orEmpty()
                 ProgrammeScreen(
                     programmeViewModel(container, runId),
@@ -363,7 +367,7 @@ fun AppNav(request: RouteRequest? = null) {
                     },
                 )
             }
-            composable(Routes.PROGRAMME_FINISHED) { backStack ->
+            page(Routes.PROGRAMME_FINISHED) { backStack ->
                 val runId = backStack.arguments?.getString("runId").orEmpty()
                 FinishedScreen(
                     programmeViewModel(container, runId),
@@ -373,13 +377,13 @@ fun AppNav(request: RouteRequest? = null) {
                     },
                 )
             }
-            composable(Routes.SKILL) { backStack ->
+            page(Routes.SKILL) { backStack ->
                 val vm = growViewModel(container)
                 SkillScreen(vm, backStack.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
             }
             // "Back to Learn" lands on Learn when it is on the stack (a Path or Today start leaves it below), else just goes back.
             val closeQuiz: () -> Unit = { if (!nav.popBackStack(Routes.LEARN, inclusive = false)) nav.popBackStack() }
-            composable(Routes.LEARN) {
+            page(Routes.LEARN) {
                 LearnHomeScreen(
                     learn,
                     onOpenLesson = { pathId, lessonId -> nav.navigate("learn/lesson/$pathId/$lessonId") },
@@ -387,14 +391,14 @@ fun AppNav(request: RouteRequest? = null) {
                     onOpenPath = { nav.navigate("learn/path/$it") },
                 )
             }
-            composable(Routes.LEARN_PATH) { backStack ->
+            page(Routes.LEARN_PATH) { backStack ->
                 PathScreen(
                     learn, backStack.arguments?.getString("pathId").orEmpty(),
                     onBack = { nav.popBackStack() },
                     onOpenLesson = { pathId, lessonId -> nav.navigate("learn/lesson/$pathId/$lessonId") },
                 )
             }
-            composable(Routes.LEARN_LESSON) { backStack ->
+            page(Routes.LEARN_LESSON) { backStack ->
                 val pathId = backStack.arguments?.getString("pathId").orEmpty()
                 val lessonId = backStack.arguments?.getString("lessonId").orEmpty()
                 val path = container.learnLibrary.path(pathId)
@@ -415,7 +419,7 @@ fun AppNav(request: RouteRequest? = null) {
                     )
                 }
             }
-            composable(Routes.LEARN_QUIZ) { backStack ->
+            page(Routes.LEARN_QUIZ) { backStack ->
                 val pathId = backStack.arguments?.getString("pathId").orEmpty()
                 val lessonId = backStack.arguments?.getString("lessonId").orEmpty()
                 val path = container.learnLibrary.path(pathId)
@@ -425,15 +429,15 @@ fun AppNav(request: RouteRequest? = null) {
                 // The saved count can lag the save by a moment, so the result never shows less than this lesson makes it.
                 QuizScreen(vm, path, doneCount = maxOf(row?.done ?: 0, vm.doneAfter), onClose = closeQuiz)
             }
-            composable(Routes.LEARN_REVIEW) {
+            page(Routes.LEARN_REVIEW) {
                 val vm = quizViewModel(container, learn, QuizMode.Review)
                 QuizScreen(vm, path = null, doneCount = 0, onClose = closeQuiz)
             }
-            composable(Routes.ME) {
+            page(Routes.ME) {
                 val learnBadges by learn.badges.collectAsState()
                 MeScreen(meViewModel(container), onOpen = { nav.navigate(it) }, programmes = programmes, learnBadges = learnBadges)
             }
-            composable(Routes.PROGRAMME_HISTORY) {
+            page(Routes.PROGRAMME_HISTORY) {
                 HistoryScreen(
                     programmes, onBack = { nav.popBackStack() },
                     onOpen = { runId, finished ->
@@ -441,15 +445,57 @@ fun AppNav(request: RouteRequest? = null) {
                     },
                 )
             }
-            composable(Routes.SETTINGS_PRAYER) { PrayerSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
-            composable(Routes.SETTINGS_DAYS) { DaysScreen(meViewModel(container)) { nav.popBackStack() } }
-            composable(Routes.SETTINGS_LOCK) { LockSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
-            composable(Routes.SETTINGS_LANGUAGE) { LanguageScreen(meViewModel(container)) { nav.popBackStack() } }
-            composable(Routes.SETTINGS_HELP) { HelpScreen { nav.popBackStack() } }
+            page(Routes.SETTINGS_PRAYER) { PrayerSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
+            page(Routes.SETTINGS_DAYS) { DaysScreen(meViewModel(container)) { nav.popBackStack() } }
+            page(Routes.SETTINGS_LOCK) { LockSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
+            page(Routes.SETTINGS_LANGUAGE) { LanguageScreen(meViewModel(container)) { nav.popBackStack() } }
+            page(Routes.SETTINGS_HELP) { HelpScreen { nav.popBackStack() } }
         }
     }
     }
 }
+
+/** Screens that swap in place instead of sliding: the four tabs, and the two that hand over to Today. */
+private val InPlace = Tabs.map { it.route }.toSet() + setOf(Routes.SETUP, Routes.READING)
+
+private typealias Move = AnimatedContentTransitionScope<NavBackStackEntry>
+
+/** Both ends are in-place screens, or a tab was pressed from inside another tab's page. */
+private fun Move.isTabChange(): Boolean {
+    val from = initialState.destination.route
+    val to = targetState.destination.route
+    if (from in InPlace && to in InPlace) return true
+    return Tabs.none { it.route == from } && to in InPlace && from.tab() != to.tab()
+}
+
+private fun String?.tab(): String? = when {
+    this == null -> null
+    startsWith("settings/") -> Routes.ME
+    else -> substringBefore('/')
+}
+
+// Tabs fade through: the old one is gone (90 ms) before the new one appears (210 ms, from 98 %).
+private fun tabEnter(m: MotionPrefs): EnterTransition {
+    val spec = tween<Float>(m.ms(Motion.TAB_IN), m.ms(Motion.TAB_OUT), Motion.EaseOut)
+    return fadeIn(spec) + scaleIn(spec, initialScale = 0.98f)
+}
+
+private fun tabExit(m: MotionPrefs): ExitTransition = fadeOut(tween(m.ms(Motion.TAB_OUT), easing = Motion.EaseOut))
+
+// Pages slide over from the end side (the left in Arabic) and back out the same way; the page below shifts a little.
+private fun Move.pageEnter(m: MotionPrefs) = slideIntoContainer(SlideDirection.Start, tween(m.screen, easing = Motion.EaseOut))
+
+private fun Move.pageCovered(m: MotionPrefs) =
+    slideOutOfContainer(SlideDirection.Start, tween(m.screen, easing = Motion.EaseOut)) { it / 5 } + fadeOut(tween(m.screen, easing = Motion.EaseOut))
+
+private fun Move.pageUncovered(m: MotionPrefs) =
+    slideIntoContainer(SlideDirection.End, tween(m.screen, easing = Motion.EaseOut)) { it / 5 } + fadeIn(tween(m.screen, easing = Motion.EaseOut))
+
+private fun Move.pageExit(m: MotionPrefs) = slideOutOfContainer(SlideDirection.End, tween(m.screen, easing = Motion.EaseOut))
+
+/** A screen on the app's own background, so while pages slide the one below never shows through. */
+private fun NavGraphBuilder.page(route: String, content: @Composable (NavBackStackEntry) -> Unit) =
+    composable(route) { entry -> Box(Modifier.fillMaxSize().background(Canvas)) { content(entry) } }
 
 @Composable
 private fun todayViewModel(

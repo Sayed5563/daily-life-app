@@ -1,5 +1,18 @@
 package app.dailylife.me
 
+import app.dailylife.ui.motion.Motion
+import app.dailylife.ui.motion.LocalMotion
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.animateColorAsState
 import app.dailylife.ui.motion.AnimatedCount
 import app.dailylife.ui.motion.PillSelector
 import app.dailylife.ui.motion.pillContentColor
@@ -133,6 +146,10 @@ private fun Grid(u: MeUi, locale: Locale) {
     val lead = first.dayOfWeek.value - 1 // Monday first
     val days = u.month.lengthOfMonth()
     val rows = (lead + days + 6) / 7
+    val motion = LocalMotion.current
+    // One clock for the first showing: the squares fade in one after another, all within 380 ms.
+    val opening = remember { Animatable(if (motion.staggers) 0f else OPEN_MS) }
+    LaunchedEffect(Unit) { opening.animateTo(OPEN_MS, tween(OPEN_MS.toInt(), easing = LinearEasing)) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             DayOfWeek.entries.forEach { d ->
@@ -154,9 +171,17 @@ private fun Grid(u: MeUi, locale: Locale) {
                         val future = date.isAfter(u.today)
                         val area = u.habit.area()
                         val desc = stringResource(R.string.me_heat_cell, date.toString(), level)
+                        val shown = if (future) 0 else level
+                        val colour by animateColorAsState(area.heatLevel(shown), motion.tween(Motion.SCREEN), label = "heat")
+                        val pop = rememberPop(shown, u.month to u.habit)
                         Box(
-                            Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(8.dp))
-                                .background(area.heatLevel(if (future) 0 else level))
+                            Modifier.weight(1f).aspectRatio(1f)
+                                .graphicsLayer {
+                                    alpha = ((opening.value - (day - 1) * OPEN_STEP_MS) / OPEN_FADE_MS).coerceIn(0f, 1f)
+                                    scaleX = pop.value
+                                    scaleY = pop.value
+                                }
+                                .clip(RoundedCornerShape(8.dp)).drawBehind { drawRect(colour) }
                                 .let { if (date == u.today) it.border(2.dp, Ink, RoundedCornerShape(8.dp)) else it }
                                 .semantics { contentDescription = desc; stateDescription = level.toString(); heatArea = area.name }
                                 .testTag("heat_cell_$date"),
@@ -166,6 +191,29 @@ private fun Grid(u: MeUi, locale: Locale) {
             }
         }
     }
+}
+
+private const val OPEN_MS = 380f
+private const val OPEN_STEP_MS = 8f
+private const val OPEN_FADE_MS = 130f
+
+/** A small pop when a square gains colour while it is on show; a new month or habit ([scope]) starts quietly. */
+@Composable
+private fun rememberPop(level: Int, scope: Any): Animatable<Float, AnimationVector1D> {
+    val motion = LocalMotion.current
+    val pop = remember { Animatable(1f) }
+    val last = remember(scope) { intArrayOf(level) }
+    LaunchedEffect(level, scope) {
+        val grew = level > last[0]
+        last[0] = level
+        if (grew && !motion.reduced) {
+            pop.snapTo(0.8f)
+            pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 700f))
+        } else {
+            pop.snapTo(1f)
+        }
+    }
+    return pop
 }
 
 @Composable

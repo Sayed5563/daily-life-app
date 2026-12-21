@@ -1,5 +1,6 @@
 package app.dailylife.me
 
+import app.dailylife.ui.motion.ScreenSkeleton
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +42,7 @@ import app.dailylife.ui.components.HeroCard
 import app.dailylife.ui.components.IconCircle
 import app.dailylife.ui.components.ProgressRing
 import app.dailylife.ui.components.StatTile
-import app.dailylife.ui.motion.AnimatedCount
+import app.dailylife.ui.motion.rememberCount
 import app.dailylife.ui.motion.LoadingGate
 import app.dailylife.ui.motion.appearIn
 import app.dailylife.ui.motion.tap
@@ -93,7 +94,7 @@ fun MeScreen(
     vm: MeViewModel, onOpen: (String) -> Unit, programmes: ProgrammesViewModel? = null, learnBadges: List<LearnBadge> = emptyList(),
 ) {
     val state by vm.ui.collectAsState()
-    LoadingGate(state != null) {
+    LoadingGate(state != null, placeholder = { ScreenSkeleton(Modifier.statusBarsPadding(), listOf(132.dp, 132.dp, 360.dp)) }) {
     val u = state ?: return@LoadingGate
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     val dayMonth = DateTimeFormatter.ofPattern("d MMM", locale)
@@ -155,13 +156,13 @@ private fun WeekCards(u: MeUi) {
         PrayersHero(u)
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StatTile(
-                FeatherMonitor, Area.GAMING, stringResource(R.string.me_gaming), duration(w.limitUsedMinutes),
+                FeatherMonitor, Area.GAMING, stringResource(R.string.me_gaming), duration(rememberCount(w.limitUsedMinutes)),
                 progress = if (w.limitPlannedMinutes > 0) w.limitUsedMinutes.toFloat() / w.limitPlannedMinutes else null,
                 modifier = Modifier.weight(1f).fillMaxHeight(), tag = "week_time",
                 extra = if (w.limitPlannedMinutes > 0) stringResource(R.string.me_of_planned, duration(w.limitPlannedMinutes)) else stringResource(R.string.tile_gaming_none),
             )
             StatTile(
-                FeatherBookOpen, Area.READING, stringResource(R.string.me_pages), w.pages.toString(),
+                FeatherBookOpen, Area.READING, stringResource(R.string.me_pages), rememberCount(w.pages).toString(),
                 progress = null, modifier = Modifier.weight(1f).fillMaxHeight(), tag = "week_pages",
             )
         }
@@ -175,12 +176,10 @@ private fun PrayersHero(u: MeUi) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.me_hero_title), style = MaterialTheme.typography.labelLarge, color = PrayerPale)
-                AnimatedCount(w.prayersOnTime) { on ->
-                    Text(
-                        stringResource(R.string.tile_prayers_value, on, w.prayersTotal),
-                        style = MaterialTheme.typography.heroNumber, color = OnHero,
-                    )
-                }
+                Text(
+                    stringResource(R.string.tile_prayers_value, rememberCount(w.prayersOnTime), w.prayersTotal),
+                    style = MaterialTheme.typography.heroNumber, color = OnHero,
+                )
                 val last = u.prayersOnTimeLastWeek
                 if (last != null) {
                     val diff = w.prayersOnTime - last
@@ -215,7 +214,7 @@ private fun SettingsList(u: MeUi, onOpen: (String) -> Unit) {
             modifier = Modifier.padding(horizontal = 8.dp),
         )
         AppCard(Modifier.fillMaxWidth()) {
-            SettingsRow(FeatherMapPin, Area.PRAYER, R.string.me_row_prayer, s.place?.name ?: stringResource(R.string.me_no_city), "row_prayer") { onOpen(Routes.SETTINGS_PRAYER) }
+            SettingsRow(FeatherMapPin, Area.PRAYER, R.string.me_row_prayer, s.place?.nameIn(s.lang) ?: stringResource(R.string.me_no_city), "row_prayer") { onOpen(Routes.SETTINGS_PRAYER) }
             SettingsRow(FeatherCalendarCheck, Area.FOCUS, R.string.me_row_days, todayTemplate?.let { templateName(it) }.orEmpty(), "row_days") { onOpen(Routes.SETTINGS_DAYS) }
             SettingsRow(
                 FeatherMoon, Area.SLATE, R.string.me_row_lock,
