@@ -1,5 +1,6 @@
 package app.dailylife.programme
 
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -26,6 +27,9 @@ import org.robolectric.annotation.Config
 
 private val London = ZoneId.of("Europe/London")
 
+/** A hang guard for waits that end on a condition, not a deadline to hit. */
+private const val WAIT_LIMIT_MS = 120_000L
+
 class FinishOnceTestApp : DailyLifeApp() {
     val clock = MutableClock(Instant.parse("2027-10-14T10:00:00Z"), London)
     override fun createContainer() = AppContainer(this, clock).also { c ->
@@ -50,13 +54,19 @@ class FinishOnceTest {
 
     private fun vm() = ProgrammesViewModel(container.programmes, container.programmeLibrary, app.clock, container.photos)
 
+    /**
+     * Waits until [cond] holds. The wait ends on the condition, never on elapsed time: the limit is only a guard
+     * against a real hang. (A 5 s limit failed on a loaded CI machine, where Room's queries and the main looper
+     * can take far longer than that even though the code is correct.)
+     */
     private fun await(what: String, cond: () -> Boolean) {
-        val end = System.currentTimeMillis() + 5_000
-        while (true) {
-            rule.waitForIdle()
-            if (cond()) return
-            check(System.currentTimeMillis() < end) {  "Timed out waiting for $what; runs=" + runBlocking { container.programmes.runs().first().map { it.id.take(4) + it.state + it.finishSeen } } }
-            Thread.sleep(25)
+        try {
+            rule.waitUntil(WAIT_LIMIT_MS) {
+                rule.waitForIdle()
+                cond()
+            }
+        } catch (e: ComposeTimeoutException) {
+            throw IllegalStateException("Timed out waiting for $what; runs=" + runBlocking { container.programmes.runs().first().map { it.id.take(4) + it.state + it.finishSeen } }, e)
         }
     }
 
@@ -68,7 +78,7 @@ class FinishOnceTest {
         app.clock.advance(Duration.ofDays(40)) // both are past their last day
         val vm = vm()
         vm.refresh()
-        await("first pending") { vm.pendingFinish.value == a.id }.also { Unit }
+        await("first pending") { vm.pendingFinish.value == a.id }
         runBlocking { container.programmes.markFinishSeen(a.id) }
         await("second pending") { vm.pendingFinish.value == b.id }
         runBlocking { container.programmes.markFinishSeen(b.id) }
@@ -124,12 +134,12 @@ class FinishOnceNavTest {
         app.clock.advance(Duration.ofDays(20))
         rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
         rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("finished_screen")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WAIT_LIMIT_MS) { rule.onAllNodes(hasTestTag("finished_screen")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("finished_screen").assertIsDisplayed()
         // It marks itself seen; leaving it does not bring it back.
-        rule.waitUntil(5_000) { runBlocking { container.programmes.runs().first().first { it.id == run.id }.finishSeen } }
+        rule.waitUntil(WAIT_LIMIT_MS) { runBlocking { container.programmes.runs().first().first { it.id == run.id }.finishSeen } }
         rule.onNodeWithTag("finished_back").performScrollTo().performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("finished_screen")).fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(WAIT_LIMIT_MS) { rule.onAllNodes(hasTestTag("finished_screen")).fetchSemanticsNodes().isEmpty() }
         rule.waitForIdle()
         Thread.sleep(300)
         rule.waitForIdle()
