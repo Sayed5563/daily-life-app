@@ -36,6 +36,7 @@ import app.dailylife.grow.GrowViewModel
 import app.dailylife.grow.SkillScreen
 import app.dailylife.learn.LearnHomeScreen
 import app.dailylife.learn.LearnViewModel
+import app.dailylife.learn.PathScreen
 import app.dailylife.learn.LessonScreen
 import app.dailylife.learn.QuizMode
 import app.dailylife.learn.QuizScreen
@@ -287,6 +288,8 @@ fun AppNav(request: RouteRequest? = null) {
                     onOpenFullDay = { nav.navigate(Routes.TODAY_FULL) { launchSingleTop = true } },
                     programmes = programmes,
                     onOpenRun = { id -> nav.navigate("grow/programme/$id") },
+                    learn = learn,
+                    onOpenLesson = { pathId, lessonId -> nav.navigate("learn/lesson/$pathId/$lessonId") },
                 )
             }
             composable(Routes.TODAY_FULL) { backStack ->
@@ -370,12 +373,18 @@ fun AppNav(request: RouteRequest? = null) {
                 SkillScreen(vm, backStack.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
             }
             composable(Routes.LEARN) {
-                // The path screen arrives with its route; until then opening a path does nothing.
                 LearnHomeScreen(
                     learn,
                     onOpenLesson = { pathId, lessonId -> nav.navigate("learn/lesson/$pathId/$lessonId") },
                     onOpenReview = { nav.navigate(Routes.LEARN_REVIEW) },
-                    onOpenPath = {},
+                    onOpenPath = { nav.navigate("learn/path/$it") },
+                )
+            }
+            composable(Routes.LEARN_PATH) { backStack ->
+                PathScreen(
+                    learn, backStack.arguments?.getString("pathId").orEmpty(),
+                    onBack = { nav.popBackStack() },
+                    onOpenLesson = { pathId, lessonId -> nav.navigate("learn/lesson/$pathId/$lessonId") },
                 )
             }
             composable(Routes.LEARN_LESSON) { backStack ->
@@ -412,7 +421,10 @@ fun AppNav(request: RouteRequest? = null) {
                 val vm = quizViewModel(container, learn, QuizMode.Review)
                 QuizScreen(vm, path = null, doneCount = 0, onClose = { nav.popBackStack() })
             }
-            composable(Routes.ME) { MeScreen(meViewModel(container), onOpen = { nav.navigate(it) }, programmes = programmes) }
+            composable(Routes.ME) {
+                val learnBadges by learn.badges.collectAsState()
+                MeScreen(meViewModel(container), onOpen = { nav.navigate(it) }, programmes = programmes, learnBadges = learnBadges)
+            }
             composable(Routes.PROGRAMME_HISTORY) {
                 HistoryScreen(
                     programmes, onBack = { nav.popBackStack() },

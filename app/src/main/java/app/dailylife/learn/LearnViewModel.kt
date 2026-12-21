@@ -10,6 +10,8 @@ import app.dailylife.core.learn.LessonStatus
 import app.dailylife.core.learn.ReviewItem
 import app.dailylife.core.learn.TodayPick
 import app.dailylife.core.programme.ProgrammeRules
+import app.dailylife.core.programme.Text
+import app.dailylife.ui.theme.Area
 import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
@@ -18,14 +20,22 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** One path on the home screen. [next] is its first lesson that is not done; [status] is that lesson's status. */
 data class PathRow(val path: LearnPath, val done: Int, val next: Lesson?, val status: LessonStatus?, val finished: Boolean)
+
+/** One path page: a status per lesson and the best score of each lesson done. */
+data class PathDetail(val path: LearnPath, val statuses: List<LessonStatus>, val scores: Map<String, Int>)
+
+/** A finished path's medal. A path that left the library keeps its medal, titled by its id. */
+data class LearnBadge(val pathId: String, val title: Text, val date: LocalDate, val area: Area)
 
 data class LessonDone(val path: LearnPath, val lesson: Lesson, val score: Int)
 
@@ -77,6 +87,21 @@ class LearnViewModel(
     val ui: StateFlow<LearnHomeUi?> = combine(library.paths, repo.progress, repo.reviews, repo.days, tick) { paths, progress, reviews, days, _ ->
         build(paths, progress, reviews, days, today())
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Newest first, like the programme badges. */
+    val badges: StateFlow<List<LearnBadge>> = combine(library.paths, repo.pathsDone) { paths, done ->
+        done.map { (id, date) ->
+            val path = paths.firstOrNull { it.id == id }
+            LearnBadge(id, path?.title ?: Text(id, id), date, path?.areaOf() ?: Area.CYAN)
+        }.sortedWith(compareByDescending<LearnBadge> { it.date }.thenBy { it.pathId })
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** The path page's data; null when the path is not in the library. */
+    fun detail(pathId: String): Flow<PathDetail?> = combine(library.paths, repo.progress, tick) { paths, progress, _ ->
+        val path = paths.firstOrNull { it.id == pathId } ?: return@combine null
+        val own = progress[pathId].orEmpty()
+        PathDetail(path, LearnRules.statuses(path, own, today()), own.mapValues { it.value.bestScore })
+    }
 
     private fun build(
         paths: List<LearnPath>,

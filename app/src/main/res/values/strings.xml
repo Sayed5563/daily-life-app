@@ -512,4 +512,12 @@
     <string name="learn_result_progress">%1$d of %2$d lessons done</string>
     <string name="learn_path_finished">Path finished!</string>
     <string name="learn_back_to_learn">Back to Learn</string>
+    <string name="learn_path_kicker">Path · %1$d lessons</string>
+    <string name="learn_path_bar">%1$d of %2$d</string>
+    <string name="learn_path_today">Today · %1$d min</string>
+    <string name="learn_opens_tomorrow">Opens tomorrow</string>
+    <string name="learn_path_footer">One new lesson a day. Finish all %1$d to earn the badge.</string>
+    <string name="learn_locked">Locked</string>
+    <string name="learn_today_card_title">Today\'s lesson</string>
+    <string name="learn_badge_meta">Learn path · %1$s</string>
 </resources>

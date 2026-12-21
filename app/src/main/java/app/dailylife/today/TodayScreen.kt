@@ -47,6 +47,8 @@ import app.dailylife.R
 import app.dailylife.core.plan.TimelineItem
 import app.dailylife.core.settings.Lang
 import app.dailylife.grow.formatCountdown
+import app.dailylife.learn.LearnTodayCard
+import app.dailylife.learn.LearnViewModel
 import app.dailylife.programme.ProgrammeTodayCards
 import app.dailylife.programme.ProgrammesViewModel
 import app.dailylife.setup.PermissionGuide
@@ -102,6 +104,8 @@ fun TodayScreen(
     onOpenFullDay: () -> Unit = {},
     programmes: ProgrammesViewModel? = null,
     onOpenRun: (String) -> Unit = {},
+    learn: LearnViewModel? = null,
+    onOpenLesson: (pathId: String, lessonId: String) -> Unit = { _, _ -> },
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     TodayTicker(vm)
@@ -117,7 +121,7 @@ fun TodayScreen(
         when (val s = state) {
             null -> Unit
             TodayState.NoPlace -> NoPlace(onSetCity)
-            is TodayState.Ready -> Dashboard(vm, s.ui, onOpenPrayerSettings, onOpenFullDay, programmes, onOpenRun)
+            is TodayState.Ready -> Dashboard(vm, s.ui, onOpenPrayerSettings, onOpenFullDay, programmes, onOpenRun, learn, onOpenLesson)
         }
     }
 }
@@ -138,6 +142,7 @@ private fun NoPlace(onSetCity: () -> Unit) {
 private fun Dashboard(
     vm: TodayViewModel, ui: TodayUi, onOpenPrayerSettings: () -> Unit, onOpenFullDay: () -> Unit,
     programmes: ProgrammesViewModel?, onOpenRun: (String) -> Unit,
+    learn: LearnViewModel?, onOpenLesson: (String, String) -> Unit,
 ) {
     val context = LocalContext.current
     var guide by remember { mutableStateOf(false) }
@@ -162,6 +167,7 @@ private fun Dashboard(
         Tiles(ui.tiles, Modifier.padding(top = 12.dp).appearIn(2))
         ChallengeCard(vm, ui, Modifier.padding(top = 16.dp).appearIn(3))
         if (programmes != null) ProgrammeTodayCards(programmes, onOpenRun, Modifier.padding(top = 12.dp).appearIn(4))
+        if (learn != null) LearnTodayCard(learn, onOpenLesson, Modifier.padding(top = 12.dp).appearIn(5))
         UpNextSection(vm, ui, onOpenFullDay, Modifier.padding(top = Spacing.Section).appearIn(5))
         Box(Modifier.height(Spacing.Section))
     }

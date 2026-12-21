@@ -45,3 +45,6 @@ val QuizWrongText = Color(0xFF991B1B)
 
 /** The part of a segmented progress bar still to come. */
 val SegmentTrack = Color(0xFFD1D5DB)
+
+/** A Learn lesson that cannot be opened yet. */
+val LockedRow = Color(0xFFE5E7EB)
