@@ -30,6 +30,10 @@ object Notifications {
     const val CHANNEL_WARNING = "warning"
     const val CHANNEL_PROGRAMME = "programme"
 
+    /** Live countdowns: silent. Their start and end alert through the prayer and challenge channels. */
+    const val CHANNEL_LIVE = "live"
+    const val CHANNEL_CHALLENGE = "challenge"
+
     /** Programme reminders use ids 150 to 152, one per active run. */
     const val ID_PROGRAMME_FIRST = 150
     const val PROGRAMME_ROUTE_PREFIX = "grow/programme/"
@@ -57,6 +61,8 @@ object Notifications {
                 NotificationChannel(CHANNEL_BEDTIME, context.getString(R.string.channel_bedtime), NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(CHANNEL_WARNING, context.getString(R.string.channel_warning), NotificationManager.IMPORTANCE_DEFAULT),
                 NotificationChannel(CHANNEL_PROGRAMME, context.getString(R.string.channel_programme), NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(CHANNEL_LIVE, context.getString(R.string.channel_live), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) },
+                NotificationChannel(CHANNEL_CHALLENGE, context.getString(R.string.channel_challenge), NotificationManager.IMPORTANCE_DEFAULT),
             ),
         )
     }
@@ -164,7 +170,7 @@ object Notifications {
 
     fun cancelLimitUp(context: Context) = cancel(context, ID_LIMIT_UP)
 
-    private fun cancel(context: Context, id: Int) {
+    internal fun cancel(context: Context, id: Int) {
         context.getSystemService(NotificationManager::class.java)?.cancel(id)
     }
 
@@ -200,7 +206,7 @@ object Notifications {
             .setContentIntent(tap)
 
     /** Posts unless notification permission is missing; never throws. */
-    private fun post(context: Context, id: Int, notification: Notification) {
+    internal fun post(context: Context, id: Int, notification: Notification) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return

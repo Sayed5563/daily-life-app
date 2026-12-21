@@ -95,6 +95,11 @@ class GrowTest {
     private fun text(tag: String) =
         rule.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text }
 
+    /** The state is worked out off the main thread, so it arrives a moment after the tap. */
+    private fun waitForText(tag: String, expected: String) {
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().size == 1 && text(tag) == expected }
+    }
+
     private fun click(tag: String) { rule.onNodeWithTag(tag).performScrollTo().performClick() }
     private fun sheetClick(tag: String) { rule.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick) }
 
@@ -127,11 +132,12 @@ class GrowTest {
         assertEquals(todaysIdea.en, text("challenge_text"))
         click("challenge_start")
         rule.waitForIdle()
-        assertEquals("15:00", text("challenge_countdown"))
+        waitForText("challenge_countdown", "15:00")
         // Time passes on the injected clock; the start instant is kept, so it does not drift.
         advance(Duration.ofSeconds(75))
-        assertEquals("13:45", text("challenge_countdown"))
+        waitForText("challenge_countdown", "13:45")
         // Done is available before 0:00 and opens a note field.
+        waitFor("challenge_finish")
         click("challenge_finish")
         rule.onNodeWithTag("challenge_note").performTextInput("Went well")
         click("challenge_save")
@@ -147,8 +153,9 @@ class GrowTest {
     fun countdownEndsOnTimeUpAndStaysOnDone() {
         showGrow()
         click("challenge_start")
+        waitForText("challenge_countdown", "15:00")
         advance(Duration.ofMinutes(16))
-        assertEquals("Time — how did it go?", text("challenge_countdown"))
+        waitForText("challenge_countdown", "Time — how did it go?")
         rule.onNodeWithTag("challenge_finish").assertExists()
     }
 

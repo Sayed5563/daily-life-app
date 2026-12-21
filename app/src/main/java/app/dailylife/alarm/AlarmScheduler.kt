@@ -18,10 +18,15 @@ import app.dailylife.core.programme.ReminderPlanner
 import app.dailylife.core.prayer.PrayerSchedule
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.prayer.SlotTime
+import java.time.Instant
 import java.time.ZonedDateTime
 import app.dailylife.programme.Run
 import kotlinx.coroutines.CancellationException
+import app.dailylife.ui.inLanguage
+import app.dailylife.widget.TodayWidget
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class AlarmScheduler(
     private val context: Context,
@@ -32,8 +37,11 @@ class AlarmScheduler(
     private val alarmManager = context.getSystemService(AlarmManager::class.java)
 
     /** Cancels every fixed request code, then sets what [AlarmPlanner] says should exist now. */
-    suspend fun rescheduleAll() {
+    suspend fun rescheduleAll() = lock.withLock { reschedule() }
+
+    private suspend fun reschedule() {
         val settings = container.settings.settings.first()
+        val texts = context.inLanguage(settings.lang)
         val activeLimit = container.settings.activeLimit.first()
         val notifiedEnd = container.settings.limitNotifiedEndsAt.first()
         val zone = settings.place?.zone ?: container.clock.zone
@@ -55,7 +63,7 @@ class AlarmScheduler(
 
         // A failure here must never stop prayer, bedtime and limit alarms from being armed.
         val programmeState = try {
-            programmeState(now)
+            programmeState(texts, now)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -69,6 +77,9 @@ class AlarmScheduler(
         planned.forEach(::set)
         programmes.forEach { arm(it.planned.requestCode, it.planned.at.toInstant().toEpochMilli(), KIND_PROGRAMME, null, it.planned.runId) }
 
+        refreshLive(planned.map { it.at.toInstant() })
+        refreshWidget(now)
+
         // The copy that re-arms alarms after a restart before the first unlock (R26).
         val ahead = if (place != null) {
             val days = (0L..2L).map { PrayerSchedule.day(now.toLocalDate().plusDays(it), place.coordinates, zone, settings.nudges, settings.highLat) }
@@ -79,11 +90,40 @@ class AlarmScheduler(
         }
         val mirrored = (planned + ahead.filter { it.kind != AlarmKind.TimeLimitEnd || it in planned })
             .distinctBy { it.requestCode to it.at.toInstant() }
-            .map { mirror(it, settings.reminderMinutes) }
+            .map { mirror(texts, it, settings.reminderMinutes) }
         val programmeMirrored = programmes.map {
             MirroredAlarm(it.planned.at.toInstant().toEpochMilli(), KIND_PROGRAMME, it.planned.requestCode, null, it.title, it.text)
         }
         BootMirror(context).write(mirrored + programmeMirrored)
+    }
+
+    /**
+     * Brings the live countdown up to date and plans when it next changes: its next start or end ([planned] alarms at the
+     * same moment do that already), and, while a progress line is moving, once a minute as long as the phone is awake.
+     */
+    suspend fun refreshLive(planned: List<Instant>? = null) {
+        try {
+            val plan = LiveUpdates(context, container).refresh()
+            if (planned != null) plan.next?.toInstant()?.takeIf { it !in planned }?.let { arm(CODE_LIVE, it.toEpochMilli(), KIND_LIVE, null) }
+            cancel(CODE_LIVE_TICK)
+            if (plan.show?.moving == true) arm(CODE_LIVE_TICK, container.clock.millis() + 60_000, KIND_LIVE_TICK, null)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Refreshing the live countdown failed", e)
+        }
+    }
+
+    /** Redraws the home-screen widget, if there is one, and plans the next redraw at midnight. */
+    private suspend fun refreshWidget(now: ZonedDateTime) {
+        try {
+            if (!TodayWidget.refresh(context, container)) return
+            arm(CODE_MIDNIGHT, now.toLocalDate().plusDays(1).atStartOfDay(now.zone).toInstant().toEpochMilli(), KIND_LIVE, null)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Refreshing the widget failed", e)
+        }
     }
 
     private class ProgrammeAlarm(val planned: ReminderPlanner.Planned, val title: String, val text: String)
@@ -97,7 +137,7 @@ class AlarmScheduler(
     }
 
     /** The next reminder of each active run that has a time, with its notification text written out in advance. */
-    private suspend fun programmeState(now: ZonedDateTime): ProgrammeState {
+    private suspend fun programmeState(texts: Context, now: ZonedDateTime): ProgrammeState {
         // Oldest first: the repository lists newest first, and a run keeps its code for as long as it is active.
         val runs = activeRuns().reversed()
         val today = ProgrammeRules.programmeDate(now)
@@ -116,19 +156,19 @@ class AlarmScheduler(
         }
         val alarms = ReminderPlanner.plan(inputs, now).mapNotNull { p ->
             val run = runs.firstOrNull { it.id == p.runId } ?: return@mapNotNull null
-            val (title, text) = Notifications.programmeText(context, run, ProgrammeRules.programmeDate(p.at))
+            val (title, text) = Notifications.programmeText(texts, run, ProgrammeRules.programmeDate(p.at))
             ProgrammeAlarm(p, title, text)
         }
         return ProgrammeState(alarms, stale)
     }
 
-    private fun mirror(alarm: PlannedAlarm, reminderMinutes: Int): MirroredAlarm {
+    private fun mirror(texts: Context, alarm: PlannedAlarm, reminderMinutes: Int): MirroredAlarm {
         val (kind, slot) = kindOf(alarm.kind)
         val (title, text) = when (val k = alarm.kind) {
-            is AlarmKind.PrayerReminder -> Notifications.prayerText(context, k.slot, isReminder = true, reminderMinutes = reminderMinutes)
-            is AlarmKind.PrayerStart -> Notifications.prayerText(context, k.slot, isReminder = false, reminderMinutes = 0)
-            AlarmKind.Bedtime -> Notifications.bedtimeText(context)
-            AlarmKind.TimeLimitEnd -> Notifications.limitUpText(context)
+            is AlarmKind.PrayerReminder -> Notifications.prayerText(texts, k.slot, isReminder = true, reminderMinutes = reminderMinutes)
+            is AlarmKind.PrayerStart -> Notifications.prayerText(texts, k.slot, isReminder = false, reminderMinutes = 0)
+            AlarmKind.Bedtime -> Notifications.bedtimeText(texts)
+            AlarmKind.TimeLimitEnd -> Notifications.limitUpText(texts)
         }
         return MirroredAlarm(alarm.at.toInstant().toEpochMilli(), kind, alarm.requestCode, slot?.name, title, text)
     }
@@ -177,6 +217,9 @@ class AlarmScheduler(
             if (kind == KIND_LIMIT) {
                 val show = Notifications.openApp(context, code)
                 alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), pi)
+            } else if (kind == KIND_LIVE_TICK) {
+                // Never wakes the phone: a sleeping screen has no progress line to look at.
+                if (canScheduleExact()) alarmManager.setExact(AlarmManager.RTC, at, pi) else alarmManager.set(AlarmManager.RTC, at, pi)
             } else if (canScheduleExact()) {
                 alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
             } else {
@@ -207,6 +250,14 @@ class AlarmScheduler(
         const val KIND_BEDTIME = "bedtime"
         const val KIND_LIMIT = "limit"
         const val KIND_PROGRAMME = "programme"
-        val ALL_CODES = listOf(101, 102, 103, 111, 112, 113, 120, 130, 201, 202, 203)
+        const val KIND_LIVE = "live"
+        const val KIND_LIVE_TICK = "live_tick"
+        const val CODE_LIVE = 300
+        const val CODE_MIDNIGHT = 301
+        const val CODE_LIVE_TICK = 302
+        val ALL_CODES = listOf(101, 102, 103, 111, 112, 113, 120, 130, 201, 202, 203, CODE_LIVE, CODE_MIDNIGHT, CODE_LIVE_TICK)
+
+        /** One re-plan at a time, so an older one can never overwrite a newer one. */
+        private val lock = Mutex()
     }
 }

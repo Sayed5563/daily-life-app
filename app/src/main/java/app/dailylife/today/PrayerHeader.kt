@@ -92,7 +92,8 @@ internal class PrayerHeaderState(private val scroll: ScrollState) {
 
     /** Where a scroll that stopped half way should settle, or null when it is already open or closed. */
     fun settleTarget(): Int? {
-        if (pinned <= 0 || pinned >= range) return null
+        // A scroll may stop a pixel short of where it was sent: that counts as there.
+        if (pinned <= 1 || pinned >= range - 1) return null
         val closed = top + range
         return if (pinned > range / 2 && closed <= scroll.maxValue) closed else top
     }
@@ -103,9 +104,18 @@ internal fun rememberPrayerHeader(scroll: ScrollState): PrayerHeaderState {
     val state = remember(scroll) { PrayerHeaderState(scroll) }
     val motion = LocalMotion.current
     LaunchedEffect(scroll) {
+        var target: Int? = null
         snapshotFlow { scroll.isScrollInProgress }.collect { moving ->
-            // In a job of its own: a finger on the screen cancels the settling, not this watcher.
-            if (!moving) state.settleTarget()?.let { to -> launch { scroll.animateScrollTo(to, motion.tween(Motion.SCREEN)) } }
+            if (moving) return@collect
+            val to = state.settleTarget()
+            // Never sent twice to the same place in a row, so a spot that cannot be reached is not chased for ever.
+            if (to != null && to != target) {
+                target = to
+                // In a job of its own: a finger on the screen cancels the settling, not this watcher.
+                launch { scroll.animateScrollTo(to, motion.tween(Motion.SCREEN)) }
+            } else {
+                target = null
+            }
         }
     }
     return state

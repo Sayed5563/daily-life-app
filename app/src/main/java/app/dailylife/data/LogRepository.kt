@@ -50,6 +50,9 @@ class LogRepository(db: AppDatabase, private val zone: ZoneId = ZoneId.systemDef
     suspend fun markPrayer(m: PrayerMark) =
         dao.insertPrayer(PrayerMarkEntity(m.date.toString(), m.slot.name, m.onTime))
 
+    /** Takes a mark back (a tick undone on the home-screen widget). */
+    suspend fun unmarkPrayer(date: LocalDate, slot: PrayerSlot) = dao.deletePrayer(date.toString(), slot.name)
+
     suspend fun addLimit(date: LocalDate, r: TimeLimitRecord) = dao.insertLimit(
         LimitRecordEntity(
             date = date.toString(), blockId = r.blockId, startedAt = r.startedAt.toString(),

@@ -68,6 +68,9 @@ interface LogDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPrayer(row: PrayerMarkEntity)
 
+    @Query("DELETE FROM prayer_marks WHERE date = :date AND slot = :slot")
+    suspend fun deletePrayer(date: String, slot: String)
+
     @Query("SELECT * FROM limit_records WHERE date BETWEEN :from AND :to ORDER BY date, id")
     fun limits(from: String, to: String): Flow<List<LimitRecordEntity>>
 
