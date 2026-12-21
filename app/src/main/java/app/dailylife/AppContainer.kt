@@ -8,6 +8,8 @@ import app.dailylife.grow.ChallengeSession
 import app.dailylife.data.LibraryRepository
 import app.dailylife.data.LogRepository
 import app.dailylife.data.MIGRATION_1_2
+import app.dailylife.data.MIGRATION_2_3
+import app.dailylife.learn.LearnRepository
 import app.dailylife.learn.LearnLibrary
 import app.dailylife.programme.LibraryFetcher
 import app.dailylife.programme.LibraryStore
@@ -33,7 +35,7 @@ class AppContainer(
     private val appContext = context.applicationContext
 
     val db: AppDatabase by lazy { Room.databaseBuilder(appContext, AppDatabase::class.java, "daily-life.db")
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build() }
     val settings: SettingsStore by lazy { SettingsStore(appContext) }
     val plan: PlanRepository by lazy { PlanRepository(db) }
@@ -44,6 +46,8 @@ class AppContainer(
             // The repository knows nothing about alarms; every change re-plans them, reminders included.
             .also { repo -> repo.onChanged = { AlarmScheduler(appContext, this).rescheduleAll() } }
     }
+
+    val learn: LearnRepository by lazy { LearnRepository(db) }
 
     val photos: PhotoStore by lazy { PhotoStore(appContext.filesDir) }
 

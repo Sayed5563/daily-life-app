@@ -54,4 +54,23 @@ class MigrationTest {
         db.execSQL("INSERT INTO programme_days VALUES ('r1', 1, 20000, 0, NULL, NULL)")
         db.query("SELECT COUNT(*) FROM programme_days").use { it.moveToFirst(); assertEquals(1, it.getInt(0)) }
     }
+
+    @Test
+    fun migrate2To3KeepsDataAndAddsTables() {
+        helper.createDatabase("migration-test-3", 2).apply {
+            execSQL("INSERT INTO programme_runs VALUES ('r1', 'p', 'EASY', 20000, NULL, 'ACTIVE', NULL, 0, '{}', 1)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate("migration-test-3", 3, true, MIGRATION_2_3)
+
+        db.query("SELECT id FROM programme_runs").use { it.moveToFirst(); assertEquals("r1", it.getString(0)) }
+        db.execSQL("INSERT INTO learn_lessons VALUES ('p1', 'l1', 20000, 3, 20000)")
+        db.execSQL("INSERT INTO learn_reviews VALUES ('q1', 'p1', 'l1', 20001, 1)")
+        db.execSQL("INSERT INTO learn_days VALUES (20000)")
+        db.execSQL("INSERT INTO learn_paths_done VALUES ('p1', 20000)")
+        for (table in listOf("learn_lessons", "learn_reviews", "learn_days", "learn_paths_done")) {
+            db.query("SELECT COUNT(*) FROM $table").use { it.moveToFirst(); assertEquals(table, 1, it.getInt(0)) }
+        }
+    }
 }

@@ -10,8 +10,9 @@ import androidx.room.RoomDatabase
         ChallengeEntity::class, PracticeEntity::class, LockOffEntity::class,
         BookEntity::class, SkillEntity::class,
         ProgrammeRunEntity::class, ProgrammeDayEntity::class,
+        LearnLessonEntity::class, LearnReviewEntity::class, LearnDayEntity::class, LearnPathDoneEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -19,4 +20,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun logDao(): LogDao
     abstract fun libraryDao(): LibraryDao
     abstract fun programmeDao(): ProgrammeDao
+    abstract fun learnDao(): LearnDao
 }

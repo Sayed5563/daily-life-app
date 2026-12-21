@@ -107,3 +107,29 @@ data class ProgrammeDayEntity(
     val note: String?,
     val photo: String?,
 )
+
+/** Learn progress. Dates are epoch days. */
+@Entity(tableName = "learn_lessons", primaryKeys = ["pathId", "lessonId"])
+data class LearnLessonEntity(
+    val pathId: String,
+    val lessonId: String,
+    val firstDoneDate: Long,
+    val bestScore: Int,
+    val lastDoneDate: Long,
+)
+
+@Entity(tableName = "learn_reviews")
+data class LearnReviewEntity(
+    @PrimaryKey val questionId: String,
+    val pathId: String,
+    val lessonId: String,
+    val dueDate: Long,
+    val step: Int,
+)
+
+/** A day on which something was learned (feeds the streak). */
+@Entity(tableName = "learn_days")
+data class LearnDayEntity(@PrimaryKey val date: Long)
+
+@Entity(tableName = "learn_paths_done")
+data class LearnPathDoneEntity(@PrimaryKey val pathId: String, val date: Long)

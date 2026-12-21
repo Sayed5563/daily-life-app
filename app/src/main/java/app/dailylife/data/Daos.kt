@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
@@ -187,4 +188,46 @@ interface ProgrammeDao {
 
     @Query("UPDATE programme_runs SET reminderMinutes = :minutes WHERE id = :id")
     suspend fun setReminder(id: String, minutes: Int?)
+}
+
+@Dao
+interface LearnDao {
+    @Query("SELECT * FROM learn_lessons")
+    fun lessons(): Flow<List<LearnLessonEntity>>
+
+    @Query("SELECT * FROM learn_reviews ORDER BY dueDate, questionId")
+    fun reviews(): Flow<List<LearnReviewEntity>>
+
+    @Query("SELECT date FROM learn_days")
+    fun days(): Flow<List<Long>>
+
+    @Query("SELECT * FROM learn_paths_done")
+    fun pathsDone(): Flow<List<LearnPathDoneEntity>>
+
+    @Query("SELECT * FROM learn_lessons WHERE pathId = :pathId AND lessonId = :lessonId")
+    suspend fun lesson(pathId: String, lessonId: String): LearnLessonEntity?
+
+    @Query("SELECT lessonId FROM learn_lessons WHERE pathId = :pathId")
+    suspend fun doneLessonIds(pathId: String): List<String>
+
+    @Upsert
+    suspend fun upsertLesson(row: LearnLessonEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertReviews(rows: List<LearnReviewEntity>)
+
+    @Upsert
+    suspend fun upsertReview(row: LearnReviewEntity)
+
+    @Query("DELETE FROM learn_reviews WHERE questionId = :questionId")
+    suspend fun deleteReview(questionId: String)
+
+    @Query("SELECT questionId FROM learn_reviews")
+    suspend fun reviewQuestionIds(): List<String>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertDay(row: LearnDayEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertPathDone(row: LearnPathDoneEntity)
 }
