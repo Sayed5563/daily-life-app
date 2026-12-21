@@ -33,6 +33,8 @@ import app.dailylife.core.lock.NightLock
 import app.dailylife.grow.GrowScreen
 import app.dailylife.grow.GrowViewModel
 import app.dailylife.grow.SkillScreen
+import app.dailylife.learn.LearnHomeScreen
+import app.dailylife.learn.LearnViewModel
 import app.dailylife.me.MeScreen
 import app.dailylife.programme.FinishedScreen
 import app.dailylife.programme.HistoryScreen
@@ -113,6 +115,11 @@ object Routes {
     const val PROGRAMME_START = "grow/programme/start/{id}"
     const val PROGRAMME = "grow/programme/{runId}"
     const val PROGRAMME_FINISHED = "grow/programme/finished/{runId}"
+    const val LEARN = "learn"
+    const val LEARN_LESSON = "learn/lesson/{pathId}/{lessonId}"
+    const val LEARN_QUIZ = "learn/quiz/{pathId}/{lessonId}"
+    const val LEARN_REVIEW = "learn/review"
+    const val LEARN_PATH = "learn/path/{pathId}"
     const val ME = "me"
     const val PROGRAMME_HISTORY = "me/programmes"
     const val READING = "reading"
@@ -129,6 +136,7 @@ private class Tab(val route: String, @StringRes val label: Int, val icon: ImageV
 private val Tabs = listOf(
     Tab(Routes.TODAY, R.string.tab_today, FeatherHome),
     Tab(Routes.GROW, R.string.tab_grow, FeatherTarget),
+    Tab(Routes.LEARN, R.string.tab_learn, FeatherBookOpen),
     Tab(Routes.ME, R.string.tab_me, FeatherUser),
 )
 
@@ -170,6 +178,7 @@ fun AppNav(request: RouteRequest? = null) {
     }
     // One for the whole app: Today cards, Grow, Me badges and the to-front finish check all share it.
     val programmes = programmesViewModel(container)
+    val learn = learnViewModel(container)
     val first = start ?: return Box(Modifier.fillMaxSize().background(Canvas))
 
     val nav = rememberNavController()
@@ -350,6 +359,10 @@ fun AppNav(request: RouteRequest? = null) {
                 val vm = growViewModel(container)
                 SkillScreen(vm, backStack.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
             }
+            composable(Routes.LEARN) {
+                // The lesson, quiz, review and path screens arrive with their routes; until then these do nothing.
+                LearnHomeScreen(learn, onOpenLesson = { _, _ -> }, onOpenReview = {}, onOpenPath = {})
+            }
             composable(Routes.ME) { MeScreen(meViewModel(container), onOpen = { nav.navigate(it) }, programmes = programmes) }
             composable(Routes.PROGRAMME_HISTORY) {
                 HistoryScreen(
@@ -405,6 +418,13 @@ private fun growViewModel(container: AppContainer): GrowViewModel = viewModel(
 private fun programmesViewModel(container: AppContainer): ProgrammesViewModel = viewModel(
     factory = viewModelFactory {
         initializer { ProgrammesViewModel(container.programmes, container.programmeLibrary, container.clock, container.photos) }
+    },
+)
+
+@Composable
+private fun learnViewModel(container: AppContainer): LearnViewModel = viewModel(
+    factory = viewModelFactory {
+        initializer { LearnViewModel(container.learnLibrary, container.learn, container.clock) }
     },
 )
 

@@ -1,6 +1,7 @@
 package app.dailylife.ui.nav
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -55,6 +56,16 @@ class AppNavTest {
         rule.onNodeWithTag("tab_me").performClick()
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("me_screen")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("tab_me").assertIsSelected()
+    }
+
+    @Test
+    fun fourTabsLearnBetweenGrowAndMe() {
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
+        val lefts = listOf("today", "grow", "learn", "me").map { rule.onNodeWithTag("tab_$it").getBoundsInRoot().left.value }
+        assertEquals(lefts.sorted(), lefts)
+        assertEquals(4, lefts.toSet().size)
+        rule.onNodeWithTag("tab_learn").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("tab_learn_selected"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

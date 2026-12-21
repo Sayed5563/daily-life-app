@@ -1,0 +1,123 @@
+package app.dailylife.learn
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.dailylife.core.learn.LearnPath
+import app.dailylife.core.learn.LearnRules
+import app.dailylife.core.learn.Lesson
+import app.dailylife.core.learn.LessonProgress
+import app.dailylife.core.learn.LessonStatus
+import app.dailylife.core.learn.ReviewItem
+import app.dailylife.core.learn.TodayPick
+import app.dailylife.core.programme.ProgrammeRules
+import java.time.Clock
+import java.time.Duration
+import java.time.LocalDate
+import java.time.ZonedDateTime
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** One path on the home screen. [next] is its first lesson that is not done; [status] is that lesson's status. */
+data class PathRow(val path: LearnPath, val done: Int, val next: Lesson?, val status: LessonStatus?, val finished: Boolean)
+
+data class LessonDone(val path: LearnPath, val lesson: Lesson, val score: Int)
+
+data class LearnHomeUi(
+    val today: LocalDate,
+    val streak: Int,
+    val pick: TodayPick,
+    /** The lesson finished today, for the "Done for today" state. */
+    val lastDone: LessonDone?,
+    /** Already limited to 5 and filtered to questions that still exist. */
+    val dueReviews: List<ReviewItem>,
+    val started: List<PathRow>,
+    val notStarted: List<PathRow>,
+    val finished: List<PathRow>,
+)
+
+/** One for the whole app, like the programmes view model. */
+class LearnViewModel(
+    private val library: LearnLibrary,
+    private val repo: LearnRepository,
+    private val clock: Clock,
+) : ViewModel() {
+    private val tick = MutableStateFlow(0)
+
+    /** Recomputes the day from the clock; call on resume and when the programme day turns over. */
+    fun refreshDay() {
+        tick.value++
+    }
+
+    private fun today(): LocalDate = ProgrammeRules.programmeDate(ZonedDateTime.now(clock))
+
+    init {
+        viewModelScope.launch {
+            // Review items of questions that left the library are dropped. Never with an empty library:
+            // that would wipe every review (the library may simply not have loaded).
+            library.paths.collect { paths -> if (paths.isNotEmpty()) repo.dropMissing(paths) }
+        }
+        viewModelScope.launch {
+            while (true) {
+                val now = ZonedDateTime.now(clock)
+                var next = now.toLocalDate().atTime(ProgrammeRules.DAY_CUTOFF_HOUR, 0).atZone(now.zone)
+                if (!next.isAfter(now)) next = next.plusDays(1)
+                delay(Duration.between(now, next).toMillis() + 1000)
+                refreshDay()
+            }
+        }
+    }
+
+    val ui: StateFlow<LearnHomeUi?> = combine(library.paths, repo.progress, repo.reviews, repo.days, tick) { paths, progress, reviews, days, _ ->
+        build(paths, progress, reviews, days, today())
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private fun build(
+        paths: List<LearnPath>,
+        progress: Map<String, Map<String, LessonProgress>>,
+        reviews: List<ReviewItem>,
+        days: Set<LocalDate>,
+        today: LocalDate,
+    ): LearnHomeUi {
+        val rows = paths.map { p ->
+            val own = progress[p.id].orEmpty()
+            val statuses = LearnRules.statuses(p, own, today)
+            val index = statuses.indexOfFirst { it == LessonStatus.OPEN || it == LessonStatus.WAITING }
+            PathRow(p, LearnRules.doneCount(p, own), p.lessons.getOrNull(index), statuses.getOrNull(index), LearnRules.isFinished(p, own))
+        }
+        val known = paths.flatMap { p -> p.lessons.flatMap { l -> l.quiz.map { it.id } } }.toSet()
+        val lastDone = paths.flatMap { p ->
+            p.lessons.mapNotNull { l ->
+                progress[p.id]?.get(l.id)?.takeIf { it.firstDone == today }?.let { LessonDone(p, l, it.bestScore) }
+            }
+        }.lastOrNull()
+        return LearnHomeUi(
+            today = today,
+            streak = LearnRules.streak(days, today),
+            pick = LearnRules.todayPick(paths, progress, today),
+            lastDone = lastDone,
+            dueReviews = LearnRules.due(reviews.filter { it.questionId in known }, today),
+            started = rows.filter { it.done > 0 && !it.finished },
+            notStarted = rows.filter { it.done == 0 },
+            finished = rows.filter { it.finished },
+        )
+    }
+
+    /** Saves the finish under the programme day (a finish at 02:30 counts for the day before). A path no longer in the library saves nothing. */
+    suspend fun finishLesson(pathId: String, lessonId: String, score: Int, wrongIds: List<String>) {
+        val path = library.path(pathId) ?: return
+        val date = today()
+        withContext(NonCancellable) { repo.finishLesson(path, lessonId, score, wrongIds, date) }
+    }
+
+    suspend fun answerReview(item: ReviewItem, right: Boolean) {
+        val date = today()
+        withContext(NonCancellable) { repo.answerReview(item, right, date) }
+    }
+}

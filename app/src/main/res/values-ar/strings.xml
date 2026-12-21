@@ -515,4 +515,41 @@
     <string name="programme_history_finished">انتهى · تم %1$d من %2$d يوماً</string>
     <string name="programme_history_stopped">توقف في اليوم %1$d · تم %2$d</string>
     <string name="programme_history_stopped_early">توقف قبل أن يبدأ</string>
+    <string name="tab_learn">تعلّم</string>
+    <string name="learn_title">تعلّم</string>
+    <string name="learn_subtitle">خمس دقائق. شيء يستحق أن تعرفه.</string>
+    <string name="learn_streak">🔥 %1$d</string>
+    <string name="learn_hero_label">درس اليوم · %1$s</string>
+    <string name="learn_minutes">%1$d د</string>
+    <string name="learn_hero_meta">الدرس %1$d من %2$d · ثم ٣ أسئلة</string>
+    <string name="learn_start">ابدأ</string>
+    <string name="learn_done_title">أنهيت اليوم</string>
+    <string name="learn_done_score">%1$d من ٣ صحيحة</string>
+    <string name="learn_next_tomorrow">الدرس التالي غدًا</string>
+    <string name="learn_read_again">اقرأ مرة أخرى</string>
+    <string name="learn_all_done">أنهيت كل المسارات</string>
+    <string name="learn_all_done_text">أنهيت كل مسار. أحسنت.</string>
+    <string name="learn_review_title">مراجعة سريعة</string>
+    <plurals name="learn_review_sub">
+        <item quantity="zero">%1$d سؤال أخطأت فيه سابقًا · دقيقة</item>
+        <item quantity="one">سؤال واحد أخطأت فيه سابقًا · دقيقة</item>
+        <item quantity="two">سؤالان أخطأت فيهما سابقًا · دقيقة</item>
+        <item quantity="few">%1$d أسئلة أخطأت فيها سابقًا · دقيقة</item>
+        <item quantity="many">%1$d سؤالًا أخطأت فيها سابقًا · دقيقة</item>
+        <item quantity="other">%1$d سؤال أخطأت فيها سابقًا · دقيقة</item>
+    </plurals>
+    <string name="learn_go">هيا</string>
+    <string name="learn_your_paths">مساراتك</string>
+    <string name="learn_more_paths">مسارات أخرى</string>
+    <string name="learn_finished_paths">المنتهية</string>
+    <string name="learn_finished_mark">منتهٍ</string>
+    <string name="learn_path_progress">%1$d/%2$d</string>
+    <plurals name="learn_lessons_count">
+        <item quantity="zero">%1$d دروس</item>
+        <item quantity="one">درس واحد</item>
+        <item quantity="two">درسان</item>
+        <item quantity="few">%1$d دروس</item>
+        <item quantity="many">%1$d درسًا</item>
+        <item quantity="other">%1$d درس</item>
+    </plurals>
 </resources>

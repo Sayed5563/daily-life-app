@@ -353,3 +353,32 @@ val FeatherKeyboard: ImageVector = feather("keyboard") {
     strokeSvg("M4 4H20A2 2 0 0 1 22 6V18A2 2 0 0 1 20 20H4A2 2 0 0 1 2 18V6A2 2 0 0 1 4 4Z")
     strokeSvg("M6 8H6.01M10 8H10.01M14 8H14.01M18 8H18.01M6 12H6.01M10 12H10.01M14 12H14.01M18 12H18.01M7 16H17")
 }
+
+/** Feather "credit-card". */
+val FeatherCreditCard: ImageVector = feather("credit-card") {
+    stroke {
+        moveTo(3f, 4f); horizontalLineTo(21f)
+        arcTo(2f, 2f, 0f, false, true, 23f, 6f); verticalLineTo(18f)
+        arcTo(2f, 2f, 0f, false, true, 21f, 20f); horizontalLineTo(3f)
+        arcTo(2f, 2f, 0f, false, true, 1f, 18f); verticalLineTo(6f)
+        arcTo(2f, 2f, 0f, false, true, 3f, 4f); close()
+    }
+    stroke { moveTo(1f, 10f); horizontalLineTo(23f) }
+}
+
+/** Feather "heart". */
+val FeatherHeart: ImageVector = feather("heart") {
+    stroke {
+        moveTo(20.84f, 4.61f)
+        arcTo(5.5f, 5.5f, 0f, false, false, 13.06f, 4.61f)
+        lineTo(12f, 5.67f)
+        lineTo(10.94f, 4.61f)
+        arcTo(5.5f, 5.5f, 0f, false, false, 3.16f, 12.39f)
+        lineTo(4.22f, 13.45f)
+        lineTo(12f, 21.23f)
+        lineTo(19.78f, 13.45f)
+        lineTo(20.84f, 12.39f)
+        arcTo(5.5f, 5.5f, 0f, false, false, 20.84f, 4.61f)
+        close()
+    }
+}

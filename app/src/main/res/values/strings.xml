@@ -459,4 +459,33 @@
     <string name="programme_history_finished">Finished · %1$d of %2$d days done</string>
     <string name="programme_history_stopped">Stopped on day %1$d · %2$d done</string>
     <string name="programme_history_stopped_early">Stopped before it started</string>
+    <string name="tab_learn">Learn</string>
+    <string name="learn_title">Learn</string>
+    <string name="learn_subtitle">Five minutes. Something worth knowing.</string>
+    <string name="learn_streak">🔥 %1$d</string>
+    <string name="learn_hero_label">Today\'s lesson · %1$s</string>
+    <string name="learn_minutes">%1$d min</string>
+    <string name="learn_hero_meta">Lesson %1$d of %2$d · then 3 questions</string>
+    <string name="learn_start">Start</string>
+    <string name="learn_done_title">Done for today</string>
+    <string name="learn_done_score">%1$d of 3 right</string>
+    <string name="learn_next_tomorrow">Next lesson tomorrow</string>
+    <string name="learn_read_again">Read again</string>
+    <string name="learn_all_done">All paths done</string>
+    <string name="learn_all_done_text">You have finished every path. Well done.</string>
+    <string name="learn_review_title">Quick review</string>
+    <plurals name="learn_review_sub">
+        <item quantity="one">%1$d question you missed before · 1 min</item>
+        <item quantity="other">%1$d questions you missed before · 1 min</item>
+    </plurals>
+    <string name="learn_go">Go</string>
+    <string name="learn_your_paths">Your paths</string>
+    <string name="learn_more_paths">More paths</string>
+    <string name="learn_finished_paths">Finished</string>
+    <string name="learn_finished_mark">Finished</string>
+    <string name="learn_path_progress">%1$d/%2$d</string>
+    <plurals name="learn_lessons_count">
+        <item quantity="one">%1$d lesson</item>
+        <item quantity="other">%1$d lessons</item>
+    </plurals>
 </resources>
