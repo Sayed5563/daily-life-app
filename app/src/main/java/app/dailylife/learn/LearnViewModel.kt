@@ -3,6 +3,7 @@ package app.dailylife.learn
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.dailylife.core.learn.LearnPath
+import app.dailylife.core.plan.PathPick
 import app.dailylife.core.learn.LearnRules
 import app.dailylife.core.learn.Lesson
 import app.dailylife.core.learn.LessonProgress
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -57,6 +59,8 @@ class LearnViewModel(
     private val library: LearnLibrary,
     private val repo: LearnRepository,
     private val clock: Clock,
+    /** The path picked in "Make it mine". */
+    pathPick: Flow<PathPick?> = flowOf(null),
 ) : ViewModel() {
     private val tick = MutableStateFlow(0)
 
@@ -87,8 +91,10 @@ class LearnViewModel(
         }
     }
 
-    val ui: StateFlow<LearnHomeUi?> = combine(library.paths, repo.progress, repo.reviews, repo.days, tick) { paths, progress, reviews, days, _ ->
-        build(paths, progress, reviews, days, today())
+    val ui: StateFlow<LearnHomeUi?> = combine(
+        library.paths, repo.progress, repo.reviews, repo.days, combine(pathPick, tick) { pick, _ -> pick },
+    ) { paths, progress, reviews, days, pick ->
+        build(paths, progress, reviews, days, today(), pick)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Newest first, like the programme badges. */
@@ -112,6 +118,7 @@ class LearnViewModel(
         reviews: List<ReviewItem>,
         days: Set<LocalDate>,
         today: LocalDate,
+        picked: PathPick?,
     ): LearnHomeUi {
         val rows = paths.map { p ->
             val own = progress[p.id].orEmpty()
@@ -132,7 +139,7 @@ class LearnViewModel(
         return LearnHomeUi(
             today = today,
             streak = LearnRules.streak(days, today),
-            pick = LearnRules.todayPick(paths, progress, today),
+            pick = LearnRules.todayPick(paths, progress, today, picked),
             lastDone = lastDone,
             dueReviews = LearnRules.due(reviews.filter { it.questionId in known }, today),
             started = rows.filter { it.done > 0 && !it.finished },

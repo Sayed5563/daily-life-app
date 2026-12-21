@@ -382,3 +382,15 @@ val FeatherHeart: ImageVector = feather("heart") {
         close()
     }
 }
+
+/** "graduation-cap" (Feather has none; drawn in the same style). */
+val FeatherGraduationCap: ImageVector = feather("graduation-cap") {
+    strokeSvg("M22 10V16M2 10L12 5L22 10L12 15Z")
+    strokeSvg("M6 12V17C9 20 15 20 18 17V12")
+}
+
+/** "lightbulb" (Feather has none; drawn in the same style). */
+val FeatherLightbulb: ImageVector = feather("lightbulb") {
+    strokeSvg("M15 14C15.2 13 15.7 12.3 16.5 11.5C17.5 10.6 18 9.3 18 8A6 6 0 0 0 6 8C6 9 6.2 10.2 7.5 11.5C8.2 12.2 8.8 13 9 14")
+    strokeSvg("M9 18H15M10 22H14")
+}

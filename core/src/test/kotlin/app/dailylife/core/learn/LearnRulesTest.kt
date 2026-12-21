@@ -1,6 +1,7 @@
 package app.dailylife.core.learn
 
 import app.dailylife.core.programme.Text
+import app.dailylife.core.plan.PathPick
 import java.time.LocalDate
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -181,5 +182,28 @@ class LearnRulesTest {
         assertEquals(listOf(0, 1, 2), a.sorted())
         val orders = (0 until 20).map { LearnRules.optionOrder("l1", "q1", today.plusDays(it.toLong()), 3) }.toSet()
         assertTrue(orders.size >= 2)
+    }
+
+    @Test
+    fun aPickedPathComesFirstUntilItIsStarted() {
+        val a = path("a", ids = (1..3).map { "a$it" })
+        val b = path("b", ids = (1..3).map { "b$it" })
+        val readA = mapOf("a" to progress(prog("a1", today.minusDays(3))))
+        fun pick(p: Map<String, Map<String, LessonProgress>>, since: LocalDate = today) =
+            LearnRules.todayPick(listOf(a, b), p, today, PathPick("b", since))
+
+        assertEquals("b1", (pick(emptyMap()) as TodayPick.Open).lesson.id)
+        assertEquals("b1", (pick(readA) as TodayPick.Open).lesson.id)
+        // Reading another path after the pick wins over the pick.
+        assertEquals("a2", (pick(readA, since = today.minusDays(5)) as TodayPick.Open).lesson.id)
+        // Once started it is a path like the others: its lesson done today does not open a second one of its own.
+        assertEquals(TodayPick.DoneForToday, pick(mapOf("b" to progress(prog("b1", today)))))
+    }
+
+    @Test
+    fun aPickedPathThatIsGoneIsIgnored() {
+        val a = path("a", ids = (1..3).map { "a$it" })
+        val pick = LearnRules.todayPick(listOf(a), emptyMap(), today, PathPick("gone", today))
+        assertEquals("a1", (pick as TodayPick.Open).lesson.id)
     }
 }

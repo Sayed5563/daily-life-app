@@ -8,8 +8,6 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.dailylife.core.lock.NightLockSettings
-import app.dailylife.core.plan.DayTemplate
-import app.dailylife.core.plan.Templates
 import app.dailylife.core.prayer.PrayerSchedule
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.Lang
@@ -27,12 +25,23 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-const val SETUP_STEPS = 5
+const val SETUP_STEPS = 8
+
+/** Where the "Make it mine" questions sit in setup. */
+internal const val STEP_GOALS = 2
+internal const val STEP_WEEK = 3
+internal const val STEP_LEVEL = 4
+internal const val STEP_NIGHT = 5
+internal const val STEP_PERMISSIONS = 6
+internal const val STEP_PLAN = 7
 
 /** One prayer line of the location preview, with its time already formatted as HH:mm. */
 data class PreviewTime(val slot: PrayerSlot, val time: String)
 
-/** State and actions of the first-run wizard. Each step saves its answer as soon as it is confirmed. */
+/**
+ * State and actions of the first-run wizard. City, language and night save as soon as they are confirmed; the
+ * "Make it mine" answers save together at the end.
+ */
 class SetupViewModel(
     private val finder: LocationFinder,
     loadApps: () -> List<AppEntry>,
@@ -40,8 +49,9 @@ class SetupViewModel(
     private val plan: PlanRepository,
     private val reschedule: suspend () -> Unit,
     private val clock: Clock,
+    val maker: PlanMaker,
 ) : ViewModel() {
-    /** 0-based: 0 language, 1 location, 2 day, 3 night, 4 permissions. */
+    /** 0-based: 0 language, 1 location, then the STEP_ constants. */
     var step by mutableIntStateOf(0); private set
 
     /** Null until the user picks one; the screen then shows the language the app is already using. */
@@ -54,8 +64,6 @@ class SetupViewModel(
     var query by mutableStateOf(""); private set
     var place by mutableStateOf<Place?>(null); private set
     var preview by mutableStateOf<List<PreviewTime>>(emptyList()); private set
-
-    var day by mutableStateOf(DayTemplate.STUDENT); private set
 
     var bedtime by mutableStateOf(NightLockSettings().bedtime); private set
     var wake by mutableStateOf(NightLockSettings().wake); private set
@@ -70,6 +78,7 @@ class SetupViewModel(
     private var searchJob: Job? = null
 
     init {
+        viewModelScope.launch { maker.load() }
         viewModelScope.launch {
             val list = try {
                 withContext(Dispatchers.IO) { loadApps() }
@@ -179,17 +188,16 @@ class SetupViewModel(
     fun confirmPlace() {
         val p = place ?: return
         viewModelScope.launch { settings.update { it.copy(place = p) } }
-        step = 2
+        step = STEP_GOALS
     }
 
-    fun chooseDay(t: DayTemplate) {
-        day = t
+    /** From one "Make it mine" question to the next, and on to the night step. */
+    fun next() {
+        if (step in STEP_GOALS..STEP_LEVEL) step++
     }
 
-    fun confirmDay() {
-        val chosen = day
-        viewModelScope.launch { settings.update { it.copy(week = Templates.weekAssignment(chosen)) } }
-        step = 3
+    fun toPlan() {
+        step = STEP_PLAN
     }
 
     fun pickBedtime(t: LocalTime) {
@@ -207,14 +215,22 @@ class SetupViewModel(
     fun confirmNight() {
         val lock = NightLockSettings(bedtime = bedtime, wake = wake, lockedPackages = selected, enabled = true)
         viewModelScope.launch { settings.update { it.copy(lock = lock) } }
-        step = 4
+        maker.shownLock = lock
+        step = STEP_PERMISSIONS
     }
 
-    /** Marks setup done, plants the starter days, sets the alarms, then hands over to the app. */
-    fun finish(onDone: () -> Unit) {
+    /**
+     * Saves the answers ([start]: and starts the plan), plants the starter days, sets the alarms, marks setup done,
+     * then hands over to the app. If the programme cannot start, setup stays on the plan and says so.
+     */
+    fun finish(start: Boolean, onDone: () -> Unit) {
         if (finishing) return
         finishing = true
         viewModelScope.launch {
+            if (!maker.save(start)) {
+                finishing = false
+                return@launch
+            }
             plan.seedIfEmpty()
             try {
                 reschedule()

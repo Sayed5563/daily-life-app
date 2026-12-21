@@ -2,7 +2,10 @@ package app.dailylife.core.settings
 
 import app.dailylife.core.lock.NightLockSettings
 import app.dailylife.core.plan.DayTemplate
+import app.dailylife.core.plan.Goal
+import app.dailylife.core.plan.PathPick
 import app.dailylife.core.plan.Templates
+import app.dailylife.core.programme.Level
 import app.dailylife.core.prayer.Coordinates
 import app.dailylife.core.prayer.HighLatRule
 import app.dailylife.core.prayer.PrayerSlot
@@ -27,4 +30,8 @@ data class AppSettings(
     val lock: NightLockSettings = NightLockSettings(),
     val week: Map<DayOfWeek, DayTemplate> = Templates.weekAssignment(DayTemplate.STUDENT),
     val setupDone: Boolean = false,
+    /** The "Make it mine" answers, in the order they were tapped; empty and null until answered. */
+    val goals: List<Goal> = emptyList(),
+    val level: Level? = null,
+    val pathPick: PathPick? = null,
 )

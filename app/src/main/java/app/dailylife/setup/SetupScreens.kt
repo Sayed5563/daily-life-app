@@ -49,6 +49,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -64,7 +67,6 @@ import app.dailylife.ui.theme.PrayerPale
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.motion.tap
-import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.Lang
 import app.dailylife.ui.nav.FeatherCheck
@@ -99,18 +101,37 @@ fun SetupFlow(vm: SetupViewModel, onFinished: () -> Unit) {
         if (vm.step == 0) {
             WelcomeHeader()
         } else {
-            TopBar(vm.step + 1, vm::back)
+            TopBar(vm.step + 1, SETUP_STEPS, vm::back)
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (vm.step) {
                 0 -> LanguageStep(vm)
                 1 -> LocationStep(vm)
-                2 -> DayStep(vm)
-                3 -> NightStep(vm)
-                else -> PermissionsStep(vm, onFinished)
+                STEP_GOALS -> GoalsStep(vm.maker)
+                STEP_WEEK -> WeekStep(vm.maker)
+                STEP_LEVEL -> LevelStep(vm.maker)
+                STEP_NIGHT -> NightStep(vm)
+                STEP_PERMISSIONS -> PermissionsStep(vm)
+                else -> PlanStep(vm.maker)
             }
         }
-        if (vm.step < SETUP_STEPS - 1) Footer(vm)
+        when (vm.step) {
+            0 -> StepFooter(0, SETUP_STEPS, stringResource(R.string.setup_continue), true, vm::toLocation)
+            1 -> {
+                val ready = vm.place != null
+                StepFooter(1, SETUP_STEPS, stringResource(if (ready) R.string.loc_thats_right else R.string.setup_next), ready, vm::confirmPlace)
+            }
+            STEP_NIGHT -> StepFooter(STEP_NIGHT, SETUP_STEPS, stringResource(R.string.setup_continue), true, vm::confirmNight)
+            // The permission guide has its own buttons.
+            STEP_PERMISSIONS -> Unit
+            else -> {
+                val question = if (vm.step == STEP_PLAN) MINE_STEPS - 1 else vm.step - STEP_GOALS
+                MineFooter(
+                    vm.maker, question, vm.step, SETUP_STEPS, vm::next,
+                    onStart = { vm.finish(start = true, onFinished) }, leave = R.string.plan_open_without, onLeave = { vm.finish(start = false, onFinished) },
+                )
+            }
+        }
     }
 }
 
@@ -131,7 +152,7 @@ private fun WelcomeHeader() {
 }
 
 @Composable
-private fun TopBar(stepNumber: Int, onBack: () -> Unit) {
+internal fun TopBar(stepNumber: Int, steps: Int, onBack: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -144,7 +165,7 @@ private fun TopBar(stepNumber: Int, onBack: () -> Unit) {
             Icon(FeatherChevronLeft, contentDescription = stringResource(R.string.setup_back), tint = Ink)
         }
         Text(
-            stringResource(R.string.setup_step_of, stepNumber, SETUP_STEPS),
+            stringResource(R.string.setup_step_of, stepNumber, steps),
             style = MaterialTheme.typography.labelMedium,
             color = InkSecondary,
             modifier = Modifier.padding(horizontal = 12.dp),
@@ -152,55 +173,41 @@ private fun TopBar(stepNumber: Int, onBack: () -> Unit) {
     }
 }
 
+/** Dots, the main button, and under it a quiet [second] choice when there is one. */
 @Composable
-private fun Footer(vm: SetupViewModel) {
-    val label: String
-    val enabled: Boolean
-    val onClick: () -> Unit
-    when (vm.step) {
-        0 -> {
-            label = stringResource(R.string.setup_continue); enabled = true; onClick = vm::toLocation
-        }
-        1 -> {
-            val ready = vm.place != null
-            label = stringResource(if (ready) R.string.loc_thats_right else R.string.setup_next)
-            enabled = ready
-            onClick = vm::confirmPlace
-        }
-        2 -> {
-            label = if (vm.day == DayTemplate.EMPTY) stringResource(R.string.day_empty)
-            else stringResource(R.string.day_use, stringResource(dayName(vm.day)))
-            enabled = true
-            onClick = vm::confirmDay
-        }
-        else -> {
-            label = stringResource(R.string.setup_continue); enabled = true; onClick = vm::confirmNight
-        }
-    }
+internal fun StepFooter(
+    step: Int, steps: Int, label: String, enabled: Boolean, onClick: () -> Unit, second: String? = null, onSecond: () -> Unit = {},
+) {
     Column(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            repeat(SETUP_STEPS) { i ->
+            repeat(steps) { i ->
                 Box(
                     Modifier
-                        .size(width = if (i == vm.step) 24.dp else 8.dp, height = 8.dp)
+                        .size(width = if (i == step) 24.dp else 8.dp, height = 8.dp)
                         .clip(CircleShape)
-                        .background(if (i <= vm.step) Ink else Dot),
+                        .background(if (i <= step) Ink else Dot),
                 )
             }
         }
         PrimaryPill(label, onClick, Modifier.fillMaxWidth().testTag("continue"), enabled = enabled)
+        if (second != null) {
+            Text(
+                second, style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp), color = InkSecondary,
+                modifier = Modifier.tap(onSecond, role = Role.Button).padding(horizontal = 24.dp, vertical = 8.dp).testTag("skip"),
+            )
+        }
     }
 }
 
 @Composable
-private fun StepTitle(@StringRes title: Int, @StringRes sub: Int) {
+internal fun StepTitle(@StringRes title: Int, sub: String) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(title), style = Heading)
-        Text(stringResource(sub), style = MaterialTheme.typography.bodyLarge, color = InkSecondary)
+        Text(sub, style = MaterialTheme.typography.bodyLarge, color = InkSecondary)
     }
 }
 
@@ -218,7 +225,7 @@ internal fun ChoiceCard(
     dashed: Boolean = false,
     content: @Composable (Modifier) -> Unit,
 ) {
-    ChoiceBody(selected, dashed, ring = true, modifier = Modifier.tap(onClick).testTag(tag), content = content)
+    ChoiceBody(selected, dashed, ring = true, modifier = Modifier.tap(onClick).semantics { this.selected = selected }.testTag(tag), content = content)
 }
 
 /** The look of a [ChoiceCard]. With [ring] false the selected outline is drawn by a sliding pill instead. */
@@ -250,9 +257,7 @@ private fun ChoiceBody(
     ) {
         content(Modifier.weight(1f))
         if (selected) {
-            Box(Modifier.size(24.dp).clip(CircleShape).background(Ink), contentAlignment = Alignment.Center) {
-                Icon(FeatherCheck, contentDescription = null, tint = Surface, modifier = Modifier.size(14.dp))
-            }
+            Tick()
         } else {
             Box(Modifier.size(24.dp).border(2.dp, Dot, CircleShape))
         }
@@ -310,7 +315,7 @@ private fun LocationStep(vm: SetupViewModel) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        StepTitle(R.string.loc_title, R.string.loc_sub)
+        StepTitle(R.string.loc_title, stringResource(R.string.loc_sub))
         val place = vm.place
         when {
             place != null -> PlaceCard(place.name, vm.preview)
@@ -388,32 +393,6 @@ private fun CitySearch(vm: SetupViewModel) {
     }
 }
 
-// ── Step 3: pick your day ──────────────────────────────────────────────────────────────────────
-
-private class DayOption(
-    val template: DayTemplate,
-    val tag: String,
-    @StringRes val name: Int,
-    @StringRes val desc: Int?,
-    val area: Area,
-    @StringRes val mark: Int,
-)
-
-private val DayOptions = listOf(
-    DayOption(DayTemplate.STUDENT, "day_student", R.string.day_student, R.string.day_student_desc, Area.FOCUS, R.string.day_mark_student),
-    DayOption(DayTemplate.WORKER, "day_worker", R.string.day_worker, R.string.day_worker_desc, Area.AMBER, R.string.day_mark_worker),
-    DayOption(DayTemplate.WEEKEND, "day_weekend", R.string.day_weekend, R.string.day_weekend_desc, Area.GAMING, R.string.day_mark_weekend),
-    DayOption(DayTemplate.EMPTY, "day_empty", R.string.day_empty, null, Area.SLATE, R.string.day_mark_empty),
-)
-
-@StringRes
-private fun dayName(t: DayTemplate): Int = when (t) {
-    DayTemplate.STUDENT -> R.string.day_student
-    DayTemplate.WORKER -> R.string.day_worker
-    DayTemplate.WEEKEND -> R.string.day_weekend
-    DayTemplate.EMPTY -> R.string.day_empty
-}
-
 @StringRes
 private fun slotName(s: PrayerSlot): Int = when (s) {
     PrayerSlot.FAJR -> R.string.slot_fajr
@@ -421,30 +400,7 @@ private fun slotName(s: PrayerSlot): Int = when (s) {
     PrayerSlot.MAGHRIB_ISHA -> R.string.slot_maghrib_isha
 }
 
-@Composable
-private fun DayStep(vm: SetupViewModel) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        StepTitle(R.string.day_title, R.string.day_sub)
-        DayOptions.forEach { o ->
-            ChoiceCard(vm.day == o.template, o.tag, { vm.chooseDay(o.template) }, dashed = o.template == DayTemplate.EMPTY) { m ->
-                Row(m, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(o.area.tint), contentAlignment = Alignment.Center) {
-                        Text(stringResource(o.mark), style = MaterialTheme.typography.titleLarge, color = o.area.strong)
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(o.name), style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
-                        o.desc?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = InkSecondary) }
-                    }
-                }
-            }
-        }
-    }
-}
-
-// ── Step 4: bedtime and apps ───────────────────────────────────────────────────────────────────
+// ── Step 6: bedtime and apps ───────────────────────────────────────────────────────────────────
 
 @Composable
 private fun NightStep(vm: SetupViewModel) {
@@ -453,7 +409,7 @@ private fun NightStep(vm: SetupViewModel) {
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        item { StepTitle(R.string.night_title, R.string.night_sub) }
+        item { StepTitle(R.string.night_title, stringResource(R.string.night_sub)) }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TimeCard(Modifier.weight(1f), R.string.night_bedtime, vm.bedtime, dark = true, tag = "bedtime", onPick = vm::pickBedtime)
@@ -526,16 +482,16 @@ internal fun AppRow(app: AppEntry, on: Boolean, enabled: Boolean = true, onChang
     }
 }
 
-// ── Step 5: permissions ────────────────────────────────────────────────────────────────────────
+// ── Step 7: permissions ────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun PermissionsStep(vm: SetupViewModel, onFinished: () -> Unit) {
+private fun PermissionsStep(vm: SetupViewModel) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        StepTitle(R.string.perm_title, R.string.perm_sub)
-        PermissionGuide(onDone = { vm.finish(onFinished) })
+        StepTitle(R.string.perm_title, stringResource(R.string.perm_sub))
+        PermissionGuide(onDone = vm::toPlan)
         Spacer(Modifier.height(16.dp))
     }
 }

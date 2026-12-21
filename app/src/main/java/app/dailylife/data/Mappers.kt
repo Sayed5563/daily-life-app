@@ -9,9 +9,12 @@ import app.dailylife.core.plan.Anchor
 import app.dailylife.core.plan.Block
 import app.dailylife.core.plan.BlockKind
 import app.dailylife.core.plan.DayTemplate
+import app.dailylife.core.plan.Goal
+import app.dailylife.core.plan.PathPick
 import app.dailylife.core.prayer.Coordinates
 import app.dailylife.core.prayer.HighLatRule
 import app.dailylife.core.prayer.PrayerSlot
+import app.dailylife.core.programme.Level
 import app.dailylife.core.settings.AppSettings
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.settings.Place
@@ -65,7 +68,13 @@ data class AppSettingsDto(
     val lock: NightLockSettingsDto,
     val week: Map<String, String>,
     val setupDone: Boolean,
+    val goals: List<String> = emptyList(),
+    val level: String? = null,
+    val pathPick: PathPickDto? = null,
 )
+
+@Serializable
+data class PathPickDto(val pathId: String, val since: String)
 
 @Serializable
 data class ActiveUnlockDto(val pkg: String, val until: String)
@@ -114,6 +123,9 @@ fun AppSettings.toDto() = AppSettingsDto(
     lock = NightLockSettingsDto(lock.bedtime.toString(), lock.wake.toString(), lock.lockedPackages.toList(), lock.enabled),
     week = week.entries.associate { it.key.name to it.value.name },
     setupDone = setupDone,
+    goals = goals.map { it.name },
+    level = level?.name,
+    pathPick = pathPick?.let { PathPickDto(it.pathId, it.since.toString()) },
 )
 
 fun AppSettingsDto.toSettings() = AppSettings(
@@ -130,6 +142,10 @@ fun AppSettingsDto.toSettings() = AppSettings(
     ),
     week = week.entries.associate { DayOfWeek.valueOf(it.key) to DayTemplate.valueOf(it.value) },
     setupDone = setupDone,
+    // A name this version does not know is dropped rather than losing every other setting.
+    goals = goals.mapNotNull { n -> Goal.entries.firstOrNull { it.name == n } },
+    level = Level.entries.firstOrNull { it.name == level },
+    pathPick = pathPick?.let { PathPick(it.pathId, LocalDate.parse(it.since)) },
 )
 
 fun LockState.toDto() = LockStateDto(

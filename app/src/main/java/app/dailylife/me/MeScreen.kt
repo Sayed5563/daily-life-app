@@ -54,6 +54,7 @@ import app.dailylife.ui.nav.FeatherLifeBuoy
 import app.dailylife.ui.nav.FeatherMapPin
 import app.dailylife.ui.nav.FeatherMonitor
 import app.dailylife.ui.nav.FeatherMoon
+import app.dailylife.ui.nav.FeatherSprout
 import app.dailylife.ui.nav.Routes
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
@@ -214,6 +215,7 @@ private fun SettingsList(u: MeUi, onOpen: (String) -> Unit) {
             modifier = Modifier.padding(horizontal = 8.dp),
         )
         AppCard(Modifier.fillMaxWidth()) {
+            SettingsRow(FeatherSprout, Area.GROW, R.string.me_row_mine, "", "row_mine") { onOpen(Routes.SETTINGS_MINE) }
             SettingsRow(FeatherMapPin, Area.PRAYER, R.string.me_row_prayer, s.place?.nameIn(s.lang) ?: stringResource(R.string.me_no_city), "row_prayer") { onOpen(Routes.SETTINGS_PRAYER) }
             SettingsRow(FeatherCalendarCheck, Area.FOCUS, R.string.me_row_days, todayTemplate?.let { templateName(it) }.orEmpty(), "row_days") { onOpen(Routes.SETTINGS_DAYS) }
             SettingsRow(

@@ -77,13 +77,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.alarm.Notifications
+import app.dailylife.setup.MineFlow
+import app.dailylife.setup.MineViewModel
+import app.dailylife.setup.PlanMaker
 import app.dailylife.setup.SetupFlow
 import app.dailylife.setup.SetupViewModel
 import app.dailylife.today.FullDayScreen
 import app.dailylife.today.SystemChecks
 import app.dailylife.today.TodayScreen
 import app.dailylife.today.TodayViewModel
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -139,12 +144,14 @@ object Routes {
     const val SETTINGS_DAYS = "settings/days"
     const val SETTINGS_LOCK = "settings/lock"
     const val SETTINGS_LANGUAGE = "settings/language"
+    const val SETTINGS_MINE = "settings/mine"
     const val SETTINGS_HELP = "settings/help"
 }
 
 /** Screens that fill the whole display: no bottom bar. */
 private val HiddenBar = setOf(
     Routes.SETUP, Routes.READING, Routes.PROGRAMME_FINISHED, Routes.LEARN_LESSON, Routes.LEARN_QUIZ, Routes.LEARN_REVIEW,
+    Routes.SETTINGS_MINE,
 )
 
 private class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector)
@@ -280,6 +287,7 @@ fun AppNav(request: RouteRequest? = null) {
                                 plan = container.plan,
                                 reschedule = { AlarmScheduler(context, container).rescheduleAll() },
                                 clock = container.clock,
+                                maker = planMaker(container),
                             )
                         }
                     },
@@ -292,7 +300,7 @@ fun AppNav(request: RouteRequest? = null) {
                 val vm = todayViewModel(container)
                 TodayScreen(
                     vm,
-                    onSetCity = { nav.navigate(Routes.SETUP) },
+                    onSetCity = { nav.navigate(Routes.SETTINGS_PRAYER) },
                     onOpenPrayerSettings = { nav.navigate(Routes.SETTINGS_PRAYER) },
                     onOpenFullDay = { nav.navigate(Routes.TODAY_FULL) { launchSingleTop = true } },
                     programmes = programmes,
@@ -449,11 +457,22 @@ fun AppNav(request: RouteRequest? = null) {
             page(Routes.SETTINGS_DAYS) { DaysScreen(meViewModel(container)) { nav.popBackStack() } }
             page(Routes.SETTINGS_LOCK) { LockSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
             page(Routes.SETTINGS_LANGUAGE) { LanguageScreen(meViewModel(container)) { nav.popBackStack() } }
+            page(Routes.SETTINGS_MINE) {
+                val context = LocalContext.current.applicationContext
+                val vm = viewModel<MineViewModel>(
+                    factory = viewModelFactory {
+                        initializer { MineViewModel(planMaker(container)) { AlarmScheduler(context, container).rescheduleAll() } }
+                    },
+                )
+                MineFlow(vm) { nav.popBackStack(Routes.SETTINGS_MINE, inclusive = true) }
+            }
             page(Routes.SETTINGS_HELP) { HelpScreen { nav.popBackStack() } }
         }
     }
     }
 }
+
+private fun planMaker(c: AppContainer) = PlanMaker(c.settings, c.programmes, c.programmeLibrary, c.learnLibrary, c.learn, c.clock)
 
 /** Screens that swap in place instead of sliding: the four tabs, and the two that hand over to Today. */
 private val InPlace = Tabs.map { it.route }.toSet() + setOf(Routes.SETUP, Routes.READING)
@@ -539,7 +558,7 @@ private fun programmesViewModel(container: AppContainer): ProgrammesViewModel = 
 @Composable
 private fun learnViewModel(container: AppContainer): LearnViewModel = viewModel(
     factory = viewModelFactory {
-        initializer { LearnViewModel(container.learnLibrary, container.learn, container.clock) }
+        initializer { LearnViewModel(container.learnLibrary, container.learn, container.clock, container.settings.settings.map { it.pathPick }.distinctUntilChanged()) }
     },
 )
 

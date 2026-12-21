@@ -1,5 +1,6 @@
 package app.dailylife.core.learn
 
+import app.dailylife.core.plan.PathPick
 import java.time.LocalDate
 import java.util.Random
 
@@ -31,10 +32,15 @@ object LearnRules {
     fun isFinished(path: LearnPath, progress: Map<String, LessonProgress>): Boolean =
         path.lessons.all { progress.containsKey(it.id) }
 
+    /**
+     * Today's lesson. A path picked in "Make it mine" comes first until its first lesson is done, unless another path
+     * was read on a later day than the pick: what the person does wins over what they once chose.
+     */
     fun todayPick(
         paths: List<LearnPath>,
         progress: Map<String, Map<String, LessonProgress>>,
         today: LocalDate,
+        picked: PathPick? = null,
     ): TodayPick {
         val sorted = sortPaths(paths)
         fun of(p: LearnPath) = progress[p.id].orEmpty()
@@ -47,6 +53,10 @@ object LearnRules {
             return if (index < 0) null else TodayPick.Open(p, p.lessons[index], index)
         }
 
+        val chosen = picked?.let { pick -> sorted.firstOrNull { it.id == pick.pathId } }
+        if (chosen != null && done(chosen).isEmpty() && sorted.flatMap { done(it) }.none { it.lastDone > picked.since }) {
+            openPick(chosen)?.let { return it }
+        }
         val started = sorted.filter { done(it).isNotEmpty() && !isFinished(it, of(it)) }
         if (started.isNotEmpty()) {
             // sortedByDescending is stable, so a tie keeps sort order.
