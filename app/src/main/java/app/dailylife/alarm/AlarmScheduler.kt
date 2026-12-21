@@ -25,8 +25,8 @@ import kotlinx.coroutines.CancellationException
 import app.dailylife.ui.inLanguage
 import app.dailylife.widget.TodayWidget
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 
 class AlarmScheduler(
     private val context: Context,
@@ -37,7 +37,7 @@ class AlarmScheduler(
     private val alarmManager = context.getSystemService(AlarmManager::class.java)
 
     /** Cancels every fixed request code, then sets what [AlarmPlanner] says should exist now. */
-    suspend fun rescheduleAll() = lock.withLock { reschedule() }
+    suspend fun rescheduleAll() = container.planLock.withLock { reschedule() }
 
     private suspend fun reschedule() {
         val settings = container.settings.settings.first()
@@ -78,7 +78,6 @@ class AlarmScheduler(
         programmes.forEach { arm(it.planned.requestCode, it.planned.at.toInstant().toEpochMilli(), KIND_PROGRAMME, null, it.planned.runId) }
 
         refreshLive(planned.map { it.at.toInstant() })
-        refreshWidget(now)
 
         // The copy that re-arms alarms after a restart before the first unlock (R26).
         val ahead = if (place != null) {
@@ -95,6 +94,8 @@ class AlarmScheduler(
             MirroredAlarm(it.planned.at.toInstant().toEpochMilli(), KIND_PROGRAMME, it.planned.requestCode, null, it.title, it.text)
         }
         BootMirror(context).write(mirrored + programmeMirrored)
+        // Last: the alarms and their copy must not wait for the launcher.
+        refreshWidget(now)
     }
 
     /**
@@ -117,7 +118,8 @@ class AlarmScheduler(
     /** Redraws the home-screen widget, if there is one, and plans the next redraw at midnight. */
     private suspend fun refreshWidget(now: ZonedDateTime) {
         try {
-            if (!TodayWidget.refresh(context, container)) return
+            // A redraw that gets stuck must not hold up the next re-plan.
+            if (withTimeoutOrNull(WIDGET_LIMIT_MS) { TodayWidget.refresh(context, container) } == false) return
             arm(CODE_MIDNIGHT, now.toLocalDate().plusDays(1).atStartOfDay(now.zone).toInstant().toEpochMilli(), KIND_LIVE, null)
         } catch (e: CancellationException) {
             throw e
@@ -256,8 +258,6 @@ class AlarmScheduler(
         const val CODE_MIDNIGHT = 301
         const val CODE_LIVE_TICK = 302
         val ALL_CODES = listOf(101, 102, 103, 111, 112, 113, 120, 130, 201, 202, 203, CODE_LIVE, CODE_MIDNIGHT, CODE_LIVE_TICK)
-
-        /** One re-plan at a time, so an older one can never overwrite a newer one. */
-        private val lock = Mutex()
+        private const val WIDGET_LIMIT_MS = 10_000L
     }
 }

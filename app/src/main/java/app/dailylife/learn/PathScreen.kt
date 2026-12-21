@@ -1,5 +1,6 @@
 package app.dailylife.learn
 
+import app.dailylife.ui.motion.ScreenSkeleton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -69,7 +70,7 @@ fun PathScreen(
     LaunchedEffect(d) {
         if (d != null) loaded.value = true else if (loaded.value) onBack()
     }
-    if (d == null) return Box(Modifier.fillMaxSize().background(Canvas))
+    if (d == null) return Box(Modifier.fillMaxSize().background(Canvas)) { ScreenSkeleton(Modifier.statusBarsPadding()) }
     PathContent(d, onBack, onOpenLesson)
 }
 

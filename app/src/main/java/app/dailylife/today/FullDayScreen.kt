@@ -1,5 +1,6 @@
 package app.dailylife.today
 
+import app.dailylife.ui.motion.ScreenSkeleton
 import app.dailylife.ui.motion.LocalMessages
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -83,7 +84,7 @@ fun FullDayScreen(
     val state by vm.state.collectAsState()
     val ui = (state as? TodayState.Ready)?.ui
     if (ui == null) {
-        Box(Modifier.fillMaxSize().background(Canvas).testTag("full_day"))
+        Box(Modifier.fillMaxSize().background(Canvas).testTag("full_day")) { ScreenSkeleton(blocks = listOf(72.dp, 72.dp, 72.dp, 72.dp)) }
         return
     }
     CompositionLocalProvider(LocalActiveLimit provides activeLimitUi(activeLimit, ui)) {

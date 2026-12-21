@@ -1,5 +1,7 @@
 package app.dailylife.me.settings
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import app.dailylife.ui.motion.ScreenSkeleton
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +42,7 @@ import java.util.Locale
 fun LockSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
     LaunchedEffect(Unit) { vm.loadAppsOnce() }
     val state by vm.ui.collectAsState()
-    val u = state ?: return
+    val u = state ?: return ScreenSkeleton(Modifier.statusBarsPadding())
     val lock = u.settings.lock
     // Inside the lock window nothing that weakens the lock can be changed (the view model refuses it too).
     val guarded = u.lockGuardedUntil != null

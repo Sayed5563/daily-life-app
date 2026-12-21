@@ -1,5 +1,7 @@
 package app.dailylife.me.settings
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import app.dailylife.ui.motion.ScreenSkeleton
 import app.dailylife.ui.motion.Motion
 import app.dailylife.ui.motion.LocalMotion
 import androidx.compose.ui.unit.IntOffset
@@ -97,7 +99,7 @@ fun DaysScreen(vm: MeViewModel, onBack: () -> Unit) {
 @Composable
 private fun WeekPicker(vm: MeViewModel, onBack: () -> Unit, onEdit: (DayTemplate) -> Unit) {
     val state by vm.ui.collectAsState()
-    val u = state ?: return
+    val u = state ?: return ScreenSkeleton(Modifier.statusBarsPadding())
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     SettingsPage(stringResource(R.string.me_row_days), "days_settings", onBack) {
         Text(stringResource(R.string.days_sub), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)

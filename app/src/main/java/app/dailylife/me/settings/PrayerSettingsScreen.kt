@@ -1,5 +1,7 @@
 package app.dailylife.me.settings
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import app.dailylife.ui.motion.ScreenSkeleton
 import app.dailylife.ui.motion.RollingLabel
 import app.dailylife.ui.motion.RollingText
 import androidx.compose.runtime.getValue
@@ -64,7 +66,7 @@ import app.dailylife.ui.theme.InkSecondary
 @Composable
 fun PrayerSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
     val state by vm.ui.collectAsState()
-    val u = state ?: return
+    val u = state ?: return ScreenSkeleton(Modifier.statusBarsPadding())
     SettingsPage(stringResource(R.string.me_row_prayer), "prayer_settings", onBack) {
         CityCard(vm, u.settings.place?.nameIn(u.settings.lang))
         if (u.times.isEmpty()) {

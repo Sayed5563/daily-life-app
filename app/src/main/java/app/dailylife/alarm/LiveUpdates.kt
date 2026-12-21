@@ -25,7 +25,6 @@ import app.dailylife.ui.theme.Slate
 import java.time.Duration
 import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
@@ -37,7 +36,7 @@ class LiveUpdates(context: Context, private val container: AppContainer) {
     private val prefs = this.context.getSharedPreferences("live", Context.MODE_PRIVATE)
 
     /** Shows, changes or removes the countdown so it matches this moment. [alert]: a reminder is due, so make a sound. */
-    suspend fun refresh(alert: Boolean = false): LivePlan = lock.withLock {
+    suspend fun refresh(alert: Boolean = false): LivePlan = container.liveLock.withLock {
         val settings = container.settings.settings.first()
         val zone = settings.place?.zone ?: container.clock.zone
         val now = ZonedDateTime.now(container.clock.withZone(zone))
@@ -153,8 +152,5 @@ class LiveUpdates(context: Context, private val container: AppContainer) {
         private const val KEEP = 12
         private const val GRACE_MS = 60_000L
         private const val CHALLENGE_DAYS = 31L
-
-        /** Refreshes can come from an alarm and the app at once; one at a time keeps the last one right. */
-        private val lock = Mutex()
     }
 }

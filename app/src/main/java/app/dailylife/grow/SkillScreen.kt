@@ -1,5 +1,6 @@
 package app.dailylife.grow
 
+import app.dailylife.ui.motion.ScreenSkeleton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import app.dailylife.ui.motion.Reveal
@@ -63,7 +64,7 @@ import app.dailylife.ui.theme.InkSecondary
 @Composable
 fun SkillScreen(vm: GrowViewModel, skillId: String, onBack: () -> Unit) {
     val ui by vm.state.collectAsState()
-    val u = ui ?: return
+    val u = ui ?: return ScreenSkeleton(Modifier.statusBarsPadding())
     val skill = u.skills.firstOrNull { it.id == skillId }
     val scope = rememberCoroutineScope()
     var deleting by remember { mutableStateOf(false) }
