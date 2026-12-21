@@ -521,7 +521,7 @@
     <string name="learn_streak">🔥 %1$d</string>
     <string name="learn_hero_label">درس اليوم · %1$s</string>
     <string name="learn_minutes">%1$d د</string>
-    <string name="learn_hero_meta">الدرس %1$d من %2$d · ثم ٣ أسئلة</string>
+    <string name="learn_hero_meta">الدرس %1$d من %2$d · ثم 3 أسئلة</string>
     <string name="learn_start">ابدأ</string>
     <string name="learn_done_title">أنهيت اليوم</string>
     <string name="learn_done_score">%1$d من ٣ صحيحة</string>

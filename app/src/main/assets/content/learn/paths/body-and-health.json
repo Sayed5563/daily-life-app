@@ -1,6 +1,6 @@
 {
  "id": "body-and-health",
- "version": 1,
+ "version": 2,
  "topic": "body",
  "area": "grow",
  "icon": "heart",
@@ -110,8 +110,8 @@
     {
      "id": "body-01-q1",
      "question": {
-      "en": "Which habit helps most with falling asleep?",
-      "ar": "أي عادة تساعد أكثر على النوم؟"
+      "en": "Which habit helps with falling asleep?",
+      "ar": "أي عادة تساعد على النوم؟"
      },
      "options": [
       {
@@ -782,8 +782,8 @@
      },
      "paragraphs": [
       {
-       "en": "The NHS recommends strengthening activities on at least 2 days a week, working all the main muscle groups: legs, back, tummy, chest, shoulders and arms.",
-       "ar": "توصي NHS بتمارين التقوية في يومين على الأقل أسبوعيًا، مع إشراك العضلات الرئيسية: الساقين والظهر والبطن والصدر والكتفين والذراعين."
+       "en": "The NHS recommends strengthening activities on at least 2 days a week, working all the main muscle groups: legs, hips, back, tummy, chest, shoulders and arms.",
+       "ar": "توصي NHS بتمارين التقوية في يومين على الأقل أسبوعيًا، مع إشراك العضلات الرئيسية: الساقين والوركين والظهر والبطن والصدر والكتفين والذراعين."
       }
      ],
      "tip": {
@@ -1276,8 +1276,8 @@
     {
      "id": "body-08-q1",
      "question": {
-      "en": "What helps most with aches from sitting?",
-      "ar": "ما الذي يساعد أكثر على آلام الجلوس؟"
+      "en": "What helps with aches from sitting?",
+      "ar": "ما الذي يساعد على تخفيف آلام الجلوس؟"
      },
      "options": [
       {

@@ -1,6 +1,6 @@
 {
  "id": "history-and-world",
- "version": 1,
+ "version": 2,
  "topic": "history",
  "area": "amber",
  "icon": "globe",
@@ -536,7 +536,7 @@
      },
      "paragraphs": [
       {
-       "en": "On 5 July 1948 Health Secretary Aneurin Bevan launched the National Health Service. Its core idea is that care is based on need, not ability to pay.",
+       "en": "On 5 July 1948 Minister of Health Aneurin Bevan launched the National Health Service. Its core idea is that care is based on need, not ability to pay.",
        "ar": "في 5 يوليو 1948 أطلق وزير الصحة أنورين بيفان الهيئة الوطنية للخدمات الصحية. وفكرتها الأساسية أن الرعاية تُقدَّم بحسب الحاجة لا بحسب القدرة على الدفع."
       },
       {
@@ -578,8 +578,8 @@
        "ar": "تُدار الصحة بصورة منفصلة في كل جزء من المملكة المتحدة: خدمات إنجلترا وخدمات اسكتلندا وخدمات ويلز، والصحة والرعاية الاجتماعية في أيرلندا الشمالية."
       },
       {
-       "en": "Small differences exist. For example, most adults pay for prescriptions in England, but not in Scotland, Wales or Northern Ireland.",
-       "ar": "وتوجد فروق صغيرة. فمثلًا يدفع معظم البالغين ثمن الوصفات الطبية في إنجلترا، ولا يدفعون في اسكتلندا أو ويلز أو أيرلندا الشمالية."
+       "en": "Small differences exist. For example, prescriptions are charged in England (with exemptions for many people), but they are free in Scotland, Wales and Northern Ireland.",
+       "ar": "وتوجد فروق صغيرة. فمثلًا تُدفع رسوم الوصفات الطبية في إنجلترا (مع إعفاءات لكثير من الناس)، بينما هي مجانية في اسكتلندا وويلز وأيرلندا الشمالية."
       }
      ],
      "tip": {
@@ -618,7 +618,7 @@
     {
      "id": "history-04-q2",
      "question": {
-      "en": "Who, as Health Secretary, launched the NHS?",
+      "en": "Who, as Minister of Health, launched the NHS?",
       "ar": "من الذي أطلق الهيئة بصفته وزيرًا للصحة؟"
      },
      "options": [
@@ -637,7 +637,7 @@
      ],
      "correct": 1,
      "why": {
-      "en": "Aneurin Bevan was Health Secretary in 1948 and led the creation of the NHS.",
+      "en": "Aneurin Bevan was Minister of Health in 1948 and led the creation of the NHS.",
       "ar": "كان أنورين بيفان وزيرًا للصحة عام 1948 وقاد إنشاء الهيئة."
      }
     },
@@ -1042,7 +1042,7 @@
        "ar": "في 23 يونيو 2016 أجرت المملكة المتحدة استفتاءً حول البقاء في الاتحاد الأوروبي أو الخروج منه. وشارك الناخبون في أنحاء المملكة المتحدة وفي جبل طارق."
       },
       {
-       "en": "The turnout was 72.2%, the highest for a UK-wide vote in many years.",
+       "en": "The turnout was 72.2%, one of the highest for a UK-wide vote in many years.",
        "ar": "بلغت نسبة المشاركة 72.2%، وهي من أعلى النسب في تصويت على مستوى المملكة المتحدة منذ سنوات طويلة."
       }
      ]
@@ -1375,8 +1375,8 @@
     "ar": "أساسيات المناخ"
    },
    "summary": {
-    "en": "Greenhouse gases trap heat. Burning coal, oil and gas has added to them, and the planet has warmed by about 1.1°C.",
-    "ar": "الغازات الدفيئة تحبس الحرارة. وحرق الفحم والنفط والغاز زاد منها، وارتفعت حرارة الكوكب نحو 1.1 درجة مئوية."
+    "en": "Greenhouse gases trap heat. Burning coal, oil and gas has added to them, and the planet has warmed by about 1.1°C compared with 1850–1900.",
+    "ar": "الغازات الدفيئة تحبس الحرارة. وحرق الفحم والنفط والغاز زاد منها، وارتفعت حرارة الكوكب نحو 1.1 درجة مئوية مقارنةً بالفترة 1850–1900."
    },
    "cards": [
     {

@@ -1,6 +1,6 @@
 {
  "id": "money-basics",
- "version": 1,
+ "version": 2,
  "topic": "money",
  "area": "cyan",
  "icon": "coin",
@@ -1092,8 +1092,8 @@
      },
      "paragraphs": [
       {
-       "en": "If you are unsure, end the call or ignore the message. Then contact the firm yourself using a number you trust, such as the one on the back of your card, or dial 159, which connects you to your bank.",
-       "ar": "إذا ساورك شك، فأنهِ المكالمة أو تجاهل الرسالة. ثم تواصل مع الجهة بنفسك عبر رقم موثوق، مثل الرقم على ظهر بطاقتك، أو اتصل بالرقم 159 الذي يوصلك ببنكك."
+       "en": "If you are unsure, end the call or ignore the message. Then contact the firm yourself using a number you trust, such as the one on the back of your card, or dial 159, which connects you to your bank if it takes part in the scheme.",
+       "ar": "إذا ساورك شك، فأنهِ المكالمة أو تجاهل الرسالة. ثم تواصل مع الجهة بنفسك عبر رقم موثوق، مثل الرقم على ظهر بطاقتك، أو اتصل بالرقم 159 الذي يوصلك ببنكك إذا كان مشاركًا في هذه الخدمة."
       },
       {
        "en": "Do not click links in messages you did not expect.",
@@ -1125,8 +1125,8 @@
       },
       {
        "label": {
-        "en": "Reach your bank",
-        "ar": "للوصول إلى بنكك"
+        "en": "Reach a participating bank",
+        "ar": "للوصول إلى بنك مشارك"
        },
        "value": {
         "en": "159",
@@ -1262,8 +1262,8 @@
      },
      "paragraphs": [
       {
-       "en": "In the 2026/27 tax year the Personal Allowance is £12,570. You pay no income tax on that, and 20% on income from there up to £50,270. A tax code of 1257L is the standard one.",
-       "ar": "في السنة الضريبية 2026/27 يبلغ البدل الشخصي 12,570 جنيهًا. لا تدفع ضريبة دخل عليه، وتدفع 20% على الدخل بعده حتى 50,270 جنيهًا. ورمز الضريبة 1257L هو الرمز المعتاد."
+       "en": "In the 2026/27 tax year the Personal Allowance is £12,570. You pay no income tax on that, and 20% on income from there up to £50,270. A tax code of 1257L is the standard one. These income tax rates apply in England, Wales and Northern Ireland; Scotland sets its own rates and bands.",
+       "ar": "في السنة الضريبية 2026/27 يبلغ البدل الشخصي 12,570 جنيهًا. لا تدفع ضريبة دخل عليه، وتدفع 20% على الدخل بعده حتى 50,270 جنيهًا. ورمز الضريبة 1257L هو الرمز المعتاد. وهذه المعدلات تسري في إنجلترا وويلز وأيرلندا الشمالية؛ أما اسكتلندا فتحدد معدلاتها ونطاقاتها الضريبية بنفسها."
       },
       {
        "en": "Most employees also pay National Insurance at 8% on earnings between £12,570 and £50,270 a year.",

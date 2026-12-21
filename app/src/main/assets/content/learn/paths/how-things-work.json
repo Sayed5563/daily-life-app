@@ -1,6 +1,6 @@
 {
  "id": "how-things-work",
- "version": 1,
+ "version": 2,
  "topic": "how",
  "area": "slate",
  "icon": "cog",
@@ -729,7 +729,7 @@
      "paragraphs": [
       {
        "en": "Mains electricity in UK homes is 230 volts. The fuse in a three-pin plug, usually 3, 5 or 13 amps, melts if too much current flows, to stop the appliance's cable overheating.",
-       "ar": "التيار الكهربائي في المنازل البريطانية 230 فولت. والمصهر في القابس ذي الأطراف الثلاثة، وهو غالبًا 3 أو 5 أو 13 أمبير، ينصهر إذا مرّ تيار زائد، لمنع سخونة كابل الجهاز."
+       "ar": "جهد الكهرباء في المنازل البريطانية 230 فولت. والمصهر في القابس ذي الأطراف الثلاثة، وهو غالبًا 3 أو 5 أو 13 أمبير، ينصهر إذا مرّ تيار زائد، لمنع سخونة كابل الجهاز."
       },
       {
        "en": "An RCD, a safety switch in the fuse box or a socket, cuts the power in a fraction of a second if current leaks, for example through a person. It protects people, not just wires.",
@@ -863,8 +863,8 @@
         "ar": "المحرك الكهربائي: الطاقة التي تحرّك السيارة"
        },
        "value": {
-        "en": "Around 85–90%",
-        "ar": "نحو 85–90%"
+        "en": "Often around 85–90%",
+        "ar": "غالبًا نحو 85–90%"
        }
       }
      ]
@@ -876,8 +876,8 @@
      },
      "paragraphs": [
       {
-       "en": "An electric car stores energy in a battery. Electricity flows through coils and creates magnetic fields that make the motor spin. There is no burning, so there is far less wasted heat and no gearbox with many gears.",
-       "ar": "تخزّن السيارة الكهربائية الطاقة في بطارية. ويمر التيار في ملفات فيولّد مجالات مغناطيسية تدير المحرك. لا يوجد احتراق، فالحرارة المهدرة أقل بكثير ولا حاجة إلى علبة تروس متعددة."
+       "en": "An electric car stores energy in a battery. Electricity flows through coils and creates magnetic fields that make the motor spin. There is no burning, so there is far less wasted heat and usually no gearbox with many gears.",
+       "ar": "تخزّن السيارة الكهربائية الطاقة في بطارية. ويمر التيار في ملفات فيولّد مجالات مغناطيسية تدير المحرك. لا يوجد احتراق، فالحرارة المهدرة أقل بكثير وعادةً لا حاجة إلى علبة تروس متعددة."
       }
      ]
     },
@@ -1041,8 +1041,8 @@
         "ar": "ارتفاع التحليق"
        },
        "value": {
-        "en": "About 10,000–12,000 m",
-        "ar": "نحو 10,000–12,000 م"
+        "en": "Typically about 10,000–12,000 m",
+        "ar": "عادةً نحو 10,000–12,000 م"
        }
       },
       {

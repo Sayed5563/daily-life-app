@@ -1,6 +1,6 @@
 {
  "id": "life-skills",
- "version": 1,
+ "version": 2,
  "topic": "life",
  "area": "reading",
  "icon": "chef",
@@ -1090,8 +1090,8 @@
        "ar": "الوديعة مبلغ يُحتفظ به مقابل التلف أو الإيجار غير المدفوع. وفي إنجلترا يجب على المالك إيداعها في نظام معتمد حكوميًا خلال 30 يومًا. ولاسكتلندا وأيرلندا الشمالية أنظمتها الخاصة."
       },
       {
-       "en": "In England the deposit is capped at five weeks' rent when the yearly rent is under £50,000. Wales and the other nations have different caps.",
-       "ar": "وفي إنجلترا تُحدد الوديعة بخمسة أسابيع من الإيجار حدًّا أقصى حين يقل الإيجار السنوي عن 50,000 جنيه. وللنظام في ويلز والدول الأخرى حدود مختلفة."
+       "en": "In England the deposit is capped at five weeks' rent when the yearly rent is under £50,000. Wales, Scotland and Northern Ireland have their own rules, so check where you live.",
+       "ar": "وفي إنجلترا تُحدد الوديعة بخمسة أسابيع من الإيجار حدًّا أقصى حين يقل الإيجار السنوي عن 50,000 جنيه. ولويلز واسكتلندا وأيرلندا الشمالية قواعدها الخاصة، فتحقق في مكان سكنك."
       }
      ],
      "numbers": [
@@ -1169,7 +1169,7 @@
      },
      "options": [
       {
-       "en": "Keep it in his or her own bank account until you leave",
+       "en": "Keep it in the landlord's own bank account until you leave",
        "ar": "يبقيها في حسابه البنكي الخاص حتى تغادر"
       },
       {
@@ -1183,8 +1183,8 @@
      ],
      "correct": 1,
      "why": {
-      "en": "In England and Wales a deposit must be protected in an approved scheme within 30 days of the landlord receiving it.",
-      "ar": "في إنجلترا وويلز يجب حماية الوديعة في نظام معتمد خلال 30 يومًا من استلام المالك لها."
+      "en": "In England a deposit must be protected in an approved scheme within 30 days of the landlord receiving it. The other UK nations have their own rules.",
+      "ar": "في إنجلترا يجب حماية الوديعة في نظام معتمد خلال 30 يومًا من استلام المالك لها. وللدول الأخرى في المملكة المتحدة قواعدها الخاصة."
      }
     },
     {

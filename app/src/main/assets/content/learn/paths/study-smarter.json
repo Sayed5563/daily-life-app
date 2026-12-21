@@ -1,6 +1,6 @@
 {
  "id": "study-smarter",
- "version": 1,
+ "version": 2,
  "topic": "study",
  "area": "focus",
  "icon": "brain",
@@ -206,8 +206,8 @@
      },
      "paragraphs": [
       {
-       "en": "Meet a topic on day 1, then review it a few days later, then after about a week, then after about a month. Each review can be short.",
-       "ar": "تعلّم الموضوع في اليوم الأول، ثم راجعه بعد أيام قليلة، ثم بعد أسبوع تقريبًا، ثم بعد شهر تقريبًا. ويمكن أن تكون كل مراجعة قصيرة."
+       "en": "Meet a topic on day 1, then review it the next day, then after about a week, then after about a month. Each review can be short.",
+       "ar": "تعلّم الموضوع في اليوم الأول، ثم راجعه في اليوم التالي، ثم بعد أسبوع تقريبًا، ثم بعد شهر تقريبًا. ويمكن أن تكون كل مراجعة قصيرة."
       }
      ],
      "numbers": [
@@ -522,8 +522,8 @@
      },
      "paragraphs": [
       {
-       "en": "Willpower runs out, so change the setting instead. Put your phone in another room or a bag, turn on Do Not Disturb, and log out of social apps while you study.",
-       "ar": "قوة الإرادة تنفد، فغيّر البيئة بدلًا منها. ضع هاتفك في غرفة أخرى أو في حقيبة، وفعّل وضع عدم الإزعاج، وسجّل الخروج من تطبيقات التواصل أثناء المذاكرة."
+       "en": "Willpower can run low, so change the setting instead. Put your phone in another room or a bag, turn on Do Not Disturb, and log out of social apps while you study.",
+       "ar": "قوة الإرادة قد تضعف، فغيّر البيئة بدلًا منها. ضع هاتفك في غرفة أخرى أو في حقيبة، وفعّل وضع عدم الإزعاج، وسجّل الخروج من تطبيقات التواصل أثناء المذاكرة."
       },
       {
        "en": "A phone face down on the desk still sits one tap away. Out of sight is better than out of use.",
@@ -575,8 +575,8 @@
      ],
      "correct": 2,
      "why": {
-      "en": "Willpower is limited, so removing the phone from reach works better than relying on resisting it.",
-      "ar": "قوة الإرادة محدودة، لذا فإبعاد الهاتف عن متناولك أفضل من الاعتماد على مقاومته."
+      "en": "Willpower can run low, so removing the phone from reach works better than relying on resisting it.",
+      "ar": "قوة الإرادة قد تضعف، لذا فإبعاد الهاتف عن متناولك أفضل من الاعتماد على مقاومته."
      }
     },
     {
@@ -1229,8 +1229,8 @@
      ],
      "correct": 2,
      "why": {
-      "en": "A slow breath out helps the body settle. Fast, shallow breathing tends to make nerves feel worse.",
-      "ar": "الزفير البطيء يساعد الجسم على الهدوء، أما التنفس السريع السطحي فيزيد الشعور بالتوتر عادةً."
+      "en": "A slower breath out can help the body settle. Fast, shallow breathing tends to make nerves feel worse.",
+      "ar": "الزفير الأبطأ يمكن أن يساعد الجسم على الهدوء، أما التنفس السريع السطحي فيزيد الشعور بالتوتر عادةً."
      }
     },
     {
@@ -1255,8 +1255,8 @@
      ],
      "correct": 1,
      "why": {
-      "en": "Moving on protects your time for questions you can answer, and your brain often finds the answer in the background.",
-      "ar": "الانتقال يحمي وقتك للأسئلة التي تستطيع حلها، وكثيرًا ما يجد دماغك الإجابة في الخلفية."
+      "en": "Moving on protects your time for questions you can answer, and you can come back to the skipped question later if there is time.",
+      "ar": "الانتقال يحمي وقتك للأسئلة التي تستطيع حلها، ويمكنك العودة إلى السؤال المتروك لاحقًا إن بقي وقت."
      }
     }
    ]
