@@ -6,6 +6,7 @@ import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.alarm.Notifications
 import app.dailylife.core.limit.TimeLimitSession
 import app.dailylife.core.plan.Block
+import app.dailylife.ui.inLanguage
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.first
@@ -21,7 +22,7 @@ class TimeLimitController(private val context: Context, private val container: A
         val session = TimeLimitSession(block.id, container.clock.instant(), minutes)
         settings.setLimitNotifiedEndsAt(null)
         settings.setActiveLimit(session)
-        Notifications.limitRunning(context, session.endsAt)
+        Notifications.limitRunning(texts(), session.endsAt)
         reschedule()
     }
 
@@ -30,7 +31,7 @@ class TimeLimitController(private val context: Context, private val container: A
         val extended = settings.activeLimit.first()?.extend() ?: return false
         settings.setActiveLimit(extended)
         Notifications.cancelLimitUp(context)
-        Notifications.limitRunning(context, extended.endsAt)
+        Notifications.limitRunning(texts(), extended.endsAt)
         reschedule()
         return true
     }
@@ -55,6 +56,8 @@ class TimeLimitController(private val context: Context, private val container: A
         container.plan.overrides(today, today).first()[today]?.firstOrNull { it.id == blockId }?.let { return it }
         return container.plan.templateBlocks().first().values.flatten().firstOrNull { it.id == blockId }
     }
+
+    private suspend fun texts() = context.inLanguage(settings.settings.first().lang)
 
     private suspend fun reschedule() = AlarmScheduler(context, container).rescheduleAll()
 }

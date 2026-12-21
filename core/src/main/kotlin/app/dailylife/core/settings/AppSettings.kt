@@ -11,7 +11,12 @@ import java.time.ZoneId
 
 enum class Lang { EN, AR }
 
-data class Place(val name: String, val coordinates: Coordinates, val zone: ZoneId)
+/** [names] holds the city's name per language; [name] is what it was first found as, used when a language is missing. */
+data class Place(
+    val name: String, val coordinates: Coordinates, val zone: ZoneId, val names: Map<Lang, String> = emptyMap(),
+) {
+    fun nameIn(lang: Lang): String = names[lang] ?: name
+}
 
 data class AppSettings(
     val lang: Lang = Lang.EN,

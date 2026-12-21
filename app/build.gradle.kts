@@ -8,14 +8,14 @@ plugins {
 
 android {
     namespace = "app.dailylife"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.dailylife"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.5.0"
+        versionCode = 6
+        versionName = "0.6.0"
     }
 
     compileOptions {
@@ -83,6 +83,8 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.navigation.compose)
     implementation(libs.appcompat)
+    implementation(libs.core)
+    implementation(libs.glance.appwidget)
     implementation(libs.metrics.performance)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)

@@ -37,8 +37,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
+import app.dailylife.ui.components.AppSwitch
+import app.dailylife.ui.motion.SkeletonBlocks
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,7 +69,9 @@ import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.Lang
 import app.dailylife.ui.nav.FeatherCheck
 import app.dailylife.ui.nav.FeatherChevronLeft
-import app.dailylife.ui.setAppLanguage
+import app.dailylife.ui.LocalAppLanguage
+import app.dailylife.ui.lang
+import app.dailylife.ui.rememberLanguageSwitch
 import app.dailylife.ui.theme.CardShadowA
 import app.dailylife.ui.theme.CardShapeA
 import app.dailylife.ui.theme.RowShapeA
@@ -278,15 +280,15 @@ internal fun LanguageChoices(selected: Lang, spacing: Dp, onChoose: (Lang) -> Un
 
 @Composable
 private fun LanguageStep(vm: SetupViewModel) {
-    val current = if (LocalConfiguration.current.locales[0].language == "ar") Lang.AR else Lang.EN
-    val chosen = vm.lang ?: current
+    val chosen = LocalAppLanguage.current?.chosen ?: vm.lang ?: LocalConfiguration.current.lang
+    val switch = rememberLanguageSwitch()
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             stringResource(R.string.setup_choose_language),
             style = MaterialTheme.typography.titleMedium,
             color = Ink,
         )
-        LanguageChoices(chosen, 12.dp) { vm.chooseLanguage(it); setAppLanguage(it) }
+        LanguageChoices(chosen, 12.dp) { switch(it); vm.chooseLanguage(it) }
     }
 }
 
@@ -459,7 +461,9 @@ private fun NightStep(vm: SetupViewModel) {
             }
         }
         item { Text(stringResource(R.string.night_apps), style = MaterialTheme.typography.labelLarge, color = InkSecondary) }
-        if (vm.apps.isEmpty()) {
+        if (vm.appsLoading) {
+            item { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { SkeletonBlocks(List(6) { 56.dp }) } }
+        } else if (vm.apps.isEmpty()) {
             item { Text(stringResource(R.string.night_no_apps), style = MaterialTheme.typography.bodyMedium, color = InkSecondary) }
         } else {
             item {
@@ -518,12 +522,7 @@ internal fun AppRow(app: AppEntry, on: Boolean, enabled: Boolean = true, onChang
             Text(app.label.take(1).uppercase(), style = MaterialTheme.typography.labelLarge, color = Area.AMBER.strong)
         }
         Text(app.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        Switch(
-            checked = on,
-            onCheckedChange = onChange,
-            enabled = enabled,
-            colors = SwitchDefaults.colors(checkedTrackColor = Ink, checkedThumbColor = Surface, uncheckedTrackColor = Dot, uncheckedThumbColor = Surface, uncheckedBorderColor = Dot),
-        )
+        AppSwitch(on, onChange, enabled = enabled, offTrack = Dot, offBorder = Dot, offThumb = Surface)
     }
 }
 

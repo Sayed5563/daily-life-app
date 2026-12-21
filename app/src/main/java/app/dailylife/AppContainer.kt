@@ -23,6 +23,7 @@ import app.dailylife.setup.LocationFinder
 import app.dailylife.setup.lockableApps
 import java.time.Clock
 import java.util.UUID
+import kotlinx.coroutines.sync.Mutex
 
 /** Manual dependency container; everything is created on first use. */
 class AppContainer(
@@ -33,6 +34,12 @@ class AppContainer(
     val installedApps: () -> List<AppEntry> = { lockableApps(context.applicationContext.packageManager) },
 ) {
     private val appContext = context.applicationContext
+
+    /** One re-plan of the alarms at a time, so an older one can never overwrite a newer one. */
+    val planLock = Mutex()
+
+    /** Refreshes of the live countdown can come from an alarm and the app at once; one at a time keeps the last one right. */
+    val liveLock = Mutex()
 
     val db: AppDatabase by lazy { Room.databaseBuilder(appContext, AppDatabase::class.java, "daily-life.db")
             .addMigrations(MIGRATION_1_2, MIGRATION_2_3)

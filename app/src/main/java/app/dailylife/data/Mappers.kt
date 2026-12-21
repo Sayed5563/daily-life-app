@@ -43,7 +43,9 @@ data class BlockDto(
 )
 
 @Serializable
-data class PlaceDto(val name: String, val latitude: Double, val longitude: Double, val zone: String)
+data class PlaceDto(
+    val name: String, val latitude: Double, val longitude: Double, val zone: String, val names: Map<String, String> = emptyMap(),
+)
 
 @Serializable
 data class NightLockSettingsDto(
@@ -105,7 +107,7 @@ fun blockFromJson(s: String): Block = json.decodeFromString(BlockDto.serializer(
 
 fun AppSettings.toDto() = AppSettingsDto(
     lang = lang.name,
-    place = place?.let { PlaceDto(it.name, it.coordinates.latitude, it.coordinates.longitude, it.zone.id) },
+    place = place?.let { PlaceDto(it.name, it.coordinates.latitude, it.coordinates.longitude, it.zone.id, it.names.mapKeys { n -> n.key.name }) },
     nudges = nudges.mapKeys { it.key.name },
     reminderMinutes = reminderMinutes,
     highLat = highLat.name,
@@ -116,7 +118,7 @@ fun AppSettings.toDto() = AppSettingsDto(
 
 fun AppSettingsDto.toSettings() = AppSettings(
     lang = Lang.valueOf(lang),
-    place = place?.let { Place(it.name, Coordinates(it.latitude, it.longitude), ZoneId.of(it.zone)) },
+    place = place?.let { Place(it.name, Coordinates(it.latitude, it.longitude), ZoneId.of(it.zone), it.names.mapKeys { n -> Lang.valueOf(n.key) }) },
     nudges = nudges.mapKeys { PrayerSlot.valueOf(it.key) },
     reminderMinutes = reminderMinutes,
     highLat = HighLatRule.valueOf(highLat),

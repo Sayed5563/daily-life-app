@@ -20,7 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
+import app.dailylife.ui.components.AppSwitch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -145,7 +145,7 @@ fun AddBlockSheet(
             NumberField(durationText, { durationText = it }, stringResource(R.string.add_duration), "add_duration", duration != null)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.add_limit), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Switch(limitOn, { limitOn = it }, Modifier.testTag("add_limit_switch"))
+                AppSwitch(limitOn, { limitOn = it }, Modifier.testTag("add_limit_switch"))
             }
             Reveal(limitOn) {
                 NumberField(limitText, { limitText = it }, stringResource(R.string.add_limit_minutes), "add_limit_minutes", limit != null)

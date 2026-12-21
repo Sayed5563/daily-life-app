@@ -584,4 +584,18 @@
     <string name="learn_locked">مقفل</string>
     <string name="learn_today_card_title">درس اليوم</string>
     <string name="learn_badge_meta">مسار تعلّم · %1$s</string>
+    <string name="channel_live">العد التنازلي المباشر</string>
+    <string name="channel_challenge">التحدي اليومي</string>
+    <string name="live_prayer_text">%1$s · %2$s</string>
+    <string name="live_now">الآن</string>
+    <string name="live_dismiss">تم</string>
+    <string name="live_lock_title">قفل الليل</string>
+    <string name="live_lock_soon">يبدأ %1$s</string>
+    <string name="live_lock_on">يعمل حتى %1$s</string>
+    <string name="live_challenge_over">انتهى التحدي</string>
+    <string name="widget_name">الصلاة ويومك</string>
+    <string name="widget_description">الصلاة القادمة مع عد تنازلي مباشر، وصلوات اليوم لتعليمها، وتحدّيك.</string>
+    <string name="widget_no_place">افتح التطبيق واختر مدينتك</string>
+    <string name="widget_prayed">%1$s، تمت</string>
+    <string name="widget_not_prayed">%1$s، لم تتم بعد</string>
 </resources>

@@ -58,7 +58,7 @@ class MotionTest {
         setAnimatorScale(1f)
         val m = MotionPrefs.read(context)
         assertFalse(m.reduced)
-        assertEquals(listOf(150, 250, 300, 350), listOf(m.quick, m.screen, m.pill, m.theme))
+        assertEquals(listOf(150, 250, 250, 350), listOf(m.quick, m.screen, m.pill, m.theme))
         assertTrue("staggers are on", m.staggers)
         // Nothing may be slower than 400 ms.
         assertTrue(listOf(m.quick, m.screen, m.pill, m.theme, m.count).all { it <= 400 })
@@ -148,11 +148,11 @@ class MotionTest {
     }
 
     @Test
-    fun staggerFinishesWithinAboutQuarterOfASecondAndTheLastItemStartsInTime() {
+    fun staggerIsOverWithinFourHundredMilliseconds() {
         val lastStart = (Motion.MAX_STAGGERED - 1) * Motion.STAGGER
-        assertTrue("last item starts at $lastStart ms", lastStart <= 100)
-        assertTrue(lastStart + Motion.QUICK <= 250)
-        assertEquals(20, Motion.STAGGER)
+        assertTrue("last item starts at $lastStart ms", lastStart <= 210)
+        assertTrue(lastStart + Motion.QUICK <= 400)
+        assertEquals(30, Motion.STAGGER)
     }
 
     // ── Slow phones ────────────────────────────────────────────────────────────────────────

@@ -1,5 +1,9 @@
 package app.dailylife.me
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.performTouchInput
 import app.dailylife.HANG_GUARD_MS
 import android.Manifest
 import android.app.AlarmManager
@@ -142,6 +146,45 @@ class MeTest {
     }
 
     // ── Week cards ─────────────────────────────────────────────────────────────────────────────
+
+    /** A thumb that lands 22 dp above or below the middle still counts: the touch area is 48 dp whatever is drawn. */
+    private fun tapNear(tag: String, down: Int) {
+        rule.onNodeWithTag(tag).performScrollTo().performTouchInput { click(Offset(center.x, center.y + down.dp.toPx())) }
+    }
+
+    @Test
+    fun theLockListLoadsVisiblyAndNeverClaimsToBeEmptyMeanwhile() {
+        val gate = java.util.concurrent.CountDownLatch(1)
+        val vm = MeViewModel(
+            container.settings, container.logs, container.plan, finder, { gate.await(); apps }, { reschedule() }, app.clock, newId = { "x" },
+        )
+        show(vm, "lock_settings") { LockSettingsScreen(it) {} }
+        waitFor("apps_loading")
+        rule.onAllNodesWithText("no apps", substring = true, ignoreCase = true).assertCountEquals(0)
+        gate.countDown()
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodesWithText("TikTok").fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodes(hasTestTag("apps_loading")).assertCountEquals(0)
+    }
+
+    @Test
+    fun theMonthArrowsTakeAThumb() {
+        showMe()
+        waitFor("heat_next")
+        tapNear("heat_prev", 22)
+        rule.waitUntil(HANG_GUARD_MS) { textOf("heat_month").contains("September") }
+        tapNear("heat_next", -22)
+        rule.waitUntil(HANG_GUARD_MS) { textOf("heat_month").contains("October") }
+    }
+
+    @Test
+    fun theStepButtonsTakeAThumb() {
+        showPrayer()
+        waitFor("nudge_plus_FAJR")
+        tapNear("nudge_plus_FAJR", 22)
+        eventually({ settings().nudges[PrayerSlot.FAJR] }) { it == 1 }
+        tapNear("nudge_minus_FAJR", -22)
+        eventually({ settings().nudges[PrayerSlot.FAJR] ?: 0 }) { it == 0 }
+    }
 
     @Test
     fun weekCards() {

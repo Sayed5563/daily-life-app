@@ -1,5 +1,16 @@
 package app.dailylife.me.settings
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import app.dailylife.ui.motion.ScreenSkeleton
+import app.dailylife.ui.motion.Motion
+import app.dailylife.ui.motion.LocalMotion
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import app.dailylife.ui.motion.slideInPlace
@@ -65,12 +76,22 @@ import java.util.Locale
 @Composable
 fun DaysScreen(vm: MeViewModel, onBack: () -> Unit) {
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
-    val template = editing?.let { DayTemplate.valueOf(it) }
-    if (template != null) {
-        BackHandler { editing = null }
-        TemplateBlocks(vm, template) { editing = null }
-    } else {
-        WeekPicker(vm, onBack) { editing = it.name }
+    val motion = LocalMotion.current
+    BackHandler(enabled = editing != null) { editing = null }
+    AnimatedContent(
+        editing?.let { DayTemplate.valueOf(it) }, label = "days",
+        transitionSpec = {
+            val slide = tween<IntOffset>(motion.screen, easing = Motion.EaseOut)
+            val fade = tween<Float>(motion.screen, easing = Motion.EaseOut)
+            if (targetState != null) {
+                slideIntoContainer(SlideDirection.Start, slide) togetherWith slideOutOfContainer(SlideDirection.Start, slide) { it / 5 } + fadeOut(fade)
+            } else {
+                (slideIntoContainer(SlideDirection.End, slide) { it / 5 } + fadeIn(fade) togetherWith slideOutOfContainer(SlideDirection.End, slide))
+                    .apply { targetContentZIndex = -1f }
+            }
+        },
+    ) { template ->
+        if (template != null) TemplateBlocks(vm, template) { editing = null } else WeekPicker(vm, onBack) { editing = it.name }
     }
 }
 
@@ -78,7 +99,7 @@ fun DaysScreen(vm: MeViewModel, onBack: () -> Unit) {
 @Composable
 private fun WeekPicker(vm: MeViewModel, onBack: () -> Unit, onEdit: (DayTemplate) -> Unit) {
     val state by vm.ui.collectAsState()
-    val u = state ?: return
+    val u = state ?: return ScreenSkeleton(Modifier.statusBarsPadding())
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     SettingsPage(stringResource(R.string.me_row_days), "days_settings", onBack) {
         Text(stringResource(R.string.days_sub), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)

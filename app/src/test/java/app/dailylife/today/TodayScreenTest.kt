@@ -1,5 +1,9 @@
 package app.dailylife.today
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.performTouchInput
 import app.dailylife.HANG_GUARD_MS
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
@@ -145,6 +149,32 @@ class TodayScreenTest {
 
     private fun prayers() = runBlocking { container.logs.logs(Day, Day).first().prayers }
 
+    /** A thumb that lands 22 dp above or below the middle still counts: the touch area is 48 dp whatever is drawn. */
+    private fun tapNear(tag: String, down: Int) {
+        rule.onNodeWithTag(tag).performScrollTo().performTouchInput { click(Offset(center.x, center.y + down.dp.toPx())) }
+    }
+
+    /** Saving starts on the main thread, so it needs its turn between looks. */
+    private fun until(what: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + HANG_GUARD_MS
+        while (!what()) {
+            check(System.currentTimeMillis() < deadline) { "Condition still not satisfied" }
+            rule.waitForIdle()
+            Thread.sleep(20)
+        }
+    }
+
+    @Test
+    fun theSmallCirclesAndTheLanguagePillTakeAThumb() {
+        show()
+        tapNear("lang_ar", 22)
+        until { runBlocking { container.settings.settings.first().lang } == Lang.AR }
+        rule.onNodeWithTag("up_next").performScrollTo()
+        val circle = tags("check_").fetchSemanticsNodes().first().config[androidx.compose.ui.semantics.SemanticsProperties.TestTag]
+        tapNear(circle, 21)
+        until { runBlocking { container.plan.doneBlockIds(Day).first() } == setOf(circle.removePrefix("check_")) }
+    }
+
     @Test
     fun headerCountsDownToMaghrib() {
         show()
@@ -249,7 +279,7 @@ class TodayScreenTest {
         val second = ChallengePicker.forDate(Day, emptySet(), 1)
         rule.onNodeWithText(first.en).assertExists()
         rule.onNodeWithTag("challenge_another").performClick()
-        rule.onNodeWithText(second.en).assertExists()
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodesWithText(second.en).fetchSemanticsNodes().size == 1 }
     }
 
     @Test
@@ -257,7 +287,7 @@ class TodayScreenTest {
         show()
         val second = ChallengePicker.forDate(Day, emptySet(), 1)
         rule.onNodeWithTag("challenge_another").performClick()
-        rule.onNodeWithText(second.en).assertExists()
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodesWithText(second.en).fetchSemanticsNodes().size == 1 }
         runBlocking { container.settings.update { it.copy(nudges = mapOf(PrayerSlot.FAJR to 5)) } }
         rule.waitForIdle()
         Thread.sleep(500)
@@ -270,6 +300,7 @@ class TodayScreenTest {
         show()
         val idea = ChallengePicker.forDate(Day, emptySet(), 0)
         rule.onNodeWithTag("challenge_start").performClick()
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodesWithTag("challenge_finish").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("challenge_finish").performClick()
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("challenge_done")).fetchSemanticsNodes().isNotEmpty() }
         val saved = runBlocking { container.logs.logs(Day, Day).first().challenges }.single()

@@ -1,5 +1,7 @@
 package app.dailylife.me.settings
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import app.dailylife.ui.motion.ScreenSkeleton
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -9,8 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
+import app.dailylife.ui.components.AppSwitch
+import app.dailylife.ui.motion.SkeletonBlocks
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,7 +42,7 @@ import java.util.Locale
 fun LockSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
     LaunchedEffect(Unit) { vm.loadAppsOnce() }
     val state by vm.ui.collectAsState()
-    val u = state ?: return
+    val u = state ?: return ScreenSkeleton(Modifier.statusBarsPadding())
     val lock = u.settings.lock
     // Inside the lock window nothing that weakens the lock can be changed (the view model refuses it too).
     val guarded = u.lockGuardedUntil != null
@@ -57,9 +59,9 @@ fun LockSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
                     Text(stringResource(R.string.ls_enabled), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.ls_enabled_sub), style = MaterialTheme.typography.bodySmall, color = InkSecondary)
                 }
-                Switch(
+                AppSwitch(
                     checked = lock.enabled, onCheckedChange = vm::setLockEnabled, enabled = !(guarded && lock.enabled),
-                    colors = SwitchDefaults.colors(checkedTrackColor = Ink, checkedThumbColor = Surface, uncheckedTrackColor = Area.SLATE.tint, uncheckedThumbColor = Surface, uncheckedBorderColor = Area.SLATE.tint),
+                    offTrack = Area.SLATE.tint, offBorder = Area.SLATE.tint, offThumb = Surface,
                     modifier = Modifier.testTag("lock_enabled"),
                 )
             }
@@ -69,7 +71,9 @@ fun LockSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
             TimeCard(Modifier.weight(1f), R.string.night_wake, lock.wake, dark = false, tag = "wake", enabled = !guarded, onPick = vm::setWake)
         }
         Text(stringResource(R.string.night_apps), style = MaterialTheme.typography.labelLarge, color = InkSecondary)
-        if (vm.apps.isEmpty()) {
+        if (vm.appsLoading) {
+            Column(Modifier.testTag("apps_loading"), verticalArrangement = Arrangement.spacedBy(12.dp)) { SkeletonBlocks(List(6) { 56.dp }) }
+        } else if (vm.apps.isEmpty()) {
             Text(stringResource(R.string.night_no_apps), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
         } else {
             Column(Modifier.fillMaxWidth().floatingCard(RowShapeA, CardShadowA)) {

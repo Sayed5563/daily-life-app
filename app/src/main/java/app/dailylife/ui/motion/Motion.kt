@@ -1,5 +1,13 @@
 package app.dailylife.ui.motion
 
+import app.dailylife.ui.theme.Canvas
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import android.content.Context
@@ -65,18 +73,22 @@ object Motion {
 
     const val QUICK = 150
     const val SCREEN = 250
-    const val PILL = 300
+    const val PILL = 250
     const val THEME = 350
+
+    /** Changing tab: the old one leaves first, then the new one arrives. */
+    const val TAB_OUT = 90
+    const val TAB_IN = 210
 
     /** A press shrinks to this over [PRESS_DOWN]; release springs back. */
     const val PRESSED_SCALE = 0.96f
     const val PRESS_DOWN = 120
-    const val COUNT = 300
-    const val STAGGER = 20
-    const val MAX_STAGGERED = 6
+    const val COUNT = 400
+    const val STAGGER = 30
+    const val MAX_STAGGERED = 8
 
     /** How far a screen or card slides up as it fades in. */
-    val RISE = 16.dp
+    val RISE = 8.dp
 
     /** How long a message such as "Deleted · Undo" stays. */
     const val MESSAGE_MS = 5_000L
@@ -171,7 +183,7 @@ fun Modifier.pressFeel(source: MutableInteractionSource, enabled: Boolean = true
         when {
             motion.reduced -> scale.snapTo(if (down) Motion.PRESSED_SCALE else 1f)
             down -> scale.animateTo(Motion.PRESSED_SCALE, tween(Motion.PRESS_DOWN, easing = Motion.EaseOut))
-            else -> scale.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 700f))
+            else -> scale.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 900f))
         }
     }
     graphicsLayer {
@@ -271,14 +283,21 @@ fun Modifier.slideInPlace(): Modifier = composed {
 /** A number that counts quickly to its new value instead of jumping. Shows [target] at once on first appearance. */
 @Composable
 fun AnimatedCount(target: Int, modifier: Modifier = Modifier, content: @Composable (Int) -> Unit) {
+    val shown = rememberCount(target, fromZero = false)
+    Box(modifier) { content(shown) }
+}
+
+/** [target], reached by counting; with [fromZero] the first appearance counts up from 0. */
+@Composable
+fun rememberCount(target: Int, fromZero: Boolean = true): Int {
     val motion = LocalMotion.current
-    val value = remember { Animatable(target.toFloat()) }
+    val value = remember { Animatable(if (fromZero && !motion.reduced) 0f else target.toFloat()) }
     LaunchedEffect(target, motion.reduced) {
         if (motion.reduced) value.snapTo(target.toFloat())
         else value.animateTo(target.toFloat(), tween(Motion.COUNT, easing = Motion.EaseOut))
     }
     val shown by remember { derivedStateOf { value.value.roundToInt() } }
-    Box(modifier) { content(shown) }
+    return shown
 }
 
 /** A rotation for an arrow that goes with an expanding section: 0° closed, [open] degrees expanded. */
@@ -297,10 +316,26 @@ fun rememberArrowRotation(expanded: Boolean, open: Float = 90f): Float {
 
 /** Soft grey bars shown at once while data loads; they cross-fade into the content. */
 @Composable
-fun ScreenSkeleton(modifier: Modifier = Modifier, rows: Int = 4) {
-    Column(modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Box(Modifier.fillMaxWidth(0.5f).height(28.dp).clip(CircleShape).background(ProgressTrack))
-        repeat(rows) { Box(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(16.dp)).background(ProgressTrack)) }
+fun ScreenSkeleton(modifier: Modifier = Modifier, blocks: List<Dp> = listOf(64.dp, 64.dp, 64.dp, 64.dp)) {
+    Column(modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Box(Modifier.fillMaxWidth(0.5f).height(28.dp).clip(CircleShape).shimmer())
+        SkeletonBlocks(blocks)
+    }
+}
+
+/** Grey shapes the size of the rows they stand in for. */
+@Composable
+fun SkeletonBlocks(blocks: List<Dp>) = blocks.forEach { Box(Modifier.fillMaxWidth().height(it).clip(RoundedCornerShape(20.dp)).shimmer()) }
+
+/** The placeholder grey with a light band passing over it; still grey when animations are off. */
+fun Modifier.shimmer(): Modifier = composed {
+    if (LocalMotion.current.reduced) return@composed background(ProgressTrack)
+    val at by rememberInfiniteTransition(label = "shimmer")
+        .animateFloat(0f, 1f, infiniteRepeatable(tween(1_100, easing = LinearEasing)), label = "shimmer")
+    drawBehind {
+        val band = size.width * 0.6f
+        val x = -band + (size.width + 2 * band) * at
+        drawRect(Brush.horizontalGradient(listOf(ProgressTrack, Canvas, ProgressTrack), startX = x - band / 2, endX = x + band / 2))
     }
 }
 

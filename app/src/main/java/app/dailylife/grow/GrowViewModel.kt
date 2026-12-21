@@ -15,6 +15,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -64,13 +66,12 @@ class GrowViewModel(
     fun tick() { instant.value = clock.instant() }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val state: StateFlow<GrowUi?> = settings.settings.flatMapLatest { s ->
-        val zone = s.place?.zone ?: clock.zone
+    val state: StateFlow<GrowUi?> = settings.settings.map { it.place?.zone ?: clock.zone }.distinctUntilChanged().flatMapLatest { zone ->
         instant.map { ZonedDateTime.ofInstant(it, zone).toLocalDate() }.distinctUntilChanged().flatMapLatest { date ->
             val log = logs.logs(date.minusDays(HISTORY_DAYS - 1), date)
             combine(log, library.skills, session.state, instant) { l, skills, _, now ->
                 GrowUi(
-                    date = date, lang = s.lang, now = now,
+                    date = date, lang = Lang.EN, now = now,
                     challenge = resolveChallenge(date, l.challenges, session.skip(date)),
                     startedAt = session.startedAt(date),
                     doneThisMonth = l.challenges.count { it.done && it.date.year == date.year && it.date.month == date.month },
@@ -79,7 +80,9 @@ class GrowViewModel(
                 )
             }
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    // The language is applied last: a switch only re-labels what is already there.
+    }.combine(settings.settings.map { it.lang }.distinctUntilChanged()) { u, lang -> u.copy(lang = lang) }
+        .flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val ui: GrowUi? get() = state.value
 

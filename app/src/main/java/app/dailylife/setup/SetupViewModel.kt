@@ -60,6 +60,7 @@ class SetupViewModel(
     var bedtime by mutableStateOf(NightLockSettings().bedtime); private set
     var wake by mutableStateOf(NightLockSettings().wake); private set
     var apps by mutableStateOf<List<AppEntry>>(emptyList()); private set
+    var appsLoading by mutableStateOf(true); private set
     var selected by mutableStateOf<Set<String>>(emptySet()); private set
 
     var finishing by mutableStateOf(false); private set
@@ -80,6 +81,7 @@ class SetupViewModel(
             }
             val defaults = NightLockSettings().lockedPackages
             apps = list
+            appsLoading = false
             selected = list.map { it.pkg }.filter { it in defaults }.toSet()
         }
     }

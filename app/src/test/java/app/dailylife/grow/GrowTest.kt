@@ -1,5 +1,9 @@
 package app.dailylife.grow
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.performTouchInput
 import app.dailylife.HANG_GUARD_MS
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -95,6 +99,11 @@ class GrowTest {
     private fun text(tag: String) =
         rule.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text }
 
+    /** The state is worked out off the main thread, so it arrives a moment after the tap. */
+    private fun waitForText(tag: String, expected: String) {
+        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().size == 1 && text(tag) == expected }
+    }
+
     private fun click(tag: String) { rule.onNodeWithTag(tag).performScrollTo().performClick() }
     private fun sheetClick(tag: String) { rule.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick) }
 
@@ -127,11 +136,12 @@ class GrowTest {
         assertEquals(todaysIdea.en, text("challenge_text"))
         click("challenge_start")
         rule.waitForIdle()
-        assertEquals("15:00", text("challenge_countdown"))
+        waitForText("challenge_countdown", "15:00")
         // Time passes on the injected clock; the start instant is kept, so it does not drift.
         advance(Duration.ofSeconds(75))
-        assertEquals("13:45", text("challenge_countdown"))
+        waitForText("challenge_countdown", "13:45")
         // Done is available before 0:00 and opens a note field.
+        waitFor("challenge_finish")
         click("challenge_finish")
         rule.onNodeWithTag("challenge_note").performTextInput("Went well")
         click("challenge_save")
@@ -147,8 +157,9 @@ class GrowTest {
     fun countdownEndsOnTimeUpAndStaysOnDone() {
         showGrow()
         click("challenge_start")
+        waitForText("challenge_countdown", "15:00")
         advance(Duration.ofMinutes(16))
-        assertEquals("Time — how did it go?", text("challenge_countdown"))
+        waitForText("challenge_countdown", "Time — how did it go?")
         rule.onNodeWithTag("challenge_finish").assertExists()
     }
 
@@ -293,5 +304,30 @@ class GrowTest {
         waitFor("skill_row_cooking")
         click("skill_row_cooking")
         assertEquals("cooking", opened)
+    }
+
+    /** A thumb that lands 22 dp above or below the middle still counts: the touch area is 48 dp whatever is drawn. */
+    private fun tapNear(tag: String, down: Int) {
+        rule.onNodeWithTag(tag).performScrollTo().performTouchInput { click(Offset(center.x, center.y + down.dp.toPx())) }
+    }
+
+    @Test
+    fun theChallengeButtonsTakeAThumb() {
+        showGrow()
+        tapNear("challenge_another", 22)
+        rule.waitUntil(HANG_GUARD_MS) { text("challenge_text") == ChallengePicker.forDate(Today, emptySet(), 1).en }
+        tapNear("challenge_own", 22)
+        waitFor("challenge_own_field")
+    }
+
+    @Test
+    fun theBackArrowOfASkillTakesAThumb() {
+        seedSkill(false)
+        var back = 0
+        val vm = vm()
+        rule.setContent { DailyLifeTheme(Lang.EN) { SkillScreen(vm, "cooking") { back++ } } }
+        waitFor("skill_back")
+        rule.onNodeWithTag("skill_back").performTouchInput { click(Offset(center.x, center.y + 22.dp.toPx())) }
+        assertEquals(1, back)
     }
 }

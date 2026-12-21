@@ -1,5 +1,17 @@
 package app.dailylife.grow
 
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import java.time.Instant
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.compose.runtime.remember
+import app.dailylife.ui.motion.SwapText
+import app.dailylife.ui.motion.SwapButton
+import app.dailylife.ui.motion.ScreenSkeleton
+import app.dailylife.ui.motion.RollingText
+import app.dailylife.ui.motion.Reveal
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
@@ -93,14 +105,18 @@ fun GrowScreen(
     onOpenStart: (String) -> Unit = {},
     onOpenSkill: (String) -> Unit,
 ) {
-    val ui by vm.state.collectAsState()
-    if (GrowTicker.auto) LaunchedEffect(Unit) {
-        while (true) {
-            delay(GrowTicker.TICK_MS)
-            vm.tick()
+    // Without its seconds: only the running timer reads the ticking state.
+    val ui by remember(vm) { vm.state.map { it?.steady() }.distinctUntilChanged() }.collectAsState(vm.state.value?.steady())
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    if (GrowTicker.auto) LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                vm.tick()
+                delay(GrowTicker.TICK_MS)
+            }
         }
     }
-    LoadingGate(ui != null) {
+    LoadingGate(ui != null, placeholder = { ScreenSkeleton(Modifier.statusBarsPadding(), listOf(160.dp, 84.dp, 84.dp, 84.dp)) }) {
     val u = ui ?: return@LoadingGate
     var addingSkill by rememberSaveable { mutableStateOf(false) }
 
@@ -140,6 +156,20 @@ fun GrowScreen(
         onDismiss = { addingSkill = false },
     )
     }
+}
+
+/** The state with the clock held still: at the start of the challenge while it runs, at its end once the time is up. */
+private fun GrowUi.steady(): GrowUi {
+    val left = remaining ?: return copy(now = Instant.EPOCH)
+    return copy(now = if (left.isZero) Instant.MAX else startedAt!!)
+}
+
+/** The running timer, digits rolling; it alone reads the ticking state. */
+@Composable
+private fun ChallengeClock(vm: GrowViewModel) {
+    val state by vm.state.collectAsState()
+    val left = state?.remaining ?: return
+    RollingText(formatCountdown(left), MaterialTheme.typography.heroNumber, OnHero, Modifier.testTag("challenge_countdown"))
 }
 
 /** The daily idea as a small green line; "Do it" opens the full challenge card, which stays open once the idea is under way. */
@@ -204,10 +234,12 @@ private fun ChallengeCard(u: GrowUi, vm: GrowViewModel) {
         if (type != null) {
             Text(stringResource(typeLabel(type)), style = MaterialTheme.typography.labelMedium, color = OnHeroMuted, modifier = Modifier.testTag("challenge_type"))
         }
-        Text(
-            text, style = MaterialTheme.typography.cardTitle.copy(fontSize = 24.sp, lineHeight = 31.sp), color = OnHero,
-            modifier = Modifier.testTag("challenge_text"),
-        )
+        SwapText(u.challenge.key, text) {
+            Text(
+                it, style = MaterialTheme.typography.cardTitle.copy(fontSize = 24.sp, lineHeight = 31.sp), color = OnHero,
+                modifier = Modifier.testTag("challenge_text"),
+            )
+        }
 
         when {
             u.todayDone -> {
@@ -238,17 +270,23 @@ private fun ChallengeCard(u: GrowUi, vm: GrowViewModel) {
             }
             else -> {
                 val remaining = u.remaining
-                if (remaining != null) {
-                    Text(
-                        if (remaining.isZero) stringResource(R.string.challenge_time_up) else formatCountdown(remaining),
-                        style = MaterialTheme.typography.heroNumber, color = OnHero, modifier = Modifier.testTag("challenge_countdown"),
-                    )
+                Reveal(remaining != null) {
+                    if (remaining?.isZero == true) {
+                        Text(
+                            stringResource(R.string.challenge_time_up), style = MaterialTheme.typography.heroNumber, color = OnHero,
+                            modifier = Modifier.testTag("challenge_countdown"),
+                        )
+                    } else {
+                        ChallengeClock(vm)
+                    }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (remaining == null) {
-                        LightPill(stringResource(R.string.challenge_start), Area.GROW, { vm.startChallenge() }, Modifier.testTag("challenge_start"), haptic = true)
-                    } else {
-                        LightPill(stringResource(R.string.challenge_done), Area.GROW, { noting = true }, Modifier.testTag("challenge_finish"), haptic = true)
+                    SwapButton(remaining != null) { running ->
+                        if (running) {
+                            LightPill(stringResource(R.string.challenge_done), Area.GROW, { noting = true }, Modifier.testTag("challenge_finish"), haptic = true)
+                        } else {
+                            LightPill(stringResource(R.string.challenge_start), Area.GROW, { vm.startChallenge() }, Modifier.testTag("challenge_start"), haptic = true)
+                        }
                     }
                     if (entry == null && remaining == null) {
                         GlassPill(stringResource(R.string.challenge_another), { vm.anotherIdea() }, Modifier.testTag("challenge_another"))
