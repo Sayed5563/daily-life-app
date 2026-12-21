@@ -1,3 +1,6 @@
+import java.time.Duration
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -98,4 +101,10 @@ dependencies {
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.test.manifest)
+}
+
+// A test that hangs fails the build instead of holding it for hours, and a failure shows its whole cause in the log.
+tasks.withType<Test>().configureEach {
+    timeout.set(Duration.ofMinutes(20))
+    testLogging { exceptionFormat = TestExceptionFormat.FULL }
 }

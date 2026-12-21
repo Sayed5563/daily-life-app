@@ -30,7 +30,7 @@ class QuizScreenTest {
     @Before
     fun setUp() {
         fx = LearnFixture()
-        vm = QuizViewModel(QuizMode.Lesson("path-a", "lesson-1"), fx.learn, fx.library, fx.clock, SavedStateHandle())
+        vm = fx.using(QuizViewModel(QuizMode.Lesson("path-a", "lesson-1"), fx.learn, fx.library, fx.clock, SavedStateHandle()))
     }
 
     @After
@@ -101,7 +101,7 @@ class QuizScreenTest {
 
     @Test
     fun aQuizWithNoQuestionsCloses() {
-        val empty = QuizViewModel(QuizMode.Review, fx.learn, fx.library, fx.clock, SavedStateHandle())
+        val empty = fx.using(QuizViewModel(QuizMode.Review, fx.learn, fx.library, fx.clock, SavedStateHandle()))
         rule.setContent { DailyLifeTheme(Lang.EN) { QuizScreen(empty, path = null, doneCount = 0, onClose = { closed++ }) } }
         rule.waitForIdle()
         assertEquals(1, closed)

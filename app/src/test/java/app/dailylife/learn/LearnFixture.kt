@@ -1,8 +1,10 @@
 package app.dailylife.learn
 
+import app.dailylife.stopForTest
 import app.dailylife.HANG_GUARD_MS
 import android.content.Context
 import android.os.Looper
+import androidx.lifecycle.ViewModel
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.core.learn.LearnPath
@@ -57,5 +59,13 @@ internal class LearnFixture(startAt: String = "2026-12-22T10:00:00Z") {
         throw AssertionError("never happened: $what")
     }
 
-    fun close() = db.close()
+    private val models = mutableListOf<ViewModel>()
+
+    /** Remembers a view model that uses this database, to be stopped before it closes. */
+    fun <T : ViewModel> using(vm: T): T = vm.also { models += it }
+
+    fun close() {
+        (models + learn).forEach { it.stopForTest() }
+        db.close()
+    }
 }

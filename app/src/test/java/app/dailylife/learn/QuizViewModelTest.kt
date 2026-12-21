@@ -33,7 +33,7 @@ class QuizViewModelTest {
     fun tearDown() = fx.close()
 
     private fun vm(mode: QuizMode = lesson, saved: SavedStateHandle = SavedStateHandle()) =
-        QuizViewModel(mode, fx.learn, fx.library, fx.clock, saved)
+        fx.using(QuizViewModel(mode, fx.learn, fx.library, fx.clock, saved))
 
     /** Display index of the right option / of a wrong one for the current question. */
     private fun QuizUi.right() = order.indexOf(question.correct)

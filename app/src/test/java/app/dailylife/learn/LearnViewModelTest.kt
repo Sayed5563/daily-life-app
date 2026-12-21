@@ -1,5 +1,6 @@
 package app.dailylife.learn
 
+import app.dailylife.stopForTest
 import app.dailylife.HANG_GUARD_MS
 import android.content.Context
 import android.os.Looper
@@ -69,13 +70,18 @@ class LearnViewModelTest {
     }
 
     @After
-    fun tearDown() = db.close()
+    fun tearDown() {
+        models.forEach { it.stopForTest() }
+        db.close()
+    }
+
+    private val models = mutableListOf<LearnViewModel>()
 
     private fun vm() = LearnViewModel(
         LearnLibrary(context, fetch = { null }, clock = clock, readAsset = { assets[it] }),
         repo,
         clock,
-    )
+    ).also { models += it }
 
     /** Lets the view model's flows run until [done] holds on its state. */
     private fun LearnViewModel.await(done: (LearnHomeUi) -> Boolean): LearnHomeUi {
