@@ -34,3 +34,14 @@ val OnHeroMuted = Color.White.copy(alpha = 0.85f)
 
 /** Stroke colour of the built-in line icons; every use tints it, so only its opacity matters. */
 val IconStroke = Color(0xFF000000)
+
+/** Quiz answers: right (green) and wrong (red) as the border/fill, the soft background and the text on it. */
+val QuizRight = Color(0xFF16A34A)
+val QuizRightTint = Color(0xFFDCFCE7)
+val QuizRightText = Color(0xFF14532D)
+val QuizWrong = Color(0xFFDC2626)
+val QuizWrongTint = Color(0xFFFEE2E2)
+val QuizWrongText = Color(0xFF991B1B)
+
+/** The part of a segmented progress bar still to come. */
+val SegmentTrack = Color(0xFFD1D5DB)

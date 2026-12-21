@@ -488,4 +488,28 @@
         <item quantity="one">%1$d lesson</item>
         <item quantity="other">%1$d lessons</item>
     </plurals>
+    <string name="learn_close">Close</string>
+    <string name="learn_lesson_label">%1$s · Lesson %2$d</string>
+    <string name="learn_numbers">IN NUMBERS</string>
+    <string name="learn_tip">TIP</string>
+    <string name="learn_back">Back</string>
+    <string name="learn_next">Next</string>
+    <string name="learn_start_quiz">Start quiz</string>
+    <string name="learn_done">Done</string>
+    <string name="learn_question_of">Question %1$d of %2$d</string>
+    <string name="learn_your_answer">Your answer</string>
+    <string name="learn_right">✓ Right</string>
+    <string name="learn_why">WHY</string>
+    <string name="learn_next_question">Next question</string>
+    <string name="learn_see_result">See result</string>
+    <string name="learn_result_score">%1$d of %2$d right</string>
+    <string name="learn_result_perfect">Every answer right. Well done.</string>
+    <string name="learn_result_some">Good. The ones you missed will come back for a quick review.</string>
+    <string name="learn_result_none">Not this time. The questions will come back for a quick review.</string>
+    <string name="learn_result_review_perfect">All right this time.</string>
+    <string name="learn_result_review_some">Some stuck. The rest will come back soon.</string>
+    <string name="learn_result_review_none">None this time. They will come back soon.</string>
+    <string name="learn_result_progress">%1$d of %2$d lessons done</string>
+    <string name="learn_path_finished">Path finished!</string>
+    <string name="learn_back_to_learn">Back to Learn</string>
 </resources>

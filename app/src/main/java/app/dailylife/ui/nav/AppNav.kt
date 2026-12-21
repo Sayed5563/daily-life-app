@@ -26,6 +26,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.dailylife.AppContainer
 import app.dailylife.DailyLifeApp
@@ -35,6 +36,10 @@ import app.dailylife.grow.GrowViewModel
 import app.dailylife.grow.SkillScreen
 import app.dailylife.learn.LearnHomeScreen
 import app.dailylife.learn.LearnViewModel
+import app.dailylife.learn.LessonScreen
+import app.dailylife.learn.QuizMode
+import app.dailylife.learn.QuizScreen
+import app.dailylife.learn.QuizViewModel
 import app.dailylife.me.MeScreen
 import app.dailylife.programme.FinishedScreen
 import app.dailylife.programme.HistoryScreen
@@ -130,6 +135,11 @@ object Routes {
     const val SETTINGS_LANGUAGE = "settings/language"
     const val SETTINGS_HELP = "settings/help"
 }
+
+/** Screens that fill the whole display: no bottom bar. */
+private val HiddenBar = setOf(
+    Routes.SETUP, Routes.READING, Routes.PROGRAMME_FINISHED, Routes.LEARN_LESSON, Routes.LEARN_QUIZ, Routes.LEARN_REVIEW,
+)
 
 private class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector)
 
@@ -228,7 +238,7 @@ fun AppNav(request: RouteRequest? = null) {
         containerColor = Canvas,
         snackbarHost = { MessageHostView(messages) },
         bottomBar = {
-            if (current != Routes.SETUP && current != Routes.READING && current != Routes.PROGRAMME_FINISHED) BottomBar(current) { route ->
+            if (current !in HiddenBar) BottomBar(current) { route ->
                 // From Full day the Today tab just steps back to the dashboard.
                 if (route == Routes.TODAY && current == Routes.TODAY_FULL) nav.popBackStack(Routes.TODAY, inclusive = false)
                 else nav.navigate(route) {
@@ -360,8 +370,47 @@ fun AppNav(request: RouteRequest? = null) {
                 SkillScreen(vm, backStack.arguments?.getString("id").orEmpty()) { nav.popBackStack() }
             }
             composable(Routes.LEARN) {
-                // The lesson, quiz, review and path screens arrive with their routes; until then these do nothing.
-                LearnHomeScreen(learn, onOpenLesson = { _, _ -> }, onOpenReview = {}, onOpenPath = {})
+                // The path screen arrives with its route; until then opening a path does nothing.
+                LearnHomeScreen(
+                    learn,
+                    onOpenLesson = { pathId, lessonId -> nav.navigate("learn/lesson/$pathId/$lessonId") },
+                    onOpenReview = { nav.navigate(Routes.LEARN_REVIEW) },
+                    onOpenPath = {},
+                )
+            }
+            composable(Routes.LEARN_LESSON) { backStack ->
+                val pathId = backStack.arguments?.getString("pathId").orEmpty()
+                val lessonId = backStack.arguments?.getString("lessonId").orEmpty()
+                val path = container.learnLibrary.path(pathId)
+                val lesson = path?.lessons?.firstOrNull { it.id == lessonId }
+                val progress by container.learn.progress.collectAsState(null)
+                val done = progress
+                if (path == null || lesson == null) {
+                    LaunchedEffect(pathId, lessonId) { nav.popBackStack() }
+                } else if (done != null) {
+                    LessonScreen(
+                        path, lesson,
+                        readAgain = done[pathId]?.containsKey(lessonId) == true,
+                        onClose = { nav.popBackStack() },
+                        // The lesson leaves the stack, so Back from the quiz returns to Learn.
+                        onStartQuiz = {
+                            nav.navigate("learn/quiz/$pathId/$lessonId") { popUpTo(Routes.LEARN_LESSON) { inclusive = true } }
+                        },
+                    )
+                }
+            }
+            composable(Routes.LEARN_QUIZ) { backStack ->
+                val pathId = backStack.arguments?.getString("pathId").orEmpty()
+                val lessonId = backStack.arguments?.getString("lessonId").orEmpty()
+                val path = container.learnLibrary.path(pathId)
+                val vm = quizViewModel(container, learn, QuizMode.Lesson(pathId, lessonId))
+                val home by learn.ui.collectAsState()
+                val row = home?.let { h -> (h.started + h.notStarted + h.finished).firstOrNull { it.path.id == pathId } }
+                QuizScreen(vm, path, doneCount = row?.done ?: 0, onClose = { nav.popBackStack() })
+            }
+            composable(Routes.LEARN_REVIEW) {
+                val vm = quizViewModel(container, learn, QuizMode.Review)
+                QuizScreen(vm, path = null, doneCount = 0, onClose = { nav.popBackStack() })
             }
             composable(Routes.ME) { MeScreen(meViewModel(container), onOpen = { nav.navigate(it) }, programmes = programmes) }
             composable(Routes.PROGRAMME_HISTORY) {
@@ -425,6 +474,15 @@ private fun programmesViewModel(container: AppContainer): ProgrammesViewModel = 
 private fun learnViewModel(container: AppContainer): LearnViewModel = viewModel(
     factory = viewModelFactory {
         initializer { LearnViewModel(container.learnLibrary, container.learn, container.clock) }
+    },
+)
+
+/** One quiz per back stack entry; its answers live in the saved state, so a rotation resumes it. */
+@Composable
+private fun quizViewModel(container: AppContainer, learn: LearnViewModel, mode: QuizMode): QuizViewModel = viewModel(
+    key = "quiz-$mode",
+    factory = viewModelFactory {
+        initializer { QuizViewModel(mode, learn, container.learnLibrary, container.clock, createSavedStateHandle()) }
     },
 )
 
