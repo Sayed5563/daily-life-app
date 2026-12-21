@@ -24,6 +24,7 @@ class LearnStarterSetTest {
     /** Path id to its lesson id prefix. Each content task adds its own row, in table order. */
     private val expected = listOf(
         "money-basics" to "money",
+        "body-and-health" to "body",
     )
 
     private val index get() = LearnJson.parseIndex(asset("learn/index.json"))!!
