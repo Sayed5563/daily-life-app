@@ -4,6 +4,8 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
+import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -140,77 +142,76 @@ private val OpenToday
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
     )
 
-private fun style(size: TextUnit, light: Boolean = true, bold: Boolean = false, align: TextAlign = TextAlign.Start) = TextStyle(
+private fun style(size: TextUnit, light: Boolean = true, flipped: Boolean = false, align: TextAlign = if (flipped) TextAlign.End else TextAlign.Start) = TextStyle(
     color = ColorProvider(if (light) OnHero else Sand), fontSize = size,
-    fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal, textAlign = align,
+    textAlign = align,
 )
 
-/** [texts] speaks the app's language; the root layout has its direction, whatever the phone's own is. */
+/**
+ * [texts] speaks the app's language. Glance lays rows out in the phone's direction, which may be the other one: then
+ * [flipped] rows are built in reverse, so the widget always reads the way the app does.
+ */
 @Composable
 internal fun Content(texts: Context, data: WidgetData) {
-    val root = if (data.lang == Lang.AR) R.layout.widget_root_rtl else R.layout.widget_root_ltr
+    val phoneRtl = androidx.glance.LocalContext.current.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+    val flipped = phoneRtl != (data.lang == Lang.AR)
     val size = LocalSize.current
-    val pad = if (size.height < TodayWidget.SMALL.height) 8.dp else 14.dp
+    val tiny = size.height < TodayWidget.SMALL.height
     Box(
-        GlanceModifier.fillMaxSize().appWidgetBackground().background(ImageProvider(R.drawable.widget_background)).clickable(OpenToday),
+        GlanceModifier.fillMaxSize().appWidgetBackground().background(ImageProvider(R.drawable.widget_background)).clickable(OpenToday)
+            .padding(horizontal = 14.dp, vertical = if (tiny) 4.dp else 14.dp),
+        contentAlignment = Alignment.CenterStart,
     ) {
-        AndroidRemoteViews(RemoteViews(texts.packageName, root), R.id.widget_root, GlanceModifier.fillMaxSize()) {
-            Box(GlanceModifier.fillMaxSize().padding(pad), contentAlignment = Alignment.CenterStart) {
-                val next = data.next
-                when {
-                    next == null -> Text(texts.getString(R.string.widget_no_place), style = style(14.sp))
-                    size.width < TodayWidget.MEDIUM.width || size.height < TodayWidget.MEDIUM.height -> Small(texts, data, next, size.height < TodayWidget.SMALL.height)
-                    else -> Column(GlanceModifier.fillMaxSize()) {
-                        Header(texts, data, next)
-                        Spacer(GlanceModifier.height(8.dp))
-                        Prayers(texts, data, GlanceModifier.fillMaxWidth().defaultWeight())
-                        if (size.height >= TodayWidget.LARGE.height) {
-                            Spacer(GlanceModifier.height(10.dp))
-                            ChallengeRow(texts, data)
-                        }
-                    }
+        val next = data.next
+        when {
+            next == null -> Text(texts.getString(R.string.widget_no_place), GlanceModifier.fillMaxWidth(), style(14.sp, flipped = flipped))
+            // The list goes first when room is short; the countdown never does.
+            size.width < TodayWidget.MEDIUM.width || size.height < TodayWidget.MEDIUM.height ->
+                Header(texts, data, next, wide = false, tiny = tiny)
+            else -> Column(GlanceModifier.fillMaxSize()) {
+                Header(texts, data, next, wide = true)
+                Spacer(GlanceModifier.height(8.dp))
+                Prayers(texts, data, flipped, GlanceModifier.fillMaxWidth().defaultWeight())
+                if (size.height >= TodayWidget.LARGE.height) {
+                    Spacer(GlanceModifier.height(10.dp))
+                    ChallengeRow(texts, data, flipped)
                 }
             }
         }
     }
 }
 
-/** The list goes first when room is short; the countdown never does. */
+/**
+ * The next prayer and its clock: beside each other when [wide], else on top of each other ([tiny] leaves the time out).
+ * The clock is a system Chronometer: the launcher counts the seconds itself, so the app sleeps between prayers.
+ */
 @Composable
-private fun Small(texts: Context, data: WidgetData, next: WidgetData.Next, tiny: Boolean) {
-    Column {
-        Text(Notifications.slotName(texts, next.slot), style = style(13.sp, light = false), maxLines = 1)
-        Countdown(texts, next.remainingMillis(), large = false)
-        if (!tiny) Text("${next.time} · ${data.city}", style = style(12.sp, light = false), maxLines = 1)
+private fun Header(texts: Context, data: WidgetData, next: WidgetData.Next, wide: Boolean, tiny: Boolean = false) {
+    val rtl = data.lang == Lang.AR
+    val layout = when {
+        wide -> if (rtl) R.layout.widget_header_wide_rtl else R.layout.widget_header_wide_ltr
+        else -> if (rtl) R.layout.widget_header_narrow_rtl else R.layout.widget_header_narrow_ltr
     }
+    val views = RemoteViews(texts.packageName, layout).apply {
+        setTextViewText(R.id.widget_name, Notifications.slotName(texts, next.slot))
+        setTextViewText(R.id.widget_time, "${next.time} · ${data.city}")
+        setViewVisibility(R.id.widget_time, if (tiny) View.GONE else View.VISIBLE)
+        countDown(next.remainingMillis())
+    }
+    // Left to itself this view takes all the height there is; text grows with the phone's text size, so the row does too.
+    val width = GlanceModifier.fillMaxWidth()
+    AndroidRemoteViews(views, if (wide) width.height((44 * texts.resources.configuration.fontScale).dp) else width)
+}
+
+private fun RemoteViews.countDown(millis: Long) {
+    setChronometerCountDown(R.id.widget_clock, true)
+    setChronometer(R.id.widget_clock, SystemClock.elapsedRealtime() + millis, null, true)
 }
 
 @Composable
-private fun Header(texts: Context, data: WidgetData, next: WidgetData.Next) {
-    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(GlanceModifier.defaultWeight()) {
-            Text(Notifications.slotName(texts, next.slot), style = style(16.sp, bold = true), maxLines = 1)
-            Text("${next.time} · ${data.city}", style = style(12.sp, light = false), maxLines = 1)
-        }
-        Spacer(GlanceModifier.width(8.dp))
-        Countdown(texts, next.remainingMillis(), large = true)
-    }
-}
-
-/** A system Chronometer: the launcher counts the seconds itself, so the app sleeps between prayers. */
-@Composable
-private fun Countdown(texts: Context, millis: Long, large: Boolean) {
-    val clock = RemoteViews(texts.packageName, if (large) R.layout.widget_clock_large else R.layout.widget_clock_small).apply {
-        setChronometerCountDown(R.id.widget_clock, true)
-        setChronometer(R.id.widget_clock, android.os.SystemClock.elapsedRealtime() + millis, null, true)
-    }
-    AndroidRemoteViews(clock)
-}
-
-@Composable
-private fun Prayers(texts: Context, data: WidgetData, modifier: GlanceModifier) {
+private fun Prayers(texts: Context, data: WidgetData, flipped: Boolean, modifier: GlanceModifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        data.prayers.forEachIndexed { i, p ->
+        (if (flipped) data.prayers.asReversed() else data.prayers).forEachIndexed { i, p ->
             if (i > 0) Spacer(GlanceModifier.width(8.dp))
             val name = Notifications.slotName(texts, p.slot)
             // Each prayer is one big touch area: its whole third of the row.
@@ -238,33 +239,46 @@ private fun Prayers(texts: Context, data: WidgetData, modifier: GlanceModifier) 
 }
 
 @Composable
-private fun ChallengeRow(texts: Context, data: WidgetData) {
+private fun ChallengeRow(texts: Context, data: WidgetData, flipped: Boolean) {
     val c = data.challenge
+    val left = c.remainingMillis()
+    val control = !c.done && (left == null || left > 0)
     Row(GlanceModifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (control && flipped) {
+            ChallengeControl(texts, data, left)
+            Spacer(GlanceModifier.width(10.dp))
+        }
         Column(GlanceModifier.defaultWeight()) {
             Text(
-                texts.getString(if (c.done) R.string.challenge_done_row else R.string.challenge_title),
-                style = style(12.sp, light = false), maxLines = 1,
+                texts.getString(if (c.done) R.string.challenge_done_row else R.string.challenge_title), GlanceModifier.fillMaxWidth(),
+                style(12.sp, light = false, flipped = flipped), maxLines = 1,
             )
-            Text(c.text, style = style(14.sp), maxLines = 2)
+            // The marks keep the full stop on the sentence's own side, whatever the phone's direction.
+            val mark = if (data.lang == Lang.AR) '\u200F' else '\u200E'
+            Text("$mark${c.text}$mark", GlanceModifier.fillMaxWidth(), style(14.sp, flipped = flipped), maxLines = 2)
         }
-        val left = c.remainingMillis()
-        if (!c.done && (left == null || left > 0)) {
+        if (control && !flipped) {
             Spacer(GlanceModifier.width(10.dp))
-            if (left != null) {
-                Countdown(texts, left, large = false)
-            } else {
-                Box(
-                    GlanceModifier.height(48.dp).background(ImageProvider(R.drawable.widget_button)).padding(horizontal = 14.dp)
-                        .clickable(actionRunCallback<StartChallenge>(actionParametersOf(DATE to data.date.toString()))),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        texts.getString(R.string.challenge_start),
-                        style = TextStyle(color = ColorProvider(Slate), fontSize = 13.sp, fontWeight = FontWeight.Bold), maxLines = 1,
-                    )
-                }
-            }
+            ChallengeControl(texts, data, left)
         }
+    }
+}
+
+/** The start button, or the running timer in its place. */
+@Composable
+private fun ChallengeControl(texts: Context, data: WidgetData, left: Long?) {
+    if (left != null) {
+        AndroidRemoteViews(RemoteViews(texts.packageName, R.layout.widget_clock).apply { countDown(left) }, GlanceModifier.width(72.dp).height(28.dp))
+        return
+    }
+    Box(
+        GlanceModifier.height(48.dp).background(ImageProvider(R.drawable.widget_button)).padding(horizontal = 14.dp)
+            .clickable(actionRunCallback<StartChallenge>(actionParametersOf(DATE to data.date.toString()))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            texts.getString(R.string.challenge_start),
+            style = TextStyle(color = ColorProvider(Slate), fontSize = 13.sp, fontWeight = FontWeight.Bold), maxLines = 1,
+        )
     }
 }

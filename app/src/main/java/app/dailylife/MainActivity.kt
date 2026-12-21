@@ -35,6 +35,9 @@ class MainActivity : AppCompatActivity() {
     private var request by mutableStateOf<RouteRequest?>(null)
     private var language: AppLanguage? = null
 
+    @get:androidx.annotation.VisibleForTesting
+    internal val languageForTest: AppLanguage? get() = language
+
     /** The language the phone was last told, or last told us. */
     private var synced: Lang? = null
 

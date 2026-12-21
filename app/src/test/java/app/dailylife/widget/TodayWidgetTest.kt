@@ -75,6 +75,11 @@ class TodayWidgetTest {
         parent
     }
 
+    private fun left(root: View, text: String): Int {
+        val view = views(root).filterIsInstance<TextView>().first { it.text.toString() == text }
+        return android.graphics.Rect().also { (root as ViewGroup).offsetDescendantRectToMyCoords(view, it) }.left
+    }
+
     private fun texts(root: View) = views(root).filterIsInstance<TextView>().filter { it !is Chronometer }.map { it.text.toString() }
 
     @Test
@@ -127,11 +132,16 @@ class TodayWidgetTest {
         val large = render(330, 330, "large_ar")
         render(160, 100, "small_ar")
         assertTrue(texts(large).contains("الفجر"))
-        fun left(text: String): Int {
-            val v = views(large).filterIsInstance<TextView>().first { it.text.toString() == text }
-            return IntArray(2).also(v::getLocationInWindow)[0]
-        }
-        assertTrue("Fajr comes first, on the right", left("الفجر") > left("الظهر والعصر"))
+        assertTrue("Fajr comes first, on the right", left(large, "الفجر") > left(large, "الظهر والعصر"))
+        assertTrue("the start button is on the left", left(large, "ابدأ · ١٥ دقيقة") < left(large, "التحدي اليومي"))
+    }
+
+    @Test
+    @Config(qualifiers = "+ar-ldrtl")
+    fun englishIsLeftToRightOnAnArabicPhone() {
+        val v = render(330, 330, "large_en_on_ar")
+        assertTrue(left(v, "Fajr") < left(v, "Dhuhr & Asr"))
+        assertTrue(left(v, "Daily challenge") < left(v, "Start · 15 min"))
     }
 
     @Test
