@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Day on one side, night on the other. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#4F46E5" android:pathData="M0,0H54V108H0Z" />
+    <path android:fillColor="#1F2433" android:pathData="M54,0H108V108H54Z" />
+</vector>

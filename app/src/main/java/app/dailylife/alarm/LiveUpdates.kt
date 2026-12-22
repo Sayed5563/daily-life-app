@@ -99,7 +99,7 @@ class LiveUpdates(context: Context, private val container: AppContainer) {
             is Live.ChallengeOver -> texts.getString(R.string.live_challenge_over) to challenge
         }
         val b = NotificationCompat.Builder(context, channel)
-            .setSmallIcon(android.R.drawable.ic_popup_reminder)
+            .setSmallIcon(R.drawable.ic_notification)
             .setColor(Slate.toArgb())
             .setContentTitle(title)
             .setContentText(text)

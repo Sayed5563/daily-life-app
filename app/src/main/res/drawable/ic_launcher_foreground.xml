@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Half sun, half moon. Drawn on a 100 grid that fills the 72dp an icon shows. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.72" android:scaleY="0.72" android:translateX="18" android:translateY="18">
+        <path android:fillColor="#FBBF24" android:pathData="M50,28A22,22 0 0 0 50,72Z" />
+        <path android:fillColor="#E0E7FF" android:pathData="M50,28A22,22 0 0 1 50,72Z" />
+        <path android:pathData="M20,50H15M28.8,28.8L25.3,25.3M28.8,71.2L25.3,74.7" android:strokeColor="#FBBF24" android:strokeWidth="5" android:strokeLineCap="round" />
+        <path android:fillColor="#A5B4FC" android:pathData="M56.5,43a3.5,3.5 0 1 0 7,0a3.5,3.5 0 1 0 -7,0Z" />
+        <path android:fillColor="#A5B4FC" android:pathData="M53,58a5,5 0 1 0 10,0a5,5 0 1 0 -10,0Z" />
+    </group>
+</vector>

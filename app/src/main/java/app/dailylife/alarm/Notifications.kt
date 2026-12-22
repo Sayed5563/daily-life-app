@@ -153,7 +153,7 @@ object Notifications {
     /** The silent, ongoing countdown shown while a time limit runs. */
     fun limitRunning(context: Context, endsAt: Instant) {
         val b = NotificationCompat.Builder(context, CHANNEL_LIMIT_RUNNING)
-            .setSmallIcon(android.R.drawable.ic_popup_reminder)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.limit_running_title))
             .setContentIntent(openApp(context, ID_LIMIT_RUNNING))
             .setOngoing(true)
@@ -200,7 +200,7 @@ object Notifications {
 
     private fun base(context: Context, channel: String, id: Int, tap: PendingIntent = openApp(context, id)) =
         NotificationCompat.Builder(context, channel)
-            .setSmallIcon(android.R.drawable.ic_popup_reminder)
+            .setSmallIcon(R.drawable.ic_notification)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(tap)
