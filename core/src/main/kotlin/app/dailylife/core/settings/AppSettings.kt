@@ -34,4 +34,7 @@ data class AppSettings(
     val goals: List<Goal> = emptyList(),
     val level: Level? = null,
     val pathPick: PathPick? = null,
+    /** The name of the adhan recording the user picked, and the prayers it plays for; the rest only notify. */
+    val adhanName: String? = null,
+    val adhanSlots: Set<PrayerSlot> = emptySet(),
 )

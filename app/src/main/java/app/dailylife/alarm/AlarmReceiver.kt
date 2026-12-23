@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.os.UserManagerCompat
 import app.dailylife.DailyLifeApp
+import app.dailylife.adhan.AdhanService
 import app.dailylife.core.live.Live
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.programme.ProgrammeRules
@@ -23,6 +24,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 
 private const val TAG = "AlarmReceiver"
+
+/** An alarm the phone delivered later than this only notifies: an adhan long after its time would mislead. */
+private const val ADHAN_LATE_MS = 5 * 60_000L
 private val receiverScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
 /** Runs [block] off the main thread; always reschedules afterwards and finishes the broadcast, even on failure. */
@@ -100,8 +104,17 @@ class AlarmReceiver : BroadcastReceiver() {
             AlarmScheduler.KIND_REMINDER -> if (slot != null && (live() as? Live.PrayerSoon)?.slot != slot) {
                 Notifications.prayer(texts, code, slot, isReminder = true, reminderMinutes = settings.reminderMinutes)
             }
-            AlarmScheduler.KIND_START -> if (slot != null && (live() as? Live.PrayerNow)?.slot != slot) {
-                Notifications.prayer(texts, code, slot, isReminder = false, reminderMinutes = 0)
+            AlarmScheduler.KIND_START -> if (slot != null) {
+                val now = app.container.clock.millis()
+                val onTime = now - intent.getLongExtra(AlarmScheduler.EXTRA_AT, now) <= ADHAN_LATE_MS
+                val adhan = slot in settings.adhanSlots && onTime && AdhanService.mayPlay(app) &&
+                    AdhanService.start(app, texts, Notifications.slotName(texts, slot), code)
+                if (adhan) {
+                    // The adhan is the sound; the countdown only changes quietly.
+                    LiveUpdates(app, app.container).refresh()
+                } else if ((live() as? Live.PrayerNow)?.slot != slot) {
+                    Notifications.prayer(texts, code, slot, isReminder = false, reminderMinutes = 0)
+                }
             }
             AlarmScheduler.KIND_BEDTIME -> {
                 Notifications.bedtime(texts, code)

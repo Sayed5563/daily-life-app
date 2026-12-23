@@ -379,6 +379,32 @@ class MeTest {
     }
 
     @Test
+    fun pickingAnAdhanTurnsItOnForEveryPrayerAndEachCanGoBack() {
+        var name: String? = null
+        val vm = MeViewModel(
+            container.settings, container.logs, container.plan, finder, { apps }, { reschedule() }, app.clock, importAdhan = { name },
+        )
+        showPrayer(vm)
+        waitFor("adhan_pick")
+        vm.pickAdhan(android.net.Uri.parse("content://x"))
+        waitFor("adhan_failed")
+        assertEquals(null, settings().adhanName)
+
+        name = "My adhan"
+        vm.pickAdhan(android.net.Uri.parse("content://x"))
+        waitFor("adhan_name")
+        assertEquals("My adhan", textOf("adhan_name"))
+        assertEquals(PrayerSlot.entries.toSet(), settings().adhanSlots)
+
+        click("adhan_DHUHR_ASR")
+        eventually({ settings().adhanSlots }) { it == setOf(PrayerSlot.FAJR, PrayerSlot.MAGHRIB_ISHA) }
+        name = "Another"
+        vm.pickAdhan(android.net.Uri.parse("content://x"))
+        eventually({ settings().adhanName }) { it == "Another" }
+        assertEquals("a new recording keeps the choices", setOf(PrayerSlot.FAJR, PrayerSlot.MAGHRIB_ISHA), settings().adhanSlots)
+    }
+
+    @Test
     fun nudgeChangesTimeAndReschedules() {
         showPrayer()
         val key = PrayerSlot.MAGHRIB_ISHA.name

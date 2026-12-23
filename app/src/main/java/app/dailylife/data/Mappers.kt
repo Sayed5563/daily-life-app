@@ -71,6 +71,8 @@ data class AppSettingsDto(
     val goals: List<String> = emptyList(),
     val level: String? = null,
     val pathPick: PathPickDto? = null,
+    val adhanName: String? = null,
+    val adhanSlots: List<String> = emptyList(),
 )
 
 @Serializable
@@ -126,6 +128,8 @@ fun AppSettings.toDto() = AppSettingsDto(
     goals = goals.map { it.name },
     level = level?.name,
     pathPick = pathPick?.let { PathPickDto(it.pathId, it.since.toString()) },
+    adhanName = adhanName,
+    adhanSlots = adhanSlots.map { it.name },
 )
 
 fun AppSettingsDto.toSettings() = AppSettings(
@@ -146,6 +150,8 @@ fun AppSettingsDto.toSettings() = AppSettings(
     goals = goals.mapNotNull { n -> Goal.entries.firstOrNull { it.name == n } },
     level = Level.entries.firstOrNull { it.name == level },
     pathPick = pathPick?.let { PathPick(it.pathId, LocalDate.parse(it.since)) },
+    adhanName = adhanName,
+    adhanSlots = PrayerSlot.entries.filter { it.name in adhanSlots }.toSet(),
 )
 
 fun LockState.toDto() = LockStateDto(

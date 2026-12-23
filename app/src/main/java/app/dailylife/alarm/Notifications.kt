@@ -24,6 +24,8 @@ import java.time.LocalDate
 
 object Notifications {
     const val CHANNEL_PRAYER = "prayer"
+    /** Silent itself: the adhan is played by its service. */
+    const val CHANNEL_ADHAN = "adhan"
     const val CHANNEL_LIMIT = "limit"
     const val CHANNEL_LIMIT_RUNNING = "limit_running"
     const val CHANNEL_BEDTIME = "bedtime"
@@ -51,6 +53,8 @@ object Notifications {
         nm.createNotificationChannels(
             listOf(
                 NotificationChannel(CHANNEL_PRAYER, context.getString(R.string.channel_prayer), NotificationManager.IMPORTANCE_HIGH),
+                NotificationChannel(CHANNEL_ADHAN, context.getString(R.string.channel_adhan), NotificationManager.IMPORTANCE_HIGH)
+                    .apply { setSound(null, null) },
                 NotificationChannel(CHANNEL_LIMIT, context.getString(R.string.channel_limit), NotificationManager.IMPORTANCE_HIGH)
                     .apply {
                         setSound(alarmSound, alarmAttrs)
@@ -97,6 +101,10 @@ object Notifications {
         val (title, text) = prayerText(context, slot, isReminder, reminderMinutes)
         post(context, id, base(context, CHANNEL_PRAYER, id).setContentTitle(title).setContentText(text).build())
     }
+
+    /** The start of a slot when its adhan could not play; the texts are ready-made. */
+    fun prayerStart(context: Context, id: Int, title: String, text: String) =
+        post(context, id, base(context, CHANNEL_PRAYER, id).setContentTitle(title).setContentText(text).build())
 
     /**
      * An alarm that fired before the phone was unlocked after a restart: the text was written out in advance (no

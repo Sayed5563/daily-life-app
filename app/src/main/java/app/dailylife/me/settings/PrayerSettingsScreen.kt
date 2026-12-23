@@ -41,6 +41,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import app.dailylife.R
+import app.dailylife.adhan.AdhanService
+import app.dailylife.core.prayer.PrayerSlot
+import app.dailylife.core.settings.AppSettings
+import app.dailylife.ui.components.AppSwitch
+import app.dailylife.ui.components.SecondaryPill
 import app.dailylife.ui.components.AppCard
 import app.dailylife.ui.components.IconCircle
 import app.dailylife.ui.components.PrimaryPill
@@ -99,6 +104,7 @@ fun PrayerSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
                 }
             }
         }
+        AdhanCard(vm, u.settings)
     }
 }
 
@@ -146,6 +152,48 @@ private fun CityCard(vm: MeViewModel, name: String?) {
                 stringResource(if (vm.searching) R.string.loc_searching else R.string.loc_search), "city_search",
                 Modifier.fillMaxWidth(), enabled = vm.query.isNotBlank() && !vm.searching,
             ) { vm.search() }
+        }
+    }
+}
+
+/** The adhan: pick a recording from the phone, hear it, and choose which prayers it plays for. */
+@Composable
+private fun AdhanCard(vm: MeViewModel, s: AppSettings) {
+    val context = LocalContext.current
+    val playing by AdhanService.playing.collectAsState()
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) vm.pickAdhan(uri) }
+    val choose = { runCatching { pick.launch(arrayOf("audio/*")) }; Unit }
+    Card {
+        Text(stringResource(R.string.adhan_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.adhan_sub), style = MaterialTheme.typography.bodySmall, color = InkSecondary)
+        if (vm.adhanFailed) {
+            Text(stringResource(R.string.adhan_failed), style = MaterialTheme.typography.bodyMedium, color = Area.GAMING.strong, modifier = Modifier.testTag("adhan_failed"))
+        }
+        val name = s.adhanName
+        if (name == null) {
+            PillButton(stringResource(R.string.adhan_pick), "adhan_pick", Modifier.fillMaxWidth(), enabled = !vm.adhanLoading, onClick = choose)
+        } else {
+            Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 2, modifier = Modifier.testTag("adhan_name"))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PillButton(stringResource(if (playing) R.string.adhan_stop else R.string.adhan_listen), "adhan_listen", Modifier.weight(1f)) {
+                    if (playing) AdhanService.stop(context) else AdhanService.test(context)
+                }
+                SecondaryPill(stringResource(R.string.adhan_change), Area.PRAYER, choose, Modifier.weight(1f).testTag("adhan_change"), enabled = !vm.adhanLoading)
+            }
+            PrayerSlot.entries.forEach { slot ->
+                val on = slot in s.adhanSlots
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(slotName(slot), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(if (on) R.string.adhan_on else R.string.adhan_off), style = MaterialTheme.typography.bodySmall, color = InkSecondary)
+                    }
+                    AppSwitch(
+                        checked = on, onCheckedChange = { vm.setAdhan(slot, it) },
+                        offTrack = Area.SLATE.tint, offBorder = Area.SLATE.tint, offThumb = Surface,
+                        modifier = Modifier.testTag("adhan_${slot.name}"),
+                    )
+                }
+            }
         }
     }
 }

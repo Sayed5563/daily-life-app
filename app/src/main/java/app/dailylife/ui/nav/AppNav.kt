@@ -593,6 +593,7 @@ private fun meViewModel(container: AppContainer): MeViewModel {
                     loadApps = container.installedApps,
                     reschedule = { AlarmScheduler(context, container).rescheduleAll() },
                     clock = container.clock,
+                    importAdhan = app.dailylife.adhan.AdhanFile(context)::import,
                 )
             }
         },

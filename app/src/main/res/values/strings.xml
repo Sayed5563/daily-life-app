@@ -570,4 +570,15 @@
     <string name="plan_open_without">Open the app without it</string>
     <string name="plan_leave">Leave it as it is</string>
     <string name="me_row_mine">Make it mine</string>
+    <string name="channel_adhan">Adhan</string>
+    <string name="adhan_title">Adhan</string>
+    <string name="adhan_sub">Plays when a prayer time starts, at your alarm volume. On silent or vibrate you only get the notification. The recording stays on your phone.</string>
+    <string name="adhan_pick">Choose an adhan from your phone</string>
+    <string name="adhan_failed">That file didn\'t work. Choose a sound file under 40 MB.</string>
+    <string name="adhan_listen">Listen</string>
+    <string name="adhan_stop">Stop</string>
+    <string name="adhan_change">Change</string>
+    <string name="adhan_on">Adhan</string>
+    <string name="adhan_off">Notification only</string>
+    <string name="adhan_playing">The adhan is playing</string>
 </resources>

@@ -634,4 +634,15 @@
     <string name="plan_open_without">افتح التطبيق بدونها</string>
     <string name="plan_leave">اترك كل شيء كما هو</string>
     <string name="me_row_mine">اجعله لي</string>
+    <string name="channel_adhan">الأذان</string>
+    <string name="adhan_title">الأذان</string>
+    <string name="adhan_sub">يُرفع عند دخول وقت الصلاة، بمستوى صوت المنبّه. وعلى الصامت أو الاهتزاز يصلك الإشعار فقط. يبقى التسجيل على هاتفك.</string>
+    <string name="adhan_pick">اختر أذانًا من هاتفك</string>
+    <string name="adhan_failed">تعذّر استخدام هذا الملف. اختر ملفًا صوتيًا أصغر من 40 ميغابايت.</string>
+    <string name="adhan_listen">استمع</string>
+    <string name="adhan_stop">إيقاف</string>
+    <string name="adhan_change">تغيير</string>
+    <string name="adhan_on">أذان</string>
+    <string name="adhan_off">إشعار فقط</string>
+    <string name="adhan_playing">يُرفع الأذان الآن</string>
 </resources>

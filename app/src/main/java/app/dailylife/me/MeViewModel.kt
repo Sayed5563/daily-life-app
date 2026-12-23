@@ -1,5 +1,6 @@
 package app.dailylife.me
 
+import android.net.Uri
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,6 +91,8 @@ class MeViewModel(
     private val reschedule: suspend () -> Unit,
     private val clock: Clock,
     private val newId: () -> String = { UUID.randomUUID().toString() },
+    /** Keeps a copy of a picked recording and returns its name; null when it is not a sound. */
+    private val importAdhan: suspend (Uri) -> String? = { null },
 ) : ViewModel() {
     private val habit = MutableStateFlow(Habit.PRAYERS)
     private val templateLock = Mutex()
@@ -171,6 +174,31 @@ class MeViewModel(
     fun setReminder(minutes: Int) {
         if (minutes !in ReminderOptions) return
         saveAndReschedule { it.copy(reminderMinutes = minutes) }
+    }
+
+    var adhanLoading by mutableStateOf(false); private set
+    var adhanFailed by mutableStateOf(false); private set
+
+    /** The first recording turns the adhan on for every prayer; a later one keeps what was chosen. */
+    fun pickAdhan(uri: Uri) {
+        if (adhanLoading) return
+        adhanLoading = true
+        adhanFailed = false
+        viewModelScope.launch {
+            val name = guarded("Could not take the recording") { importAdhan(uri) }
+            if (name == null) {
+                adhanFailed = true
+            } else {
+                settings.update { s ->
+                    s.copy(adhanName = name, adhanSlots = if (s.adhanName == null) PrayerSlot.entries.toSet() else s.adhanSlots)
+                }
+            }
+            adhanLoading = false
+        }
+    }
+
+    fun setAdhan(slot: PrayerSlot, on: Boolean) {
+        viewModelScope.launch { settings.update { it.copy(adhanSlots = if (on) it.adhanSlots + slot else it.adhanSlots - slot) } }
     }
 
     fun useGps() {
