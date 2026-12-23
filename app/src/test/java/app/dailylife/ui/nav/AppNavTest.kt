@@ -74,6 +74,8 @@ class AppNavTest {
     fun addChangeDeleteAndUndoAThing() {
         val c = (rule.activity.application as app.dailylife.DailyLifeApp).container
         fun list() = kotlinx.coroutines.runBlocking { c.settings.settings.first().things }
+        // The save goes through the main thread: let it run between looks.
+        fun saved(check: () -> Boolean) = rule.waitUntil(HANG_GUARD_MS) { rule.waitForIdle(); check() }
         wait("add_thing")
         rule.onNodeWithTag("things_empty").assertExists()
         rule.onNodeWithTag("add_thing").performScrollTo().performClick()
@@ -83,7 +85,7 @@ class AppNavTest {
         rule.onNodeWithTag("thing_name").performTextInput(" Read ")
         rule.onNodeWithTag("thing_save").performScrollTo().performClick()
         gone("thing_page")
-        rule.waitUntil(HANG_GUARD_MS) { list().size == 1 }
+        saved { list().size == 1 }
         val t = list().single()
         assertEquals("Read", t.name)
         assertEquals(null, t.time)
@@ -96,7 +98,7 @@ class AppNavTest {
         rule.onNodeWithTag("thing_day_SATURDAY").performScrollTo().performClick()
         rule.onNodeWithTag("thing_save").performScrollTo().performClick()
         gone("thing_page")
-        rule.waitUntil(HANG_GUARD_MS) { list().single().time == java.time.LocalTime.of(17, 0) }
+        saved { list().single().time == java.time.LocalTime.of(17, 0) }
         assertEquals(java.time.DayOfWeek.entries.toSet() - java.time.DayOfWeek.SATURDAY, list().single().days)
         // The day is a Saturday: it is still there to be found, under the other days.
         wait("other_days")
@@ -104,9 +106,9 @@ class AppNavTest {
         rule.onNodeWithTag("edit_${t.id}").performScrollTo().performClick()
         wait("thing_page")
         rule.onNodeWithTag("thing_delete").performScrollTo().performClick()
-        rule.waitUntil(HANG_GUARD_MS) { list().isEmpty() }
+        saved { list().isEmpty() }
         wait("message_action")
         rule.onNodeWithTag("message_action").performClick()
-        rule.waitUntil(HANG_GUARD_MS) { list().map { it.id } == listOf(t.id) }
+        saved { list().map { it.id } == listOf(t.id) }
     }
 }

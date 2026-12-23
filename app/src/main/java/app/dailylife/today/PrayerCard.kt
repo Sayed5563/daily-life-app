@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -82,7 +83,10 @@ internal fun NextPrayerCard(vm: TodayViewModel, ui: TodayUi, modifier: Modifier 
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Line(stringResource(R.string.today_in, slotName(ui.next.slot)), OnHero) { it.titleMedium.copy(fontWeight = FontWeight.SemiBold) }
-                Box(Modifier.heightIn(min = tallest { it.clock })) { Clock(vm, ui, Modifier.testTag("countdown")) }
+                // The Arabic font's line is far taller than its numbers: the same height for both, the rest is empty anyway.
+                Box(Modifier.height(with(LocalDensity.current) { MaterialTheme.typography.clock.lineHeight.toDp() }), contentAlignment = Alignment.CenterStart) {
+                    Clock(vm, ui, Modifier.wrapContentHeight(unbounded = true).testTag("countdown"))
+                }
                 Line(stringResource(R.string.today_next_at, ui.next.at.format(Clock24), ui.placeName), PrayerPale) { it.bodyMedium }
             }
             Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(OnHeroSoft)) {

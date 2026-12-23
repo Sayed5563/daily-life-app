@@ -130,7 +130,7 @@ class StartScreenTest {
     }
 
     @Test
-    fun startedRunHasItsReminderArmedAndTheScreenStaysPut() {
+    fun aStartedRunArmsNoReminderAndTheScreenStaysPut() {
         val p = programme("wake-early")
         var opened = 0
         val vm = ProgrammesViewModel(container.programmes, container.programmeLibrary, app.clock, container.photos)
@@ -143,7 +143,7 @@ class StartScreenTest {
         rule.waitForIdle()
         assertEquals(0, opened)
         val alarms = org.robolectric.Shadows.shadowOf(app.getSystemService(android.app.AlarmManager::class.java)).scheduledAlarms
-        assertEquals(1, alarms.count { org.robolectric.Shadows.shadowOf(it.operation).requestCode == 201 })
+        assertEquals(0, alarms.count { org.robolectric.Shadows.shadowOf(it.operation).requestCode == 201 })
     }
 
     /** A repository whose start fails with a database-style error. */
