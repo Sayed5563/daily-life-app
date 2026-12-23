@@ -16,6 +16,7 @@ import app.dailylife.core.prayer.HighLatRule
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.programme.Level
 import app.dailylife.core.settings.AppSettings
+import app.dailylife.core.things.Thing
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.settings.Place
 import java.time.DayOfWeek
@@ -73,7 +74,13 @@ data class AppSettingsDto(
     val pathPick: PathPickDto? = null,
     val adhanName: String? = null,
     val adhanSlots: List<String> = emptyList(),
+    val things: List<ThingDto> = emptyList(),
+    val gamingMinutes: Int = 90,
+    val gamingWaits: Boolean = true,
 )
+
+@Serializable
+data class ThingDto(val id: String, val name: String, val time: String? = null, val days: List<String>)
 
 @Serializable
 data class PathPickDto(val pathId: String, val since: String)
@@ -130,6 +137,9 @@ fun AppSettings.toDto() = AppSettingsDto(
     pathPick = pathPick?.let { PathPickDto(it.pathId, it.since.toString()) },
     adhanName = adhanName,
     adhanSlots = adhanSlots.map { it.name },
+    things = things.map { t -> ThingDto(t.id, t.name, t.time?.toString(), t.days.map { it.name }) },
+    gamingMinutes = gamingMinutes,
+    gamingWaits = gamingWaits,
 )
 
 fun AppSettingsDto.toSettings() = AppSettings(
@@ -152,6 +162,9 @@ fun AppSettingsDto.toSettings() = AppSettings(
     pathPick = pathPick?.let { PathPick(it.pathId, LocalDate.parse(it.since)) },
     adhanName = adhanName,
     adhanSlots = PrayerSlot.entries.filter { it.name in adhanSlots }.toSet(),
+    things = things.map { t -> Thing(t.id, t.name, t.time?.let(LocalTime::parse), DayOfWeek.entries.filter { it.name in t.days }.toSet()) },
+    gamingMinutes = gamingMinutes,
+    gamingWaits = gamingWaits,
 )
 
 fun LockState.toDto() = LockStateDto(

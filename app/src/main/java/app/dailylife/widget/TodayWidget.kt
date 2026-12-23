@@ -47,7 +47,6 @@ import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
-import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
@@ -62,13 +61,12 @@ import app.dailylife.core.settings.Lang
 import app.dailylife.ui.inLanguage
 import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.Sand
-import app.dailylife.ui.theme.Slate
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** The home-screen widget: the next prayer counting down, and when there is room today's prayers and the challenge. */
+/** The home-screen widget: the next prayer counting down, and when there is room today's prayers. */
 class TodayWidget : GlanceAppWidget() {
-    override val sizeMode = SizeMode.Responsive(setOf(TINY, SMALL, MEDIUM, LARGE))
+    override val sizeMode = SizeMode.Responsive(setOf(TINY, SMALL, MEDIUM))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val container = (context.applicationContext as DailyLifeApp).container
@@ -84,7 +82,6 @@ class TodayWidget : GlanceAppWidget() {
         internal val TINY = DpSize(110.dp, 40.dp)
         internal val SMALL = DpSize(110.dp, 84.dp)
         internal val MEDIUM = DpSize(250.dp, 132.dp)
-        internal val LARGE = DpSize(250.dp, 250.dp)
 
         /** What every widget on the screen shows; a widget already on screen follows it. */
         private val state = MutableStateFlow<WidgetData?>(null)
@@ -127,15 +124,6 @@ class TickPrayer : ActionCallback {
     }
 }
 
-class StartChallenge : ActionCallback {
-    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        val date = parameters[DATE]?.let { LocalDate.parse(it) } ?: return
-        val app = context.applicationContext as DailyLifeApp
-        app.container.challengeSession.start(date)
-        app.refreshOutsideNow()
-    }
-}
-
 private val OpenToday
     @Composable get() = actionStartActivity(
         Intent(androidx.glance.LocalContext.current, MainActivity::class.java)
@@ -172,10 +160,6 @@ internal fun Content(texts: Context, data: WidgetData) {
                 Header(texts, data, next, wide = true)
                 Spacer(GlanceModifier.height(8.dp))
                 Prayers(texts, data, flipped, GlanceModifier.fillMaxWidth().defaultWeight())
-                if (size.height >= TodayWidget.LARGE.height) {
-                    Spacer(GlanceModifier.height(10.dp))
-                    ChallengeRow(texts, data, flipped)
-                }
             }
         }
     }
@@ -235,50 +219,5 @@ private fun Prayers(texts: Context, data: WidgetData, flipped: Boolean, modifier
                 Text(p.time, style = style(12.sp, light = false, align = TextAlign.Center), maxLines = 1)
             }
         }
-    }
-}
-
-@Composable
-private fun ChallengeRow(texts: Context, data: WidgetData, flipped: Boolean) {
-    val c = data.challenge
-    val left = c.remainingMillis()
-    val control = !c.done && (left == null || left > 0)
-    Row(GlanceModifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (control && flipped) {
-            ChallengeControl(texts, data, left)
-            Spacer(GlanceModifier.width(10.dp))
-        }
-        Column(GlanceModifier.defaultWeight()) {
-            Text(
-                texts.getString(if (c.done) R.string.challenge_done_row else R.string.challenge_title), GlanceModifier.fillMaxWidth(),
-                style(12.sp, light = false, flipped = flipped), maxLines = 1,
-            )
-            // The marks keep the full stop on the sentence's own side, whatever the phone's direction.
-            val mark = if (data.lang == Lang.AR) '\u200F' else '\u200E'
-            Text("$mark${c.text}$mark", GlanceModifier.fillMaxWidth(), style(14.sp, flipped = flipped), maxLines = 2)
-        }
-        if (control && !flipped) {
-            Spacer(GlanceModifier.width(10.dp))
-            ChallengeControl(texts, data, left)
-        }
-    }
-}
-
-/** The start button, or the running timer in its place. */
-@Composable
-private fun ChallengeControl(texts: Context, data: WidgetData, left: Long?) {
-    if (left != null) {
-        AndroidRemoteViews(RemoteViews(texts.packageName, R.layout.widget_clock).apply { countDown(left) }, GlanceModifier.width(72.dp).height(28.dp))
-        return
-    }
-    Box(
-        GlanceModifier.height(48.dp).background(ImageProvider(R.drawable.widget_button)).padding(horizontal = 14.dp)
-            .clickable(actionRunCallback<StartChallenge>(actionParametersOf(DATE to data.date.toString()))),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            texts.getString(R.string.challenge_start),
-            style = TextStyle(color = ColorProvider(Slate), fontSize = 13.sp, fontWeight = FontWeight.Bold), maxLines = 1,
-        )
     }
 }

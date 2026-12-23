@@ -116,33 +116,3 @@ class FinishOnceTest {
         assertNull(vm.pendingFinish.value)
     }
 }
-
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = FinishOnceTestApp::class)
-class FinishOnceNavTest {
-    @get:org.junit.Rule
-    val rule = createAndroidComposeRule<MainActivity>()
-
-    @Test
-    fun opensFinishedScreenOnceWhenTheAppComesToTheFront() {
-        // The rule has already launched the activity; the run ends "while the app was closed", then the app comes to the front.
-        val app = ApplicationProvider.getApplicationContext<FinishOnceTestApp>()
-        val container = app.container
-        val run = runBlocking {
-            container.programmes.start(container.programmeLibrary.programme("wake-early")!!, Level.EASY, true, null).getOrThrow()
-        }
-        app.clock.advance(Duration.ofDays(20))
-        rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
-        rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
-        rule.waitUntil(WAIT_LIMIT_MS) { rule.onAllNodes(hasTestTag("finished_screen")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("finished_screen").assertIsDisplayed()
-        // It marks itself seen; leaving it does not bring it back.
-        rule.waitUntil(WAIT_LIMIT_MS) { runBlocking { container.programmes.runs().first().first { it.id == run.id }.finishSeen } }
-        rule.onNodeWithTag("finished_back").performScrollTo().performClick()
-        rule.waitUntil(WAIT_LIMIT_MS) { rule.onAllNodes(hasTestTag("finished_screen")).fetchSemanticsNodes().isEmpty() }
-        rule.waitForIdle()
-        Thread.sleep(300)
-        rule.waitForIdle()
-        assertEquals(0, rule.onAllNodes(hasTestTag("finished_screen")).fetchSemanticsNodes().size)
-    }
-}

@@ -35,8 +35,6 @@ import androidx.compose.ui.unit.dp
 import app.dailylife.R
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.settings.Lang
-import app.dailylife.learn.LearnBadge
-import app.dailylife.programme.ProgrammesViewModel
 import app.dailylife.ui.components.AppCard
 import app.dailylife.ui.components.HeroCard
 import app.dailylife.ui.components.IconCircle
@@ -47,14 +45,12 @@ import app.dailylife.ui.motion.LoadingGate
 import app.dailylife.ui.motion.appearIn
 import app.dailylife.ui.motion.tap
 import app.dailylife.ui.nav.FeatherBookOpen
-import app.dailylife.ui.nav.FeatherCalendarCheck
 import app.dailylife.ui.nav.FeatherChevronRight
 import app.dailylife.ui.nav.FeatherGlobe
 import app.dailylife.ui.nav.FeatherLifeBuoy
 import app.dailylife.ui.nav.FeatherMapPin
 import app.dailylife.ui.nav.FeatherMonitor
 import app.dailylife.ui.nav.FeatherMoon
-import app.dailylife.ui.nav.FeatherSprout
 import app.dailylife.ui.nav.Routes
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
@@ -91,9 +87,7 @@ internal fun templateName(t: DayTemplate): String = stringResource(
 
 /** Me tab: this week at a glance (prayers hero, gaming and reading tiles), the habit month grid, then the settings list. */
 @Composable
-fun MeScreen(
-    vm: MeViewModel, onOpen: (String) -> Unit, programmes: ProgrammesViewModel? = null, learnBadges: List<LearnBadge> = emptyList(),
-) {
+fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
     val state by vm.ui.collectAsState()
     LoadingGate(state != null, placeholder = { ScreenSkeleton(Modifier.statusBarsPadding(), listOf(132.dp, 132.dp, 360.dp)) }) {
     val u = state ?: return@LoadingGate
@@ -116,7 +110,7 @@ fun MeScreen(
                         style = MaterialTheme.typography.bodyLarge, color = InkSecondary,
                     )
                 }
-                val best = u.streaks.values.maxOrNull() ?: 0
+                val best = ShownHabits.maxOf { u.streaks[it] ?: 0 }
                 if (best > 0) StreakChip(best)
             }
             Box(Modifier.appearIn(0)) { WeekCards(u) }
@@ -129,8 +123,7 @@ fun MeScreen(
             }
         }
         Box(Modifier.appearIn(1).padding(horizontal = Spacing.Screen)) { HeatMap(u, vm) }
-        if (programmes != null) Box(Modifier.appearIn(2)) { BadgesCard(programmes, learnBadges) { onOpen(Routes.PROGRAMME_HISTORY) } }
-        Box(Modifier.appearIn(3)) { SettingsList(u, onOpen) }
+        Box(Modifier.appearIn(2)) { SettingsList(u, onOpen) }
     }
     }
 }
@@ -158,9 +151,9 @@ private fun WeekCards(u: MeUi) {
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StatTile(
                 FeatherMonitor, Area.GAMING, stringResource(R.string.me_gaming), duration(rememberCount(w.limitUsedMinutes)),
-                progress = if (w.limitPlannedMinutes > 0) w.limitUsedMinutes.toFloat() / w.limitPlannedMinutes else null,
+                progress = null,
                 modifier = Modifier.weight(1f).fillMaxHeight(), tag = "week_time",
-                extra = if (w.limitPlannedMinutes > 0) stringResource(R.string.me_of_planned, duration(w.limitPlannedMinutes)) else stringResource(R.string.tile_gaming_none),
+                extra = stringResource(R.string.me_gaming_a_day, duration(u.settings.gamingMinutes)),
             )
             StatTile(
                 FeatherBookOpen, Area.READING, stringResource(R.string.me_pages), rememberCount(w.pages).toString(),
@@ -207,7 +200,6 @@ private fun PrayersHero(u: MeUi) {
 @Composable
 private fun SettingsList(u: MeUi, onOpen: (String) -> Unit) {
     val s = u.settings
-    val todayTemplate = s.week[u.today.dayOfWeek]
     val lockTime = s.lock.bedtime.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT))
     Column(Modifier.fillMaxWidth().padding(start = Spacing.Screen, end = Spacing.Screen, bottom = Spacing.Section), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
@@ -215,9 +207,8 @@ private fun SettingsList(u: MeUi, onOpen: (String) -> Unit) {
             modifier = Modifier.padding(horizontal = 8.dp),
         )
         AppCard(Modifier.fillMaxWidth()) {
-            SettingsRow(FeatherSprout, Area.GROW, R.string.me_row_mine, "", "row_mine") { onOpen(Routes.SETTINGS_MINE) }
             SettingsRow(FeatherMapPin, Area.PRAYER, R.string.me_row_prayer, s.place?.nameIn(s.lang) ?: stringResource(R.string.me_no_city), "row_prayer") { onOpen(Routes.SETTINGS_PRAYER) }
-            SettingsRow(FeatherCalendarCheck, Area.FOCUS, R.string.me_row_days, todayTemplate?.let { templateName(it) }.orEmpty(), "row_days") { onOpen(Routes.SETTINGS_DAYS) }
+            SettingsRow(FeatherMonitor, Area.GAMING, R.string.tile_gaming, duration(s.gamingMinutes), "row_gaming") { onOpen(Routes.SETTINGS_GAMING) }
             SettingsRow(
                 FeatherMoon, Area.SLATE, R.string.me_row_lock,
                 if (s.lock.enabled) pluralStringResource(R.plurals.me_lock_summary, s.lock.lockedPackages.size, lockTime, s.lock.lockedPackages.size)

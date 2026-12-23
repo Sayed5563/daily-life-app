@@ -24,7 +24,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The light tick is for important taps only: marking done, starting the challenge, choosing a language. */
+/** The light tick is for important taps only: marking something done, starting to play. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w412dp-h1200dp", application = TodayTestApp::class)
 class HapticTapsTest {
@@ -59,13 +59,10 @@ class HapticTapsTest {
     }
 
     @Test
-    fun markingABlockDoneTicks() {
+    fun tickingAThingTicks() {
+        kotlinx.coroutines.runBlocking { container.settings.update { it.copy(things = listOf(app.dailylife.core.things.Thing("a", "Read"))) } }
         show()
-        // The first block still ahead is in "Up next".
-        val check = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("check circle") {
-            it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("check_") == true
-        }).fetchSemanticsNodes().first().config[androidx.compose.ui.semantics.SemanticsProperties.TestTag]
-        tap(check)
+        tap("thing_a")
         assertEquals(1, haptic.ticks)
     }
 
@@ -73,22 +70,6 @@ class HapticTapsTest {
     fun tappingAPrayerTicks() {
         show()
         tap("prayer_DHUHR_ASR")
-        assertEquals(1, haptic.ticks)
-    }
-
-    @Test
-    fun startingTheChallengeTicksButAnotherIdeaDoesNot() {
-        show()
-        tap("challenge_another")
-        assertEquals("another idea is not an important tap", 0, haptic.ticks)
-        tap("challenge_start")
-        assertEquals(1, haptic.ticks)
-    }
-
-    @Test
-    fun choosingALanguageTicks() {
-        show()
-        tap("lang_ar")
         assertEquals(1, haptic.ticks)
     }
 }

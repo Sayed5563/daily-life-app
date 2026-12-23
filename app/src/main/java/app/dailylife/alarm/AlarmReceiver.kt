@@ -8,14 +8,14 @@ import app.dailylife.DailyLifeApp
 import app.dailylife.adhan.AdhanService
 import app.dailylife.core.live.Live
 import app.dailylife.core.prayer.PrayerSlot
-import app.dailylife.core.programme.ProgrammeRules
-import app.dailylife.core.programme.ReminderPlanner
 import app.dailylife.core.stats.LockOffEvent
 import app.dailylife.lock.isLockServiceEnabled
 import app.dailylife.ui.inLanguage
 import android.util.Log
 import java.time.Instant
-import java.time.ZonedDateTime
+import java.time.ZoneId
+import app.dailylife.core.things.Thing
+import app.dailylife.core.things.Things
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -124,7 +124,10 @@ class AlarmReceiver : BroadcastReceiver() {
                     app.container.logs.addLockOff(LockOffEvent(Instant.now(app.container.clock)))
                 }
             }
-            AlarmScheduler.KIND_PROGRAMME -> programmeReminder(app, texts, code, intent.getStringExtra(AlarmScheduler.EXTRA_RUN))
+            AlarmScheduler.KIND_THING -> thingReminder(
+                app, texts, settings.things, settings.place?.zone ?: app.container.clock.zone,
+                intent.getLongExtra(AlarmScheduler.EXTRA_AT, 0),
+            )
             AlarmScheduler.KIND_LIMIT -> {
                 Notifications.timeLimitUp(texts, code)
                 // Record which end was announced so rescheduleAll does not re-arm it for the same session.
@@ -133,14 +136,11 @@ class AlarmReceiver : BroadcastReceiver() {
         }
     }
 
-    /** Re-reads the run: silent unless it is still active, has begun, and today's programme day is not done. */
-    private suspend fun programmeReminder(app: DailyLifeApp, texts: Context, code: Int, runId: String?) {
-        if (runId == null) return
-        val runs = app.container.programmes.active().first()
-        val run = runs.firstOrNull { it.id == runId } ?: return
-        val today = ProgrammeRules.programmeDate(ZonedDateTime.now(app.container.clock))
-        val day = ProgrammeRules.dayNumber(run.start, today)
-        if (day !in 1..run.programme.days || run.days[day]?.done == true) return
-        Notifications.programme(texts, code - ReminderPlanner.FIRST_CODE, run, today)
+    /** What is due at [at] and not done yet, read afresh: a thing ticked or deleted since stays quiet. */
+    private suspend fun thingReminder(app: DailyLifeApp, texts: Context, things: List<Thing>, zone: ZoneId, at: Long) {
+        val moment = Instant.ofEpochMilli(at).atZone(zone)
+        val done = app.container.plan.doneBlockIds(moment.toLocalDate()).first()
+        val due = Things.reminders(things, moment.minusSeconds(1), done).firstOrNull { it.at.toInstant() == moment.toInstant() } ?: return
+        Notifications.thing(texts, moment.hour * 60 + moment.minute, due.things)
     }
 }

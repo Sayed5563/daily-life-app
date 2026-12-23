@@ -122,8 +122,7 @@ class TodayWidgetTest {
         }
         assertFalse(texts(small).contains("Fajr"))
         assertTrue(texts(medium).containsAll(listOf("Fajr", "Dhuhr & Asr", "Maghrib & Isha")))
-        assertFalse(texts(medium).contains("Start · 15 min"))
-        assertTrue(texts(large).contains("Start · 15 min"))
+        assertFalse("no challenge any more", texts(large).contains("Daily challenge"))
     }
 
     @Test
@@ -133,7 +132,6 @@ class TodayWidgetTest {
         render(160, 100, "small_ar")
         assertTrue(texts(large).contains("الفجر"))
         assertTrue("Fajr comes first, on the right", left(large, "الفجر") > left(large, "الظهر والعصر"))
-        assertTrue("the start button is on the left", left(large, "ابدأ · ١٥ دقيقة") < left(large, "التحدي اليومي"))
     }
 
     @Test
@@ -141,7 +139,6 @@ class TodayWidgetTest {
     fun englishIsLeftToRightOnAnArabicPhone() {
         val v = render(330, 330, "large_en_on_ar")
         assertTrue(left(v, "Fajr") < left(v, "Dhuhr & Asr"))
-        assertTrue(left(v, "Daily challenge") < left(v, "Start · 15 min"))
     }
 
     @Test
@@ -150,12 +147,6 @@ class TodayWidgetTest {
         val v = render(330, 160, "no_city")
         assertEquals(listOf("Open the app and choose your city"), texts(v))
         assertTrue(views(v).none { it is Chronometer })
-    }
-
-    @Test
-    fun aRunningChallengeCountsDown() {
-        c.challengeSession.start(today)
-        assertEquals(2, views(render(330, 330, "large_running")).filterIsInstance<Chronometer>().size)
     }
 
     @Test

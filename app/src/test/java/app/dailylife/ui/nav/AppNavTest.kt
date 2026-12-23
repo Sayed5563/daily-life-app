@@ -22,6 +22,9 @@ import app.dailylife.ui.theme.DailyLifeTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.performTextInput
+import kotlinx.coroutines.flow.first
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -31,56 +34,6 @@ import org.robolectric.annotation.Config
 class AppNavTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
-
-    @Test
-    fun showsThreeTabs() {
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
-        // Each tab name appears in the bar; the selected tab's stub repeats it.
-        rule.onAllNodesWithText("Today").onFirst().assertExists()
-        rule.onAllNodesWithText("Grow").assertCountEquals(1)
-        rule.onAllNodesWithText("Me").assertCountEquals(1)
-
-        rule.onNodeWithTag("today_no_place").assertExists()
-        rule.onAllNodesWithText("Grow").onFirst().performClick()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("grow_screen")).fetchSemanticsNodes().isNotEmpty() }
-    }
-
-    @Test
-    fun theSelectedTabFollowsTheScreenAndEachTabIsATab() {
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("tab_today").assertIsSelected()
-        rule.onNodeWithTag("tab_grow").assertIsNotSelected()
-        rule.onNodeWithTag("tab_grow").performClick()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("grow_screen")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("tab_grow").assertIsSelected()
-        rule.onNodeWithTag("tab_today").assertIsNotSelected()
-        rule.onNodeWithTag("tab_me").performClick()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("me_screen")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("tab_me").assertIsSelected()
-    }
-
-    @Test
-    fun fourTabsLearnBetweenGrowAndMe() {
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
-        val lefts = listOf("today", "grow", "learn", "me").map { rule.onNodeWithTag("tab_$it").getBoundsInRoot().left.value }
-        assertEquals(lefts.sorted(), lefts)
-        assertEquals(4, lefts.toSet().size)
-        rule.onNodeWithTag("tab_learn").performClick()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("tab_learn_selected"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-    }
-
-    @Test
-    fun selectedTabIsTheBlackPill() {
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
-        // Only the chosen tab carries the "_selected" marker on its bold label.
-        fun marked(route: String) = rule.onAllNodes(hasTestTag("tab_${route}_selected"), useUnmergedTree = true).fetchSemanticsNodes().size
-        assertEquals(1, marked("today"))
-        assertEquals(0, marked("grow"))
-        rule.onNodeWithTag("tab_grow").performClick()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("grow_screen")).fetchSemanticsNodes().isNotEmpty() }
-        rule.waitUntil(HANG_GUARD_MS) { marked("grow") == 1 }
-        assertEquals(0, marked("today"))
-    }
 
     @Test
     @Config(qualifiers = "ar")
@@ -98,24 +51,62 @@ class AppNavTest {
         assertEquals(LayoutDirection.Rtl, direction)
     }
 
+    private fun wait(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
+    private fun gone(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isEmpty() }
+
     @Test
-    @Config(application = app.dailylife.today.TodayTestApp::class)
-    fun fullDayKeepsTodayTabSelected() {
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_hero")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("full_day_link").performScrollTo().performClick()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("full_day")).fetchSemanticsNodes().isNotEmpty() }
+    fun onlyTodayAndMeAndTheChosenOneIsTheBlackPill() {
+        wait("today_no_place")
+        for (t in listOf("grow", "learn")) rule.onAllNodes(hasTestTag("tab_$t")).assertCountEquals(0)
         rule.onNodeWithTag("tab_today").assertIsSelected()
-        rule.onNodeWithTag("tab_grow").assertIsNotSelected()
+        rule.onNodeWithTag("tab_me").assertIsNotSelected()
+        rule.onNodeWithTag("tab_me").performClick()
+        wait("me_screen")
+        rule.onNodeWithTag("tab_me").assertIsSelected()
+        rule.onNodeWithTag("tab_today").assertIsNotSelected()
+        fun marked(route: String) = rule.onAllNodes(hasTestTag("tab_${route}_selected"), useUnmergedTree = true).fetchSemanticsNodes().size
+        rule.waitUntil(HANG_GUARD_MS) { marked("me") == 1 && marked("today") == 0 }
+        for (row in listOf("row_mine", "row_days")) rule.onAllNodes(hasTestTag(row)).assertCountEquals(0)
     }
 
     @Test
     @Config(application = app.dailylife.today.TodayTestApp::class)
-    fun fullDayLinkOpensTimelineAndBackReturns() {
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_hero")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("full_day_link").performScrollTo().performClick()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("full_day")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("tab_today").assertExists()
-        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_hero")).fetchSemanticsNodes().isNotEmpty() }
+    fun addChangeDeleteAndUndoAThing() {
+        val c = (rule.activity.application as app.dailylife.DailyLifeApp).container
+        fun list() = kotlinx.coroutines.runBlocking { c.settings.settings.first().things }
+        wait("add_thing")
+        rule.onNodeWithTag("things_empty").assertExists()
+        rule.onNodeWithTag("add_thing").performScrollTo().performClick()
+        wait("thing_page")
+        rule.onAllNodes(hasTestTag("tab_today")).assertCountEquals(0)
+        rule.onNodeWithTag("thing_save").assertIsNotEnabled()
+        rule.onNodeWithTag("thing_name").performTextInput(" Read ")
+        rule.onNodeWithTag("thing_save").performScrollTo().performClick()
+        gone("thing_page")
+        rule.waitUntil(HANG_GUARD_MS) { list().size == 1 }
+        val t = list().single()
+        assertEquals("Read", t.name)
+        assertEquals(null, t.time)
+        assertEquals(7, t.days.size)
+
+        wait("edit_${t.id}")
+        rule.onNodeWithTag("edit_${t.id}").performScrollTo().performClick()
+        wait("thing_page")
+        rule.onNodeWithTag("thing_set").performScrollTo().performClick()
+        rule.onNodeWithTag("thing_day_SATURDAY").performScrollTo().performClick()
+        rule.onNodeWithTag("thing_save").performScrollTo().performClick()
+        gone("thing_page")
+        rule.waitUntil(HANG_GUARD_MS) { list().single().time == java.time.LocalTime.of(17, 0) }
+        assertEquals(java.time.DayOfWeek.entries.toSet() - java.time.DayOfWeek.SATURDAY, list().single().days)
+        // The day is a Saturday: it is still there to be found, under the other days.
+        wait("other_days")
+
+        rule.onNodeWithTag("edit_${t.id}").performScrollTo().performClick()
+        wait("thing_page")
+        rule.onNodeWithTag("thing_delete").performScrollTo().performClick()
+        rule.waitUntil(HANG_GUARD_MS) { list().isEmpty() }
+        wait("message_action")
+        rule.onNodeWithTag("message_action").performClick()
+        rule.waitUntil(HANG_GUARD_MS) { list().map { it.id } == listOf(t.id) }
     }
 }

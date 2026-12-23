@@ -14,24 +14,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.foundation.Canvas
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.background
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -45,11 +38,11 @@ import app.dailylife.core.plan.Block
 import app.dailylife.core.plan.BlockKind
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.prayer.PrayerSlot
-import app.dailylife.ui.nav.FeatherCheck
 import app.dailylife.ui.components.PrimaryPill
 import app.dailylife.ui.components.SecondaryPill
 import app.dailylife.ui.theme.Area
 import java.time.Duration
+import java.time.Instant
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
 
@@ -63,9 +56,12 @@ data class ActiveLimitUi(val blockId: String, val minutesLeft: Int)
 val LocalActiveLimit = compositionLocalOf<ActiveLimitUi?> { null }
 
 internal fun activeLimitUi(session: TimeLimitSession?, ui: TodayUi): ActiveLimitUi? = session?.let {
-    val left = Duration.between(ui.now.toInstant(), it.endsAt).toMillis().coerceAtLeast(0)
-    ActiveLimitUi(it.blockId, ((left + 59_999) / 60_000).toInt())
+    ActiveLimitUi(it.blockId, minutesLeft(it, ui.now.toInstant()))
 }
+
+/** Whole minutes left, rounded up; 0 once it has ended. */
+internal fun minutesLeft(session: TimeLimitSession, now: Instant): Int =
+    ((Duration.between(now, session.endsAt).toMillis().coerceAtLeast(0) + 59_999) / 60_000).toInt()
 
 @Composable
 fun kindName(kind: BlockKind): String = stringResource(

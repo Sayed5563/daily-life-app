@@ -645,4 +645,55 @@
     <string name="adhan_on">أذان</string>
     <string name="adhan_off">إشعار فقط</string>
     <string name="adhan_playing">يُرفع الأذان الآن</string>
+    <!-- 0.9.0: the simple app -->
+    <string name="channel_thing">أشيائي</string>
+    <string name="thing_reminder_text">حان الوقت</string>
+    <string name="list_separator">"، "</string>
+    <string name="today_in">باقي على %1$s</string>
+    <string name="things_title">أشيائي</string>
+    <string name="things_sub">في أي وقت اليوم</string>
+    <string name="things_empty">لا شيء هنا بعد. أضف ما تريد فعله.</string>
+    <string name="things_add">أضف شيئًا</string>
+    <string name="things_edit">تعديل %1$s</string>
+    <string name="things_other_days">في أيام أخرى</string>
+    <plurals name="gaming_left">
+        <item quantity="zero">باقي %1$d د اليوم</item>
+        <item quantity="one">باقي %1$d د اليوم</item>
+        <item quantity="two">باقي %1$d د اليوم</item>
+        <item quantity="few">باقي %1$d د اليوم</item>
+        <item quantity="many">باقي %1$d د اليوم</item>
+        <item quantity="other">باقي %1$d د اليوم</item>
+    </plurals>
+    <plurals name="gaming_running">
+        <item quantity="zero">تلعب الآن · باقي %1$d د</item>
+        <item quantity="one">تلعب الآن · باقي %1$d د</item>
+        <item quantity="two">تلعب الآن · باقي %1$d د</item>
+        <item quantity="few">تلعب الآن · باقي %1$d د</item>
+        <item quantity="many">تلعب الآن · باقي %1$d د</item>
+        <item quantity="other">تلعب الآن · باقي %1$d د</item>
+    </plurals>
+    <string name="gaming_none_left">انتهى وقت اليوم</string>
+    <string name="gaming_locked">أنجز شيئًا واحدًا أولًا</string>
+    <string name="gaming_play">العب</string>
+    <string name="gaming_stop">توقف</string>
+    <string name="thing_new">أضف شيئًا</string>
+    <string name="thing_change">تعديل</string>
+    <string name="thing_when">متى؟</string>
+    <string name="thing_what">ما هو؟</string>
+    <string name="thing_hint">قراءة، رياضة، اتصال بالأهل…</string>
+    <string name="thing_any">في أي وقت</string>
+    <string name="thing_any_sub">بلا تذكير. افعله متى شئت.</string>
+    <string name="thing_set">في وقت محدد</string>
+    <string name="thing_set_sub">يصلك تذكير واحد.</string>
+    <string name="thing_time">الوقت</string>
+    <string name="thing_days">في أي أيام؟</string>
+    <string name="thing_add">أضف</string>
+    <string name="thing_delete">حذف</string>
+    <string name="me_gaming_a_day">%1$s في اليوم</string>
+    <string name="gs_time">وقت الألعاب في اليوم</string>
+    <string name="gs_time_sub">استخدمه متى شئت. يبدأ من جديد كل يوم.</string>
+    <string name="gs_less">−%1$d د</string>
+    <string name="gs_more">+%1$d د</string>
+    <string name="gs_wait">شيء واحد أولًا</string>
+    <string name="gs_wait_sub">يفتح اللعب بعد أن تنجز شيئًا واحدًا من قائمتك.</string>
 </resources>

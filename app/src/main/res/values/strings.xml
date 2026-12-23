@@ -581,4 +581,47 @@
     <string name="adhan_on">Adhan</string>
     <string name="adhan_off">Notification only</string>
     <string name="adhan_playing">The adhan is playing</string>
+    <!-- 0.9.0: the simple app -->
+    <string name="channel_thing">My things</string>
+    <string name="thing_reminder_text">It\'s time</string>
+    <string name="list_separator">", "</string>
+    <string name="today_in">%1$s in</string>
+    <string name="things_title">My things</string>
+    <string name="things_sub">Any time today</string>
+    <string name="things_empty">Nothing here yet. Add what you want to do.</string>
+    <string name="things_add">Add a thing</string>
+    <string name="things_edit">Change %1$s</string>
+    <string name="things_other_days">On other days</string>
+    <plurals name="gaming_left">
+        <item quantity="one">%1$d min left today</item>
+        <item quantity="other">%1$d min left today</item>
+    </plurals>
+    <plurals name="gaming_running">
+        <item quantity="one">Playing · %1$d min left</item>
+        <item quantity="other">Playing · %1$d min left</item>
+    </plurals>
+    <string name="gaming_none_left">No time left today</string>
+    <string name="gaming_locked">Do one thing first</string>
+    <string name="gaming_play">Play</string>
+    <string name="gaming_stop">Stop</string>
+    <string name="thing_new">Add a thing</string>
+    <string name="thing_change">Change it</string>
+    <string name="thing_when">When?</string>
+    <string name="thing_what">What is it?</string>
+    <string name="thing_hint">Read, gym, call home…</string>
+    <string name="thing_any">Any time</string>
+    <string name="thing_any_sub">No reminder. Do it when you want.</string>
+    <string name="thing_set">At a set time</string>
+    <string name="thing_set_sub">You get one reminder.</string>
+    <string name="thing_time">Time</string>
+    <string name="thing_days">Which days?</string>
+    <string name="thing_add">Add</string>
+    <string name="thing_delete">Delete</string>
+    <string name="me_gaming_a_day">%1$s a day</string>
+    <string name="gs_time">Gaming time a day</string>
+    <string name="gs_time_sub">Use it whenever you like. It starts again each day.</string>
+    <string name="gs_less">−%1$d min</string>
+    <string name="gs_more">+%1$d min</string>
+    <string name="gs_wait">One thing first</string>
+    <string name="gs_wait_sub">Play opens after you tick one thing on your list.</string>
 </resources>

@@ -18,6 +18,7 @@ import app.dailylife.core.settings.AppSettings
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.settings.Place
 import app.dailylife.core.stats.Habit
+import app.dailylife.core.things.GamingBudget
 import app.dailylife.core.stats.Stats
 import app.dailylife.core.stats.WeekStats
 import app.dailylife.data.LogRepository
@@ -174,6 +175,14 @@ class MeViewModel(
     fun setReminder(minutes: Int) {
         if (minutes !in ReminderOptions) return
         saveAndReschedule { it.copy(reminderMinutes = minutes) }
+    }
+
+    fun changeGaming(minutes: Int) {
+        viewModelScope.launch { settings.update { it.copy(gamingMinutes = (it.gamingMinutes + minutes).coerceIn(GamingBudget.Range)) } }
+    }
+
+    fun setGamingWaits(on: Boolean) {
+        viewModelScope.launch { settings.update { it.copy(gamingWaits = on) } }
     }
 
     var adhanLoading by mutableStateOf(false); private set

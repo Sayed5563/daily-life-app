@@ -1,7 +1,6 @@
 package app.dailylife.alarm
 
 import android.app.AlarmManager
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -12,11 +11,9 @@ import app.dailylife.core.alarm.AlarmKind
 import app.dailylife.core.alarm.AlarmPlanner
 import app.dailylife.core.alarm.PlannedAlarm
 import app.dailylife.core.prayer.PrayerDay
-import app.dailylife.core.programme.ProgrammeRules
-import app.dailylife.core.programme.ReminderInput
-import app.dailylife.core.programme.ReminderPlanner
 import app.dailylife.core.prayer.PrayerSchedule
 import app.dailylife.core.prayer.PrayerSlot
+import app.dailylife.core.things.Things
 import app.dailylife.core.prayer.SlotTime
 import java.time.Instant
 import java.time.ZonedDateTime
@@ -62,20 +59,19 @@ class AlarmScheduler(
             .filter { !(it.kind == AlarmKind.TimeLimitEnd && activeLimit != null && activeLimit.endsAt == notifiedEnd) }
 
         // A failure here must never stop prayer, bedtime and limit alarms from being armed.
-        val programmeState = try {
-            programmeState(texts, now)
+        val things = try {
+            // A thing already done is left out when the alarm rings, so unticking it brings the reminder back.
+            Things.reminders(settings.things, now)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e(TAG, "Planning programme reminders failed", e)
-            ProgrammeState(emptyList(), emptyList())
+            Log.e(TAG, "Planning the reminders of the list failed", e)
+            emptyList()
         }
-        val programmes = programmeState.alarms
-        cancelProgrammeNotifications(programmeState.staleNotificationIds)
 
         ALL_CODES.forEach(::cancel)
         planned.forEach(::set)
-        programmes.forEach { arm(it.planned.requestCode, it.planned.at.toInstant().toEpochMilli(), KIND_PROGRAMME, null, it.planned.runId) }
+        things.firstOrNull()?.let { arm(CODE_THING, it.at.toInstant().toEpochMilli(), KIND_THING, null) }
 
         refreshLive(planned.map { it.at.toInstant() })
 
@@ -90,10 +86,11 @@ class AlarmScheduler(
         val mirrored = (planned + ahead.filter { it.kind != AlarmKind.TimeLimitEnd || it in planned })
             .distinctBy { it.requestCode to it.at.toInstant() }
             .map { mirror(texts, it, settings.reminderMinutes) }
-        val programmeMirrored = programmes.map {
-            MirroredAlarm(it.planned.at.toInstant().toEpochMilli(), KIND_PROGRAMME, it.planned.requestCode, null, it.title, it.text)
+        val thingsMirrored = things.map {
+            val (title, text) = Notifications.thingText(texts, it.things)
+            MirroredAlarm(it.at.toInstant().toEpochMilli(), KIND_THING, CODE_THING, null, title, text)
         }
-        BootMirror(context).write(mirrored + programmeMirrored)
+        BootMirror(context).write(mirrored + thingsMirrored)
         // Last: the alarms and their copy must not wait for the launcher.
         refreshWidget(now)
     }
@@ -126,42 +123,6 @@ class AlarmScheduler(
         } catch (e: Exception) {
             Log.e(TAG, "Refreshing the widget failed", e)
         }
-    }
-
-    private class ProgrammeAlarm(val planned: ReminderPlanner.Planned, val title: String, val text: String)
-
-    /** [staleNotificationIds]: posted reminders (150 to 152) whose run is stopped, finished or already done today. */
-    private class ProgrammeState(val alarms: List<ProgrammeAlarm>, val staleNotificationIds: List<Int>)
-
-    private fun cancelProgrammeNotifications(ids: List<Int>) {
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        ids.forEach { runCatching { manager.cancel(it) } }
-    }
-
-    /** The next reminder of each active run that has a time, with its notification text written out in advance. */
-    private suspend fun programmeState(texts: Context, now: ZonedDateTime): ProgrammeState {
-        // Oldest first: the repository lists newest first, and a run keeps its code for as long as it is active.
-        val runs = activeRuns().reversed()
-        val today = ProgrammeRules.programmeDate(now)
-        val stale = (0 until ReminderPlanner.MAX_RUNS).filter { i ->
-            val r = runs.getOrNull(i)
-            if (r == null) {
-                true
-            } else {
-                val day = ProgrammeRules.dayNumber(r.start, today)
-                day !in 1..r.programme.days || r.days[day]?.done == true
-            }
-        }.map { Notifications.ID_PROGRAMME_FIRST + it }
-        val inputs = runs.map { r ->
-            val day = ProgrammeRules.dayNumber(r.start, today)
-            ReminderInput(r.id, r.start, r.programme.days, r.reminder, r.days[day]?.done == true)
-        }
-        val alarms = ReminderPlanner.plan(inputs, now).mapNotNull { p ->
-            val run = runs.firstOrNull { it.id == p.runId } ?: return@mapNotNull null
-            val (title, text) = Notifications.programmeText(texts, run, ProgrammeRules.programmeDate(p.at))
-            ProgrammeAlarm(p, title, text)
-        }
-        return ProgrammeState(alarms, stale)
     }
 
     private fun mirror(texts: Context, alarm: PlannedAlarm, reminderMinutes: Int): MirroredAlarm {
@@ -208,10 +169,9 @@ class AlarmScheduler(
         arm(alarm.requestCode, alarm.at.toInstant().toEpochMilli(), kind, slot?.name)
     }
 
-    private fun arm(code: Int, at: Long, kind: String, slot: String?, runId: String? = null) {
+    private fun arm(code: Int, at: Long, kind: String, slot: String?) {
         val intent = intentFor().putExtra(EXTRA_CODE, code).putExtra(EXTRA_KIND, kind).putExtra(EXTRA_AT, at)
         if (slot != null) intent.putExtra(EXTRA_SLOT, slot)
-        if (runId != null) intent.putExtra(EXTRA_RUN, runId)
         val pi = PendingIntent.getBroadcast(
             context, code, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
@@ -246,18 +206,20 @@ class AlarmScheduler(
         const val EXTRA_KIND = "kind"
         const val EXTRA_SLOT = "slot"
         const val EXTRA_AT = "at"
-        const val EXTRA_RUN = "run"
         const val KIND_REMINDER = "reminder"
         const val KIND_START = "start"
         const val KIND_BEDTIME = "bedtime"
         const val KIND_LIMIT = "limit"
-        const val KIND_PROGRAMME = "programme"
+        const val KIND_THING = "thing"
         const val KIND_LIVE = "live"
         const val KIND_LIVE_TICK = "live_tick"
+        /** One alarm for the user's list: the next reminder; each firing plans the one after it. */
+        const val CODE_THING = 160
         const val CODE_LIVE = 300
         const val CODE_MIDNIGHT = 301
         const val CODE_LIVE_TICK = 302
-        val ALL_CODES = listOf(101, 102, 103, 111, 112, 113, 120, 130, 201, 202, 203, CODE_LIVE, CODE_MIDNIGHT, CODE_LIVE_TICK)
+        // 201 to 203 belonged to programme reminders, which are no longer sent.
+        val ALL_CODES = listOf(101, 102, 103, 111, 112, 113, 120, 130, CODE_THING, 201, 202, 203, CODE_LIVE, CODE_MIDNIGHT, CODE_LIVE_TICK)
         private const val WIDGET_LIMIT_MS = 10_000L
     }
 }

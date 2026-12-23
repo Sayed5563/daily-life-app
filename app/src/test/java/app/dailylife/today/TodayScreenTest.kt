@@ -46,7 +46,6 @@ import java.time.Clock
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -54,6 +53,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsOff
+import app.dailylife.core.things.Thing
+import app.dailylife.core.limit.TimeLimitSession
+import java.time.LocalTime
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -113,6 +119,7 @@ class TodayScreenTest {
     private fun show(
         checks: SystemChecks = AllOn,
         onOpenPrayerSettings: () -> Unit = {},
+        onPlay: () -> Unit = {},
         lang: Lang = Lang.EN,
         onDirection: (LayoutDirection) -> Unit = {},
     ) {
@@ -121,7 +128,7 @@ class TodayScreenTest {
         rule.setContent {
             DailyLifeTheme(lang) {
                 onDirection(LocalLayoutDirection.current)
-                TodayScreen(vm, onSetCity = {}, onOpenPrayerSettings = onOpenPrayerSettings)
+                TodayScreen(vm, onSetCity = {}, onOpenPrayerSettings = onOpenPrayerSettings, onPlay = onPlay)
             }
         }
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
@@ -165,20 +172,9 @@ class TodayScreenTest {
     }
 
     @Test
-    fun theSmallCirclesAndTheLanguagePillTakeAThumb() {
-        show()
-        tapNear("lang_ar", 22)
-        until { runBlocking { container.settings.settings.first().lang } == Lang.AR }
-        rule.onNodeWithTag("up_next").performScrollTo()
-        val circle = tags("check_").fetchSemanticsNodes().first().config[androidx.compose.ui.semantics.SemanticsProperties.TestTag]
-        tapNear(circle, 21)
-        until { runBlocking { container.plan.doneBlockIds(Day).first() } == setOf(circle.removePrefix("check_")) }
-    }
-
-    @Test
     fun headerCountsDownToMaghrib() {
         show()
-        rule.onAllNodesWithText("Next prayer · Maghrib & Isha").assertCountAtLeastOne()
+        rule.onAllNodesWithText("Maghrib & Isha in").assertCountAtLeastOne()
         rule.onAllNodesWithText("18:39", substring = true).assertCountAtLeastOne()
         val countdown = rule.onNodeWithTag("countdown").fetchSemanticsNode().config
         val text = countdown[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
@@ -191,130 +187,87 @@ class TodayScreenTest {
             t != null && t.startsWith(prefix) && (exclude == null || !t.startsWith(exclude))
         })
 
-    @Test
-    fun dashboardShowsHeroAndFourTiles() {
-        show()
-        for (tag in listOf("today_hero", "tile_prayers", "tile_focus", "tile_gaming", "tile_reading")) {
-            rule.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
-        }
-        rule.onNodeWithTag("tile_prayers").assertTextContains("0 / 3")
-        rule.onNodeWithTag("tile_reading").assertTextContains("0 pages")
-    }
+    private fun things(vararg t: Thing) = runBlocking { container.settings.update { it.copy(things = t.toList()) } }
+    private fun gaming(text: String) = eventually({ runCatching { rule.onNodeWithTag("gaming_status", useUnmergedTree = true).assertTextContains(text, substring = true) }.isSuccess }) { it }
+    private fun done() = runBlocking { container.plan.doneBlockIds(Day).first() }
 
     @Test
-    fun prayersTileCountsMarks() {
+    fun oneTapTicksAPrayerInTheCard() {
         show()
         rule.onNodeWithTag("prayer_DHUHR_ASR").performScrollTo().performClick()
-        rule.waitUntil(HANG_GUARD_MS) {
-            runCatching { rule.onNodeWithTag("tile_prayers").assertTextContains("1 / 3") }.isSuccess
-        }
+        eventually(::prayers) { it.map { p -> p.slot to p.onTime } == listOf(PrayerSlot.DHUHR_ASR to true) }
+        // Not begun yet.
+        rule.onNodeWithTag("prayer_MAGHRIB_ISHA").assertIsNotEnabled()
+        // Long gone: it asks.
+        rule.onNodeWithTag("prayer_FAJR").performClick()
+        rule.onNodeWithTag("prayer_no").performClick()
+        eventually(::prayers) { it.size == 2 && it.any { p -> p.slot == PrayerSlot.FAJR && !p.onTime } }
     }
 
     @Test
-    fun upNextShowsAtMostThreeRows() {
-        // Student day at 13:42: Dhuhr/Asr is under way, then reading, gaming, Maghrib/Isha, cooking ... are still ahead.
+    fun theListShowsTodaysThingsAndATapAnywhereTicks() {
+        things(Thing("a", "Read"), Thing("b", "Gym", LocalTime.of(17, 0)), Thing("c", "Shop", days = setOf(DayOfWeek.MONDAY)))
         show()
-        rule.onNodeWithTag("up_next").performScrollTo().assertExists()
-        val rows = tags("block_").fetchSemanticsNodes().size + tags("prayer_", exclude = "prayer_check_").fetchSemanticsNodes().size
-        assertEquals(3, rows)
+        rule.onNodeWithTag("thing_b").performScrollTo().assertTextContains("17:00")
+        rule.onAllNodes(hasTestTag("thing_c")).assertCountEquals(0)
+        rule.onNodeWithTag("other_days").performScrollTo()
+        rule.onNodeWithText("Mon").assertExists()
+        rule.onNodeWithTag("thing_a").performScrollTo().assertIsOff().performClick()
+        eventually(::done) { it == setOf("a") }
+        rule.onNodeWithTag("thing_a").assertIsOn().performClick()
+        eventually(::done) { it.isEmpty() }
     }
 
     @Test
-    @Config(application = EmptyDayTodayTestApp::class)
-    fun emptyDayShowsNoGamingAndNoFocusBar() {
-        show()
-        rule.onNodeWithTag("tile_gaming").performScrollTo().assertTextContains("No gaming planned", substring = true)
-        rule.onAllNodes(hasTestTag("tile_gaming_bar"), useUnmergedTree = true).assertCountEquals(0)
-        rule.onNodeWithTag("tile_focus").assertTextContains("0 min", substring = true)
-        rule.onAllNodes(hasTestTag("tile_focus_bar"), useUnmergedTree = true).assertCountEquals(0)
+    fun playWaitsForOneThingUnlessTurnedOff() {
+        things(Thing("a", "Read"))
+        var played = 0
+        show(onPlay = { played++ })
+        gaming("Do one thing first")
+        rule.onNodeWithTag("gaming_play").performScrollTo().assertIsNotEnabled()
+        rule.onNodeWithTag("thing_a").performClick()
+        gaming("90 min left today")
+        rule.onNodeWithTag("gaming_play").performClick()
+        assertEquals(1, played)
+        rule.onNodeWithTag("thing_a").performClick()
+        gaming("Do one thing first")
+        runBlocking { container.settings.update { it.copy(gamingWaits = false) } }
+        gaming("90 min left today")
     }
 
     @Test
-    fun gamingOverTheAllowanceShowsZeroLeftAndTheExcess() {
-        // Used already includes the overtime: 130 of the 120 allowed minutes.
-        runBlocking {
-            container.logs.addLimit(Day, TimeLimitRecord(student(BlockKind.GAMING).id, Instant.parse("2027-03-20T14:00:00Z"), 120, 130, 10))
-        }
+    fun usedGamingTimeComesOffTheDay() {
+        fun used(minutes: Int) = runBlocking { container.logs.addLimit(Day, TimeLimitRecord("gaming", Instant.parse("2027-03-20T10:00:00Z"), 90, minutes, 0)) }
+        used(60)
         show()
-        rule.onNodeWithTag("tile_gaming").performScrollTo()
-        eventually({ runCatching { rule.onNodeWithTag("tile_gaming").assertTextContains("+10 over", substring = true) }.isSuccess }) { it }
-        rule.onNodeWithTag("tile_gaming").assertTextContains("0 min left", substring = true)
+        gaming("30 min left today")
+        used(45)
+        gaming("No time left today")
+        rule.onNodeWithTag("gaming_play").assertIsNotEnabled()
+    }
+
+    @Test
+    fun whilePlayingItCountsDownAndCanStop() {
+        runBlocking { container.settings.setActiveLimit(TimeLimitSession("gaming", container.clock.instant().minusSeconds(60 * 20), 90)) }
+        show()
+        gaming("70 min left")
+        rule.onNodeWithTag("gaming_stop").assertIsEnabled()
+    }
+
+    @Test
+    fun theOldPagesPartsAreGone() {
+        show()
+        for (t in listOf("up_next", "challenge_card", "tile_focus", "full_day_link", "today_programmes", "today_learn")) rule.onAllNodes(hasTestTag(t)).assertCountEquals(0)
     }
 
     @Test
     @Config(qualifiers = "ar-w412dp-h1200dp", application = ArabicTodayTestApp::class)
-    fun arabicDashboardUsesArabicLabelsRightToLeft() {
+    fun arabicIsRightToLeft() {
         var direction: LayoutDirection? = null
         show(lang = Lang.AR, onDirection = { direction = it })
-        rule.onNodeWithTag("tile_focus").performScrollTo().assertTextContains("التركيز", substring = true)
-        rule.onNodeWithTag("tile_gaming").performScrollTo().assertTextContains("الألعاب", substring = true)
         assertEquals(LayoutDirection.Rtl, direction)
-        // Right to left: the first tile of a row (prayers) sits to the right of the second (focus).
-        assertTrue(rule.onNodeWithTag("tile_prayers").getUnclippedBoundsInRoot().left > rule.onNodeWithTag("tile_focus").getUnclippedBoundsInRoot().left)
-    }
-
-    @Test
-    fun upNextDoneCircleTogglesBlock() {
-        show()
-        val check = tags("check_").fetchSemanticsNodes().first().config[androidx.compose.ui.semantics.SemanticsProperties.TestTag]
-        val id = check.removePrefix("check_")
-        rule.onNodeWithTag(check).performScrollTo().performClick()
-        eventually({ runBlocking { container.plan.doneBlockIds(Day).first() } }) { id in it }
-    }
-
-    @Test
-    @Config(application = EveningTodayTestApp::class)
-    fun eveningShowsDayDone() {
-        runBlocking { container.plan.saveOverride(Day, emptyList()) }
-        show()
-        rule.onNodeWithTag("prayer_MAGHRIB_ISHA").performScrollTo().performClick()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("day_done")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Tomorrow's Fajr at", substring = true).assertExists()
-    }
-
-    @Test
-    fun challengeCardAnotherIdea() {
-        show()
-        val first = ChallengePicker.forDate(Day, emptySet(), 0)
-        val second = ChallengePicker.forDate(Day, emptySet(), 1)
-        rule.onNodeWithText(first.en).assertExists()
-        rule.onNodeWithTag("challenge_another").performClick()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodesWithText(second.en).fetchSemanticsNodes().size == 1 }
-    }
-
-    @Test
-    fun anotherIdeaSurvivesSettingsChange() {
-        show()
-        val second = ChallengePicker.forDate(Day, emptySet(), 1)
-        rule.onNodeWithTag("challenge_another").performClick()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodesWithText(second.en).fetchSemanticsNodes().size == 1 }
-        runBlocking { container.settings.update { it.copy(nudges = mapOf(PrayerSlot.FAJR to 5)) } }
-        rule.waitForIdle()
-        Thread.sleep(500)
-        rule.waitForIdle()
-        rule.onNodeWithText(second.en).assertExists()
-    }
-
-    @Test
-    fun challengeStartThenDoneSavesEntryAndShrinksCard() {
-        show()
-        val idea = ChallengePicker.forDate(Day, emptySet(), 0)
-        rule.onNodeWithTag("challenge_start").performClick()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodesWithTag("challenge_finish").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("challenge_finish").performClick()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("challenge_done")).fetchSemanticsNodes().isNotEmpty() }
-        val saved = runBlocking { container.logs.logs(Day, Day).first().challenges }.single()
-        assertEquals(idea.id, saved.ideaId)
-        assertEquals(idea.en, saved.text)
-        assertTrue(saved.done)
-    }
-
-    @Test
-    fun savedChallengeIsShownWithoutAnotherIdea() {
-        runBlocking { container.logs.saveChallenge(app.dailylife.core.stats.ChallengeEntry(Day, null, null, "Call my uncle", false, "")) }
-        show()
-        rule.onNodeWithText("Call my uncle").assertExists()
-        rule.onAllNodesWithTag("challenge_another").assertCountEquals(0)
+        rule.onNodeWithText("باقي على المغرب والعشاء").assertExists()
+        assertTrue(rule.onNodeWithTag("prayer_FAJR").getUnclippedBoundsInRoot().left > rule.onNodeWithTag("prayer_MAGHRIB_ISHA").getUnclippedBoundsInRoot().left)
     }
 
     @Test

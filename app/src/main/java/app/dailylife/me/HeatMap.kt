@@ -86,6 +86,9 @@ private fun habitName(h: Habit) = stringResource(
     },
 )
 
+/** The daily challenge and skills are no longer in the app; what was logged stays saved. */
+internal val ShownHabits = listOf(Habit.PRAYERS, Habit.READING)
+
 /** The month grid with habit chips (each with its streak), month arrows and a legend. */
 @Composable
 internal fun HeatMap(u: MeUi, vm: MeViewModel) {
@@ -102,7 +105,7 @@ internal fun HeatMap(u: MeUi, vm: MeViewModel) {
                 ArrowButton(FeatherChevronRight, R.string.me_next_month, "heat_next", enabled = !u.isCurrentMonth, onClick = vm::nextMonth)
             }
             PillSelector(
-                options = Habit.entries, selected = u.habit, onSelect = vm::chooseHabit,
+                options = ShownHabits, selected = u.habit, onSelect = vm::chooseHabit,
                 pillColor = Ink, cornerRadius = 50.dp, trackColor = Canvas, tag = { "heat_chip_${it.name}" },
             ) { h, selected -> HabitChip(h, selected, u.streaks[h] ?: 0) }
             Grid(u, locale)

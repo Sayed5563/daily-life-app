@@ -84,6 +84,11 @@ val FeatherChevronLeft: ImageVector = ImageVector.Builder("chevron-left", 24.dp,
     }
 }.build()
 
+/** Feather "edit-2". */
+val FeatherEdit: ImageVector = feather("edit-2") {
+    strokeSvg("M17 3A2.83 2.83 0 1 1 21 7L7.5 20.5L2 22L3.5 16.5Z")
+}
+
 /** Feather "plus". */
 val FeatherPlus: ImageVector = feather("plus") {
     stroke { moveTo(12f, 5f); verticalLineTo(19f) }

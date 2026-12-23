@@ -43,7 +43,7 @@ class ArabicCityTestApp : DailyLifeApp() {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w412dp-h700dp", application = ArabicCityTestApp::class)
+@Config(sdk = [34], qualifiers = "w412dp-h500dp", application = ArabicCityTestApp::class)
 class LanguageSwitchTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
@@ -51,6 +51,11 @@ class LanguageSwitchTest {
     private fun has(tag: String) = rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
     private fun shows(text: String) = rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
     private fun until(what: () -> Boolean) = rule.waitUntil(HANG_GUARD_MS, what)
+    private fun choose(lang: Lang) {
+        val language = requireNotNull(rule.activity.languageForTest)
+        rule.runOnIdle { language.choose(lang) }
+        runBlocking { (rule.activity.application as DailyLifeApp).container.settings.update { it.copy(lang = lang) } }
+    }
     private fun heroHeight() = rule.onNodeWithTag("today_hero").fetchSemanticsNode().size.height
 
     @Test
@@ -60,12 +65,12 @@ class LanguageSwitchTest {
         assertTrue("the English screen has the English city", shows("Leeds"))
         val height = heroHeight()
 
-        rule.onNodeWithTag("lang_ar").performClick()
+        choose(Lang.AR)
         until { shows("المغرب والعشاء") && shows("ليدز") }
         assertTrue("no English left behind", !shows("Leeds") && !shows("Maghrib"))
         assertEquals("the clock card keeps its height", height, heroHeight())
 
-        rule.onNodeWithTag("lang_en").performClick()
+        choose(Lang.EN)
         until { shows("Leeds") }
         assertTrue(!shows("ليدز"))
         assertSame("never recreated", activity, rule.activity)
@@ -75,7 +80,7 @@ class LanguageSwitchTest {
     fun fiveQuickSwitchesEndOnTheLastOne() {
         until { has("countdown") }
         val activity = rule.activity
-        listOf("ar", "en", "ar", "en", "ar").forEach { rule.onNodeWithTag("lang_$it").performClick() }
+        listOf(Lang.AR, Lang.EN, Lang.AR, Lang.EN, Lang.AR).forEach(::choose)
         until { shows("المغرب والعشاء") && runBlocking { rule.activity.let { (it.application as DailyLifeApp).container.settings.settings.first().lang } } == Lang.AR }
         assertSame(activity, rule.activity)
         assertEquals(1, rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().size)
@@ -84,7 +89,7 @@ class LanguageSwitchTest {
     @Test
     fun keepsTheTabAndTheScrollPosition() {
         until { has("countdown") }
-        rule.onNodeWithTag("up_next").performScrollTo()
+        rule.onNodeWithTag("gaming").performScrollTo()
         rule.waitForIdle()
         fun scroll() = rule.onAllNodes(androidx.compose.ui.test.hasScrollAction()).fetchSemanticsNodes()
             .mapNotNull { it.config.getOrElseNullable(SemanticsProperties.VerticalScrollAxisRange) { null }?.value?.invoke() }.max()

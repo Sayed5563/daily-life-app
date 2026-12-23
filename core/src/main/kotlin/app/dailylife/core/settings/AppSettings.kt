@@ -9,6 +9,7 @@ import app.dailylife.core.programme.Level
 import app.dailylife.core.prayer.Coordinates
 import app.dailylife.core.prayer.HighLatRule
 import app.dailylife.core.prayer.PrayerSlot
+import app.dailylife.core.things.Thing
 import java.time.DayOfWeek
 import java.time.ZoneId
 
@@ -37,4 +38,9 @@ data class AppSettings(
     /** The name of the adhan recording the user picked, and the prayers it plays for; the rest only notify. */
     val adhanName: String? = null,
     val adhanSlots: Set<PrayerSlot> = emptySet(),
+    /** The user's own list on Today, in the order it was added. */
+    val things: List<Thing> = emptyList(),
+    /** Gaming time a day, and whether it waits until one thing is done. */
+    val gamingMinutes: Int = 90,
+    val gamingWaits: Boolean = true,
 )

@@ -107,12 +107,8 @@ fun SetupFlow(vm: SetupViewModel, onFinished: () -> Unit) {
             when (vm.step) {
                 0 -> LanguageStep(vm)
                 1 -> LocationStep(vm)
-                STEP_GOALS -> GoalsStep(vm.maker)
-                STEP_WEEK -> WeekStep(vm.maker)
-                STEP_LEVEL -> LevelStep(vm.maker)
                 STEP_NIGHT -> NightStep(vm)
-                STEP_PERMISSIONS -> PermissionsStep(vm)
-                else -> PlanStep(vm.maker)
+                else -> PermissionsStep { vm.finish(onFinished) }
             }
         }
         when (vm.step) {
@@ -123,14 +119,7 @@ fun SetupFlow(vm: SetupViewModel, onFinished: () -> Unit) {
             }
             STEP_NIGHT -> StepFooter(STEP_NIGHT, SETUP_STEPS, stringResource(R.string.setup_continue), true, vm::confirmNight)
             // The permission guide has its own buttons.
-            STEP_PERMISSIONS -> Unit
-            else -> {
-                val question = if (vm.step == STEP_PLAN) MINE_STEPS - 1 else vm.step - STEP_GOALS
-                MineFooter(
-                    vm.maker, question, vm.step, SETUP_STEPS, vm::next,
-                    onStart = { vm.finish(start = true, onFinished) }, leave = R.string.plan_open_without, onLeave = { vm.finish(start = false, onFinished) },
-                )
-            }
+            else -> Unit
         }
     }
 }
@@ -482,16 +471,16 @@ internal fun AppRow(app: AppEntry, on: Boolean, enabled: Boolean = true, onChang
     }
 }
 
-// ── Step 7: permissions ────────────────────────────────────────────────────────────────────────
+// ── Step 4: permissions ────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun PermissionsStep(vm: SetupViewModel) {
+private fun PermissionsStep(onDone: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         StepTitle(R.string.perm_title, stringResource(R.string.perm_sub))
-        PermissionGuide(onDone = vm::toPlan)
+        PermissionGuide(onDone = onDone)
         Spacer(Modifier.height(16.dp))
     }
 }

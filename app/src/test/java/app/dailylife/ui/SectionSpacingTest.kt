@@ -18,6 +18,5 @@ class SectionSpacingTest {
         for (f in listOf("me/MeScreen.kt", "grow/GrowScreen.kt", "me/settings/SettingsPage.kt")) {
             assertTrue("$f should space sections with Spacing.Section", src(f).contains("spacedBy(Spacing.Section)"))
         }
-        assertTrue(src("today/TodayScreen.kt").contains("padding(top = Spacing.Section)"))
     }
 }

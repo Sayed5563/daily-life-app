@@ -244,6 +244,22 @@ class TimeLimitTest {
     }
 
     @Test
+    fun gamingRunsForWhatIsLeftOfTheDay() {
+        val c = container
+        val controller = TimeLimitController(ApplicationProvider.getApplicationContext(), c)
+        val today = ZonedDateTime.now(c.clock).toLocalDate()
+        fun used(m: Int) = runBlocking { c.logs.addLimit(today, app.dailylife.core.limit.TimeLimitRecord("x", c.clock.instant(), m, m, 0)) }
+        used(60)
+        runBlocking { controller.startGaming() }
+        assertEquals("gaming" to 30, session()!!.let { it.blockId to it.limitMinutes })
+        assertEquals(app.dailylife.core.plan.BlockKind.GAMING, runBlocking { controller.blockFor("gaming") }!!.kind)
+        runBlocking { controller.stop() }
+        used(30)
+        runBlocking { controller.startGaming() }
+        assertNull("nothing left, nothing starts", session())
+    }
+
+    @Test
     fun timeUpShowsNextPrayerPill() {
         val now = ZonedDateTime.now(container.clock)
         val next = app.dailylife.core.prayer.NextPrayer(

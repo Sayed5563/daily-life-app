@@ -27,6 +27,7 @@ import app.dailylife.core.programme.Level
 import app.dailylife.core.settings.Lang
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.flow.first
@@ -69,58 +70,18 @@ class SetupFlowTest {
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllTags("place_name") }
         rule.onNodeWithTag("place_name").assertTextEquals("Leeds")
         tap("continue")
-        tap("goal_GET_FIT", scroll = true)
-        tap("goal_SAVE_MONEY", scroll = true)
-        tap("continue")
-        tap("day_student", scroll = true)
-        tap("busy_FRIDAY", scroll = true)
-        tap("continue")
-        tap("level_HARD", scroll = true)
-        tap("continue")
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllTags("app_com.google.android.youtube") }
         tap("continue")
         tap("perm_later", scroll = true)
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllTags("plan_programme") }
-        tap("continue")
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllTags("countdown") }
 
         val s = runBlocking { app.container.settings.settings.first() }
         assertEquals(Lang.AR, s.lang)
         assertEquals("Leeds", s.place?.name)
-        assertEquals(DayTemplate.WEEKEND, s.week[DayOfWeek.SATURDAY])
         assertEquals(setOf("com.google.android.youtube"), s.lock.lockedPackages)
         assertTrue(s.setupDone)
-        assertEquals(DayTemplate.STUDENT, s.week[DayOfWeek.THURSDAY])
-        assertEquals(DayTemplate.WEEKEND, s.week[DayOfWeek.FRIDAY])
-        assertEquals(listOf(Goal.GET_FIT, Goal.SAVE_MONEY), s.goals)
-        assertEquals("money-basics", s.pathPick?.pathId)
-        val run = runBlocking { app.container.programmes.active().first() }.single()
-        assertEquals("get-fit" to Level.HARD, run.programme.id to run.level)
-    }
-
-    @Test
-    fun everythingSkippedStillOpensTheAppAndStartsNothing() {
-        allowLocation()
-        tap("continue")
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllTags("place_name") }
-        tap("continue")
-        listOf("goal_GET_FIT", "day_student", "level_EASY").forEach {
-            rule.waitUntil(HANG_GUARD_MS) { rule.onAllTags(it) }
-            tap("skip")
-        }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllTags("app_com.google.android.youtube") }
-        tap("continue")
-        tap("perm_later", scroll = true)
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllTags("plan_programme") }
-        tap("skip")
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllTags("countdown") }
-
-        val s = runBlocking { app.container.settings.settings.first() }
-        assertTrue(s.setupDone)
-        assertTrue(s.goals.isEmpty())
-        assertEquals(null, s.level)
-        assertEquals(null, s.pathPick)
-        assertEquals(DayTemplate.STUDENT, s.week[DayOfWeek.MONDAY])
+        assertEquals(LocalTime.of(23, 0), s.lock.bedtime)
+        assertTrue(s.things.isEmpty())
         assertTrue(runBlocking { app.container.programmes.active().first() }.isEmpty())
     }
 

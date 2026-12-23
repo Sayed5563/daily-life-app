@@ -16,9 +16,12 @@ import app.dailylife.core.prayer.NextPrayer
 import app.dailylife.core.prayer.PrayerDay
 import app.dailylife.core.prayer.PrayerSchedule
 import app.dailylife.core.prayer.PrayerSlot
-import app.dailylife.core.settings.AppSettings
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.settings.Place
+import app.dailylife.core.limit.TimeLimitSession
+import app.dailylife.core.things.GamingBudget
+import app.dailylife.core.things.Thing
+import app.dailylife.core.things.Things
 import app.dailylife.core.stats.PrayerMark
 import app.dailylife.data.LogRepository
 import app.dailylife.data.PlanRepository
@@ -72,9 +75,14 @@ data class TodayUi(
     val progress: Float,
     val prayers: PrayerDay,
     val hasOverride: Boolean,
-    val tiles: Tiles,
-    val upNext: UpNext,
+    /** The user's own list: what is due today, and what waits for its day. */
+    val things: List<Thing>,
+    val otherThings: List<Thing>,
+    val gaming: GamingUi,
 )
+
+/** Today's gaming time. [runningMin]: whole minutes left of the session being played, null when none is. */
+data class GamingUi(val leftMin: Int, val locked: Boolean, val runningMin: Int?)
 
 sealed interface TodayState {
     data object NoPlace : TodayState
@@ -149,7 +157,11 @@ class TodayViewModel(
         val startedAt: Instant?,
         val prayers: PrayerDay,
         val tomorrow: PrayerDay,
-        val tiles: Tiles,
+        val things: List<Thing>,
+        val otherThings: List<Thing>,
+        val gamingLeft: Int,
+        val gamingLocked: Boolean,
+        val session: TimeLimitSession?,
     )
 
     private var lastDate: LocalDate? = null
@@ -169,7 +181,8 @@ class TodayViewModel(
                 Triple(t, o, d)
             }
             val extras = combine(logs.logs(date.minusDays(RECENT_DAYS), date), session.state) { l, _ -> l }
-            val data = combine(plans, extras) { (templates, overrides, done), log ->
+            val due = Things.on(date, s.things)
+            val data = combine(plans, extras, settings.activeLimit) { (templates, overrides, done), log, running ->
                 val blocks = DayPlanner.blocksFor(date, s.week, templates, overrides)
                 val prayed = log.prayers.filter { it.date == date }.associate { it.slot to it.onTime }
                 DayData(
@@ -180,7 +193,9 @@ class TodayViewModel(
                     prayed = prayed,
                     challenge = resolveChallenge(date, log.challenges, session.skip(date)),
                     startedAt = session.startedAt(date), prayers = today, tomorrow = tomorrow,
-                    tiles = tilesFor(date, blocks, done, prayed, PrayerSlot.entries.size, log.limits, log.reading),
+                    things = due, otherThings = s.things - due.toSet(),
+                    gamingLeft = GamingBudget.left(s.gamingMinutes, log.limits.filter { it.first == date }.sumOf { it.second.usedMinutes }),
+                    gamingLocked = GamingBudget.locked(s.gamingWaits, due, done), session = running,
                 )
             }
             combine(data, instant, warningsFlow(s.lock.enabled)) { d, inst, warnings ->
@@ -203,8 +218,8 @@ class TodayViewModel(
             challenge = d.challenge, now = now, bedtime = d.bedtime, warnings = warnings,
             date = d.date, lang = Lang.EN, template = d.template, blocks = d.blocks, challengeRemaining = challengeRemaining(d.startedAt, now.toInstant()),
             progress = progress, prayers = d.prayers, hasOverride = d.hasOverride,
-            tiles = d.tiles,
-            upNext = upNext(d.items, d.done, d.prayed, now, d.tomorrow[PrayerSlot.FAJR].start),
+            things = d.things, otherThings = d.otherThings,
+            gaming = GamingUi(d.gamingLeft, d.gamingLocked, d.session?.let { minutesLeft(it, now.toInstant()) }),
         )
     }
 
@@ -237,6 +252,33 @@ class TodayViewModel(
         val u = ui ?: return
         viewModelScope.launch { plan.setBlockDone(u.date, block.id, block.id !in u.done) }
     }
+
+    fun toggleThing(thing: Thing) {
+        val u = ui ?: return
+        viewModelScope.launch { plan.setBlockDone(u.date, thing.id, thing.id !in u.done) }
+    }
+
+    /** Adds [thing] (it has no id yet) or replaces the one with its id. */
+    fun saveThing(thing: Thing) {
+        viewModelScope.launch {
+            settings.update { s ->
+                s.copy(things = if (thing.id.isEmpty()) s.things + thing.copy(id = newId()) else s.things.map { if (it.id == thing.id) thing else it })
+            }
+        }
+    }
+
+    fun deleteThing(id: String) {
+        viewModelScope.launch { settings.update { s -> s.copy(things = s.things.filterNot { it.id == id }) } }
+    }
+
+    /** Undo of [deleteThing]: back at [index] in the whole list. */
+    suspend fun restoreThing(thing: Thing, index: Int) = settings.update { s ->
+        if (s.things.any { it.id == thing.id }) s
+        else s.copy(things = s.things.toMutableList().also { it.add(index.coerceIn(0, it.size), thing) })
+    }
+
+    /** The user's whole list, in its own order. */
+    val allThings: Flow<List<Thing>> = settings.settings.map { it.things }.distinctUntilChanged()
 
     fun removeToday(block: Block) {
         val u = ui ?: return

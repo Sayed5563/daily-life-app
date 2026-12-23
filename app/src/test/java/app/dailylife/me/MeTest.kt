@@ -47,6 +47,8 @@ import app.dailylife.core.stats.PrayerMark
 import app.dailylife.core.stats.ReadingEntry
 import app.dailylife.lock.MutableClock
 import app.dailylife.me.settings.DaysScreen
+import app.dailylife.me.settings.GamingScreen
+import androidx.compose.ui.test.assertTextEquals
 import app.dailylife.me.settings.HelpScreen
 import app.dailylife.me.settings.LanguageScreen
 import app.dailylife.me.settings.LockSettingsScreen
@@ -204,7 +206,7 @@ class MeTest {
         showMe()
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("19 / 21")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNode(hasText("4h 10m")).assertExists()
-        rule.onNode(hasText("of 5h")).assertExists()
+        rule.onNode(hasText("1h 30m a day")).assertExists()
         rule.onNodeWithTag("week_pages").assertExists()
         rule.onNode(hasText("86")).assertExists()
     }
@@ -348,9 +350,9 @@ class MeTest {
     fun settingsRowsOpenTheirScreens() {
         val opened = mutableListOf<String>()
         showMe(onOpen = { opened += it })
-        listOf("row_prayer", "row_days", "row_lock", "row_language", "row_help").forEach { click(it) }
+        listOf("row_prayer", "row_gaming", "row_lock", "row_language", "row_help").forEach { click(it) }
         assertEquals(
-            listOf("settings/prayer", "settings/days", "settings/lock", "settings/language", "settings/help"),
+            listOf("settings/prayer", "settings/gaming", "settings/lock", "settings/language", "settings/help"),
             opened,
         )
         rule.onNodeWithTag("row_prayer").assertExists()
@@ -532,6 +534,19 @@ class MeTest {
     }
 
     // ── My days ────────────────────────────────────────────────────────────────────────────────
+
+    @Test
+    fun gamingTimeAndRule() {
+        show(vm(), "gaming_settings") { GamingScreen(it) {} }
+        rule.onNodeWithTag("gaming_minutes").assertTextEquals("1h 30m")
+        click("gaming_more")
+        eventually({ settings().gamingMinutes }) { it == 105 }
+        click("gaming_less"); click("gaming_less")
+        eventually({ settings().gamingMinutes }) { it == 75 }
+        assertTrue(settings().gamingWaits)
+        click("gaming_waits")
+        eventually({ settings().gamingWaits }) { !it }
+    }
 
     @Test
     fun daysScreenAssignsTemplate() {
