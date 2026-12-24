@@ -2,6 +2,8 @@ package app.dailylife.widget
 
 import android.app.AlarmManager
 import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
+import android.content.ComponentName
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -27,8 +29,6 @@ import app.dailylife.core.settings.Place
 import java.io.File
 import java.time.Duration
 import java.time.ZoneId
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -208,9 +208,11 @@ class TodayWidgetTest {
 
     @Test
     fun aWidgetOnScreenPlansItsNextStepWithoutWakingThePhone() = runBlocking {
-        shadowOf(AppWidgetManager.getInstance(app)).createWidget(TodayWidgetReceiver::class.java, R.layout.widget_loading)
-        // Adding it started the same work in the background: stopped, so it cannot run into this test or the next.
-        app.appScope.coroutineContext.job.children.forEach { it.cancelAndJoin() }
+        // Listed as on screen without waking its receiver: that starts Glance's own background work, which cannot run here
+        // and whose crash was blamed on whichever test came next.
+        shadowOf(AppWidgetManager.getInstance(app)).addBoundWidget(
+            1, AppWidgetProviderInfo().apply { provider = ComponentName(app, TodayWidgetReceiver::class.java) },
+        )
         AlarmScheduler(app, c).rescheduleAll()
         val alarm = step().single()
         assertEquals(AlarmManager.RTC, alarm.type)
