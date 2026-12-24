@@ -828,10 +828,10 @@
     <string name="meals_today">اليوم، %1$s</string>
     <string name="meals_title">الوجبات</string>
     <string name="meals_add_plan">أضف خطة وجباتك</string>
-    <string name="meals_count">أُكل %1$d من %2$d</string>
+    <string name="meals_count">أُكل %1$s من %2$s</string>
     <string name="meals_all_eaten">أكلت كل وجبات اليوم.</string>
-    <string name="meals_option">الخيار %1$d</string>
-    <string name="meals_options">الخيارات: %1$d</string>
+    <string name="meals_option">الخيار %1$s</string>
+    <string name="meals_options">الخيارات: %1$s</string>
     <string name="meals_choose">اختر</string>
     <string name="meals_change">غيّر</string>
     <string name="meals_close">أغلق</string>
@@ -842,7 +842,7 @@
     <string name="meals_day_before">اليوم السابق</string>
     <string name="meals_day_after">اليوم التالي</string>
     <string name="meals_week">آخر 7 أيام</string>
-    <string name="meals_row">أيام كاملة متتالية: %1$d</string>
+    <string name="meals_row">أيام كاملة متتالية: %1$s</string>
     <string name="meals_advice">التعليمات</string>
     <string name="meals_notes">نقاط للسؤال عنها</string>
     <string name="meals_files">الوجبات في ملف</string>
@@ -866,7 +866,7 @@
     <string name="meals_total_ticked">تعليمات اتبعتها</string>
     <string name="meals_first">أول يوم</string>
     <string name="meals_last">آخر يوم</string>
-    <string name="meals_new_days">أيام جديدة أُضيفت: %1$d</string>
+    <string name="meals_new_days">أيام جديدة أُضيفت: %1$s</string>
     <string name="meals_kept">مختلفة هنا من قبل، فبقيت كما هي: %1$s</string>
     <string name="meals_unread">تعذرت قراءة كل شيء في: %1$s</string>
     <!-- Running -->
@@ -1082,28 +1082,28 @@
         <item quantity="other">%1$s مرة</item>
     </plurals>
     <!-- Saving and look -->
-    <string name="wake_none_set">لا يوجد منبّه</string>
+    <string name="wake_none_set">لا يوجد منبه</string>
     <string name="save_title">الحفظ والإضافة</string>
-    <string name="save_sub">ملف واحد فيه كل ما في التطبيق: المنبّهات وأصواتها، الوجبات، الجري، الصلوات، مهامك، البرامج، الصور والإعدادات.</string>
+    <string name="save_sub">ملف واحد فيه كل ما في التطبيق: المنبهات وأصواتها، الوجبات، الجري، الصلوات، أشياؤك، البرامج، الصور والإعدادات.</string>
     <string name="save_all">حفظ كل شيء</string>
     <string name="save_add">إضافة من ملف</string>
-    <string name="save_private">في الملف خططك وصورك الخاصة. لا تشاركه. تعمل هنا الملفات القديمة أيضاً: خطة، أو نسخة من تطبيقاتك القديمة، أو منبّهات محفوظة.</string>
+    <string name="save_private">في الملف خططك وصورك الخاصة. لا تشاركه. تعمل هنا الملفات القديمة أيضاً: خطة، أو نسخة من تطبيقاتك القديمة، أو منبهات محفوظة.</string>
     <string name="save_done">تم الحفظ والتحقق</string>
     <string name="save_failed">لم يُحفظ. جرّب مكاناً آخر، مثل التنزيلات.</string>
     <string name="save_inside">في هذا الملف</string>
     <string name="save_from">حُفظ في %1$s</string>
     <string name="save_rule">ما لديك هنا يبقى. يُضاف الناقص فقط. عند «إضافة كل شيء» تصبح إعداداتك كما في الملف.</string>
     <string name="save_add_all">إضافة كل شيء</string>
-    <string name="save_add_some">المنبّهات والوجبات والجري فقط</string>
+    <string name="save_add_some">المنبهات والوجبات والجري فقط</string>
     <string name="save_cancel">إلغاء</string>
     <string name="save_add_failed">لم تكتمل إضافة الملف. ما كان لديك باقٍ. يمكنك المحاولة مجدداً: لا يُضاف شيء مرتين.</string>
     <string name="save_wrong">لا يستطيع التطبيق استخدام هذا الملف. لم يتغيّر شيء.</string>
     <string name="save_too_new">هذا الملف من إصدار أحدث للتطبيق. حدّث التطبيق أولاً.</string>
-    <string name="save_alarms">المنبّهات</string>
+    <string name="save_alarms">المنبهات</string>
     <string name="save_meals">أيام الوجبات</string>
     <string name="save_runs">الجري</string>
     <string name="save_prayers">الصلوات</string>
-    <string name="save_things">مهامي</string>
+    <string name="save_things">أشيائي</string>
     <string name="save_photos">الصور</string>
     <string name="save_other">كل ما تبقّى</string>
     <string name="look_title">فاتح أو داكن</string>

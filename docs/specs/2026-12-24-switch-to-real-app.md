@@ -16,10 +16,11 @@ Only after Sayed says so, and with his step 0 copies safe.
 - The fix for the first-start settings crash (DataStore 1.1.7).
 
 ## Order
-1. Save alarms and meals to files in the Test app. Take a fresh copy of the old meal app.
+1. In the real app nothing changes yet. In the Test app: Me, Save and add back, Save everything. Keep the file off the phone too.
 2. Publish the real update and install it over the current app. Check its prayers, list and gaming time are still there.
-3. Add the files in the real app and compare the numbers.
-4. Go through the guided battery step. These settings belong to each app: the Test app's do not carry over.
+3. In the real app: Me, Save and add back, Save everything first; then add the Test app's file with
+   "Only alarms, meals and running" and compare the numbers.
+4. Go through the guided battery step, and allow exact location for running. These settings belong to each app: the Test app's do not carry over.
 5. Do the restart test in the real app.
-6. Uninstall the Test app, so nothing rings twice.
+6. Turn the Test app's alarms off, and uninstall it a few days later, so nothing rings twice.
 7. Keep the old alarm app 10 minutes later for one to two weeks.

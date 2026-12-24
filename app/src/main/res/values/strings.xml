@@ -756,10 +756,10 @@
     <string name="meals_today">Today, %1$s</string>
     <string name="meals_title">Meals</string>
     <string name="meals_add_plan">Add your meal plan</string>
-    <string name="meals_count">%1$d of %2$d eaten</string>
+    <string name="meals_count">%1$s of %2$s eaten</string>
     <string name="meals_all_eaten">All meals eaten today.</string>
-    <string name="meals_option">Option %1$d</string>
-    <string name="meals_options">Options: %1$d</string>
+    <string name="meals_option">Option %1$s</string>
+    <string name="meals_options">Options: %1$s</string>
     <string name="meals_choose">Choose</string>
     <string name="meals_change">Change</string>
     <string name="meals_close">Close</string>
@@ -770,7 +770,7 @@
     <string name="meals_day_before">Day before</string>
     <string name="meals_day_after">Day after</string>
     <string name="meals_week">Last 7 days</string>
-    <string name="meals_row">Full days in a row: %1$d</string>
+    <string name="meals_row">Full days in a row: %1$s</string>
     <string name="meals_advice">Instructions</string>
     <string name="meals_notes">Points to ask about</string>
     <string name="meals_files">Meals in a file</string>
@@ -794,7 +794,7 @@
     <string name="meals_total_ticked">Instructions followed</string>
     <string name="meals_first">First day</string>
     <string name="meals_last">Last day</string>
-    <string name="meals_new_days">New days added: %1$d</string>
+    <string name="meals_new_days">New days added: %1$s</string>
     <string name="meals_kept">Already different here, so kept as they are: %1$s</string>
     <string name="meals_unread">Not everything could be read on: %1$s</string>
     <!-- Running -->
