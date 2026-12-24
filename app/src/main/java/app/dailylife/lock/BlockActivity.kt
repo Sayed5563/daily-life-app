@@ -178,7 +178,7 @@ class BlockActivity : AppCompatActivity() {
             }
             combine(container.settings.settings, container.logs.logs(today, today), container.plan.doneBlockIds(today)) { set, logs, done ->
                 GamingToday(
-                    GamingBudget.left(set.gamingMinutes, logs.limits.filter { it.first == today }.sumOf { it.second.usedMinutes }),
+                    GamingBudget.left(set.gamingMinutes, GamingBudget.used(logs.limits.filter { it.first == today }.map { it.second })),
                     GamingBudget.locked(set.gamingWaits, Things.on(today, set.things), done),
                 )
             }.collect { gaming = it }

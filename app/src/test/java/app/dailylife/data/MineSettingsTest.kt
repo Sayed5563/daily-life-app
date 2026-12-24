@@ -4,6 +4,7 @@ import app.dailylife.core.plan.Goal
 import app.dailylife.core.plan.PathPick
 import app.dailylife.core.programme.Level
 import app.dailylife.core.settings.AppSettings
+import app.dailylife.core.things.Thing
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -16,6 +17,17 @@ class MineSettingsTest {
     fun answersSurviveSaving() {
         val s = AppSettings(goals = listOf(Goal.FAMILY, Goal.GET_FIT), level = Level.HARD, pathPick = PathPick("life-skills", LocalDate.of(2027, 3, 20)))
         assertEquals(s, read(json.encodeToString(AppSettingsDto.serializer(), s.toDto())))
+    }
+
+    @Test
+    fun timersAndGamingAppsSurviveSaving() {
+        val s = AppSettings(things = listOf(Thing("a", "Read", minutes = 25), Thing("b", "Gym")), gamingClosed = true, gamingApps = setOf("x"))
+        assertEquals(s, read(json.encodeToString(AppSettingsDto.serializer(), s.toDto())))
+    }
+
+    @Test
+    fun aThingSavedBeforeTimersHasNone() {
+        assertEquals(null, json.decodeFromString(ThingDto.serializer(), """{"id":"a","name":"Read","days":["MONDAY"]}""").minutes)
     }
 
     @Test

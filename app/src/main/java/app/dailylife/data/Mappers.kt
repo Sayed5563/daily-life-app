@@ -82,7 +82,7 @@ data class AppSettingsDto(
 )
 
 @Serializable
-data class ThingDto(val id: String, val name: String, val time: String? = null, val days: List<String>)
+data class ThingDto(val id: String, val name: String, val time: String? = null, val days: List<String>, val minutes: Int? = null)
 
 @Serializable
 data class PathPickDto(val pathId: String, val since: String)
@@ -139,7 +139,7 @@ fun AppSettings.toDto() = AppSettingsDto(
     pathPick = pathPick?.let { PathPickDto(it.pathId, it.since.toString()) },
     adhanName = adhanName,
     adhanSlots = adhanSlots.map { it.name },
-    things = things.map { t -> ThingDto(t.id, t.name, t.time?.toString(), t.days.map { it.name }) },
+    things = things.map { t -> ThingDto(t.id, t.name, t.time?.toString(), t.days.map { it.name }, t.minutes) },
     gamingMinutes = gamingMinutes,
     gamingWaits = gamingWaits,
     gamingClosed = gamingClosed,
@@ -166,7 +166,7 @@ fun AppSettingsDto.toSettings() = AppSettings(
     pathPick = pathPick?.let { PathPick(it.pathId, LocalDate.parse(it.since)) },
     adhanName = adhanName,
     adhanSlots = PrayerSlot.entries.filter { it.name in adhanSlots }.toSet(),
-    things = things.map { t -> Thing(t.id, t.name, t.time?.let(LocalTime::parse), DayOfWeek.entries.filter { it.name in t.days }.toSet()) },
+    things = things.map { t -> Thing(t.id, t.name, t.time?.let(LocalTime::parse), DayOfWeek.entries.filter { it.name in t.days }.toSet(), t.minutes) },
     gamingMinutes = gamingMinutes,
     gamingWaits = gamingWaits,
     gamingClosed = gamingClosed,

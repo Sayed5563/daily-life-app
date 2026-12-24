@@ -708,4 +708,14 @@
     <string name="gs_apps">أي التطبيقات؟</string>
     <string name="gs_service">مفتاح واحد متوقف</string>
     <string name="gs_service_sub">فعّل Daily Life في إعدادات إمكانية الوصول في الهاتف، وإلا فلن تُغلق التطبيقات.</string>
+    <!-- 0.12.0: timers on the list -->
+    <string name="thing_long">كم من الوقت؟</string>
+    <string name="thing_no_timer">بلا مؤقت</string>
+    <string name="thing_no_timer_sub">ضع علامة عندما تنتهي.</string>
+    <string name="thing_timer">مع مؤقت</string>
+    <string name="thing_timer_sub">تُوضع العلامة وحدها عندما ينتهي الوقت.</string>
+    <string name="thing_start">ابدأ</string>
+    <string name="thing_up_title">أحسنت</string>
+    <string name="thing_up_ticked">وُضعت العلامة في قائمتك.</string>
+    <string name="thing_up_text">انتهى الوقت. أحسنت.</string>
 </resources>

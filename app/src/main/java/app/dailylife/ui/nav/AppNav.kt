@@ -31,6 +31,7 @@ import app.dailylife.limit.TimeLimitController
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -219,15 +220,17 @@ fun AppNav(request: RouteRequest? = null) {
             page(Routes.TODAY) {
                 val context = LocalContext.current.applicationContext
                 val scope = rememberCoroutineScope()
-                val gaming = remember { TimeLimitController(context, container) }
+                val timers = remember { TimeLimitController(context, container) }
                 TodayScreen(
                     todayViewModel(container),
                     onSetCity = { nav.navigate(Routes.SETTINGS_PRAYER) },
                     onOpenPrayerSettings = { nav.navigate(Routes.SETTINGS_PRAYER) },
                     onAddThing = { nav.navigate(Routes.THING_NEW) { launchSingleTop = true } },
                     onEditThing = { nav.navigate("today/thing/$it") { launchSingleTop = true } },
-                    onPlay = { scope.launch { gaming.startGaming() } },
-                    onStop = { scope.launch { gaming.stop() } },
+                    onPlay = { scope.launch { timers.startGaming() } },
+                    onStop = { scope.launch { timers.stop() } },
+                    onStartThing = { scope.launch { timers.startThing(it) } },
+                    onTicked = { scope.launch { timers.stopThing(it) } },
                 )
             }
             page(Routes.THING_NEW) { backStack ->
@@ -246,12 +249,14 @@ fun AppNav(request: RouteRequest? = null) {
                 if (thing == null) {
                     LaunchedEffect(id) { nav.popBackStack() }
                 } else {
+                    val context = LocalContext.current.applicationContext
                     val deleted = stringResource(R.string.msg_deleted)
                     val undo = stringResource(R.string.msg_undo)
                     ThingScreen(
                         thing, onSave = { vm.saveThing(it); nav.popBackStack() },
                         onDelete = {
                             vm.deleteThing(thing.id)
+                            vm.viewModelScope.launch { TimeLimitController(context, container).stopThing(thing.id) }
                             messages.show(deleted, undo, "thing") { vm.restoreThing(thing, index) }
                             nav.popBackStack()
                         },

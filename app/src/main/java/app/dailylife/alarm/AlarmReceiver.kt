@@ -16,6 +16,7 @@ import java.time.Instant
 import java.time.ZoneId
 import app.dailylife.core.things.Thing
 import app.dailylife.core.things.Things
+import app.dailylife.limit.TimeLimitController
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -133,9 +134,13 @@ class AlarmReceiver : BroadcastReceiver() {
                 intent.getLongExtra(AlarmScheduler.EXTRA_AT, 0),
             )
             AlarmScheduler.KIND_LIMIT -> {
-                Notifications.timeLimitUp(texts, code)
+                val limits = TimeLimitController(app, app.container)
+                // Stopped just before its alarm came: nothing to ring for.
+                val session = app.container.settings.activeLimit.first() ?: return
+                Notifications.timeLimitUp(texts, code, limits.thingOf(session)?.name)
+                limits.tickIfThing(session)
                 // Record which end was announced so rescheduleAll does not re-arm it for the same session.
-                app.container.settings.setLimitNotifiedEndsAt(app.container.settings.activeLimit.first()?.endsAt)
+                app.container.settings.setLimitNotifiedEndsAt(session.endsAt)
             }
         }
     }

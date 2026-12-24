@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -37,9 +38,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
 import app.dailylife.core.things.Thing
+import app.dailylife.core.things.ThingTimer
+import app.dailylife.me.duration
 import app.dailylife.me.settings.SettingsPage
 import app.dailylife.setup.TimeCard
 import app.dailylife.ui.components.PrimaryPill
@@ -59,12 +63,14 @@ import java.time.format.TextStyle
 
 private const val MAX_NAME = 60
 
-/** Adds a thing, or changes [initial]: its name, any time or one time, and its days. */
+/** Adds a thing, or changes [initial]: its name, any time or one time, with or without a timer, and its days. */
 @Composable
 fun ThingScreen(initial: Thing?, onSave: (Thing) -> Unit, onDelete: () -> Unit, onBack: () -> Unit) {
     var name by rememberSaveable { mutableStateOf(initial?.name.orEmpty()) }
     var timed by rememberSaveable { mutableStateOf(initial?.time != null) }
     var time by rememberSaveable { mutableStateOf((initial?.time ?: LocalTime.of(17, 0)).toString()) }
+    var withTimer by rememberSaveable { mutableStateOf(initial?.minutes != null) }
+    var minutes by rememberSaveable { mutableIntStateOf(initial?.minutes ?: ThingTimer.DEFAULT) }
     // One letter per chosen day, Monday first: survives a rotation as plain text.
     var days by rememberSaveable { mutableStateOf(DayOfWeek.entries.joinToString("") { if (initial == null || it in initial.days) "1" else "0" }) }
     val focus = LocalFocusManager.current
@@ -95,6 +101,26 @@ fun ThingScreen(initial: Thing?, onSave: (Thing) -> Unit, onDelete: () -> Unit, 
                 TimeCard(Modifier.fillMaxWidth().padding(top = 12.dp), R.string.thing_time, LocalTime.parse(time), dark = false, tag = "thing_time") { time = it.toString() }
             }
         }
+        Question(R.string.thing_long) {
+            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Option(!withTimer, R.string.thing_no_timer, R.string.thing_no_timer_sub, "thing_no_timer") { focus.clearFocus(); withTimer = false }
+                Option(withTimer, R.string.thing_timer, R.string.thing_timer_sub, "thing_timer") { focus.clearFocus(); withTimer = true }
+            }
+            Reveal(withTimer) {
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    val step = ThingTimer.STEP
+                    SecondaryPill(stringResource(R.string.gs_less, step), Area.PRAYER, { minutes -= step }, Modifier.testTag("thing_less"), enabled = minutes > ThingTimer.Range.first)
+                    Text(
+                        duration(minutes), style = MaterialTheme.typography.titleLarge, color = Ink, textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f).testTag("thing_minutes"),
+                    )
+                    SecondaryPill(stringResource(R.string.gs_more, step), Area.PRAYER, { minutes += step }, Modifier.testTag("thing_more"), enabled = minutes < ThingTimer.Range.last)
+                }
+            }
+        }
         Question(R.string.thing_days) {
             val locale = LocalConfiguration.current.locales[0]
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -123,6 +149,7 @@ fun ThingScreen(initial: Thing?, onSave: (Thing) -> Unit, onDelete: () -> Unit, 
                         Thing(
                             initial?.id.orEmpty(), name.trim(), if (timed) LocalTime.parse(time) else null,
                             DayOfWeek.entries.filterIndexed { i, _ -> days[i] == '1' }.toSet(),
+                            if (withTimer) minutes else null,
                         ),
                     )
                 },

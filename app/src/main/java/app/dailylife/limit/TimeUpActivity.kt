@@ -25,6 +25,7 @@ import app.dailylife.today.blockName
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.Duration
 import java.time.ZonedDateTime
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -34,6 +35,10 @@ class TimeUpActivity : AppCompatActivity() {
     private lateinit var controller: TimeLimitController
     private var sound: AlarmPlayer? = null
     private var session by mutableStateOf<TimeLimitSession?>(null)
+    private var thing by mutableStateOf<String?>(null)
+    private var watch: Job? = null
+    /** Stop or the extension was tapped: the screen closes once that is saved. */
+    private var closing = false
     private var block by mutableStateOf<Block?>(null)
     private var next by mutableStateOf<NextPrayer?>(null)
     private var now by mutableStateOf<ZonedDateTime?>(null)
@@ -63,9 +68,10 @@ class TimeUpActivity : AppCompatActivity() {
                 if (s != null && at != null) {
                     val played = Duration.between(s.startedAt, at.toInstant()).toMinutes().toInt().coerceAtLeast(0)
                     TimeUpScreen(
-                        blockName = block?.let { blockName(it) } ?: stringResource(R.string.limit_fallback_name),
+                        blockName = thing ?: block?.let { blockName(it) } ?: stringResource(R.string.limit_fallback_name),
                         minutesPlayed = played,
                         session = s,
+                        isThing = thing != null,
                         nextPrayer = next,
                         now = at,
                         onStop = ::stopTapped,
@@ -94,6 +100,7 @@ class TimeUpActivity : AppCompatActivity() {
             }
             // The announcement may still be in the shade; the screen and sound take over from it.
             Notifications.cancelLimitUp(this@TimeUpActivity)
+            thing = controller.thingOf(s)?.name
             block = controller.blockFor(s.blockId)
             val settings = container.settings.settings.first()
             val at = ZonedDateTime.now(container.clock.withZone(settings.place?.zone ?: container.clock.zone))
@@ -105,10 +112,19 @@ class TimeUpActivity : AppCompatActivity() {
             }
             session = s
             if (sound == null) sound = playerFactory(this@TimeUpActivity).also { it.start() }
+            // Ended elsewhere (Play was pressed, or it was stopped on Today): nothing is left to ring for.
+            watch?.cancel()
+            watch = lifecycleScope.launch {
+                container.settings.activeLimit.first { it?.startedAt != s.startedAt }
+                if (!closing) {
+                    stopSound()
+                    finish()
+                }
+            }
         }
     }
 
-    internal fun stopTapped() = finishWith { controller.stop() }
+    internal fun stopTapped() = finishWith { controller.stop(only = session) }
 
     internal fun extendTapped() = finishWith { controller.extend() }
 
@@ -118,6 +134,7 @@ class TimeUpActivity : AppCompatActivity() {
     }
 
     private fun finishWith(action: suspend () -> Unit) {
+        closing = true
         stopSound()
         // Finish only once the change is saved.
         lifecycleScope.launch {

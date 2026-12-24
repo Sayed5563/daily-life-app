@@ -199,6 +199,7 @@ class AlarmSchedulerTest {
 
     @Test
     fun timeLimitEndPostsOnLimitChannel() {
+        runBlocking { container.settings.setActiveLimit(app.dailylife.core.limit.TimeLimitSession("g", container.clock.instant().minusSeconds(3600), 60)) }
         runBlocking { AlarmReceiver().handle(context, alarmIntent(130, "limit")) }
         assertEquals("limit", notifications.getNotification(130).channelId)
     }

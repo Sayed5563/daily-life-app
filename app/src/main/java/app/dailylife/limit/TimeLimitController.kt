@@ -9,6 +9,8 @@ import app.dailylife.core.plan.Anchor
 import app.dailylife.core.plan.Block
 import app.dailylife.core.plan.BlockKind
 import app.dailylife.core.things.GamingBudget
+import app.dailylife.core.things.Thing
+import app.dailylife.core.things.ThingTimer
 import app.dailylife.ui.inLanguage
 import java.time.Duration
 import java.time.Instant
@@ -23,12 +25,15 @@ class TimeLimitController(private val context: Context, private val container: A
 
     /** Starts [block]'s limit. Any session still running is stopped (and logged) first. */
     suspend fun start(block: Block) {
-        val minutes = block.timeLimitMinutes ?: return
+        begin(block.id, block.timeLimitMinutes ?: return)
+    }
+
+    private suspend fun begin(id: String, minutes: Int) {
         if (settings.activeLimit.first() != null) stop()
-        val session = TimeLimitSession(block.id, container.clock.instant(), minutes)
+        val session = TimeLimitSession(id, container.clock.instant(), minutes)
         settings.setLimitNotifiedEndsAt(null)
         settings.setActiveLimit(session)
-        Notifications.limitRunning(texts(), session.endsAt)
+        Notifications.limitRunning(texts(), session.endsAt, thingOf(session)?.name)
         reschedule()
     }
 
@@ -38,9 +43,39 @@ class TimeLimitController(private val context: Context, private val container: A
         if (settings.activeLimit.first() != null) stop()
         val s = settings.settings.first()
         val today = container.clock.instant().atZone(s.place?.zone ?: container.clock.zone).toLocalDate()
-        val used = container.logs.logs(today, today).first().limits.sumOf { it.second.usedMinutes }
+        val used = container.logs.logs(today, today).first().limits.map { it.second }.let(GamingBudget::used)
         val left = GamingBudget.left(s.gamingMinutes, used)
         if (left > 0) start(gamingBlock(left))
+    }
+
+    /** Starts what is left of a thing's timer today; does nothing for a thing without one. */
+    suspend fun startThing(id: String) {
+        // Also when it is this one that runs: what it has done so far counts.
+        if (settings.activeLimit.first() != null) stop()
+        val s = settings.settings.first()
+        val thing = s.things.firstOrNull { it.id == id && it.minutes != null } ?: return
+        val today = container.clock.instant().atZone(s.place?.zone ?: container.clock.zone).toLocalDate()
+        begin(ThingTimer.id(id), ThingTimer.left(thing, container.logs.logs(today, today).first().limits.map { it.second }))
+    }
+
+    /** Stops the timer if it is this thing's: it was ticked by hand, or deleted. */
+    suspend fun stopThing(id: String) {
+        settings.activeLimit.first()?.takeIf { it.blockId == ThingTimer.id(id) }?.let { stop(only = it) }
+    }
+
+    /** The thing whose timer [session] is; null for any other timer, and for a thing deleted since. */
+    suspend fun thingOf(session: TimeLimitSession): Thing? {
+        val id = ThingTimer.thingId(session.blockId) ?: return null
+        return settings.settings.first().things.firstOrNull { it.id == id }
+    }
+
+    /** The timer of a thing has run: that ticks it, on the day it was started. One still running (an old alarm came late) does not. */
+    suspend fun tickIfThing(session: TimeLimitSession) {
+        val id = ThingTimer.thingId(session.blockId) ?: return
+        // An alarm may be a moment early.
+        if (container.clock.instant().plusSeconds(2) < session.endsAt) return
+        val zone = settings.settings.first().place?.zone ?: container.clock.zone
+        container.plan.setBlockDone(session.startedAt.atZone(zone).toLocalDate(), id, true)
     }
 
     private fun gamingBlock(minutes: Int) =
@@ -65,7 +100,12 @@ class TimeLimitController(private val context: Context, private val container: A
         if (only != null && only.startedAt != session.startedAt) return
         val s = settings.settings.first()
         val gaming = session.blockId == GamingBudget.ID
-        val record = if (gaming && s.gamingClosed) {
+        val thing = ThingTimer.thingId(session.blockId) != null
+        // Stopped after its end but before the alarm could say so.
+        if (thing && at >= session.endsAt && settings.limitNotifiedEndsAt.first() != session.endsAt) tickIfThing(session)
+        val record = if (thing) {
+            session.finish(minOf(at, session.endsAt))
+        } else if (gaming && s.gamingClosed) {
             // The apps closed when the time ended, so nothing after it was played. A begun minute counts, or many
             // short visits would cost nothing.
             val end = minOf(at, session.endsAt)
@@ -75,8 +115,8 @@ class TimeLimitController(private val context: Context, private val container: A
             session.finish(at)
         }
         val zone: ZoneId = s.place?.zone ?: container.clock.zone
-        // Gaming time belongs to the day it was started on: one left running past midnight must not eat the new day.
-        container.logs.addLimit((if (gaming) session.startedAt else at).atZone(zone).toLocalDate(), record)
+        // Time belongs to the day it was started on: gaming left running past midnight must not eat the new day.
+        container.logs.addLimit((if (gaming || thing) session.startedAt else at).atZone(zone).toLocalDate(), record)
         settings.setActiveLimit(null)
         settings.setLimitNotifiedEndsAt(null)
         Notifications.cancelLimitRunning(context)

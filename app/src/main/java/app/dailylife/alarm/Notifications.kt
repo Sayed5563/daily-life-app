@@ -92,8 +92,10 @@ object Notifications {
     fun bedtimeText(context: Context): Pair<String, String> =
         context.getString(R.string.bedtime_title) to context.getString(R.string.bedtime_text)
 
-    fun limitUpText(context: Context): Pair<String, String> =
-        context.getString(R.string.limit_up_title) to context.getString(R.string.limit_up_text)
+    /** [thing]: the name of the thing whose timer it was, if any. */
+    fun limitUpText(context: Context, thing: String? = null): Pair<String, String> =
+        if (thing != null) thing to context.getString(R.string.thing_up_text)
+        else context.getString(R.string.limit_up_title) to context.getString(R.string.limit_up_text)
 
     /** A prayer reminder ("Maghrib & Isha in 15 minutes") or, when not [isReminder], the start of the slot. */
     fun prayer(context: Context, id: Int, slot: PrayerSlot, isReminder: Boolean, reminderMinutes: Int) {
@@ -133,9 +135,9 @@ object Notifications {
     }
 
     /** "Time's up": heads-up plus a full-screen takeover where allowed; tapping it opens the same screen. */
-    fun timeLimitUp(context: Context, id: Int) {
+    fun timeLimitUp(context: Context, id: Int, thing: String? = null) {
         val screen = timeUpIntent(context, id)
-        val (title, text) = limitUpText(context)
+        val (title, text) = limitUpText(context, thing)
         val b = base(context, CHANNEL_LIMIT, id, screen)
             .setContentTitle(title)
             .setContentText(text)
@@ -153,10 +155,10 @@ object Notifications {
     }
 
     /** The silent, ongoing countdown shown while a time limit runs. */
-    fun limitRunning(context: Context, endsAt: Instant) {
+    fun limitRunning(context: Context, endsAt: Instant, thing: String? = null) {
         val b = NotificationCompat.Builder(context, CHANNEL_LIMIT_RUNNING)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.limit_running_title))
+            .setContentTitle(thing ?: context.getString(R.string.limit_running_title))
             .setContentIntent(openApp(context, ID_LIMIT_RUNNING))
             .setOngoing(true)
             .setOnlyAlertOnce(true)

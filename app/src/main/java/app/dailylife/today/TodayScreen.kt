@@ -87,6 +87,9 @@ fun TodayScreen(
     onEditThing: (id: String) -> Unit = {},
     onPlay: () -> Unit = {},
     onStop: () -> Unit = {},
+    onStartThing: (id: String) -> Unit = {},
+    /** Ticked by hand: its timer, if it runs, has nothing left to do. */
+    onTicked: (id: String) -> Unit = {},
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     TodayTicker(vm)
@@ -103,7 +106,7 @@ fun TodayScreen(
         when (val s = state) {
             null -> Unit
             TodayState.NoPlace -> NoPlace(onSetCity)
-            is TodayState.Ready -> Page(vm, s.ui, onOpenPrayerSettings, onAddThing, onEditThing, onPlay, onStop)
+            is TodayState.Ready -> Page(vm, s.ui, onOpenPrayerSettings, onAddThing, onEditThing, onPlay, onStop, onStartThing, onTicked)
         }
     }
 }
@@ -134,7 +137,7 @@ private fun NoPlace(onSetCity: () -> Unit) {
 @Composable
 private fun Page(
     vm: TodayViewModel, ui: TodayUi, onOpenPrayerSettings: () -> Unit, onAddThing: () -> Unit, onEditThing: (String) -> Unit,
-    onPlay: () -> Unit, onStop: () -> Unit,
+    onPlay: () -> Unit, onStop: () -> Unit, onStartThing: (String) -> Unit, onTicked: (String) -> Unit,
 ) {
     val context = LocalContext.current
     var guide by remember { mutableStateOf(false) }
@@ -159,7 +162,8 @@ private fun Page(
                 }
             }
         }
-        MyThings(ui, vm::toggleThing, onAddThing, onEditThing, Modifier.appearIn(1))
+        MyThings(
+            ui, { if (it.id !in ui.done) onTicked(it.id); vm.toggleThing(it) }, onAddThing, onEditThing, onStartThing, onStop, Modifier.appearIn(1))
         GamingRow(ui.gaming, onPlay, onStop, Modifier.appearIn(2))
         if (ui.otherThings.isNotEmpty()) OtherDays(ui.otherThings, onEditThing, Modifier.appearIn(3))
     }
@@ -176,7 +180,8 @@ private fun Page(
 
 @Composable
 private fun MyThings(
-    ui: TodayUi, onToggle: (Thing) -> Unit, onAdd: () -> Unit, onEdit: (String) -> Unit, modifier: Modifier = Modifier,
+    ui: TodayUi, onToggle: (Thing) -> Unit, onAdd: () -> Unit, onEdit: (String) -> Unit,
+    onStart: (String) -> Unit, onStop: () -> Unit, modifier: Modifier = Modifier,
 ) {
     AppCard(modifier.fillMaxWidth().testTag("my_things")) {
         Column(Modifier.padding(top = 20.dp, bottom = 8.dp)) {
@@ -193,7 +198,10 @@ private fun MyThings(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp).testTag("things_empty"),
                 )
             }
-            ui.things.forEach { t -> key(t.id) { ThingRow(t, t.id in ui.done, { onToggle(t) }, { onEdit(t.id) }) } }
+            ui.things.forEach { t -> key(t.id) { ThingRow(
+                t, t.id in ui.done, ui.timers[t.id], ui.runningThing?.takeIf { it.id == t.id }?.minutesLeft,
+                { onToggle(t) }, { onEdit(t.id) }, { onStart(t.id) }, onStop,
+            ) } }
             Row(
                 Modifier.tap(onAdd, role = Role.Button).fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp).testTag("add_thing"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -208,9 +216,10 @@ private fun MyThings(
     }
 }
 
-/** A tap anywhere ticks it; the pencil at the end changes it. */
+/** A tap anywhere ticks it; the pencil at the end changes it. [left]: minutes its timer has to go; [running]: while it runs. */
 @Composable
-private fun ThingRow(t: Thing, done: Boolean, onToggle: () -> Unit, onEdit: () -> Unit) {
+private fun ThingRow(t: Thing, done: Boolean, left: Int?, running: Int?, onToggle: () -> Unit, onEdit: () -> Unit, onStart: () -> Unit, onStop: () -> Unit) {
+    val timer = left != null && !done || running != null
     Row(Modifier.fillMaxWidth().testTag("thing_row_${t.id}"), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier.weight(1f).tap(onToggle, haptic = true, role = Role.Checkbox)
@@ -219,12 +228,27 @@ private fun ThingRow(t: Thing, done: Boolean, onToggle: () -> Unit, onEdit: () -
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             CheckCircle(done, Ink, OnHero, InkMuted)
-            Text(
-                t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f),
-                color = if (done) InkMuted else Ink, textDecoration = if (done) TextDecoration.LineThrough else null,
-            )
-            if (t.time != null) Text(t.time!!.format(Clock24), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                    color = if (done) InkMuted else Ink, textDecoration = if (done) TextDecoration.LineThrough else null,
+                )
+                if (timer) {
+                    val minutes = when {
+                        running != null -> pluralStringResource(R.plurals.today_limit_left, running, running)
+                        left != t.minutes -> pluralStringResource(R.plurals.today_limit_left, left!!, left)
+                        else -> stringResource(R.string.today_minutes, left!!)
+                    }
+                    Text(
+                        listOfNotNull(t.time?.format(Clock24), minutes).joinToString(" · "), style = MaterialTheme.typography.bodyMedium,
+                        color = if (running != null) Area.PRAYER.strong else InkSecondary,
+                    )
+                }
+            }
+            if (t.time != null && !timer) Text(t.time!!.format(Clock24), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
         }
+        if (running != null) SecondaryPill(stringResource(R.string.gaming_stop), Area.PRAYER, onStop, Modifier.testTag("stop_${t.id}"), haptic = true)
+        else if (timer) SecondaryPill(stringResource(R.string.thing_start), Area.PRAYER, onStart, Modifier.testTag("start_${t.id}"), haptic = true)
         EditButton(t, onEdit)
     }
 }

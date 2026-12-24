@@ -21,6 +21,7 @@ import app.dailylife.core.settings.Place
 import app.dailylife.core.limit.TimeLimitSession
 import app.dailylife.core.things.GamingBudget
 import app.dailylife.core.things.Thing
+import app.dailylife.core.things.ThingTimer
 import app.dailylife.core.things.Things
 import app.dailylife.core.stats.PrayerMark
 import app.dailylife.data.LogRepository
@@ -79,7 +80,13 @@ data class TodayUi(
     val things: List<Thing>,
     val otherThings: List<Thing>,
     val gaming: GamingUi,
+    /** Minutes still to go today, for each thing with a timer. */
+    val timers: Map<String, Int> = emptyMap(),
+    val runningThing: RunningThing? = null,
 )
+
+/** The thing whose timer runs, and its whole minutes left. */
+data class RunningThing(val id: String, val minutesLeft: Int)
 
 /** Today's gaming time. [runningMin]: whole minutes left of the session being played, null when none is. */
 data class GamingUi(val leftMin: Int, val locked: Boolean, val runningMin: Int?)
@@ -159,6 +166,7 @@ class TodayViewModel(
         val tomorrow: PrayerDay,
         val things: List<Thing>,
         val otherThings: List<Thing>,
+        val timers: Map<String, Int>,
         val gamingLeft: Int,
         val gamingLocked: Boolean,
         val session: TimeLimitSession?,
@@ -185,6 +193,7 @@ class TodayViewModel(
             val data = combine(plans, extras, settings.activeLimit) { (templates, overrides, done), log, running ->
                 val blocks = DayPlanner.blocksFor(date, s.week, templates, overrides)
                 val prayed = log.prayers.filter { it.date == date }.associate { it.slot to it.onTime }
+                val timed = log.limits.filter { it.first == date }.map { it.second }
                 DayData(
                     place = place, date = date, bedtime = s.lock.bedtime, template = s.week[date.dayOfWeek],
                     blocks = blocks, hasOverride = overrides.containsKey(date),
@@ -194,7 +203,8 @@ class TodayViewModel(
                     challenge = resolveChallenge(date, log.challenges, session.skip(date)),
                     startedAt = session.startedAt(date), prayers = today, tomorrow = tomorrow,
                     things = due, otherThings = s.things - due.toSet(),
-                    gamingLeft = GamingBudget.left(s.gamingMinutes, log.limits.filter { it.first == date }.sumOf { it.second.usedMinutes }),
+                    timers = due.filter { it.minutes != null }.associate { it.id to ThingTimer.left(it, timed) },
+                    gamingLeft = GamingBudget.left(s.gamingMinutes, GamingBudget.used(timed)),
                     gamingLocked = GamingBudget.locked(s.gamingWaits, due, done), session = running,
                 )
             }
@@ -213,13 +223,16 @@ class TodayViewModel(
         val previousStart = PrayerSchedule.lastStart(now, d.prayers)
         val span = Duration.between(previousStart, next.at).toMillis().coerceAtLeast(1)
         val progress = (Duration.between(previousStart, now).toMillis().toFloat() / span).coerceIn(0f, 1f)
+        val runningLeft = d.session?.let { minutesLeft(it, now.toInstant()) } ?: 0
+        val runningThing = d.session?.let { ThingTimer.thingId(it.blockId) }
         return TodayUi(
             next = next, placeName = d.place.name, items = d.items, done = d.done, prayed = d.prayed,
             challenge = d.challenge, now = now, bedtime = d.bedtime, warnings = warnings,
             date = d.date, lang = Lang.EN, template = d.template, blocks = d.blocks, challengeRemaining = challengeRemaining(d.startedAt, now.toInstant()),
             progress = progress, prayers = d.prayers, hasOverride = d.hasOverride,
             things = d.things, otherThings = d.otherThings,
-            gaming = GamingUi(d.gamingLeft, d.gamingLocked, d.session?.let { minutesLeft(it, now.toInstant()) }),
+            gaming = GamingUi(d.gamingLeft, d.gamingLocked, runningLeft.takeIf { d.session != null && runningThing == null }),
+            timers = d.timers, runningThing = runningThing?.takeIf { runningLeft > 0 }?.let { RunningThing(it, runningLeft) },
         )
     }
 

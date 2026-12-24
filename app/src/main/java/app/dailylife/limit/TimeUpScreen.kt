@@ -51,6 +51,8 @@ fun TimeUpScreen(
     now: java.time.ZonedDateTime,
     onStop: () -> Unit,
     onExtend: () -> Unit,
+    /** The timer of a thing: it is done, so there is praise and nothing to extend. */
+    isThing: Boolean = false,
 ) {
     Column(Modifier.appearIn(0, rise = false).fillMaxSize().background(SandBg).systemBarsPadding().testTag("time_up")) {
         Column(
@@ -62,12 +64,12 @@ fun TimeUpScreen(
                 Icon(FeatherHourglass, null, tint = Gold, modifier = Modifier.size(44.dp))
             }
             Text(
-                stringResource(R.string.limit_up_title), style = MaterialTheme.typography.headlineLarge,
+                stringResource(if (isThing) R.string.thing_up_title else R.string.limit_up_title), style = MaterialTheme.typography.headlineLarge,
                 color = TextPrimary, textAlign = TextAlign.Center,
             )
             Text(blockName, style = MaterialTheme.typography.titleMedium, color = Gold, textAlign = TextAlign.Center)
             Text(
-                pluralStringResource(R.plurals.limit_up_played, minutesPlayed, minutesPlayed), style = MaterialTheme.typography.bodyLarge,
+                if (isThing) stringResource(R.string.thing_up_ticked) else pluralStringResource(R.plurals.limit_up_played, minutesPlayed, minutesPlayed), style = MaterialTheme.typography.bodyLarge,
                 color = BodyBrown, textAlign = TextAlign.Center,
             )
             nextPrayer?.let {
@@ -93,9 +95,9 @@ fun TimeUpScreen(
                     .padding(vertical = 16.dp).testTag("limit_stop"),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(R.string.limit_stop), style = MaterialTheme.typography.titleMedium, color = Surface)
+                Text(stringResource(if (isThing) R.string.game_done else R.string.limit_stop), style = MaterialTheme.typography.titleMedium, color = Surface)
             }
-            if (!session.extended) {
+            if (!session.extended && !isThing) {
                 Text(
                     pluralStringResource(R.plurals.limit_extend, TimeLimitSession.EXTENSION_MINUTES, TimeLimitSession.EXTENSION_MINUTES),
                     style = MaterialTheme.typography.titleSmall, color = Gold,

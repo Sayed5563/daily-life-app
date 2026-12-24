@@ -636,4 +636,14 @@
     <string name="gs_apps">Which apps?</string>
     <string name="gs_service">One switch is off</string>
     <string name="gs_service_sub">Turn on Daily Life in the phone\'s Accessibility settings, or the apps can\'t be closed.</string>
+    <!-- 0.12.0: timers on the list -->
+    <string name="thing_long">How long?</string>
+    <string name="thing_no_timer">No timer</string>
+    <string name="thing_no_timer_sub">Tick it when it\'s done.</string>
+    <string name="thing_timer">With a timer</string>
+    <string name="thing_timer_sub">It ticks itself when the time is up.</string>
+    <string name="thing_start">Start</string>
+    <string name="thing_up_title">Well done</string>
+    <string name="thing_up_ticked">It\'s ticked on your list.</string>
+    <string name="thing_up_text">Time\'s up. Well done.</string>
 </resources>

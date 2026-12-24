@@ -13,6 +13,7 @@ import app.dailylife.core.alarm.PlannedAlarm
 import app.dailylife.core.prayer.PrayerDay
 import app.dailylife.core.prayer.PrayerSchedule
 import app.dailylife.core.prayer.PrayerSlot
+import app.dailylife.core.things.ThingTimer
 import app.dailylife.core.things.Things
 import app.dailylife.core.prayer.SlotTime
 import java.time.Instant
@@ -83,9 +84,10 @@ class AlarmScheduler(
             AlarmPlanner.planAhead(now, listOf(today, tomorrow), 0, settings.lock, activeLimit)
                 .filter { it.kind == AlarmKind.Bedtime || it.kind == AlarmKind.TimeLimitEnd }
         }
+        val timed = activeLimit?.let { ThingTimer.thingId(it.blockId) }?.let { id -> settings.things.firstOrNull { it.id == id }?.name }
         val mirrored = (planned + ahead.filter { it.kind != AlarmKind.TimeLimitEnd || it in planned })
             .distinctBy { it.requestCode to it.at.toInstant() }
-            .map { mirror(texts, it, settings.reminderMinutes) }
+            .map { mirror(texts, it, settings.reminderMinutes, timed) }
         val thingsMirrored = things.map {
             val (title, text) = Notifications.thingText(texts, it.things)
             MirroredAlarm(it.at.toInstant().toEpochMilli(), KIND_THING, CODE_THING, null, title, text)
@@ -142,13 +144,13 @@ class AlarmScheduler(
         return true
     }
 
-    private fun mirror(texts: Context, alarm: PlannedAlarm, reminderMinutes: Int): MirroredAlarm {
+    private fun mirror(texts: Context, alarm: PlannedAlarm, reminderMinutes: Int, timed: String?): MirroredAlarm {
         val (kind, slot) = kindOf(alarm.kind)
         val (title, text) = when (val k = alarm.kind) {
             is AlarmKind.PrayerReminder -> Notifications.prayerText(texts, k.slot, isReminder = true, reminderMinutes = reminderMinutes)
             is AlarmKind.PrayerStart -> Notifications.prayerText(texts, k.slot, isReminder = false, reminderMinutes = 0)
             AlarmKind.Bedtime -> Notifications.bedtimeText(texts)
-            AlarmKind.TimeLimitEnd -> Notifications.limitUpText(texts)
+            AlarmKind.TimeLimitEnd -> Notifications.limitUpText(texts, timed)
         }
         return MirroredAlarm(alarm.at.toInstant().toEpochMilli(), kind, alarm.requestCode, slot?.name, title, text)
     }
