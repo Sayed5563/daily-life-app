@@ -71,17 +71,23 @@ fun LockSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
             TimeCard(Modifier.weight(1f), R.string.night_wake, lock.wake, dark = false, tag = "wake", enabled = !guarded, onPick = vm::setWake)
         }
         Text(stringResource(R.string.night_apps), style = MaterialTheme.typography.labelLarge, color = InkSecondary)
-        if (vm.appsLoading) {
-            Column(Modifier.testTag("apps_loading"), verticalArrangement = Arrangement.spacedBy(12.dp)) { SkeletonBlocks(List(6) { 56.dp }) }
-        } else if (vm.apps.isEmpty()) {
-            Text(stringResource(R.string.night_no_apps), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
-        } else {
-            Column(Modifier.fillMaxWidth().floatingCard(RowShapeA, CardShadowA)) {
-                vm.apps.forEachIndexed { i, app ->
-                    val on = app.pkg in lock.lockedPackages
-                    AppRow(app, on, enabled = !(guarded && on)) { vm.toggleApp(app.pkg, it) }
-                    if (i < vm.apps.lastIndex) Box(Modifier.fillMaxWidth().height(1.dp).background(ProgressTrack))
-                }
+        LockableApps(vm, lock.lockedPackages, keepOn = guarded, onToggle = vm::toggleApp)
+    }
+}
+
+/** The phone's apps, each with a switch: on for those in [chosen]. [keepOn]: none may be switched off now. */
+@Composable
+internal fun LockableApps(vm: MeViewModel, chosen: Set<String>, keepOn: Boolean = false, onToggle: (String, Boolean) -> Unit) {
+    if (vm.appsLoading) {
+        Column(Modifier.testTag("apps_loading"), verticalArrangement = Arrangement.spacedBy(12.dp)) { SkeletonBlocks(List(6) { 56.dp }) }
+    } else if (vm.apps.isEmpty()) {
+        Text(stringResource(R.string.night_no_apps), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
+    } else {
+        Column(Modifier.fillMaxWidth().floatingCard(RowShapeA, CardShadowA)) {
+            vm.apps.forEachIndexed { i, app ->
+                val on = app.pkg in chosen
+                AppRow(app, on, enabled = !(keepOn && on)) { onToggle(app.pkg, it) }
+                if (i < vm.apps.lastIndex) Box(Modifier.fillMaxWidth().height(1.dp).background(ProgressTrack))
             }
         }
     }

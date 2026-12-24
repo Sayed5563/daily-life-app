@@ -134,7 +134,7 @@ class MeViewModel(
     val templates: StateFlow<Map<DayTemplate, List<Block>>> = plan.templateBlocks()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DayTemplate.entries.associateWith { emptyList() })
 
-    /** Phone apps that can be locked; loaded the first time the night-lock screen asks. */
+    /** Phone apps that can be locked; loaded the first time the night-lock or gaming screen asks. */
     var apps by mutableStateOf<List<AppEntry>>(emptyList()); private set
 
     /** Until the list has arrived the screen shows placeholder rows, never "no apps". */
@@ -179,6 +179,14 @@ class MeViewModel(
 
     fun changeGaming(minutes: Int) {
         viewModelScope.launch { settings.update { it.copy(gamingMinutes = (it.gamingMinutes + minutes).coerceIn(GamingBudget.Range)) } }
+    }
+
+    fun setGamingClosed(on: Boolean) {
+        viewModelScope.launch { settings.update { it.copy(gamingClosed = on) } }
+    }
+
+    fun toggleGamingApp(pkg: String, on: Boolean) {
+        viewModelScope.launch { settings.update { it.copy(gamingApps = if (on) it.gamingApps + pkg else it.gamingApps - pkg) } }
     }
 
     fun setGamingWaits(on: Boolean) {

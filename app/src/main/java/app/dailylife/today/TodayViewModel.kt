@@ -198,7 +198,7 @@ class TodayViewModel(
                     gamingLocked = GamingBudget.locked(s.gamingWaits, due, done), session = running,
                 )
             }
-            combine(data, instant, warningsFlow(s.lock.enabled)) { d, inst, warnings ->
+            combine(data, instant, warningsFlow(s.lock.enabled || (s.gamingClosed && s.gamingApps.isNotEmpty()))) { d, inst, warnings ->
                 TodayState.Ready(compose(d, ZonedDateTime.ofInstant(inst, zone), warnings))
             }
         }

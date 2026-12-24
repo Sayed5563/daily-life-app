@@ -43,4 +43,7 @@ data class AppSettings(
     /** Gaming time a day, and whether it waits until one thing is done. */
     val gamingMinutes: Int = 90,
     val gamingWaits: Boolean = true,
+    /** Whether [gamingApps] stay closed except while gaming time runs. */
+    val gamingClosed: Boolean = false,
+    val gamingApps: Set<String> = emptySet(),
 )

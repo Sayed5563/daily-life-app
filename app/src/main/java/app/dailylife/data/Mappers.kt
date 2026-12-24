@@ -77,6 +77,8 @@ data class AppSettingsDto(
     val things: List<ThingDto> = emptyList(),
     val gamingMinutes: Int = 90,
     val gamingWaits: Boolean = true,
+    val gamingClosed: Boolean = false,
+    val gamingApps: List<String> = emptyList(),
 )
 
 @Serializable
@@ -140,6 +142,8 @@ fun AppSettings.toDto() = AppSettingsDto(
     things = things.map { t -> ThingDto(t.id, t.name, t.time?.toString(), t.days.map { it.name }) },
     gamingMinutes = gamingMinutes,
     gamingWaits = gamingWaits,
+    gamingClosed = gamingClosed,
+    gamingApps = gamingApps.toList(),
 )
 
 fun AppSettingsDto.toSettings() = AppSettings(
@@ -165,6 +169,8 @@ fun AppSettingsDto.toSettings() = AppSettings(
     things = things.map { t -> Thing(t.id, t.name, t.time?.let(LocalTime::parse), DayOfWeek.entries.filter { it.name in t.days }.toSet()) },
     gamingMinutes = gamingMinutes,
     gamingWaits = gamingWaits,
+    gamingClosed = gamingClosed,
+    gamingApps = gamingApps.toSet(),
 )
 
 fun LockState.toDto() = LockStateDto(

@@ -26,8 +26,8 @@
     <string name="limit_up_text">انتهى حدّ الوقت الذي حددته</string>
     <string name="bedtime_title">حان وقت الاسترخاء</string>
     <string name="bedtime_text">افتح قراءة الليل لتهدأ قبل النوم</string>
-    <string name="lock_off_warning_title">قفل الليل متوقف</string>
-    <string name="lock_off_warning_text">أعد تشغيل خدمة القفل ليحميك قفل الليلة</string>
+    <string name="lock_off_warning_title">قفل التطبيقات متوقف</string>
+    <string name="lock_off_warning_text">أعد تشغيل خدمة القفل، وإلا بقيت التطبيقات التي اخترتها مفتوحة.</string>
     <string name="setup_back">رجوع</string>
     <string name="setup_continue">متابعة</string>
     <string name="setup_next">التالي</string>
@@ -205,7 +205,7 @@
         <item quantity="other">%1$s بعد %2$d دقيقة</item>
     </plurals>
     <string name="limit_fallback_name">حدّ الوقت</string>
-    <string name="lock_service_description">يستخدم التطبيق هذه الخدمة ليعرف متى يُفتح أحد التطبيقات التي اخترتها، مثل يوتيوب، في ساعات النوم، وليعرض شاشة هادئة تقترح عليك كتابك بدلًا منه. لا تقرأ الخدمة أي شيء على شاشتك، ولا يغادر شيء هاتفك.</string>
+    <string name="lock_service_description">يستخدم التطبيق هذه الخدمة ليعرف متى يُفتح أحد التطبيقات التي اخترتها، مثل يوتيوب أو لعبة، وليعرض فوقه شاشة هادئة: في ساعات النوم، أو عندما لا يكون وقت الألعاب جاريًا. لا تقرأ الخدمة أي شيء على شاشتك، ولا يغادر شيء هاتفك.</string>
     <string name="lock_block_title">%1$s يرتاح حتى %2$s</string>
     <string name="lock_block_subtitle">الوقت متأخر. كتابك بانتظارك.</string>
     <string name="lock_book_progress">الصفحة %1$d من %2$d</string>
@@ -696,4 +696,16 @@
     <string name="gs_more">+%1$d د</string>
     <string name="gs_wait">شيء واحد أولًا</string>
     <string name="gs_wait_sub">يفتح اللعب بعد أن تنجز شيئًا واحدًا من قائمتك.</string>
+    <!-- 0.11.0: the gaming apps stay closed -->
+    <string name="game_waits_text">أنجز شيئًا واحدًا من قائمتك، ثم يمكنك فتح %1$s.</string>
+    <string name="game_up_text">أُغلق %1$s الآن.</string>
+    <string name="game_none_text">يبدأ من جديد غدًا.</string>
+    <string name="game_open_list">افتح قائمتي</string>
+    <string name="game_done">تم</string>
+    <string name="game_not_now">ليس الآن</string>
+    <string name="gs_close">أغلق تطبيقاتي</string>
+    <string name="gs_close_sub">التطبيقات التي تختارها تبقى مغلقة حتى تضغط العب، وتُغلق من جديد عندما ينتهي وقتك.</string>
+    <string name="gs_apps">أي التطبيقات؟</string>
+    <string name="gs_service">مفتاح واحد متوقف</string>
+    <string name="gs_service_sub">فعّل Daily Life في إعدادات إمكانية الوصول في الهاتف، وإلا فلن تُغلق التطبيقات.</string>
 </resources>

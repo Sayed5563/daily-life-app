@@ -14,24 +14,35 @@ import androidx.lifecycle.lifecycleScope
 import app.dailylife.DailyLifeApp
 import app.dailylife.MainActivity
 import app.dailylife.alarm.Notifications
+import app.dailylife.core.limit.TimeLimitSession
+import app.dailylife.core.lock.GameLock
 import app.dailylife.core.lock.LockDecision
 import app.dailylife.core.lock.LockState
 import app.dailylife.core.lock.NightLock
 import app.dailylife.core.settings.AppSettings
 import app.dailylife.core.settings.Lang
+import app.dailylife.core.things.GamingBudget
+import app.dailylife.core.things.Things
 import app.dailylife.data.Book
+import app.dailylife.limit.TimeLimitController
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.Duration
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+/** Minutes left today, and whether one thing has to be done first. */
+private data class GamingToday(val left: Int, val locked: Boolean)
+
 /**
- * The calm screen that covers a locked app at night. It offers the book first; the only way past is
+ * The calm screen that covers a locked app: a gaming app while no time is running ([GameScreen]), or any locked app at night.
+ * At night it offers the book first; the only way past is
  * the deliberate unlock (wait, then type the sentence). Leaving the screen always cancels the wait.
  */
 class BlockActivity : AppCompatActivity() {
@@ -41,6 +52,9 @@ class BlockActivity : AppCompatActivity() {
     private var ready by mutableStateOf(false)
     private var settings by mutableStateOf(AppSettings())
     private var state by mutableStateOf(LockState())
+    private var limit by mutableStateOf<TimeLimitSession?>(null)
+    private var gaming by mutableStateOf<GamingToday?>(null)
+    private var gamingWatch: Job? = null
     private var book by mutableStateOf<Book?>(null)
     private var now by mutableStateOf(ZonedDateTime.now())
     private var typed by mutableStateOf("")
@@ -51,7 +65,7 @@ class BlockActivity : AppCompatActivity() {
         readExtras(intent)
         // Back goes Home, never back to the blocked app.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = goHome()
+            override fun handleOnBackPressed() = done()
         })
         MotionWatcher.attach(this)
         setContent {
@@ -64,10 +78,13 @@ class BlockActivity : AppCompatActivity() {
             container.settings.updateLock { NightLock.cancelWait(it) }
             settings = container.settings.settings.first()
             state = container.settings.lockState.first()
+            limit = container.settings.activeLimit.first()
+            now = lockNow(container, settings)
             ready = true
             launch { container.settings.settings.collect { settings = it } }
             launch { container.library.currentBook.collect { book = it } }
             launch { container.settings.lockState.collect { state = it } }
+            launch { container.settings.activeLimit.collect { limit = it } }
         }
         tick()
         if (autoTick) lifecycleScope.launch {
@@ -103,6 +120,14 @@ class BlockActivity : AppCompatActivity() {
     private fun BlockContent(lang: Lang) {
         if (!ready) return
         val decision = NightLock.decide(pkg, now, settings.lock, state)
+        if (decision !is LockDecision.Block && GameLock.closes(pkg, now, settings, limit)) {
+            val today = gaming ?: return
+            GameScreen(
+                label, GameLock.door(limit, now.toInstant(), today.left, today.locked), today.left,
+                onPlay = ::play, onList = ::openList, onDone = ::done,
+            )
+            return
+        }
         if (decision !is LockDecision.Block) {
             // Unlocked (or no longer night): nothing to block, hand the screen back.
             androidx.compose.runtime.LaunchedEffect(Unit) { finish() }
@@ -138,6 +163,47 @@ class BlockActivity : AppCompatActivity() {
         }
     }
 
+    /** Read again on every visit: this screen can outlive the day it was opened on. */
+    private fun watchGaming() {
+        gamingWatch?.cancel()
+        gamingWatch = lifecycleScope.launch {
+            val s = container.settings.settings.first()
+            val today = lockNow(container, s).toLocalDate()
+            // Time that ran out on an earlier day and was never answered is not today's "Time's up".
+            container.settings.activeLimit.first()?.let {
+                val zone = lockNow(container, s).zone
+                if (it.blockId == GamingBudget.ID && it.startedAt.atZone(zone).toLocalDate() != today && !GameLock.playing(it, container.clock.instant())) {
+                    controller.stop(only = it)
+                }
+            }
+            combine(container.settings.settings, container.logs.logs(today, today), container.plan.doneBlockIds(today)) { set, logs, done ->
+                GamingToday(
+                    GamingBudget.left(set.gamingMinutes, logs.limits.filter { it.first == today }.sumOf { it.second.usedMinutes }),
+                    GamingBudget.locked(set.gamingWaits, Things.on(today, set.things), done),
+                )
+            }.collect { gaming = it }
+        }
+    }
+
+    private val controller by lazy { TimeLimitController(applicationContext, container) }
+
+    /** The session makes this screen hand the app back by itself. */
+    private fun play() {
+        lifecycleScope.launch { controller.startGaming() }
+    }
+
+    private fun done() {
+        val over = limit?.takeIf { !GameLock.playing(it, container.clock.instant()) }
+        // Not tied to the screen, which closes now: the alarm has to stop ringing.
+        if (over != null) lifecycleScope.launch(NonCancellable) { controller.stop(only = over) }
+        goHome()
+    }
+
+    private fun openList() {
+        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+        finish()
+    }
+
     private fun wakeText() = settings.lock.wake.format(DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()))
 
     private fun startWait() {
@@ -168,6 +234,7 @@ class BlockActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         showingFor = pkg
+        watchGaming()
     }
 
     override fun onPause() {

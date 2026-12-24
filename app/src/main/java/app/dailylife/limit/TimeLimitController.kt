@@ -10,6 +10,8 @@ import app.dailylife.core.plan.Block
 import app.dailylife.core.plan.BlockKind
 import app.dailylife.core.things.GamingBudget
 import app.dailylife.ui.inLanguage
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -54,13 +56,27 @@ class TimeLimitController(private val context: Context, private val container: A
         return true
     }
 
-    /** Logs the session (with any overtime) and clears everything about it. */
-    suspend fun stop() {
+    /**
+     * Logs the session (with any overtime) and clears everything about it. [at]: when it really ended, if that was earlier;
+     * [only]: the session meant, so that one started since is left alone.
+     */
+    suspend fun stop(at: Instant = container.clock.instant(), only: TimeLimitSession? = null) {
         val session = settings.activeLimit.first() ?: return
-        val now = container.clock.instant()
-        val record = session.finish(now)
-        val zone: ZoneId = settings.settings.first().place?.zone ?: container.clock.zone
-        container.logs.addLimit(now.atZone(zone).toLocalDate(), record)
+        if (only != null && only.startedAt != session.startedAt) return
+        val s = settings.settings.first()
+        val gaming = session.blockId == GamingBudget.ID
+        val record = if (gaming && s.gamingClosed) {
+            // The apps closed when the time ended, so nothing after it was played. A begun minute counts, or many
+            // short visits would cost nothing.
+            val end = minOf(at, session.endsAt)
+            val used = ((Duration.between(session.startedAt, end).seconds.coerceAtLeast(0) + 59) / 60).toInt()
+            session.finish(end).copy(usedMinutes = used)
+        } else {
+            session.finish(at)
+        }
+        val zone: ZoneId = s.place?.zone ?: container.clock.zone
+        // Gaming time belongs to the day it was started on: one left running past midnight must not eat the new day.
+        container.logs.addLimit((if (gaming) session.startedAt else at).atZone(zone).toLocalDate(), record)
         settings.setActiveLimit(null)
         settings.setLimitNotifiedEndsAt(null)
         Notifications.cancelLimitRunning(context)

@@ -22,8 +22,8 @@
     <string name="limit_up_text">Your time limit has ended</string>
     <string name="bedtime_title">Time to wind down</string>
     <string name="bedtime_text">Open Night reading to settle in for the night</string>
-    <string name="lock_off_warning_title">Night lock is off</string>
-    <string name="lock_off_warning_text">Turn the lock service back on so tonight\'s lock can protect your evening</string>
+    <string name="lock_off_warning_title">The app lock is off</string>
+    <string name="lock_off_warning_text">Turn the lock service back on, or the apps you chose stay open.</string>
     <string name="setup_back">Back</string>
     <string name="setup_continue">Continue</string>
     <string name="setup_next">Next</string>
@@ -181,7 +181,7 @@
         <item quantity="other">%1$s in %2$d minutes</item>
     </plurals>
     <string name="limit_fallback_name">Time limit</string>
-    <string name="lock_service_description">This app uses this service to notice when one of the apps you chose, such as YouTube, opens during your bedtime hours, and to show a calm screen that offers your book instead. It does not read anything on your screen, and nothing leaves your phone.</string>
+    <string name="lock_service_description">This app uses this service to notice when one of the apps you chose, such as YouTube or a game, comes to the front, and to show a calm screen over it: during your bedtime hours, or while you have no gaming time running. It does not read anything on your screen, and nothing leaves your phone.</string>
     <string name="lock_block_title">%1$s is resting until %2$s</string>
     <string name="lock_block_subtitle">It\'s late. Your book is waiting.</string>
     <string name="lock_book_progress">Page %1$d of %2$d</string>
@@ -624,4 +624,16 @@
     <string name="gs_more">+%1$d min</string>
     <string name="gs_wait">One thing first</string>
     <string name="gs_wait_sub">Play opens after you tick one thing on your list.</string>
+    <!-- 0.11.0: the gaming apps stay closed -->
+    <string name="game_waits_text">Tick one thing on your list. Then you can open %1$s.</string>
+    <string name="game_up_text">%1$s is closed now.</string>
+    <string name="game_none_text">It starts again tomorrow.</string>
+    <string name="game_open_list">Open my list</string>
+    <string name="game_done">Done</string>
+    <string name="game_not_now">Not now</string>
+    <string name="gs_close">Close my apps</string>
+    <string name="gs_close_sub">The apps you pick stay closed until you press Play. They close again when your time is up.</string>
+    <string name="gs_apps">Which apps?</string>
+    <string name="gs_service">One switch is off</string>
+    <string name="gs_service_sub">Turn on Daily Life in the phone\'s Accessibility settings, or the apps can\'t be closed.</string>
 </resources>

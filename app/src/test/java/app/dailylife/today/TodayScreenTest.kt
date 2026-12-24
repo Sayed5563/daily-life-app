@@ -273,7 +273,7 @@ class TodayScreenTest {
     @Test
     fun lockOffBannerShown() {
         show(SystemChecks(lockServiceOn = { false }, notificationsOn = { true }, batteryOk = { true }))
-        rule.onNodeWithText("Night lock is off").assertExists()
+        rule.onNodeWithText("The app lock is off").assertExists()
         rule.onNodeWithTag("banner_action_LOCK_OFF").assertExists()
         rule.onNodeWithText("Open settings").assertExists()
     }
@@ -290,7 +290,7 @@ class TodayScreenTest {
     @Test
     fun notificationsOffWarningIsShownAlongsideTheLockWarning() {
         show(SystemChecks(lockServiceOn = { false }, notificationsOn = { false }, batteryOk = { true }))
-        rule.onNodeWithText("Night lock is off").assertExists()
+        rule.onNodeWithText("The app lock is off").assertExists()
         rule.onNodeWithText("Notifications are off").assertExists()
         val app = ApplicationProvider.getApplicationContext<DailyLifeApp>()
         org.robolectric.Shadows.shadowOf(app).clearNextStartedActivities()

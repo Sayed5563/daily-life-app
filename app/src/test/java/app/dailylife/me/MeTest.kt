@@ -549,6 +549,24 @@ class MeTest {
     }
 
     @Test
+    fun pickingTheAppsThatStayClosed() {
+        show(vm(), "gaming_settings") { GamingScreen(it) {} }
+        assertEquals(0, rule.onAllNodes(hasTestTag("apps_loading") or hasTestTag("gaming_service_off")).fetchSemanticsNodes().size)
+        click("gaming_closed")
+        eventually({ settings().gamingClosed }) { it }
+        // The service is off in this test: the page says so.
+        waitFor("gaming_service_off")
+        val app = apps.first()
+        waitFor("app_${app.pkg}")
+        fun toggle() = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasParent(hasTestTag("app_${app.pkg}"))).performScrollTo().performClick()
+        toggle()
+        eventually({ settings().gamingApps }) { it == setOf(app.pkg) }
+        assertEquals("the night's own list is untouched", setOf("com.google.android.youtube"), settings().lock.lockedPackages)
+        toggle()
+        eventually({ settings().gamingApps }) { it.isEmpty() }
+    }
+
+    @Test
     fun daysScreenAssignsTemplate() {
         show(vm(), "days_settings") { DaysScreen(it) {} }
         click("day_FRIDAY_WEEKEND")
