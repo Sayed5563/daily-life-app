@@ -121,7 +121,7 @@ class MeTest {
         return vm
     }
 
-    private fun showMe(vm: MeViewModel = vm(), onOpen: (String) -> Unit = {}) = show(vm, "me_screen") { MeScreen(it, onOpen) }
+    private fun showMe(vm: MeViewModel = vm(), onOpen: (String) -> Unit = {}) = show(vm, "me_screen") { MeScreen(it, app.container.wake, onOpen) }
 
     private fun click(tag: String) { rule.onNodeWithTag(tag).performScrollTo().performClick() }
     private fun sheetClick(tag: String) { rule.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick) }

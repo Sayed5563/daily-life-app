@@ -82,6 +82,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.CompositionLocalProvider
 import app.dailylife.ui.motion.LocalMessages
+import app.dailylife.wake.WakeEditScreen
+import app.dailylife.wake.WakeListScreen
 import app.dailylife.ui.motion.LocalMotion
 import app.dailylife.ui.motion.Motion
 import app.dailylife.ui.motion.MessageHostView
@@ -104,6 +106,9 @@ object Routes {
     const val ME = "me"
     const val READING = "reading"
     const val SETUP = "setup"
+    const val WAKE = "settings/wake"
+    const val WAKE_NEW = "settings/wake/new"
+    const val WAKE_EDIT = "settings/wake/{id}"
     const val SETTINGS_PRAYER = "settings/prayer"
     const val SETTINGS_GAMING = "settings/gaming"
     const val SETTINGS_LOCK = "settings/lock"
@@ -112,7 +117,7 @@ object Routes {
 }
 
 /** Screens that fill the whole display: no bottom bar. */
-private val HiddenBar = setOf(Routes.SETUP, Routes.READING, Routes.THING_NEW, Routes.THING)
+private val HiddenBar = setOf(Routes.SETUP, Routes.READING, Routes.THING_NEW, Routes.THING, Routes.WAKE_NEW, Routes.WAKE_EDIT)
 
 private class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector)
 
@@ -276,7 +281,19 @@ fun AppNav(request: RouteRequest? = null) {
                     nav.navigate(Routes.TODAY) { popUpTo(Routes.READING) { inclusive = true } }
                 }
             }
-            page(Routes.ME) { MeScreen(meViewModel(container), onOpen = { nav.navigate(it) }) }
+            page(Routes.ME) { MeScreen(meViewModel(container), container.wake, onOpen = { nav.navigate(it) }) }
+            page(Routes.WAKE) {
+                WakeListScreen(
+                    container.wake,
+                    onAdd = { nav.navigate(Routes.WAKE_NEW) { launchSingleTop = true } },
+                    onEdit = { nav.navigate("settings/wake/$it") { launchSingleTop = true } },
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            page(Routes.WAKE_NEW) { WakeEditScreen(container.wake, null) { nav.popBackStack() } }
+            page(Routes.WAKE_EDIT) { entry ->
+                WakeEditScreen(container.wake, entry.arguments?.getString("id")?.toIntOrNull() ?: 0) { nav.popBackStack() }
+            }
             page(Routes.SETTINGS_PRAYER) { PrayerSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
             page(Routes.SETTINGS_GAMING) { GamingScreen(meViewModel(container)) { nav.popBackStack() } }
             page(Routes.SETTINGS_LOCK) { LockSettingsScreen(meViewModel(container)) { nav.popBackStack() } }

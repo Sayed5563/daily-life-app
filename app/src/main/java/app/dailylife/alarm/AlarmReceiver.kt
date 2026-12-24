@@ -112,7 +112,7 @@ class AlarmReceiver : BroadcastReceiver() {
             AlarmScheduler.KIND_START -> if (slot != null) {
                 val now = app.container.clock.millis()
                 val onTime = now - intent.getLongExtra(AlarmScheduler.EXTRA_AT, now) <= ADHAN_LATE_MS
-                val adhan = slot in settings.adhanSlots && onTime && AdhanService.mayPlay(app) &&
+                val adhan = slot in settings.adhanSlots && onTime && !app.container.wake.isRinging && AdhanService.mayPlay(app) &&
                     AdhanService.start(app, texts, Notifications.slotName(texts, slot), code)
                 if (adhan) {
                     // The adhan is the sound; the countdown only changes quietly.

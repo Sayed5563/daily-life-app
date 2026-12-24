@@ -16,6 +16,12 @@ import kotlinx.coroutines.flow.first
 class SystemEventsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in HANDLED) return
+        // The alarm clock first, and on its own: it needs no unlock and must not depend on the rest going well.
+        try {
+            (context.applicationContext as DailyLifeApp).container.wake.sync()
+        } catch (e: Exception) {
+            Log.e("SystemEventsReceiver", "Arming the alarm clock failed", e)
+        }
         if (!UserManagerCompat.isUserUnlocked(context)) {
             // Restarted and not yet unlocked (LOCKED_BOOT_COMPLETED): only the device-protected copy can be read.
             // BOOT_COMPLETED after the unlock re-plans everything.

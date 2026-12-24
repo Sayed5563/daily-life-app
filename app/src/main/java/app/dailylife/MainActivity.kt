@@ -3,6 +3,7 @@ package app.dailylife
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import app.dailylife.wake.WakeActivity
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.LaunchedEffect
@@ -94,6 +95,12 @@ class MainActivity : AppCompatActivity() {
         synced = lang
         setAppLanguage(lang)
         (application as DailyLifeApp).refreshOutside()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Opened while an alarm rings (its notification swiped away or not allowed): the way to stop it comes first.
+        if ((application as DailyLifeApp).container.wake.isRinging) startActivity(Intent(this, WakeActivity::class.java))
     }
 
     override fun onStop() {

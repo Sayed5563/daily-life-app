@@ -46,6 +46,11 @@ import app.dailylife.ui.motion.appearIn
 import app.dailylife.ui.motion.tap
 import app.dailylife.ui.nav.FeatherBookOpen
 import app.dailylife.ui.nav.FeatherChevronRight
+import app.dailylife.ui.nav.FeatherClock
+import app.dailylife.wake.WakeAlarms
+import app.dailylife.wake.WakeTime
+import app.dailylife.wake.rememberWakeProblems
+import java.time.ZoneId
 import app.dailylife.ui.nav.FeatherGlobe
 import app.dailylife.ui.nav.FeatherLifeBuoy
 import app.dailylife.ui.nav.FeatherMapPin
@@ -87,7 +92,7 @@ internal fun templateName(t: DayTemplate): String = stringResource(
 
 /** Me tab: this week at a glance (prayers hero, gaming and reading tiles), the habit month grid, then the settings list. */
 @Composable
-fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
+fun MeScreen(vm: MeViewModel, wake: WakeAlarms, onOpen: (String) -> Unit) {
     val state by vm.ui.collectAsState()
     LoadingGate(state != null, placeholder = { ScreenSkeleton(Modifier.statusBarsPadding(), listOf(132.dp, 132.dp, 360.dp)) }) {
     val u = state ?: return@LoadingGate
@@ -123,7 +128,7 @@ fun MeScreen(vm: MeViewModel, onOpen: (String) -> Unit) {
             }
         }
         Box(Modifier.appearIn(1).padding(horizontal = Spacing.Screen)) { HeatMap(u, vm) }
-        Box(Modifier.appearIn(2)) { SettingsList(u, onOpen) }
+        Box(Modifier.appearIn(2)) { SettingsList(u, wake, onOpen) }
     }
     }
 }
@@ -198,7 +203,7 @@ private fun PrayersHero(u: MeUi) {
 }
 
 @Composable
-private fun SettingsList(u: MeUi, onOpen: (String) -> Unit) {
+private fun SettingsList(u: MeUi, wake: WakeAlarms, onOpen: (String) -> Unit) {
     val s = u.settings
     val lockTime = s.lock.bedtime.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT))
     Column(Modifier.fillMaxWidth().padding(start = Spacing.Screen, end = Spacing.Screen, bottom = Spacing.Section), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -207,6 +212,17 @@ private fun SettingsList(u: MeUi, onOpen: (String) -> Unit) {
             modifier = Modifier.padding(horizontal = 8.dp),
         )
         AppCard(Modifier.fillMaxWidth()) {
+            val alarms by wake.alarms.collectAsState()
+            val next = alarms.mapNotNull(wake::due).minOrNull()
+            SettingsRow(
+                FeatherClock, Area.CYAN, R.string.me_row_wake,
+                when {
+                    next == null -> stringResource(R.string.me_off)
+                    rememberWakeProblems().isNotEmpty() -> stringResource(R.string.wake_check)
+                    else -> next.atZone(ZoneId.systemDefault()).toLocalTime().format(WakeTime)
+                },
+                "row_wake",
+            ) { onOpen(Routes.WAKE) }
             SettingsRow(FeatherMapPin, Area.PRAYER, R.string.me_row_prayer, s.place?.nameIn(s.lang) ?: stringResource(R.string.me_no_city), "row_prayer") { onOpen(Routes.SETTINGS_PRAYER) }
             SettingsRow(FeatherMonitor, Area.GAMING, R.string.tile_gaming, duration(s.gamingMinutes), "row_gaming") { onOpen(Routes.SETTINGS_GAMING) }
             SettingsRow(

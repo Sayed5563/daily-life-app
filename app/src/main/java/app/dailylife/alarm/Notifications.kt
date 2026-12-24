@@ -10,6 +10,12 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
+import android.net.Uri
+import app.dailylife.core.wake.WakeAlarm
+import app.dailylife.wake.WakeActivity
+import app.dailylife.wake.WakeReceiver
+import app.dailylife.wake.WakeService
+import java.util.Locale
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import app.dailylife.MainActivity
@@ -29,6 +35,14 @@ object Notifications {
     const val CHANNEL_BEDTIME = "bedtime"
     const val CHANNEL_WARNING = "warning"
     const val CHANNEL_THING = "thing"
+
+    /** The alarm clock. Silent itself: its service rings. */
+    const val CHANNEL_WAKE = "wake"
+    /** Rings by itself, for when the service may not start. */
+    const val CHANNEL_WAKE_ALONE = "wake_alone"
+    const val ID_WAKE = 500
+    const val ID_WAKE_ALONE = 501
+    const val ID_WAKE_MISSED = 502
 
     /** Live countdowns: silent. Their start and end alert through the prayer and challenge channels. */
     const val CHANNEL_LIVE = "live"
@@ -59,6 +73,16 @@ object Notifications {
                         setSound(alarmSound, alarmAttrs)
                         enableVibration(true)
                         vibrationPattern = longArrayOf(0, 800, 600)
+                    },
+                NotificationChannel(CHANNEL_WAKE, context.getString(R.string.channel_wake), NotificationManager.IMPORTANCE_HIGH)
+                    .apply { setSound(null, null); enableVibration(false); setBypassDnd(true); lockscreenVisibility = Notification.VISIBILITY_PUBLIC },
+                NotificationChannel(CHANNEL_WAKE_ALONE, context.getString(R.string.channel_wake_alone), NotificationManager.IMPORTANCE_HIGH)
+                    .apply {
+                        setSound(Uri.parse("android.resource://${context.packageName}/raw/wake_tone"), alarmAttrs)
+                        enableVibration(true)
+                        vibrationPattern = longArrayOf(0, 600, 400, 600, 400, 600, 1200)
+                        setBypassDnd(true)
+                        lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                     },
                 NotificationChannel(CHANNEL_LIMIT_RUNNING, context.getString(R.string.channel_limit_running), NotificationManager.IMPORTANCE_LOW),
                 NotificationChannel(CHANNEL_BEDTIME, context.getString(R.string.channel_bedtime), NotificationManager.IMPORTANCE_HIGH),
@@ -176,6 +200,53 @@ object Notifications {
 
     internal fun cancel(context: Context, id: Int) {
         context.getSystemService(NotificationManager::class.java)?.cancel(id)
+    }
+
+    /** The ringing alarm: opens its screen over the lock screen, with Stop and Snooze for when the phone is in use. */
+    fun wakeRinging(context: Context, alarms: List<WakeAlarm>): Notification = wake(context, CHANNEL_WAKE, alarms).build()
+
+    /** The same, ringing by itself. */
+    fun wakeAlone(context: Context, alarms: List<WakeAlarm>) {
+        val n = wake(context, CHANNEL_WAKE_ALONE, alarms).setTimeoutAfter(WakeService.MAX_MS).build()
+        post(context, ID_WAKE_ALONE, n.apply { flags = flags or Notification.FLAG_INSISTENT })
+    }
+
+    private fun wake(context: Context, channel: String, alarms: List<WakeAlarm>): NotificationCompat.Builder {
+        val screen = PendingIntent.getActivity(
+            context, ID_WAKE, Intent(context, WakeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        fun button(action: String) = PendingIntent.getBroadcast(
+            context, ID_WAKE, Intent(context, WakeReceiver::class.java).setAction(action),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val snooze = button(WakeReceiver.ACTION_SNOOZE)
+        return base(context, channel, ID_WAKE, screen)
+            .setContentTitle(wakeNames(context, alarms))
+            .setContentText(context.getString(R.string.wake_ringing))
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setAutoCancel(false)
+            .setOngoing(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            // Swiped away it would ring on with no button left: it comes back after the snooze instead.
+            .setDeleteIntent(snooze)
+            .setFullScreenIntent(screen, true)
+            .addAction(0, context.getString(R.string.wake_snooze), snooze)
+            .addAction(0, context.getString(R.string.wake_stop), button(WakeReceiver.ACTION_STOP))
+    }
+
+    private fun wakeNames(context: Context, alarms: List<WakeAlarm>) = alarms.joinToString(context.getString(R.string.list_separator)) {
+        val time = "%02d:%02d".format(Locale.ROOT, it.time.hour, it.time.minute)
+        if (it.name.isBlank()) time else "$time ${it.name}"
+    }
+
+    /** Alarms that passed while the phone was off, or that rang until they gave up ([unanswered]). */
+    fun wakeMissed(context: Context, alarms: List<WakeAlarm>, unanswered: Boolean) {
+        val b = base(context, CHANNEL_WARNING, ID_WAKE_MISSED)
+            .setContentTitle(context.getString(R.string.wake_missed_title, wakeNames(context, alarms)))
+            .setContentText(context.getString(if (unanswered) R.string.wake_missed_unanswered else R.string.wake_missed_off))
+        post(context, ID_WAKE_MISSED, b.build())
     }
 
     fun bedtime(context: Context, id: Int) {

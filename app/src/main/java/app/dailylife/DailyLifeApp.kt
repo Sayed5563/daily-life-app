@@ -66,8 +66,15 @@ open class DailyLifeApp : Application() {
     /** The same, finished when it returns. */
     suspend fun refreshOutsideNow() {
         try {
+            container.wake.sync()
+        } catch (e: Exception) {
+            Log.e("DailyLifeApp", "Arming the alarm clock failed", e)
+        }
+        try {
             // Channel names follow the language too.
-            Notifications.createChannels(inLanguage(container.settings.settings.first().lang))
+            val lang = container.settings.settings.first().lang
+            container.wake.lang = lang
+            Notifications.createChannels(inLanguage(lang))
             AlarmScheduler(this, container).rescheduleAll()
         } catch (e: CancellationException) {
             throw e
