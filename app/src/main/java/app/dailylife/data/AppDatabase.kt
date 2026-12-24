@@ -11,8 +11,9 @@ import androidx.room.RoomDatabase
         BookEntity::class, SkillEntity::class,
         ProgrammeRunEntity::class, ProgrammeDayEntity::class,
         LearnLessonEntity::class, LearnReviewEntity::class, LearnDayEntity::class, LearnPathDoneEntity::class,
+        MealPlanEntity::class, MealDayEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -21,4 +22,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun libraryDao(): LibraryDao
     abstract fun programmeDao(): ProgrammeDao
     abstract fun learnDao(): LearnDao
+    abstract fun mealDao(): MealDao
 }

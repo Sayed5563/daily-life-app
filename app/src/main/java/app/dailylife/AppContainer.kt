@@ -9,8 +9,10 @@ import app.dailylife.data.LibraryRepository
 import app.dailylife.data.LogRepository
 import app.dailylife.data.MIGRATION_1_2
 import app.dailylife.data.MIGRATION_2_3
+import app.dailylife.data.MIGRATION_3_4
 import app.dailylife.learn.LearnRepository
 import app.dailylife.learn.LearnLibrary
+import app.dailylife.meals.MealRepository
 import app.dailylife.programme.LibraryFetcher
 import app.dailylife.programme.LibraryStore
 import app.dailylife.programme.PhotoStore
@@ -44,7 +46,7 @@ class AppContainer(
     val liveLock = Mutex()
 
     val db: AppDatabase by lazy { Room.databaseBuilder(appContext, AppDatabase::class.java, "daily-life.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .build() }
     /** The alarm clock. Works before the first unlock, so it depends on nothing else in here. */
     val wake: WakeAlarms by lazy { WakeAlarms(appContext, clock) }
@@ -58,6 +60,8 @@ class AppContainer(
             // The repository knows nothing about alarms; every change re-plans them, reminders included.
             .also { repo -> repo.onChanged = { AlarmScheduler(appContext, this).rescheduleAll() } }
     }
+
+    val meals: MealRepository by lazy { MealRepository(db, clock) }
 
     val learn: LearnRepository by lazy { LearnRepository(db) }
 

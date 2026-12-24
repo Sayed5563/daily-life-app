@@ -60,6 +60,11 @@ import app.dailylife.today.ThingScreen
 import app.dailylife.core.things.Thing
 import app.dailylife.me.settings.GamingScreen
 import app.dailylife.today.TodayScreen
+import app.dailylife.meals.MealsAdviceScreen
+import app.dailylife.meals.MealsCard
+import app.dailylife.meals.MealsFilesScreen
+import app.dailylife.meals.MealsScreen
+import app.dailylife.meals.MealsViewModel
 import app.dailylife.today.TodayViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -105,6 +110,9 @@ object Routes {
     const val TODAY = "today"
     const val THING_NEW = "today/thing"
     const val THING = "today/thing/{id}"
+    const val MEALS = "today/meals"
+    const val MEALS_ADVICE = "today/meals/advice"
+    const val MEALS_FILES = "today/meals/files"
     const val ME = "me"
     const val READING = "reading"
     const val SETUP = "setup"
@@ -239,8 +247,21 @@ fun AppNav(request: RouteRequest? = null) {
                     onStop = { scope.launch { timers.stop() } },
                     onStartThing = { scope.launch { timers.startThing(it) } },
                     onTicked = { scope.launch { timers.stopThing(it) } },
+                    meals = { now -> MealsCard(mealsViewModel(container), now) { nav.navigate(Routes.MEALS) { launchSingleTop = true } } },
                     nextAlarm = { today -> NextAlarmRow(container.wake, today) { nav.navigate(Routes.WAKE) { launchSingleTop = true } } },
                 )
+            }
+            page(Routes.MEALS) {
+                MealsScreen(
+                    mealsViewModel(container), onAdvice = { nav.navigate(Routes.MEALS_ADVICE) { launchSingleTop = true } },
+                    onFiles = { nav.navigate(Routes.MEALS_FILES) { launchSingleTop = true } }, onBack = { nav.popBackStack() },
+                )
+            }
+            page(Routes.MEALS_ADVICE) { backStack ->
+                MealsAdviceScreen(mealsViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.MEALS) })) { nav.popBackStack() }
+            }
+            page(Routes.MEALS_FILES) { backStack ->
+                MealsFilesScreen(mealsViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.MEALS) })) { nav.popBackStack() }
             }
             page(Routes.THING_NEW) { backStack ->
                 val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
@@ -374,6 +395,12 @@ private fun todayViewModel(
         },
     )
 }
+
+@Composable
+private fun mealsViewModel(
+    container: AppContainer,
+    owner: androidx.lifecycle.ViewModelStoreOwner = androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner.current!!,
+): MealsViewModel = viewModel(owner, factory = viewModelFactory { initializer { MealsViewModel(container.meals, container.settings, container.clock) } })
 
 @Composable
 private fun meViewModel(container: AppContainer): MeViewModel {

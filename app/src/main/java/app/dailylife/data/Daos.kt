@@ -234,3 +234,18 @@ interface LearnDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertPathDone(row: LearnPathDoneEntity)
 }
+
+@Dao
+interface MealDao {
+    @Query("SELECT * FROM meal_plans ORDER BY addedAt")
+    fun plans(): Flow<List<MealPlanEntity>>
+
+    @Query("SELECT * FROM meal_days ORDER BY date")
+    fun days(): Flow<List<MealDayEntity>>
+
+    @Insert
+    suspend fun insertPlan(row: MealPlanEntity)
+
+    @Upsert
+    suspend fun upsertDays(rows: List<MealDayEntity>)
+}

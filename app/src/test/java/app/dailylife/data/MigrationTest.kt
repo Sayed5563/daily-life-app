@@ -73,4 +73,21 @@ class MigrationTest {
             db.query("SELECT COUNT(*) FROM $table").use { it.moveToFirst(); assertEquals(table, 1, it.getInt(0)) }
         }
     }
+
+    @Test
+    fun migrate3To4KeepsDataAndAddsTheMealTables() {
+        helper.createDatabase("migration-test-4", 3).apply {
+            execSQL("INSERT INTO prayer_marks (date, slot, onTime) VALUES ('2026-12-01', 'FAJR', 1)")
+            execSQL("INSERT INTO learn_days VALUES (20000)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate("migration-test-4", 4, true, MIGRATION_3_4)
+
+        for (table in listOf("prayer_marks", "learn_days")) {
+            db.query("SELECT COUNT(*) FROM $table").use { it.moveToFirst(); assertEquals(table, 1, it.getInt(0)) }
+        }
+        db.execSQL("INSERT INTO meal_plans VALUES (1, 'p', 20000, '{}')")
+        db.execSQL("INSERT INTO meal_days VALUES (20000, 'p', '{}', 1)")
+    }
 }

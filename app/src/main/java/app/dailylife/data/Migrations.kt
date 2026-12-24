@@ -39,3 +39,17 @@ val MIGRATION_2_3: Migration = object : Migration(2, 3) {
         )
     }
 }
+
+/** v3 to v4: the user's meal plans and meal days. Only adds tables. */
+val MIGRATION_3_4: Migration = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `meal_plans` (`addedAt` INTEGER NOT NULL, `id` TEXT NOT NULL, " +
+                "`fromDate` INTEGER NOT NULL, `json` TEXT NOT NULL, PRIMARY KEY(`addedAt`))",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `meal_days` (`date` INTEGER NOT NULL, `planId` TEXT NOT NULL, " +
+                "`json` TEXT NOT NULL, `changedAt` INTEGER NOT NULL, PRIMARY KEY(`date`))",
+        )
+    }
+}

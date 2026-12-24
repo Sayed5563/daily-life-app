@@ -133,3 +133,11 @@ data class LearnDayEntity(@PrimaryKey val date: Long)
 
 @Entity(tableName = "learn_paths_done")
 data class LearnPathDoneEntity(@PrimaryKey val pathId: String, val date: Long)
+
+/** A meal plan the user added from a file, from the day it counts. [id] comes from its content; [json] is the plan itself. */
+@Entity(tableName = "meal_plans")
+data class MealPlanEntity(@PrimaryKey val addedAt: Long, val id: String, val fromDate: Long, val json: String)
+
+/** What was chosen, eaten and followed on one day, as places in the plan [planId]. [date] is an epoch day. */
+@Entity(tableName = "meal_days")
+data class MealDayEntity(@PrimaryKey val date: Long, val planId: String, val json: String, val changedAt: Long)
