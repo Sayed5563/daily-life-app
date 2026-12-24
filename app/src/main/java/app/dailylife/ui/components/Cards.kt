@@ -27,7 +27,7 @@ fun AppCard(modifier: Modifier = Modifier, shape: Shape = CardShapeA, content: @
 /** Hero card: [area] strong colour fill, white content, shadow in the area's own colour. */
 @Composable
 fun HeroCard(area: Area, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.softShadow(heroShadow(area), HeroShapeA).clip(HeroShapeA).background(area.strong)) {
+    Column(modifier.softShadow(heroShadow(area), HeroShapeA).clip(HeroShapeA).background(area.fill)) {
         CompositionLocalProvider(LocalContentColor provides OnHero) { content() }
     }
 }

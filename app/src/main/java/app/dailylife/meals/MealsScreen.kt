@@ -162,7 +162,7 @@ private fun MealCard(meal: Meal, day: MealDay, onChoose: (Int) -> Unit, onEaten:
             Modifier.tap({ open = !open }, role = Role.Button).fillMaxWidth().padding(20.dp).testTag("meal_open_${meal.id}"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            CheckCircle(eaten, Area.GROW.strong, OnHero, InkMuted)
+            CheckCircle(eaten, Area.GROW.fill, OnHero, InkMuted)
             Column(Modifier.weight(1f)) {
                 Text(meal.name.shown(), style = MaterialTheme.typography.cardTitle, color = Ink)
                 Text(

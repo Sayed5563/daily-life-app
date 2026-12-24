@@ -89,8 +89,8 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val Dot = InkMuted.copy(alpha = 0.4f)
-private val Soft = Area.SLATE.tint
+private val Dot get() = InkMuted.copy(alpha = 0.4f)
+private val Soft get() = Area.SLATE.tint
 private val Hhmm = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
 
 /** The whole wizard: one question per screen, a back button from step 2, and a progress row. */
@@ -127,7 +127,7 @@ fun SetupFlow(vm: SetupViewModel, onFinished: () -> Unit) {
 @Composable
 private fun WelcomeHeader() {
     Column(
-        Modifier.fillMaxWidth().clip(HeaderShape).background(Area.PRAYER.strong).statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 32.dp, bottom = 32.dp),
+        Modifier.fillMaxWidth().clip(HeaderShape).background(Area.PRAYER.fill).statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 32.dp, bottom = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -434,7 +434,7 @@ internal fun TimeCard(
 ) {
     val context = LocalContext.current
     val shape = RowShapeA
-    val fg = if (dark) Surface else Ink
+    val fg = if (dark) OnHero else Ink
     val sub = if (dark) SlateMuted else InkSecondary
     Column(
         modifier.tap({
@@ -467,7 +467,7 @@ internal fun AppRow(app: AppEntry, on: Boolean, enabled: Boolean = true, onChang
             Text(app.label.take(1).uppercase(), style = MaterialTheme.typography.labelLarge, color = Area.AMBER.strong)
         }
         Text(app.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        AppSwitch(on, onChange, enabled = enabled, offTrack = Dot, offBorder = Dot, offThumb = Surface)
+        AppSwitch(on, onChange, enabled = enabled, offTrack = Dot, offBorder = Dot, offThumb = OnHero)
     }
 }
 

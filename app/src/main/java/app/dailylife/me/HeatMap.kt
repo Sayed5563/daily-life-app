@@ -49,6 +49,7 @@ import app.dailylife.ui.components.AppCard
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
 import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.InkFill
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
@@ -106,7 +107,7 @@ internal fun HeatMap(u: MeUi, vm: MeViewModel) {
             }
             PillSelector(
                 options = ShownHabits, selected = u.habit, onSelect = vm::chooseHabit,
-                pillColor = Ink, cornerRadius = 50.dp, trackColor = Canvas, tag = { "heat_chip_${it.name}" },
+                pillColor = InkFill, cornerRadius = 50.dp, trackColor = Canvas, tag = { "heat_chip_${it.name}" },
             ) { h, selected -> HabitChip(h, selected, u.streaks[h] ?: 0) }
             Grid(u, locale)
             Legend(u.habit.area())
@@ -134,8 +135,8 @@ private fun HabitChip(h: Habit, selected: Boolean, streak: Int) {
         if (streak > 0) {
             AnimatedCount(streak) { shown ->
                 Text(
-                    shown.toString(), style = MaterialTheme.typography.labelSmall, color = pillContentColor(selected, Ink, OnHero),
-                    modifier = Modifier.clip(CircleShape).background(pillContentColor(selected, OnHero, h.area().strong)).padding(horizontal = 6.dp)
+                    shown.toString(), style = MaterialTheme.typography.labelSmall, color = pillContentColor(selected, InkFill, OnHero),
+                    modifier = Modifier.clip(CircleShape).background(pillContentColor(selected, OnHero, h.area().fill)).padding(horizontal = 6.dp)
                         .testTag("streak_${h.name}"),
                 )
             }

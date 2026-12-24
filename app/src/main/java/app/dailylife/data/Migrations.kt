@@ -65,3 +65,5 @@ val MIGRATION_4_5: Migration = object : Migration(4, 5) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `run_state` (`name` TEXT NOT NULL, `json` TEXT NOT NULL, PRIMARY KEY(`name`))")
     }
 }
+
+val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)

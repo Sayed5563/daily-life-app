@@ -7,6 +7,7 @@ import app.dailylife.core.plan.Templates
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 class PlanRepository(private val db: AppDatabase) {
@@ -46,4 +47,7 @@ class PlanRepository(private val db: AppDatabase) {
             }
         }
     }
+
+    /** True while no template was ever changed by the user. */
+    suspend fun isBuiltIn(): Boolean = templateBlocks().first().all { (t, blocks) -> blocks == Templates.blocks(t) }
 }

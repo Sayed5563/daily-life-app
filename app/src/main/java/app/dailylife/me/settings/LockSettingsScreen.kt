@@ -34,6 +34,7 @@ import app.dailylife.ui.theme.ProgressTrack
 import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.InkSecondary
+import app.dailylife.ui.theme.OnHero
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -61,7 +62,7 @@ fun LockSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
                 }
                 AppSwitch(
                     checked = lock.enabled, onCheckedChange = vm::setLockEnabled, enabled = !(guarded && lock.enabled),
-                    offTrack = Area.SLATE.tint, offBorder = Area.SLATE.tint, offThumb = Surface,
+                    offTrack = Area.SLATE.tint, offBorder = Area.SLATE.tint, offThumb = OnHero,
                     modifier = Modifier.testTag("lock_enabled"),
                 )
             }

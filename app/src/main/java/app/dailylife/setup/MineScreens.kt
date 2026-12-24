@@ -73,6 +73,7 @@ import app.dailylife.ui.theme.Canvas
 import app.dailylife.ui.theme.CardShadowA
 import app.dailylife.ui.theme.HeroShapeA
 import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.InkFill
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.RowShapeA
@@ -181,8 +182,8 @@ private fun GoalTile(g: Goal, on: Boolean, modifier: Modifier, onTap: () -> Unit
 
 @Composable
 internal fun Tick() {
-    Box(Modifier.size(24.dp).clip(CircleShape).background(Ink), contentAlignment = Alignment.Center) {
-        Icon(FeatherCheck, contentDescription = null, tint = Surface, modifier = Modifier.size(14.dp))
+    Box(Modifier.size(24.dp).clip(CircleShape).background(InkFill), contentAlignment = Alignment.Center) {
+        Icon(FeatherCheck, contentDescription = null, tint = OnHero, modifier = Modifier.size(14.dp))
     }
 }
 
@@ -227,12 +228,12 @@ private fun DayCircle(d: DayOfWeek, on: Boolean, modifier: Modifier, onTap: () -
     Box(
         modifier.aspectRatio(1f).tap(onTap, role = Role.Checkbox, focusShape = CircleShape)
             .semantics { selected = on; contentDescription = full }.testTag("busy_${d.name}")
-            .clip(CircleShape).background(if (on) Ink else Canvas),
+            .clip(CircleShape).background(if (on) InkFill else Canvas),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             d.getDisplayName(TextStyle.NARROW_STANDALONE, locale), fontSize = 14.sp, fontWeight = FontWeight.Bold,
-            color = if (on) Surface else InkSecondary, modifier = Modifier.clearAndSetSemantics {},
+            color = if (on) OnHero else InkSecondary, modifier = Modifier.clearAndSetSemantics {},
         )
     }
 }

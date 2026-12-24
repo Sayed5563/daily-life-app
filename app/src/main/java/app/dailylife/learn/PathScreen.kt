@@ -48,6 +48,7 @@ import app.dailylife.ui.nav.FeatherChevronLeft
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
 import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.InkFill
 import app.dailylife.ui.theme.LockedRow
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
@@ -83,7 +84,7 @@ fun PathContent(detail: PathDetail, onBack: () -> Unit, onOpenLesson: (pathId: S
     val done = detail.statuses.count { it == LessonStatus.DONE }
     Column(Modifier.fillMaxSize().background(Canvas).verticalScroll(rememberScrollState()).testTag("path_screen")) {
         Column(
-            Modifier.fillMaxWidth().background(area.strong, RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+            Modifier.fillMaxWidth().background(area.fill, RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
                 .statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -132,7 +133,7 @@ fun PathContent(detail: PathDetail, onBack: () -> Unit, onOpenLesson: (pathId: S
 private fun DoneRow(lesson: Lesson, score: Int, area: Area, onOpen: () -> Unit) {
     AppCard(Modifier.fillMaxWidth().testTag("path_row_${lesson.id}").tap(onOpen, role = Role.Button)) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).background(area.strong, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp).background(area.fill, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(FeatherCheck, null, tint = OnHero, modifier = Modifier.size(20.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -155,7 +156,7 @@ private fun OpenRow(lesson: Lesson, number: Int, area: Area, onOpen: () -> Unit)
         horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(40.dp).background(OnHero, CircleShape), contentAlignment = Alignment.Center) {
-            Text(number.toString(), color = area.strong, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(number.toString(), color = area.fill, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(lesson.title.of(isArabic()), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
@@ -166,7 +167,7 @@ private fun OpenRow(lesson: Lesson, number: Int, area: Area, onOpen: () -> Unit)
         }
         Text(
             stringResource(R.string.learn_start), color = OnHero, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.testTag("path_start_${lesson.id}").clip(CircleShape).background(Ink, CircleShape)
+            modifier = Modifier.testTag("path_start_${lesson.id}").clip(CircleShape).background(InkFill, CircleShape)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         )
     }

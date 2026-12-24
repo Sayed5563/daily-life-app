@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,8 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -25,56 +22,44 @@ import app.dailylife.R
 import app.dailylife.core.meals.Words
 import app.dailylife.core.settings.Lang
 import app.dailylife.today.Clock24
-import app.dailylife.ui.components.AppCard
-import app.dailylife.ui.components.IconCircle
+import app.dailylife.today.MorningRow
 import app.dailylife.ui.components.SecondaryPill
 import app.dailylife.ui.motion.LocalMessages
 import app.dailylife.ui.motion.tap
-import app.dailylife.ui.nav.FeatherChevronRight
 import app.dailylife.ui.nav.FeatherCoffee
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Ink
-import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
 import java.time.LocalDateTime
 
 @Composable
 internal fun Words.shown(): String = of(if (LocalConfiguration.current.locales[0].language == "ar") Lang.AR else Lang.EN)
 
-/** On the Today page: how many meals are eaten, and the next one with its choice. */
+/** On the Today page, in the morning card: how many meals are eaten, and the next one with its choice. */
 @Composable
-fun MealsCard(vm: MealsViewModel, now: LocalDateTime, onOpen: () -> Unit) {
+fun MealsRow(vm: MealsViewModel, now: LocalDateTime, onOpen: () -> Unit) {
     val book = vm.book.collectAsState().value ?: return
     val date = now.toLocalDate()
     val messages = LocalMessages.current
-    AppCard(Modifier.fillMaxWidth().testTag("meals_card")) {
+    Column(Modifier.testTag("meals_card")) {
         val plan = book.planFor(date)?.plan
-        Row(
-            Modifier.tap(onOpen, role = Role.Button).fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp).testTag("meals_open"),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            IconCircle(FeatherCoffee, Area.GROW, 44.dp)
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.meals_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Ink)
-                Text(
-                    if (plan == null) stringResource(R.string.meals_add_plan) else stringResource(R.string.meals_count, book.eaten(date), plan.meals.size),
-                    style = MaterialTheme.typography.bodyMedium, color = InkSecondary, modifier = Modifier.testTag("meals_count"),
-                )
-            }
-            Icon(FeatherChevronRight, null, tint = InkMuted)
-        }
-        if (plan == null) return@AppCard
+        MorningRow(
+            FeatherCoffee, Area.GROW, stringResource(R.string.meals_title),
+            if (plan == null) stringResource(R.string.meals_add_plan) else stringResource(R.string.meals_count, book.eaten(date), plan.meals.size),
+            "meals_open", "meals_count", onOpen,
+        )
+        if (plan == null) return@Column
         val next = book.next(date, now.toLocalTime())
         if (next == null) {
             Text(
                 stringResource(R.string.meals_all_eaten), style = MaterialTheme.typography.bodyLarge, color = Area.GROW.strong,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp).testTag("meals_all_eaten"),
+                modifier = Modifier.padding(start = 78.dp, end = 20.dp, bottom = 16.dp).testTag("meals_all_eaten"),
             )
-            return@AppCard
+            return@Column
         }
         val choice = book.day(date)?.chosen?.get(next.id)
         Row(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
+            Modifier.fillMaxWidth().padding(start = 78.dp, end = 20.dp, bottom = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.weight(1f)) {

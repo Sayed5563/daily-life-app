@@ -47,6 +47,7 @@ import app.dailylife.ui.components.SecondaryPill
 import app.dailylife.ui.motion.tap
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.InkFill
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.RowShapeA
@@ -192,7 +193,7 @@ private fun <T> Chips(all: List<T>, chosen: T, tag: String, label: @Composable (
             Text(
                 label(item), style = MaterialTheme.typography.labelLarge, color = if (on) OnHero else InkSecondary,
                 modifier = Modifier.tap({ onChoose(item) }, role = Role.RadioButton, focusShape = CircleShape).clip(CircleShape)
-                    .background(if (on) Ink else Surface).semantics { selected = on }.testTag("${tag}_$item").padding(horizontal = 18.dp, vertical = 14.dp),
+                    .background(if (on) InkFill else Surface).semantics { selected = on }.testTag("${tag}_$item").padding(horizontal = 18.dp, vertical = 14.dp),
             )
         }
     }

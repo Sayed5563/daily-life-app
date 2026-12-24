@@ -54,10 +54,12 @@ import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.RowShapeA
 import app.dailylife.ui.theme.Canvas
 import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.InkFill
 import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.InkSecondary
+import app.dailylife.ui.theme.OnHero
 
-private val Soft = Area.SLATE.tint
+private val Soft get() = Area.SLATE.tint
 
 /** True when notifications can actually be shown: the permission (Android 13+) and the app's own switch. */
 internal fun notificationsGranted(c: Context) =
@@ -242,11 +244,11 @@ private fun PermissionCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(
-                    Modifier.size(32.dp).clip(CircleShape).background(if (granted) Area.GROW.strong else Soft),
+                    Modifier.size(32.dp).clip(CircleShape).background(if (granted) Area.GROW.fill else Soft),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (granted) {
-                        Icon(FeatherCheck, contentDescription = null, tint = Surface, modifier = Modifier.size(16.dp))
+                        Icon(FeatherCheck, contentDescription = null, tint = OnHero, modifier = Modifier.size(16.dp))
                     } else {
                         Text(number.toString(), style = MaterialTheme.typography.labelLarge, color = InkSecondary)
                     }
@@ -268,8 +270,8 @@ private fun PermissionCard(
 @Composable
 private fun NumberedStep(n: Int, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(20.dp).clip(CircleShape).background(Ink), contentAlignment = Alignment.Center) {
-            Text(n.toString(), style = MaterialTheme.typography.labelSmall, color = Surface)
+        Box(Modifier.size(20.dp).clip(CircleShape).background(InkFill), contentAlignment = Alignment.Center) {
+            Text(n.toString(), style = MaterialTheme.typography.labelSmall, color = OnHero)
         }
         Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
@@ -278,10 +280,10 @@ private fun NumberedStep(n: Int, text: String) {
 @Composable
 private fun FakeSwitch() {
     Box(
-        Modifier.size(width = 40.dp, height = 24.dp).clip(CircleShape).background(Ink).padding(2.dp),
+        Modifier.size(width = 40.dp, height = 24.dp).clip(CircleShape).background(InkFill).padding(2.dp),
         contentAlignment = Alignment.CenterEnd,
     ) {
-        Box(Modifier.size(20.dp).clip(CircleShape).background(Surface))
+        Box(Modifier.size(20.dp).clip(CircleShape).background(OnHero))
     }
 }
 

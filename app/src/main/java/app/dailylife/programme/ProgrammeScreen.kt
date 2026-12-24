@@ -226,7 +226,7 @@ private fun Header(ui: ProgrammeUi, area: Area, onBack: () -> Unit) {
         RunState.FINISHED -> p.days
     }
     Column(
-        Modifier.fillMaxWidth().background(area.strong, HeaderShape32).statusBarsPadding()
+        Modifier.fillMaxWidth().background(area.fill, HeaderShape32).statusBarsPadding()
             .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -331,7 +331,7 @@ private fun CalendarCard(ui: ProgrammeUi, area: Area, onOpenDay: (Int) -> Unit) 
 private fun DayTile(cell: CalendarCell, area: Area, onOpenDay: (Int) -> Unit, modifier: Modifier) {
     val shape = RoundedCornerShape(12.dp)
     val look = when (cell.state) {
-        DotState.DONE -> Modifier.background(area.strong, shape)
+        DotState.DONE -> Modifier.background(area.fill, shape)
         DotState.MISSED -> Modifier.drawBehind {
             drawRoundRect(
                 InkMuted, cornerRadius = CornerRadiusOf(12.dp.toPx()),

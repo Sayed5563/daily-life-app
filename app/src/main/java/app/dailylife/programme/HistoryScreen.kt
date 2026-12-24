@@ -43,7 +43,7 @@ import java.util.Locale
 /** A round medal in the programme's area colour. */
 @Composable
 fun MiniMedal(area: Area, modifier: Modifier = Modifier, size: Dp = 48.dp) {
-    Box(modifier.size(size).background(area.strong, CircleShape), contentAlignment = Alignment.Center) {
+    Box(modifier.size(size).background(area.fill, CircleShape), contentAlignment = Alignment.Center) {
         Icon(FeatherStar, null, tint = OnHero, modifier = Modifier.size(size * 0.5f))
     }
 }

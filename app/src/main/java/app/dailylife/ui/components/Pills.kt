@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import app.dailylife.ui.motion.tap
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.InkFill
 import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.OnHeroSoft
 
@@ -52,7 +53,7 @@ private fun Pill(
 @Composable
 fun PrimaryPill(
     text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, haptic: Boolean = false, enabled: Boolean = true,
-) = Pill(text, Ink, OnHero, onClick, modifier, icon, haptic, enabled)
+) = Pill(text, InkFill, OnHero, onClick, modifier, icon, haptic, enabled)
 
 /** Secondary action: pill tinted with the [area] colours. */
 @Composable
@@ -64,7 +65,7 @@ fun SecondaryPill(
 @Composable
 fun LightPill(
     text: String, area: Area, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, haptic: Boolean = false, enabled: Boolean = true,
-) = Pill(text, OnHero, area.strong, onClick, modifier, icon, haptic, enabled)
+) = Pill(text, OnHero, area.fill, onClick, modifier, icon, haptic, enabled)
 
 /** Quiet action on a hero card: translucent white pill, white text. */
 @Composable

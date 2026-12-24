@@ -7,10 +7,7 @@ import app.dailylife.data.AppDatabase
 import app.dailylife.grow.ChallengeSession
 import app.dailylife.data.LibraryRepository
 import app.dailylife.data.LogRepository
-import app.dailylife.data.MIGRATION_1_2
-import app.dailylife.data.MIGRATION_2_3
-import app.dailylife.data.MIGRATION_3_4
-import app.dailylife.data.MIGRATION_4_5
+import app.dailylife.data.ALL_MIGRATIONS
 import app.dailylife.run.RunLive
 import app.dailylife.run.RunRepository
 import app.dailylife.learn.LearnRepository
@@ -50,7 +47,7 @@ class AppContainer(
     val liveLock = Mutex()
 
     val db: AppDatabase by lazy { Room.databaseBuilder(appContext, AppDatabase::class.java, "daily-life.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+            .addMigrations(*ALL_MIGRATIONS)
             .build() }
     /** The alarm clock. Works before the first unlock, so it depends on nothing else in here. */
     val wake: WakeAlarms by lazy { WakeAlarms(appContext, clock) }

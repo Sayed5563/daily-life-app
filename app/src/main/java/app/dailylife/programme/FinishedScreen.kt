@@ -75,7 +75,7 @@ fun FinishedScreen(vm: ProgrammeViewModel, onBack: () -> Unit, onOpenRun: (Strin
     val needed = ProgrammeRules.badgeNeeded(p.days)
 
     Column(
-        Modifier.fillMaxSize().background(area.strong).statusBarsPadding()
+        Modifier.fillMaxSize().background(area.fill).statusBarsPadding()
             .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 24.dp).testTag("finished_screen"),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),

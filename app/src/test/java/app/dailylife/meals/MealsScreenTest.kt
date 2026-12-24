@@ -55,7 +55,7 @@ class MealsScreenTest {
         rule.setContent {
             DailyLifeTheme(lang) {
                 when (page) {
-                    On.CARD -> MealsCard(vm, today.atTime(time)) { opened++ }
+                    On.CARD -> MealsRow(vm, today.atTime(time)) { opened++ }
                     On.SCREEN -> MealsScreen(vm, { page = On.ADVICE }, { page = On.FILES }) {}
                     On.ADVICE -> MealsAdviceScreen(vm) { page = On.SCREEN }
                     On.FILES -> MealsFilesScreen(vm) { page = On.SCREEN }

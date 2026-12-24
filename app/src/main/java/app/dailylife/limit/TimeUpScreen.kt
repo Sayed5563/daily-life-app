@@ -33,8 +33,8 @@ import app.dailylife.core.prayer.NextPrayer
 import app.dailylife.today.slotName
 import app.dailylife.ui.nav.FeatherHourglass
 import app.dailylife.ui.nav.FeatherMoon
+import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.Slate
-import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.TextPrimary
 
 private val SandBg = Color(0xFFF3EDE1)
@@ -60,7 +60,7 @@ fun TimeUpScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(Modifier.size(96.dp).clip(CircleShape).background(Surface), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(96.dp).clip(CircleShape).background(OnHero), contentAlignment = Alignment.Center) {
                 Icon(FeatherHourglass, null, tint = Gold, modifier = Modifier.size(44.dp))
             }
             Text(
@@ -75,7 +75,7 @@ fun TimeUpScreen(
             nextPrayer?.let {
                 val minutes = java.time.Duration.between(now, it.at).toMinutes().toInt().coerceAtLeast(0)
                 Row(
-                    Modifier.clip(CircleShape).background(Surface).padding(horizontal = 16.dp, vertical = 8.dp).testTag("limit_next_prayer"),
+                    Modifier.clip(CircleShape).background(OnHero).padding(horizontal = 16.dp, vertical = 8.dp).testTag("limit_next_prayer"),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Icon(FeatherMoon, null, tint = Slate, modifier = Modifier.size(16.dp))
@@ -95,7 +95,7 @@ fun TimeUpScreen(
                     .padding(vertical = 16.dp).testTag("limit_stop"),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(if (isThing) R.string.game_done else R.string.limit_stop), style = MaterialTheme.typography.titleMedium, color = Surface)
+                Text(stringResource(if (isThing) R.string.game_done else R.string.limit_stop), style = MaterialTheme.typography.titleMedium, color = OnHero)
             }
             if (!session.extended && !isThing) {
                 Text(

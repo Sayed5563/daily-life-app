@@ -63,6 +63,7 @@ import app.dailylife.ui.nav.FeatherPlus
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
 import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.InkFill
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
@@ -70,7 +71,6 @@ import app.dailylife.ui.theme.RowShapeA
 import app.dailylife.ui.theme.Spacing
 import app.dailylife.ui.theme.cardTitle
 import java.time.Duration
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle as JavaTextStyle
@@ -92,9 +92,8 @@ fun TodayScreen(
     onStartThing: (id: String) -> Unit = {},
     /** Ticked by hand: its timer, if it runs, has nothing left to do. */
     onTicked: (id: String) -> Unit = {},
-    meals: @Composable (now: LocalDateTime) -> Unit = {},
-    run: @Composable () -> Unit = {},
-    nextAlarm: @Composable (today: LocalDate) -> Unit = {},
+    /** The next alarm, the meals and the run. */
+    morning: @Composable (now: LocalDateTime) -> Unit = {},
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     TodayTicker(vm)
@@ -111,7 +110,7 @@ fun TodayScreen(
         when (val s = state) {
             null -> Unit
             TodayState.NoPlace -> NoPlace(onSetCity)
-            is TodayState.Ready -> Page(vm, s.ui, onOpenPrayerSettings, onAddThing, onEditThing, onPlay, onStop, onStartThing, onTicked, meals, run, nextAlarm)
+            is TodayState.Ready -> Page(vm, s.ui, onOpenPrayerSettings, onAddThing, onEditThing, onPlay, onStop, onStartThing, onTicked, morning)
         }
     }
 }
@@ -143,7 +142,7 @@ private fun NoPlace(onSetCity: () -> Unit) {
 private fun Page(
     vm: TodayViewModel, ui: TodayUi, onOpenPrayerSettings: () -> Unit, onAddThing: () -> Unit, onEditThing: (String) -> Unit,
     onPlay: () -> Unit, onStop: () -> Unit, onStartThing: (String) -> Unit, onTicked: (String) -> Unit,
-    meals: @Composable (LocalDateTime) -> Unit, run: @Composable () -> Unit, nextAlarm: @Composable (LocalDate) -> Unit,
+    morning: @Composable (LocalDateTime) -> Unit,
 ) {
     val context = LocalContext.current
     var guide by remember { mutableStateOf(false) }
@@ -168,11 +167,9 @@ private fun Page(
                 }
             }
         }
+        morning(ui.now.toLocalDateTime())
         MyThings(
             ui, { if (it.id !in ui.done) onTicked(it.id); vm.toggleThing(it) }, onAddThing, onEditThing, onStartThing, onStop, Modifier.appearIn(1))
-        meals(ui.now.toLocalDateTime())
-        run()
-        nextAlarm(ui.date)
         GamingRow(ui.gaming, onPlay, onStop, Modifier.appearIn(2))
         if (ui.otherThings.isNotEmpty()) OtherDays(ui.otherThings, onEditThing, Modifier.appearIn(3))
     }
@@ -236,7 +233,7 @@ private fun ThingRow(t: Thing, done: Boolean, left: Int?, running: Int?, onToggl
                 .padding(start = 20.dp, top = 12.dp, bottom = 12.dp).testTag("thing_${t.id}"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            CheckCircle(done, Ink, OnHero, InkMuted)
+            CheckCircle(done, InkFill, OnHero, InkMuted)
             Column(Modifier.weight(1f)) {
                 Text(
                     t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,

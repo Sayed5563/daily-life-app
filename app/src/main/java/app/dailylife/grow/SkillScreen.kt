@@ -129,7 +129,7 @@ fun SkillScreen(vm: GrowViewModel, skillId: String, onBack: () -> Unit) {
 @Composable
 private fun DoneNode(step: SkillStep) {
     Row(Modifier.fillMaxWidth().testTag("step_done_${step.id}"), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(28.dp).clip(CircleShape).background(Area.GROW.strong), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(28.dp).clip(CircleShape).background(Area.GROW.fill), contentAlignment = Alignment.Center) {
             Icon(FeatherCheck, contentDescription = null, tint = OnHero, modifier = Modifier.size(14.dp))
         }
         Text(step.title, style = MaterialTheme.typography.bodyLarge, color = InkMuted, textDecoration = TextDecoration.LineThrough)

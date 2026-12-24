@@ -73,7 +73,7 @@ fun MealsAdviceScreen(vm: MealsViewModel, onBack: () -> Unit) {
                             .fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp).testTag("advice_$i"),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        CheckCircle(on, Area.GROW.strong, OnHero, InkMuted)
+                        CheckCircle(on, Area.GROW.fill, OnHero, InkMuted)
                         Text(text, style = written, color = Ink, modifier = Modifier.weight(1f))
                     }
                 }

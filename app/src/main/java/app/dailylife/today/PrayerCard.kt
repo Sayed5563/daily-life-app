@@ -116,7 +116,7 @@ private fun PrayerTick(vm: TodayViewModel, ui: TodayUi, slot: PrayerSlot, modifi
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         CheckCircle(
-            onTime != null, if (onTime == false) PrayerPale else OnHero, Area.PRAYER.strong,
+            onTime != null, if (onTime == false) PrayerPale else OnHero, Area.PRAYER.fill,
             if (available) OnHero else OnHero.copy(alpha = 0.4f), Modifier.testTag("prayer_check_${slot.name}"),
         )
         Text(name, style = MaterialTheme.typography.labelMedium, color = if (available) OnHero else PrayerPale, textAlign = TextAlign.Center)

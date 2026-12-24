@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,7 +38,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -53,17 +51,14 @@ import app.dailylife.core.run.RunSession
 import app.dailylife.core.run.RunStats
 import app.dailylife.core.run.StarterPlan
 import app.dailylife.me.settings.SettingsPage
+import app.dailylife.today.MorningRow
 import app.dailylife.ui.components.AppCard
-import app.dailylife.ui.components.IconCircle
 import app.dailylife.ui.components.PrimaryPill
 import app.dailylife.ui.components.SecondaryPill
 import app.dailylife.ui.motion.LocalMessages
-import app.dailylife.ui.motion.tap
 import app.dailylife.ui.nav.FeatherActivity
-import app.dailylife.ui.nav.FeatherChevronRight
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Ink
-import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.RowShapeA
 import java.time.format.DateTimeFormatter
@@ -361,20 +356,6 @@ fun RunRow(vm: RunViewModel, onNow: () -> Unit, onOpen: () -> Unit) {
     val ui = vm.ui.collectAsState().value ?: return
     val active by vm.active.collectAsState()
     RunTicker(vm)
-    AppCard(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.tap({ if (active != null) onNow() else onOpen() }, role = Role.Button).fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp).testTag("run_row"),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            IconCircle(FeatherActivity, RunArea, 44.dp)
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.run_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Ink)
-                Text(
-                    active?.let { stringResource(if (it.ended) R.string.run_not_saved else R.string.run_going_on) } ?: runLine(ui),
-                    style = MaterialTheme.typography.bodyMedium, color = InkSecondary, modifier = Modifier.testTag("run_row_text"),
-                )
-            }
-            Icon(FeatherChevronRight, null, tint = InkMuted)
-        }
-    }
+    val text = active?.let { stringResource(if (it.ended) R.string.run_not_saved else R.string.run_going_on) } ?: runLine(ui)
+    MorningRow(FeatherActivity, RunArea, stringResource(R.string.run_title), text, "run_row", "run_row_text") { if (active != null) onNow() else onOpen() }
 }

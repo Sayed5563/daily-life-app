@@ -42,6 +42,10 @@ import app.dailylife.me.MeScreen
 import app.dailylife.me.MeViewModel
 import app.dailylife.me.settings.HelpScreen
 import app.dailylife.me.settings.LanguageScreen
+import app.dailylife.me.settings.LookScreen
+import app.dailylife.save.Everything
+import app.dailylife.save.SaveScreen
+import app.dailylife.save.SaveViewModel
 import app.dailylife.me.settings.LockSettingsScreen
 import app.dailylife.me.settings.PrayerSettingsScreen
 import app.dailylife.reading.NightReadingScreen
@@ -61,10 +65,12 @@ import app.dailylife.core.things.Thing
 import app.dailylife.me.settings.GamingScreen
 import app.dailylife.today.TodayScreen
 import app.dailylife.meals.MealsAdviceScreen
-import app.dailylife.meals.MealsCard
+import app.dailylife.meals.MealsRow
 import app.dailylife.meals.MealsFilesScreen
 import app.dailylife.meals.MealsScreen
 import app.dailylife.meals.MealsViewModel
+import app.dailylife.today.MorningCard
+import app.dailylife.today.MorningAlarm
 import app.dailylife.today.TodayViewModel
 import app.dailylife.alarm.Notifications
 import app.dailylife.run.RunLiveScreen
@@ -95,7 +101,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.CompositionLocalProvider
 import app.dailylife.ui.motion.LocalMessages
-import app.dailylife.wake.NextAlarmRow
 import app.dailylife.wake.WakeEditScreen
 import app.dailylife.wake.WakeListScreen
 import app.dailylife.wake.WakeLogScreen
@@ -112,6 +117,7 @@ import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.OnHero
 import androidx.compose.ui.text.font.FontWeight
 import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.InkFill
 import app.dailylife.ui.theme.Surface
 
 object Routes {
@@ -138,6 +144,8 @@ object Routes {
     const val SETTINGS_LOCK = "settings/lock"
     const val SETTINGS_LANGUAGE = "settings/language"
     const val SETTINGS_HELP = "settings/help"
+    const val SETTINGS_LOOK = "settings/look"
+    const val SETTINGS_SAVE = "settings/save"
 }
 
 /** Screens that fill the whole display: no bottom bar. */
@@ -266,9 +274,16 @@ fun AppNav(request: RouteRequest? = null) {
                     onStop = { scope.launch { timers.stop() } },
                     onStartThing = { scope.launch { timers.startThing(it) } },
                     onTicked = { scope.launch { timers.stopThing(it) } },
-                    meals = { now -> MealsCard(mealsViewModel(container), now) { nav.navigate(Routes.MEALS) { launchSingleTop = true } } },
-                    run = { RunRow(runViewModel(container), onNow = { nav.navigate(Routes.RUN); nav.navigate(Routes.RUN_LIVE) }) { nav.navigate(Routes.RUN) { launchSingleTop = true } } },
-                    nextAlarm = { today -> NextAlarmRow(container.wake, today) { nav.navigate(Routes.WAKE) { launchSingleTop = true } } },
+                    morning = { now ->
+                        MorningCard(
+                            now,
+                            alarm = { today -> MorningAlarm(container.wake, today) { nav.navigate(Routes.WAKE) { launchSingleTop = true } } },
+                            meals = { MealsRow(mealsViewModel(container), it) { nav.navigate(Routes.MEALS) { launchSingleTop = true } } },
+                            run = {
+                                RunRow(runViewModel(container), onNow = { nav.navigate(Routes.RUN); nav.navigate(Routes.RUN_LIVE) }) { nav.navigate(Routes.RUN) { launchSingleTop = true } }
+                            },
+                        )
+                    },
                 )
             }
             page(Routes.MEALS) {
@@ -366,6 +381,11 @@ fun AppNav(request: RouteRequest? = null) {
             page(Routes.SETTINGS_GAMING) { GamingScreen(meViewModel(container)) { nav.popBackStack() } }
             page(Routes.SETTINGS_LOCK) { LockSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
             page(Routes.SETTINGS_LANGUAGE) { LanguageScreen(meViewModel(container)) { nav.popBackStack() } }
+            page(Routes.SETTINGS_LOOK) { LookScreen { nav.popBackStack() } }
+            page(Routes.SETTINGS_SAVE) {
+                val app = LocalContext.current.applicationContext as DailyLifeApp
+                SaveScreen(viewModel(factory = viewModelFactory { initializer { SaveViewModel(Everything(app, container), container, app::refreshOutside) } })) { nav.popBackStack() }
+            }
             page(Routes.SETTINGS_HELP) { HelpScreen { nav.popBackStack() } }
         }
     }
@@ -479,7 +499,7 @@ private fun BottomBar(current: String?, onSelect: (String) -> Unit) {
         // One black pill behind the selected tab's icon slides to the chosen one.
         PillSelector(
             options = Tabs, selected = active, onSelect = { onSelect(it.route) },
-            pillColor = Ink, cornerRadius = 50.dp, role = Role.Tab,
+            pillColor = InkFill, cornerRadius = 50.dp, role = Role.Tab,
             layout = PillLayout.Row, arrangement = Arrangement.SpaceAround,
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
             tag = { "tab_${it.route}" },

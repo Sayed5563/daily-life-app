@@ -11,6 +11,7 @@ import androidx.compose.ui.node.DelegatableNode
 import app.dailylife.ui.motion.LocalMotion
 import app.dailylife.ui.motion.rememberMotionPrefs
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -18,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import app.dailylife.core.settings.Lang
+import app.dailylife.save.isDark
 
 /** Draws nothing: the app's press feel is a small scale, not Android's grey ripple. */
 private object NoIndication : IndicationNodeFactory {
@@ -28,11 +30,13 @@ private object NoIndication : IndicationNodeFactory {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DailyLifeTheme(lang: Lang, content: @Composable () -> Unit) {
-    val colors = lightColorScheme(
-        primary = Ink,
+fun DailyLifeTheme(lang: Lang, dark: Boolean = isDark(), content: @Composable () -> Unit) {
+    // Before anything below reads a colour.
+    if (darkColours != dark) darkColours = dark
+    val colors = (if (dark) darkColorScheme() else lightColorScheme()).copy(
+        primary = InkFill,
         onPrimary = OnHero,
-        secondary = Area.SLATE.strong,
+        secondary = Area.SLATE.fill,
         onSecondary = OnHero,
         secondaryContainer = Area.SLATE.tint,
         onSecondaryContainer = Ink,

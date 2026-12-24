@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.InkFill
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -108,7 +109,7 @@ fun MessageHostView(host: MessageHost, modifier: Modifier = Modifier) {
         ) {
             val m = shown
             if (m != null) Row(
-                Modifier.clip(CircleShape).background(Ink).padding(start = 20.dp, end = 8.dp).testTag("message"),
+                Modifier.clip(CircleShape).background(InkFill).padding(start = 20.dp, end = 8.dp).testTag("message"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(m.text, style = MaterialTheme.typography.bodyMedium, color = OnHero, modifier = Modifier.padding(vertical = 14.dp))

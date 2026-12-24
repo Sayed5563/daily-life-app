@@ -49,16 +49,16 @@ object Spacing {
 /** A soft shadow: [elevation] plus the colours it is tinted with (Modifier.shadow approximates the two-layer CSS look). */
 class ShadowSpec(val elevation: Dp, val ambient: Color, val spot: Color)
 
-private val ShadowInk = Ink
+private val ShadowInk = Color(0xFF14161C)
 
 /** White cards: tight 1 dp layer (~4%) and a wider blur (~5-8%) from the ink colour. */
 val CardShadow = ShadowSpec(6.dp, ShadowInk.copy(alpha = 0.04f), ShadowInk.copy(alpha = 0.08f))
 /** Feature cards: slightly more lift. */
 val HeroShadow = ShadowSpec(10.dp, ShadowInk.copy(alpha = 0.04f), ShadowInk.copy(alpha = 0.10f))
 /** New look A white cards: about 0,2,10 dp at ink 5%. */
-val CardShadowA = ShadowSpec(5.dp, Ink.copy(alpha = 0.05f), Ink.copy(alpha = 0.05f))
+val CardShadowA = ShadowSpec(5.dp, ShadowInk.copy(alpha = 0.05f), ShadowInk.copy(alpha = 0.05f))
 /** New look A hero cards: shadow in the area's own colour (about 0,12,32 at 25%). */
-fun heroShadow(area: Area) = ShadowSpec(12.dp, area.strong.copy(alpha = 0.25f), area.strong.copy(alpha = 0.25f))
+fun heroShadow(area: Area) = ShadowSpec(12.dp, area.fill.copy(alpha = 0.25f), area.fill.copy(alpha = 0.25f))
 /** Slate rows and cards: tinted with Slate so they read as the anchors of the day. */
 val SlateShadow = ShadowSpec(8.dp, ShadowInk.copy(alpha = 0.08f), Slate.copy(alpha = 0.30f))
 /** The Today header panel's shadow under its rounded bottom. */
@@ -74,7 +74,7 @@ fun Modifier.softShadow(spec: ShadowSpec, shape: Shape): Modifier =
     shadow(TightElevation, shape, clip = false, ambientColor = spec.ambient, spotColor = spec.ambient)
         .shadow(spec.elevation, shape, clip = false, ambientColor = spec.ambient, spotColor = spec.spot)
 
-/** Floating white card: shadow, clip, white fill, and no outline border. */
+/** Floating card: shadow, clip, white fill, and no outline border. */
 fun Modifier.floatingCard(shape: Shape = RowShape, spec: ShadowSpec = CardShadow): Modifier =
     softShadow(spec, shape).clip(shape).background(Surface)
 

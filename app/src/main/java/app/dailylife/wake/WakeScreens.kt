@@ -63,6 +63,7 @@ import app.dailylife.ui.motion.tap
 import app.dailylife.ui.nav.FeatherPlus
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.InkFill
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
@@ -217,7 +218,7 @@ fun WakeEditScreen(wake: WakeAlarms, sounds: WakeSounds, id: Int?, onDone: () ->
                     val full = d.getDisplayName(TextStyle.FULL, locale)
                     Box(
                         Modifier.tap({ days = days.replaceRange(i, i + 1, if (on) "0" else "1") }, role = Role.Checkbox, focusShape = CircleShape)
-                            .size(44.dp).clip(CircleShape).background(if (on) Ink else Surface)
+                            .size(44.dp).clip(CircleShape).background(if (on) InkFill else Surface)
                             .semantics { contentDescription = full; selected = on }.testTag("wake_day_${d.name}"),
                         contentAlignment = Alignment.Center,
                     ) {

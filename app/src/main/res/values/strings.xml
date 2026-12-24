@@ -993,4 +993,33 @@
         <item quantity="one">%1$s run</item>
         <item quantity="other">%1$s runs</item>
     </plurals>
+    <!-- Saving and look -->
+    <string name="wake_none_set">No alarm is set</string>
+    <string name="save_title">Save and add back</string>
+    <string name="save_sub">One file with everything in this app: alarms and their sounds, meals, running, prayers, your things, programmes, photos and settings.</string>
+    <string name="save_all">Save everything</string>
+    <string name="save_add">Add it back</string>
+    <string name="save_private">The file has your private plans and photos in it. Do not share it. Old files work here too: a plan, a copy of your old apps, or saved alarms.</string>
+    <string name="save_done">Saved and checked</string>
+    <string name="save_failed">Not saved. Try another place, such as Downloads.</string>
+    <string name="save_inside">In this file</string>
+    <string name="save_from">Saved on %1$s</string>
+    <string name="save_rule">What you already have here stays. Only what is missing is added. With \"Add everything\", your settings become those in the file.</string>
+    <string name="save_add_all">Add everything</string>
+    <string name="save_add_some">Only alarms, meals and running</string>
+    <string name="save_cancel">Cancel</string>
+    <string name="save_add_failed">This file could not be added completely. What you had is still here. You can try again: nothing is added twice.</string>
+    <string name="save_wrong">This is not a file this app can use. Nothing was changed.</string>
+    <string name="save_too_new">This file is from a newer version of the app. Update the app first.</string>
+    <string name="save_alarms">Alarms</string>
+    <string name="save_meals">Days with meals</string>
+    <string name="save_runs">Runs</string>
+    <string name="save_prayers">Prayers</string>
+    <string name="save_things">My things</string>
+    <string name="save_photos">Photos</string>
+    <string name="save_other">Everything else</string>
+    <string name="look_title">Light or dark</string>
+    <string name="look_phone">Like the phone</string>
+    <string name="look_light">Light</string>
+    <string name="look_dark">Dark</string>
 </resources>

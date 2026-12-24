@@ -64,6 +64,7 @@ import app.dailylife.ui.theme.PrayerLight
 import app.dailylife.ui.theme.PrayerPale
 import app.dailylife.ui.theme.RowShapeA
 import app.dailylife.ui.theme.CardShadowA
+import app.dailylife.ui.theme.InkFill
 import app.dailylife.ui.theme.Spacing
 import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.area
@@ -225,7 +226,7 @@ private fun Item(vm: TodayViewModel, ui: TodayUi, item: TimelineItem, onOpen: (B
 private fun PrayerRow(item: TimelineItem.Prayer, onTime: Boolean?, available: Boolean, onTap: () -> Unit) {
     Row(
         Modifier.tap(onTap, enabled = available, haptic = true).fillMaxWidth()
-            .softShadow(CardShadowA, RowShapeA).clip(RowShapeA).background(Area.PRAYER.strong)
+            .softShadow(CardShadowA, RowShapeA).clip(RowShapeA).background(Area.PRAYER.fill)
             .padding(horizontal = Spacing.RowInnerH, vertical = Spacing.RowInnerV).testTag("prayer_${item.slot.slot.name}"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -234,7 +235,7 @@ private fun PrayerRow(item: TimelineItem.Prayer, onTime: Boolean?, available: Bo
         Text(slotName(item.slot.slot), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = OnHero)
         // A prayer marked late shows in the lighter indigo. Not yet started: the ring is dimmed and the row ignores taps.
         CheckCircle(
-            onTime != null, if (onTime == false) PrayerLight else OnHero, if (onTime == false) OnHero else Area.PRAYER.strong,
+            onTime != null, if (onTime == false) PrayerLight else OnHero, if (onTime == false) OnHero else Area.PRAYER.fill,
             if (available) OnHero else OnHero.copy(alpha = 0.4f),
             Modifier.testTag("prayer_check_${item.slot.slot.name}"),
         )
@@ -283,7 +284,7 @@ private fun BlockRow(item: TimelineItem.Planned, done: Boolean, onOpen: () -> Un
                     )
                 }
             }
-            CheckCircle(done, Ink, OnHero, InkMuted, Modifier.tap(onToggle, haptic = true, focusShape = CircleShape).testTag("check_${block.id}"))
+            CheckCircle(done, InkFill, OnHero, InkMuted, Modifier.tap(onToggle, haptic = true, focusShape = CircleShape).testTag("check_${block.id}"))
         }
     }
 }

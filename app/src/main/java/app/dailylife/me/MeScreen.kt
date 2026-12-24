@@ -53,6 +53,10 @@ import app.dailylife.wake.rememberWakeProblems
 import java.time.ZoneId
 import app.dailylife.ui.nav.FeatherGlobe
 import app.dailylife.ui.nav.FeatherLifeBuoy
+import app.dailylife.ui.nav.FeatherSmartphone
+import app.dailylife.ui.nav.FeatherSun
+import app.dailylife.me.settings.text
+import app.dailylife.save.rememberLook
 import app.dailylife.ui.nav.FeatherMapPin
 import app.dailylife.ui.nav.FeatherMonitor
 import app.dailylife.ui.nav.FeatherMoon
@@ -235,6 +239,8 @@ private fun SettingsList(u: MeUi, wake: WakeAlarms, onOpen: (String) -> Unit) {
                 FeatherGlobe, Area.CYAN, R.string.me_row_language,
                 stringResource(if (s.lang == Lang.AR) R.string.language_arabic else R.string.language_english), "row_language",
             ) { onOpen(Routes.SETTINGS_LANGUAGE) }
+            SettingsRow(FeatherSun, Area.READING, R.string.look_title, stringResource(rememberLook().text), "row_look") { onOpen(Routes.SETTINGS_LOOK) }
+            SettingsRow(FeatherSmartphone, Area.GROW, R.string.save_title, "", "row_save") { onOpen(Routes.SETTINGS_SAVE) }
             SettingsRow(FeatherLifeBuoy, Area.AMBER, R.string.me_row_help, "", "row_help", last = true) { onOpen(Routes.SETTINGS_HELP) }
         }
     }

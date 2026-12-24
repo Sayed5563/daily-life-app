@@ -62,9 +62,11 @@ import app.dailylife.ui.nav.FeatherMinus
 import app.dailylife.ui.nav.FeatherPlus
 import app.dailylife.ui.theme.Spacing
 import app.dailylife.ui.theme.Ink
+import app.dailylife.ui.theme.InkFill
 import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
+import app.dailylife.ui.theme.OnHero
 
 /** Prayer times & city: change the city, nudge today's three times, and pick the reminder lead time. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -92,13 +94,13 @@ fun PrayerSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
         }
         Card {
             Text(stringResource(R.string.ps_reminder_title), style = MaterialTheme.typography.titleMedium)
-            PillGroup(selected = u.settings.reminderMinutes, pillColor = Ink, cornerRadius = 8.dp) {
+            PillGroup(selected = u.settings.reminderMinutes, pillColor = InkFill, cornerRadius = 8.dp) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ReminderOptions.forEach { m ->
                         PillChip(
                             key = m, selected = u.settings.reminderMinutes == m, onSelect = { vm.setReminder(m) },
                             label = stringResource(if (m == 0) R.string.me_off else R.string.ps_reminder_option, m),
-                            tag = "reminder_$m", selectedLabel = Surface, unselectedLabel = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tag = "reminder_$m", selectedLabel = OnHero, unselectedLabel = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -189,7 +191,7 @@ private fun AdhanCard(vm: MeViewModel, s: AppSettings) {
                     }
                     AppSwitch(
                         checked = on, onCheckedChange = { vm.setAdhan(slot, it) },
-                        offTrack = Area.SLATE.tint, offBorder = Area.SLATE.tint, offThumb = Surface,
+                        offTrack = Area.SLATE.tint, offBorder = Area.SLATE.tint, offThumb = OnHero,
                         modifier = Modifier.testTag("adhan_${slot.name}"),
                     )
                 }

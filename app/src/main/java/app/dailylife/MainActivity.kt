@@ -1,6 +1,7 @@
 package app.dailylife
 
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.util.Log
 import app.dailylife.wake.WakeActivity
@@ -11,11 +12,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import app.dailylife.alarm.Notifications
 import app.dailylife.core.settings.Lang
 import app.dailylife.setup.fillCityNames
 import app.dailylife.run.RunService
+import app.dailylife.save.isDark
 import app.dailylife.ui.AppLanguage
 import app.dailylife.ui.LanguageCrossfade
 import app.dailylife.ui.LanguageHost
@@ -24,6 +28,7 @@ import app.dailylife.ui.motion.MotionWatcher
 import app.dailylife.ui.nav.AppNav
 import app.dailylife.ui.nav.RouteRequest
 import app.dailylife.ui.setAppLanguage
+import app.dailylife.ui.theme.Canvas
 import app.dailylife.ui.theme.DailyLifeTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +41,9 @@ import kotlinx.coroutines.withContext
 class MainActivity : AppCompatActivity() {
     private var request by mutableStateOf<RouteRequest?>(null)
     private var language: AppLanguage? = null
+
+    /** How the bars are in light colours. */
+    private var lightBars: Pair<Boolean, Boolean>? = null
 
     @get:androidx.annotation.VisibleForTesting
     internal val languageForTest: AppLanguage? get() = language
@@ -70,7 +78,9 @@ class MainActivity : AppCompatActivity() {
                 syncLanguage()
             }
             LanguageHost(language) {
-                DailyLifeTheme(language.shown) {
+                val dark = isDark()
+                LaunchedEffect(dark) { barsAndWindow(dark) }
+                DailyLifeTheme(language.shown, dark) {
                     LanguageCrossfade(language) { AppNav(request) }
                 }
             }
@@ -102,6 +112,15 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // Opened while an alarm rings (its notification swiped away or not allowed): the way to stop it comes first.
         if ((application as DailyLifeApp).container.wake.isRinging) startActivity(Intent(this, WakeActivity::class.java))
+    }
+
+    /** The phone's own clock and icons over the page, and what shows behind it for a moment while a page opens. */
+    private fun barsAndWindow(dark: Boolean) {
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        if (lightBars == null) lightBars = bars.isAppearanceLightStatusBars to bars.isAppearanceLightNavigationBars
+        bars.isAppearanceLightStatusBars = !dark && lightBars!!.first
+        bars.isAppearanceLightNavigationBars = !dark && lightBars!!.second
+        window.setBackgroundDrawable(ColorDrawable(Canvas.toArgb()))
     }
 
     override fun onStop() {

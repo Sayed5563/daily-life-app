@@ -255,7 +255,7 @@ private fun PathRowCard(row: PathRow, tag: String, onOpenLesson: (String, String
                 }
             }
             if (row.finished) {
-                Box(Modifier.size(28.dp).background(area.strong, CircleShape), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(28.dp).background(area.fill, CircleShape), contentAlignment = Alignment.Center) {
                     Icon(FeatherCheck, stringResource(R.string.learn_finished_mark), tint = OnHero, modifier = Modifier.size(16.dp))
                 }
             } else {

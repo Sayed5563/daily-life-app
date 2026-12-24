@@ -22,16 +22,23 @@ import app.dailylife.ui.nav.FeatherMonitor
 import app.dailylife.ui.nav.FeatherMoon
 import app.dailylife.ui.nav.FeatherUsers
 
-/** The colour family of an area of life: [strong] for arcs, fills and icons, [tint] for tracks and circles. */
-enum class Area(val strong: Color, val tint: Color) {
-    PRAYER(Color(0xFF4F46E5), Color(0xFFEDE9FE)),
-    FOCUS(Color(0xFF0D9488), Color(0xFFCCFBF1)),
-    GAMING(Color(0xFFEA580C), Color(0xFFFFEDD5)),
-    READING(Color(0xFFDB2777), Color(0xFFFCE7F3)),
-    GROW(Color(0xFF16A34A), Color(0xFFDCFCE7)),
-    CYAN(Color(0xFF0891B2), Color(0xFFCFFAFE)),
-    AMBER(Color(0xFFB45309), Color(0xFFFEF3C7)),
-    SLATE(Color(0xFF4B5563), Color(0xFFE5E7EB)),
+/**
+ * The colour family of an area of life: [strong] for arcs, icons and words, [tint] for tracks and circles, [fill] for whatever
+ * has white on it or sits on white. In light colours [strong] and [fill] are the same.
+ */
+enum class Area(val fill: Color, private val lightTint: Color, private val darkStrong: Color, private val darkTint: Color) {
+    PRAYER(Color(0xFF4F46E5), Color(0xFFEDE9FE), Color(0xFFA5B4FC), Color(0xFF2B2A5C)),
+    FOCUS(Color(0xFF0D9488), Color(0xFFCCFBF1), Color(0xFF5EEAD4), Color(0xFF11403C)),
+    GAMING(Color(0xFFEA580C), Color(0xFFFFEDD5), Color(0xFFFDBA74), Color(0xFF4A2812)),
+    READING(Color(0xFFDB2777), Color(0xFFFCE7F3), Color(0xFFF9A8D4), Color(0xFF4C1D38)),
+    GROW(Color(0xFF16A34A), Color(0xFFDCFCE7), Color(0xFF86EFAC), Color(0xFF143E26)),
+    CYAN(Color(0xFF0891B2), Color(0xFFCFFAFE), Color(0xFF67E8F9), Color(0xFF103E4B)),
+    AMBER(Color(0xFFB45309), Color(0xFFFEF3C7), Color(0xFFFCD34D), Color(0xFF453312)),
+    SLATE(Color(0xFF4B5563), Color(0xFFE5E7EB), Color(0xFFCBD5E1), Color(0xFF2F3542)),
+    ;
+
+    val strong: Color get() = if (darkColours) darkStrong else fill
+    val tint: Color get() = if (darkColours) darkTint else lightTint
 }
 
 /** Heat-map cell colour for [level] 0..3: a faint tint when empty, then steps from the tint up to [Area.strong]. */
