@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import app.dailylife.alarm.Notifications
 import app.dailylife.core.settings.Lang
 import app.dailylife.setup.fillCityNames
+import app.dailylife.run.RunService
 import app.dailylife.ui.AppLanguage
 import app.dailylife.ui.LanguageCrossfade
 import app.dailylife.ui.LanguageHost
@@ -115,6 +116,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        // A run that Android ended, or that lost the position after a restart in the background, goes on from here.
+        if ((application as DailyLifeApp).container.live.state.value?.let { !it.ended && !it.run.paused } == true) RunService.ensure(this)
         // App to front: refresh the programme and Learn libraries if the last check is over a day old (silent on any failure).
         // The first access builds the library (reads and parses its files), so it happens off the main thread.
         lifecycleScope.launch(Dispatchers.IO) {

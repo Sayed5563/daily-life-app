@@ -93,6 +93,7 @@ fun TodayScreen(
     /** Ticked by hand: its timer, if it runs, has nothing left to do. */
     onTicked: (id: String) -> Unit = {},
     meals: @Composable (now: LocalDateTime) -> Unit = {},
+    run: @Composable () -> Unit = {},
     nextAlarm: @Composable (today: LocalDate) -> Unit = {},
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -110,7 +111,7 @@ fun TodayScreen(
         when (val s = state) {
             null -> Unit
             TodayState.NoPlace -> NoPlace(onSetCity)
-            is TodayState.Ready -> Page(vm, s.ui, onOpenPrayerSettings, onAddThing, onEditThing, onPlay, onStop, onStartThing, onTicked, meals, nextAlarm)
+            is TodayState.Ready -> Page(vm, s.ui, onOpenPrayerSettings, onAddThing, onEditThing, onPlay, onStop, onStartThing, onTicked, meals, run, nextAlarm)
         }
     }
 }
@@ -142,7 +143,7 @@ private fun NoPlace(onSetCity: () -> Unit) {
 private fun Page(
     vm: TodayViewModel, ui: TodayUi, onOpenPrayerSettings: () -> Unit, onAddThing: () -> Unit, onEditThing: (String) -> Unit,
     onPlay: () -> Unit, onStop: () -> Unit, onStartThing: (String) -> Unit, onTicked: (String) -> Unit,
-    meals: @Composable (LocalDateTime) -> Unit, nextAlarm: @Composable (LocalDate) -> Unit,
+    meals: @Composable (LocalDateTime) -> Unit, run: @Composable () -> Unit, nextAlarm: @Composable (LocalDate) -> Unit,
 ) {
     val context = LocalContext.current
     var guide by remember { mutableStateOf(false) }
@@ -170,6 +171,7 @@ private fun Page(
         MyThings(
             ui, { if (it.id !in ui.done) onTicked(it.id); vm.toggleThing(it) }, onAddThing, onEditThing, onStartThing, onStop, Modifier.appearIn(1))
         meals(ui.now.toLocalDateTime())
+        run()
         nextAlarm(ui.date)
         GamingRow(ui.gaming, onPlay, onStop, Modifier.appearIn(2))
         if (ui.otherThings.isNotEmpty()) OtherDays(ui.otherThings, onEditThing, Modifier.appearIn(3))

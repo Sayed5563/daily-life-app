@@ -1,0 +1,124 @@
+package app.dailylife.run
+
+import android.content.ContentResolver
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.dailylife.core.run.RunAdvice
+import app.dailylife.core.run.RunProgress
+import app.dailylife.core.run.RunRecord
+import app.dailylife.core.run.RunSession
+import app.dailylife.core.run.RunStats
+import app.dailylife.core.run.runStats
+import app.dailylife.data.SettingsStore
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.time.Clock
+import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+sealed interface RunsFile {
+    data object Busy : RunsFile
+    data object Saved : RunsFile
+    data object Failed : RunsFile
+    data class Added(val what: RunsAdded) : RunsFile
+}
+
+/** Everything the running pages show. */
+data class RunUi(val state: RunState, val runs: List<RunRecord>, val today: LocalDate) {
+    val progress: RunProgress = state.progress
+    val lastRun: LocalDate? = runs.filter { it.isRun }.maxOfOrNull { it.day }
+    val next: RunSession? get() = progress.next
+    val nextDate: LocalDate = progress.nextDate(today, lastRun)
+    val advice: RunAdvice = progress.advice(runs, today)
+    val strength: RunSession? = progress.strength(runs, today)
+    val stats: RunStats = runStats(runs, today)
+    val doneToday: RunRecord? get() = runs.firstOrNull { it.isRun && it.day == today }
+}
+
+class RunViewModel(private val repo: RunRepository, private val live: RunLive, settings: SettingsStore, private val clock: Clock) : ViewModel() {
+    private val instant = MutableStateFlow(clock.instant())
+
+    /** Null until it is read. */
+    val ui: StateFlow<RunUi?> = combine(repo.state, repo.runs, instant, settings.settings) { state, runs, at, s ->
+        RunUi(state, runs, at.atZone(s.place?.zone ?: clock.zone).toLocalDate())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val active: StateFlow<ActiveRun?> = live.state
+
+    private val _file = MutableStateFlow<RunsFile?>(null)
+    val file: StateFlow<RunsFile?> = _file
+
+    fun tick() { instant.value = clock.instant() }
+
+    fun start(session: RunSession) {
+        val state = ui.value?.state ?: return
+        live.start(session, session.steps.map { state.plan.pace(state.goal, it.kind) })
+    }
+
+    fun pause() = live.pause()
+    fun resume() = live.resume()
+    fun nextStep() = live.nextStep()
+    fun end() = live.end()
+    fun goOn() = live.goOn()
+    fun throwAway() = live.clear()
+
+    /** The run leaves its own file only once it is in the list. */
+    fun save(km: Double?, effort: Int?, onSaved: () -> Unit) = viewModelScope.launch {
+        val run = live.state.value?.takeIf { it.ended }?.run ?: return@launch
+        repo.finish(run, km, effort, ui.first { it != null }!!.today)
+        live.clear()
+        onSaved()
+    }
+
+    fun move(change: (RunProgress) -> RunProgress) = viewModelScope.launch { repo.move(change) }
+    suspend fun back(to: RunChoices) = repo.change { it.choices.copy(starterAt = to.starterAt, marathonAt = to.marathonAt, date = to.date) }
+    fun skip() = ui.value?.let { u -> move { it.skip(u.today, u.lastRun) } }
+    fun choose(change: (RunChoices) -> RunChoices) = viewModelScope.launch { repo.change { change(it.choices) } }
+    fun strengthDone(session: RunSession, onDone: (RunRecord) -> Unit) = viewModelScope.launch { ui.value?.let { onDone(repo.strengthDone(session, it.today)) } }
+    fun delete(run: RunRecord) = viewModelScope.launch { repo.delete(run.id) }
+    suspend fun remove(run: RunRecord) = repo.delete(run.id)
+    suspend fun restore(run: RunRecord) = repo.restore(run)
+
+    fun add(files: ContentResolver, uri: Uri) = work {
+        val text = files.openInputStream(uri)!!.use { it.textUpTo(MAX_FILE) }
+        RunsFile.Added(if (text == null) RunsAdded.Wrong else repo.add(text))
+    }
+
+    /** Saved only once it can be read back the same. */
+    fun save(files: ContentResolver, uri: Uri) = work {
+        val text = repo.save()
+        files.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) }
+        check(files.openInputStream(uri)!!.use { it.textUpTo(MAX_FILE) } == text)
+        RunsFile.Saved
+    }
+
+    private fun work(job: suspend () -> RunsFile) {
+        if (_file.value == RunsFile.Busy) return
+        _file.value = RunsFile.Busy
+        viewModelScope.launch { _file.value = withContext(Dispatchers.IO) { runCatching { job() }.getOrDefault(RunsFile.Failed) } }
+    }
+
+    private companion object { const val MAX_FILE = 20 * 1024 * 1024 }
+}
+
+/** Null when it is longer than [max]. */
+internal fun InputStream.textUpTo(max: Int): String? {
+    val out = ByteArrayOutputStream()
+    val buffer = ByteArray(64 * 1024)
+    while (true) {
+        val n = read(buffer)
+        if (n < 0) return out.toByteArray().decodeToString()
+        out.write(buffer, 0, n)
+        if (out.size() > max) return null
+    }
+}

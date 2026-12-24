@@ -10,6 +10,9 @@ import app.dailylife.data.LogRepository
 import app.dailylife.data.MIGRATION_1_2
 import app.dailylife.data.MIGRATION_2_3
 import app.dailylife.data.MIGRATION_3_4
+import app.dailylife.data.MIGRATION_4_5
+import app.dailylife.run.RunLive
+import app.dailylife.run.RunRepository
 import app.dailylife.learn.LearnRepository
 import app.dailylife.learn.LearnLibrary
 import app.dailylife.meals.MealRepository
@@ -25,6 +28,7 @@ import app.dailylife.setup.LocationFinder
 import app.dailylife.setup.lockableApps
 import app.dailylife.wake.WakeAlarms
 import app.dailylife.wake.WakeSounds
+import java.io.File
 import java.time.Clock
 import java.util.UUID
 import kotlinx.coroutines.sync.Mutex
@@ -46,7 +50,7 @@ class AppContainer(
     val liveLock = Mutex()
 
     val db: AppDatabase by lazy { Room.databaseBuilder(appContext, AppDatabase::class.java, "daily-life.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
             .build() }
     /** The alarm clock. Works before the first unlock, so it depends on nothing else in here. */
     val wake: WakeAlarms by lazy { WakeAlarms(appContext, clock) }
@@ -62,6 +66,11 @@ class AppContainer(
     }
 
     val meals: MealRepository by lazy { MealRepository(db, clock) }
+
+    val runs: RunRepository by lazy { RunRepository(db, clock) }
+
+    /** The run that is going on now, if any. */
+    val live: RunLive by lazy { RunLive(File(appContext.filesDir, RunLive.FILE)) }
 
     val learn: LearnRepository by lazy { LearnRepository(db) }
 

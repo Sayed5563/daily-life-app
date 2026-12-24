@@ -6,8 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.dailylife.core.meals.MealBook
 import app.dailylife.data.SettingsStore
-import java.io.ByteArrayOutputStream
-import java.io.InputStream
+import app.dailylife.run.textUpTo
 import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -73,17 +72,6 @@ class MealsViewModel(private val repo: MealRepository, settings: SettingsStore, 
         if (_file.value == MealsFile.Busy) return
         _file.value = MealsFile.Busy
         viewModelScope.launch { _file.value = withContext(Dispatchers.IO) { runCatching { job() }.getOrDefault(MealsFile.Failed) } }
-    }
-
-    private fun InputStream.textUpTo(max: Int): String? {
-        val out = ByteArrayOutputStream()
-        val buffer = ByteArray(64 * 1024)
-        while (true) {
-            val n = read(buffer)
-            if (n < 0) return out.toByteArray().decodeToString()
-            out.write(buffer, 0, n)
-            if (out.size() > max) return null
-        }
     }
 
     private companion object { const val MAX_FILE = 20 * 1024 * 1024 }

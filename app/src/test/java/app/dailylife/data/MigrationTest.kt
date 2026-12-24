@@ -90,4 +90,21 @@ class MigrationTest {
         db.execSQL("INSERT INTO meal_plans VALUES (1, 'p', 20000, '{}')")
         db.execSQL("INSERT INTO meal_days VALUES (20000, 'p', '{}', 1)")
     }
+
+    @Test
+    fun migrate4To5KeepsDataAndAddsTheRunTables() {
+        helper.createDatabase("migration-test-5", 4).apply {
+            execSQL("INSERT INTO prayer_marks (date, slot, onTime) VALUES ('2026-12-01', 'FAJR', 1)")
+            execSQL("INSERT INTO meal_days VALUES (20000, 'p', '{}', 1)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate("migration-test-5", 5, true, MIGRATION_4_5)
+
+        for (table in listOf("prayer_marks", "meal_days")) {
+            db.query("SELECT COUNT(*) FROM $table").use { it.moveToFirst(); assertEquals(table, 1, it.getInt(0)) }
+        }
+        db.execSQL("INSERT INTO runs VALUES ('r', 1, 20000, 'k', 'EASY', 1, 60, 70, NULL, NULL, '', 1)")
+        db.execSQL("INSERT INTO run_state VALUES ('choices', '{}')")
+    }
 }

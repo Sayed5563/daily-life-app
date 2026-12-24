@@ -53,3 +53,15 @@ val MIGRATION_3_4: Migration = object : Migration(3, 4) {
         )
     }
 }
+
+/** v4 to v5: runs, and where the user is in the running plan. Only adds tables. */
+val MIGRATION_4_5: Migration = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `runs` (`id` TEXT NOT NULL, `at` INTEGER NOT NULL, `day` INTEGER NOT NULL, `session` TEXT NOT NULL, " +
+                "`kind` TEXT NOT NULL, `week` INTEGER NOT NULL, `runSeconds` INTEGER NOT NULL, `totalSeconds` INTEGER NOT NULL, `km` REAL, " +
+                "`effort` INTEGER, `note` TEXT NOT NULL, `complete` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        )
+        db.execSQL("CREATE TABLE IF NOT EXISTS `run_state` (`name` TEXT NOT NULL, `json` TEXT NOT NULL, PRIMARY KEY(`name`))")
+    }
+}

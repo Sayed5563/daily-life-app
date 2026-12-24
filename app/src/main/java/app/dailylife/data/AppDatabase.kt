@@ -12,8 +12,9 @@ import androidx.room.RoomDatabase
         ProgrammeRunEntity::class, ProgrammeDayEntity::class,
         LearnLessonEntity::class, LearnReviewEntity::class, LearnDayEntity::class, LearnPathDoneEntity::class,
         MealPlanEntity::class, MealDayEntity::class,
+        RunEntity::class, RunStateEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -23,4 +24,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun programmeDao(): ProgrammeDao
     abstract fun learnDao(): LearnDao
     abstract fun mealDao(): MealDao
+    abstract fun runDao(): RunDao
 }

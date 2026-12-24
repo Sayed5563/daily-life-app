@@ -51,6 +51,12 @@ object Notifications {
     const val CHANNEL_LIVE = "live"
     const val CHANNEL_CHALLENGE = "challenge"
 
+    /** A run that is going on: silent, its voice speaks for it. */
+    const val CHANNEL_RUN = "run"
+    const val ID_RUN = 600
+    const val ID_RUN_OVER = 601
+    const val ROUTE_RUN = "run"
+
     /** Reminders of the user's list: this plus the minute of the day. */
     const val ID_THING_FIRST = 1000
 
@@ -92,6 +98,8 @@ object Notifications {
                 NotificationChannel(CHANNEL_WARNING, context.getString(R.string.channel_warning), NotificationManager.IMPORTANCE_DEFAULT),
                 NotificationChannel(CHANNEL_THING, context.getString(R.string.channel_thing), NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(CHANNEL_LIVE, context.getString(R.string.channel_live), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) },
+                NotificationChannel(CHANNEL_RUN, context.getString(R.string.channel_run), NotificationManager.IMPORTANCE_LOW)
+                    .apply { setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC },
                 NotificationChannel(CHANNEL_CHALLENGE, context.getString(R.string.channel_challenge), NotificationManager.IMPORTANCE_DEFAULT),
             ),
         )

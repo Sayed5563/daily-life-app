@@ -249,3 +249,22 @@ interface MealDao {
     @Upsert
     suspend fun upsertDays(rows: List<MealDayEntity>)
 }
+
+@Dao
+interface RunDao {
+    @Query("SELECT * FROM runs ORDER BY at DESC, id")
+    fun runs(): Flow<List<RunEntity>>
+
+    @Query("SELECT * FROM run_state")
+    fun state(): Flow<List<RunStateEntity>>
+
+    /** A run that is here already stays as it is. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(rows: List<RunEntity>)
+
+    @Query("DELETE FROM runs WHERE id = :id")
+    suspend fun delete(id: String)
+
+    @Upsert
+    suspend fun put(row: RunStateEntity)
+}

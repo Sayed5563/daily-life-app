@@ -141,3 +141,14 @@ data class MealPlanEntity(@PrimaryKey val addedAt: Long, val id: String, val fro
 /** What was chosen, eaten and followed on one day, as places in the plan [planId]. [date] is an epoch day. */
 @Entity(tableName = "meal_days")
 data class MealDayEntity(@PrimaryKey val date: Long, val planId: String, val json: String, val changedAt: Long)
+
+/** A run that is over, or a strength session. [day] is an epoch day, [at] when it ended. */
+@Entity(tableName = "runs")
+data class RunEntity(
+    @PrimaryKey val id: String, val at: Long, val day: Long, val session: String, val kind: String, val week: Int, val runSeconds: Int,
+    val totalSeconds: Int, val km: Double?, val effort: Int?, val note: String, val complete: Boolean,
+)
+
+/** The user's running plan and their choices, one [json] each. */
+@Entity(tableName = "run_state")
+data class RunStateEntity(@PrimaryKey val name: String, val json: String)

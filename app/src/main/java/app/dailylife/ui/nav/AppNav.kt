@@ -66,6 +66,14 @@ import app.dailylife.meals.MealsFilesScreen
 import app.dailylife.meals.MealsScreen
 import app.dailylife.meals.MealsViewModel
 import app.dailylife.today.TodayViewModel
+import app.dailylife.alarm.Notifications
+import app.dailylife.run.RunLiveScreen
+import app.dailylife.run.RunLogScreen
+import app.dailylife.run.RunPlanScreen
+import app.dailylife.run.RunRow
+import app.dailylife.run.RunScreen
+import app.dailylife.run.RunSettingsScreen
+import app.dailylife.run.RunViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import androidx.compose.ui.Alignment
@@ -113,6 +121,11 @@ object Routes {
     const val MEALS = "today/meals"
     const val MEALS_ADVICE = "today/meals/advice"
     const val MEALS_FILES = "today/meals/files"
+    const val RUN = "today/run"
+    const val RUN_LIVE = "today/run/now"
+    const val RUN_PLAN = "today/run/plan"
+    const val RUN_LOG = "today/run/log"
+    const val RUN_SETTINGS = "today/run/settings"
     const val ME = "me"
     const val READING = "reading"
     const val SETUP = "setup"
@@ -128,7 +141,7 @@ object Routes {
 }
 
 /** Screens that fill the whole display: no bottom bar. */
-private val HiddenBar = setOf(Routes.SETUP, Routes.READING, Routes.THING_NEW, Routes.THING, Routes.WAKE_NEW, Routes.WAKE_EDIT)
+private val HiddenBar = setOf(Routes.SETUP, Routes.READING, Routes.THING_NEW, Routes.THING, Routes.RUN_LIVE, Routes.WAKE_NEW, Routes.WAKE_EDIT)
 
 private class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector)
 
@@ -170,7 +183,8 @@ fun AppNav(request: RouteRequest? = null) {
     val start by produceState<String?>(null, container) {
         val asked = latest
         val route = startRoute(container, asked)
-        handled = asked
+        // Reading is a first page itself; the run opens on top of Today.
+        if (asked?.route != Notifications.ROUTE_RUN) handled = asked
         value = route
     }
     val first = start ?: return Box(Modifier.fillMaxSize().background(Canvas))
@@ -187,6 +201,11 @@ fun AppNav(request: RouteRequest? = null) {
             )
             // The saved-settings reads above may resume on another thread; the controller needs the main one.
             withContext(Dispatchers.Main) { nav.navigate(Routes.READING) { launchSingleTop = true } }
+        }
+        if (request != null && request !== handled && request.route == Notifications.ROUTE_RUN) {
+            handled = request
+            nav.navigate(Routes.RUN) { launchSingleTop = true; popUpTo(Routes.TODAY) }
+            nav.navigate(Routes.RUN_LIVE) { launchSingleTop = true }
         }
     }
     val messages = rememberMessageHost()
@@ -248,6 +267,7 @@ fun AppNav(request: RouteRequest? = null) {
                     onStartThing = { scope.launch { timers.startThing(it) } },
                     onTicked = { scope.launch { timers.stopThing(it) } },
                     meals = { now -> MealsCard(mealsViewModel(container), now) { nav.navigate(Routes.MEALS) { launchSingleTop = true } } },
+                    run = { RunRow(runViewModel(container), onNow = { nav.navigate(Routes.RUN); nav.navigate(Routes.RUN_LIVE) }) { nav.navigate(Routes.RUN) { launchSingleTop = true } } },
                     nextAlarm = { today -> NextAlarmRow(container.wake, today) { nav.navigate(Routes.WAKE) { launchSingleTop = true } } },
                 )
             }
@@ -262,6 +282,27 @@ fun AppNav(request: RouteRequest? = null) {
             }
             page(Routes.MEALS_FILES) { backStack ->
                 MealsFilesScreen(mealsViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.MEALS) })) { nav.popBackStack() }
+            }
+            page(Routes.RUN) {
+                RunScreen(
+                    runViewModel(container), onRun = { nav.navigate(Routes.RUN_LIVE) { launchSingleTop = true } },
+                    onPlan = { nav.navigate(Routes.RUN_PLAN) { launchSingleTop = true } }, onLog = { nav.navigate(Routes.RUN_LOG) { launchSingleTop = true } },
+                    onSettings = { nav.navigate(Routes.RUN_SETTINGS) { launchSingleTop = true } }, onBack = { nav.popBackStack() },
+                )
+            }
+            page(Routes.RUN_LIVE) { backStack ->
+                RunLiveScreen(
+                    runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) }), onDone = { nav.popBackStack() }, onBack = { nav.popBackStack() },
+                )
+            }
+            page(Routes.RUN_PLAN) { backStack ->
+                RunPlanScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { nav.popBackStack() }
+            }
+            page(Routes.RUN_LOG) { backStack ->
+                RunLogScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { nav.popBackStack() }
+            }
+            page(Routes.RUN_SETTINGS) { backStack ->
+                RunSettingsScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { nav.popBackStack() }
             }
             page(Routes.THING_NEW) { backStack ->
                 val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
@@ -401,6 +442,12 @@ private fun mealsViewModel(
     container: AppContainer,
     owner: androidx.lifecycle.ViewModelStoreOwner = androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner.current!!,
 ): MealsViewModel = viewModel(owner, factory = viewModelFactory { initializer { MealsViewModel(container.meals, container.settings, container.clock) } })
+
+@Composable
+private fun runViewModel(
+    container: AppContainer,
+    owner: androidx.lifecycle.ViewModelStoreOwner = androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner.current!!,
+): RunViewModel = viewModel(owner, factory = viewModelFactory { initializer { RunViewModel(container.runs, container.live, container.settings, container.clock) } })
 
 @Composable
 private fun meViewModel(container: AppContainer): MeViewModel {
