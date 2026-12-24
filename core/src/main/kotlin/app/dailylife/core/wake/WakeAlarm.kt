@@ -19,6 +19,7 @@ data class WakeAlarm(
     val snoozedUntil: Instant? = null,
     /** The moment it is ringing for; kept until Stop or Snooze, so a restart in the middle is noticed. */
     val ringing: Instant? = null,
+    val extras: WakeExtras = WakeExtras(),
 ) {
     val once: Boolean get() = days.isEmpty()
 

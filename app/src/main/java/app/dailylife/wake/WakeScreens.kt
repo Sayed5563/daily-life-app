@@ -49,6 +49,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.dailylife.R
 import app.dailylife.core.wake.WakeAlarm
+import app.dailylife.core.wake.WakeExtras
 import app.dailylife.me.duration
 import app.dailylife.me.settings.SettingsPage
 import app.dailylife.setup.TimeCard
@@ -74,8 +75,6 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.TextStyle
-
-private const val MAX_NAME = 40
 
 /** What stands in the alarm's way now; looked at again each time the user comes back from the phone's settings. */
 @Composable
@@ -113,7 +112,7 @@ private fun rememberRingsIn(wake: WakeAlarms): (Instant?) -> Unit {
 }
 
 @Composable
-fun WakeListScreen(wake: WakeAlarms, onAdd: () -> Unit, onEdit: (Int) -> Unit, onBack: () -> Unit) {
+fun WakeListScreen(wake: WakeAlarms, sounds: WakeSounds, onAdd: () -> Unit, onEdit: (Int) -> Unit, onBack: () -> Unit) {
     val alarms by wake.alarms.collectAsState()
     val problems = rememberWakeProblems()
     val context = LocalContext.current
@@ -165,7 +164,8 @@ fun WakeListScreen(wake: WakeAlarms, onAdd: () -> Unit, onEdit: (Int) -> Unit, o
                 }
             }
         }
-        PrimaryPill(stringResource(R.string.wake_add), onAdd, Modifier.fillMaxWidth().padding(bottom = 24.dp).testTag("wake_add"), icon = FeatherPlus)
+        PrimaryPill(stringResource(R.string.wake_add), onAdd, Modifier.fillMaxWidth().testTag("wake_add"), icon = FeatherPlus)
+        WakeFiles(wake, sounds)
     }
 }
 
@@ -190,7 +190,7 @@ private fun whenText(alarm: WakeAlarm, wake: WakeAlarms): String {
 
 /** Adds an alarm, or changes [id]. */
 @Composable
-fun WakeEditScreen(wake: WakeAlarms, id: Int?, onDone: () -> Unit) {
+fun WakeEditScreen(wake: WakeAlarms, sounds: WakeSounds, id: Int?, onDone: () -> Unit) {
     // Read once: deleting it must not empty the page while it slides away.
     val initial = remember(id) { wake.alarms.value.firstOrNull { it.id == id } }
     if (id != null && initial == null) {
@@ -201,13 +201,14 @@ fun WakeEditScreen(wake: WakeAlarms, id: Int?, onDone: () -> Unit) {
     var name by rememberSaveable { mutableStateOf(initial?.name.orEmpty()) }
     var days by rememberSaveable { mutableStateOf(DayOfWeek.entries.joinToString("") { if (initial != null && it in initial.days) "1" else "0" }) }
     var snooze by rememberSaveable { mutableIntStateOf(initial?.snoozeMinutes ?: WakeAlarm.SNOOZE_DEFAULT) }
+    var extras by rememberSaveable { mutableStateOf((initial?.extras ?: WakeExtras()).toJson()) }
     val focus = LocalFocusManager.current
     val messages = LocalMessages.current
     val ringsIn = rememberRingsIn(wake)
 
     SettingsPage(stringResource(if (initial == null) R.string.wake_new else R.string.wake_change), "wake_edit", onDone) {
         TimeCard(Modifier.fillMaxWidth(), R.string.wake_time, LocalTime.parse(time), dark = false, tag = "wake_time") { time = it.toString() }
-        Section(R.string.wake_days, if ('1' in days) null else R.string.wake_days_none) {
+        WakeSection(R.string.wake_days, if ('1' in days) null else R.string.wake_days_none) {
             val locale = LocalConfiguration.current.locales[0]
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 DayOfWeek.entries.forEachIndexed { i, d ->
@@ -224,9 +225,9 @@ fun WakeEditScreen(wake: WakeAlarms, id: Int?, onDone: () -> Unit) {
                 }
             }
         }
-        Section(R.string.wake_name) {
+        WakeSection(R.string.wake_name) {
             BasicTextField(
-                value = name, onValueChange = { name = it.take(MAX_NAME) }, singleLine = true,
+                value = name, onValueChange = { name = it.take(WakeBackup.MAX_NAME) }, singleLine = true,
                 textStyle = MaterialTheme.typography.titleMedium.copy(color = Ink), cursorBrush = SolidColor(Area.PRAYER.strong),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
@@ -239,7 +240,7 @@ fun WakeEditScreen(wake: WakeAlarms, id: Int?, onDone: () -> Unit) {
                 },
             )
         }
-        Section(R.string.wake_snooze) {
+        WakeSection(R.string.wake_snooze) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val step = WakeAlarm.SNOOZE_STEP
                 SecondaryPill(stringResource(R.string.gs_less, step), Area.PRAYER, { snooze -= step }, Modifier.testTag("wake_less"), enabled = snooze > WakeAlarm.SnoozeRange.first)
@@ -250,6 +251,7 @@ fun WakeEditScreen(wake: WakeAlarms, id: Int?, onDone: () -> Unit) {
                 SecondaryPill(stringResource(R.string.gs_more, step), Area.PRAYER, { snooze += step }, Modifier.testTag("wake_more"), enabled = snooze < WakeAlarm.SnoozeRange.last)
             }
         }
+        WakeOptions(sounds, wakeExtras(extras)) { extras = it.toJson() }
         Column(Modifier.imePadding().padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PrimaryPill(
                 stringResource(R.string.wake_save),
@@ -259,6 +261,7 @@ fun WakeEditScreen(wake: WakeAlarms, id: Int?, onDone: () -> Unit) {
                             WakeAlarm(
                                 initial?.id ?: 0, LocalTime.parse(time), name.trim(),
                                 DayOfWeek.entries.filterIndexed { i, _ -> days[i] == '1' }.toSet(), snoozeMinutes = snooze,
+                                extras = wakeExtras(extras),
                             ),
                         ),
                     )
@@ -284,7 +287,7 @@ fun WakeEditScreen(wake: WakeAlarms, id: Int?, onDone: () -> Unit) {
 }
 
 @Composable
-private fun Section(title: Int, sub: Int? = null, content: @Composable () -> Unit) {
+internal fun WakeSection(title: Int, sub: Int? = null, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column {
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Ink)

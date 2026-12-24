@@ -84,6 +84,12 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback|systemExempted" />
 
+        <service
+            android:name=".wake.WakeSoftService"
+            android:directBootAware="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback|systemExempted" />
+
         <receiver
             android:name=".wake.WakeReceiver"
             android:directBootAware="true"

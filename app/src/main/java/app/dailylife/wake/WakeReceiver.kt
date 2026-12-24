@@ -11,8 +11,11 @@ class WakeReceiver : BroadcastReceiver() {
         val wake = (context.applicationContext as DailyLifeApp).container.wake
         when (intent.action) {
             ACTION_RING -> wake.fire(intent.getIntExtra(EXTRA_ID, 0))
-            ACTION_STOP -> wake.stop()
+            // The task comes first; a notification from before the alarm was changed cannot go around it.
+            ACTION_STOP -> if (wake.task == null) wake.stop()
             ACTION_SNOOZE -> wake.snooze()
+            ACTION_BEFORE -> wake.before(intent.getIntExtra(EXTRA_ID, 0))
+            ACTION_HUSH -> WakeSoftService.stop(context)
         }
     }
 
@@ -20,6 +23,10 @@ class WakeReceiver : BroadcastReceiver() {
         const val ACTION_RING = "app.dailylife.WAKE_RING"
         const val ACTION_STOP = "app.dailylife.WAKE_STOP"
         const val ACTION_SNOOZE = "app.dailylife.WAKE_SNOOZE"
+        /** The gentle sound before an alarm. */
+        const val ACTION_BEFORE = "app.dailylife.WAKE_BEFORE"
+        /** Ends the gentle sound, or the one after Stop. */
+        const val ACTION_HUSH = "app.dailylife.WAKE_HUSH"
         const val EXTRA_ID = "id"
     }
 }

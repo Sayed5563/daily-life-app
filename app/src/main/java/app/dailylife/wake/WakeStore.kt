@@ -4,11 +4,38 @@ import android.content.Context
 import android.util.Log
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.wake.WakeAlarm
+import app.dailylife.core.wake.WakeExtras
+import app.dailylife.core.wake.WakeLevel
+import app.dailylife.core.wake.WakeTaskKind
+import app.dailylife.core.wake.WakeVibration
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalTime
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+
+/** Names instead of enums: a value this version does not know becomes the default instead of losing the alarm. */
+@Serializable
+internal data class WakeExtrasDto(
+    val sound: String? = null,
+    val volume: Int = 100,
+    val fadeSeconds: Int = 0,
+    val vibration: String = "",
+    val preMinutes: Int = 0,
+    val after: String? = null,
+    val task: String = "",
+    val level: String = "",
+    val rounds: Int = 1,
+) {
+    fun toExtras() = WakeExtras(
+        sound, volume, fadeSeconds, WakeVibration.entries.firstOrNull { it.name == vibration } ?: WakeVibration.NORMAL, preMinutes, after,
+        WakeTaskKind.entries.firstOrNull { it.name == task } ?: WakeTaskKind.NONE,
+        WakeLevel.entries.firstOrNull { it.name == level } ?: WakeLevel.EASY, rounds,
+    ).sane()
+}
+
+private fun WakeExtras.toDto() =
+    WakeExtrasDto(sound, volume, fadeSeconds, vibration.name, preMinutes, after, task.name, level.name, rounds)
 
 @Serializable
 internal data class WakeAlarmDto(
@@ -21,17 +48,22 @@ internal data class WakeAlarmDto(
     val doneUntil: Long = 0,
     val snoozedUntil: Long? = null,
     val ringing: Long? = null,
+    val extras: WakeExtrasDto = WakeExtrasDto(),
 ) {
     fun toAlarm() = WakeAlarm(
         id, LocalTime.of(minute / 60, minute % 60), name, days.map(DayOfWeek::of).toSet(), on, snoozeMinutes,
-        Instant.ofEpochMilli(doneUntil), snoozedUntil?.let(Instant::ofEpochMilli), ringing?.let(Instant::ofEpochMilli),
+        Instant.ofEpochMilli(doneUntil), snoozedUntil?.let(Instant::ofEpochMilli), ringing?.let(Instant::ofEpochMilli), extras.toExtras(),
     )
 }
 
 internal fun WakeAlarm.toDto() = WakeAlarmDto(
     id, time.hour * 60 + time.minute, name, days.map { it.value }.sorted(), on, snoozeMinutes,
-    doneUntil.toEpochMilli(), snoozedUntil?.toEpochMilli(), ringing?.toEpochMilli(),
+    doneUntil.toEpochMilli(), snoozedUntil?.toEpochMilli(), ringing?.toEpochMilli(), extras.toDto(),
 )
+
+internal fun WakeExtras.toJson(): String = Json.encodeToString(WakeExtrasDto.serializer(), toDto())
+
+internal fun wakeExtras(json: String): WakeExtras = Json.decodeFromString(WakeExtrasDto.serializer(), json).toExtras()
 
 /**
  * The alarms, in storage the phone can read before the first unlock. This is the only copy. One entry per alarm, so a

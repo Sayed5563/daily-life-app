@@ -51,7 +51,7 @@ class AdhanFile(private val context: Context, private val isAudio: (File) -> Boo
     companion object {
         const val MAX_BYTES = 40L * 1024 * 1024
 
-        private fun hasSound(file: File): Boolean {
+        internal fun hasSound(file: File): Boolean {
             val r = MediaMetadataRetriever()
             return try {
                 r.setDataSource(file.path)

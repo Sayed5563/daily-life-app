@@ -22,6 +22,7 @@ import app.dailylife.setup.AppEntry
 import app.dailylife.setup.LocationFinder
 import app.dailylife.setup.lockableApps
 import app.dailylife.wake.WakeAlarms
+import app.dailylife.wake.WakeSounds
 import java.time.Clock
 import java.util.UUID
 import kotlinx.coroutines.sync.Mutex
@@ -47,6 +48,7 @@ class AppContainer(
             .build() }
     /** The alarm clock. Works before the first unlock, so it depends on nothing else in here. */
     val wake: WakeAlarms by lazy { WakeAlarms(appContext, clock) }
+    val wakeSounds: WakeSounds by lazy { WakeSounds(appContext) }
     val settings: SettingsStore by lazy { SettingsStore(appContext) }
     val plan: PlanRepository by lazy { PlanRepository(db) }
     val logs: LogRepository by lazy { LogRepository(db, clock.zone) }

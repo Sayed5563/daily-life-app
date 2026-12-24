@@ -9,9 +9,11 @@ import app.dailylife.adhan.AdhanService
 import app.dailylife.alarm.Notifications
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.wake.WakeAlarm
+import app.dailylife.core.wake.WakeExtras
 import app.dailylife.core.wake.WakePlan
 import app.dailylife.ui.inLanguage
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +41,9 @@ class WakeAlarms(
     val isRinging: Boolean @Synchronized get() = active.isNotEmpty()
 
     var lang: Lang by store::lang
+
+    /** The task that has to be done before Stop, or null. */
+    val task: WakeExtras? get() = WakeExtras.hardest(state.value.filter { it.ringing != null }.map { it.extras })
 
     fun now(): Instant = clock.instant()
 
@@ -82,6 +87,7 @@ class WakeAlarms(
     @Synchronized
     fun delete(id: Int) {
         alarmManager.cancel(ring(id))
+        alarmManager.cancel(gentle(id))
         store.remove(id)
         state.value = state.value.filterNot { it.id == id }
         letGo(id)
@@ -107,14 +113,42 @@ class WakeAlarms(
             return
         }
         active += id
+        WakeSoftService.stop(context)
         // Saved first: whatever goes wrong from here on, the next start of the app knows it has not been answered.
         put(WakePlan.ring(alarm, due))
         AdhanService.stop(context)
         WakeService.start(context, this)
     }
 
+    /** Stop was pressed. */
     @Synchronized
-    fun stop() = answer(WakePlan::stop)
+    fun stop() {
+        val after = state.value.firstOrNull { it.id in active && it.extras.after != null }
+        answer(WakePlan::stop)
+        if (after != null) WakeSoftService.start(context, WakeSoftService.Kind.AFTER, after.id)
+    }
+
+    /** A few minutes before the alarm [id]: the gentle sound, if the alarm is still to come. */
+    @Synchronized
+    fun before(id: Int) {
+        val alarm = find(id) ?: return
+        val due = due(alarm) ?: return
+        val now = now()
+        if (isRinging || alarm.snoozedUntil != null || due <= now || due > now + beforehand(alarm).plusSeconds(EARLY_SECONDS)) return
+        WakeSoftService.start(context, WakeSoftService.Kind.BEFORE, id)
+    }
+
+    /** Adds alarms from a file, on or off as they were, and returns how many: those that are here already are left out. */
+    @Synchronized
+    fun add(alarms: List<WakeAlarm>): Int {
+        var added = 0
+        for (alarm in alarms) {
+            if (state.value.any { it.plain() == alarm.plain() }) continue
+            put(WakePlan.fresh(alarm.copy(id = (state.value.maxOfOrNull { it.id } ?: 0) + 1), alarm.on, now()))
+            added++
+        }
+        return added
+    }
 
     @Synchronized
     fun snooze() = answer { WakePlan.snooze(it, now()) }
@@ -123,7 +157,7 @@ class WakeAlarms(
     @Synchronized
     fun giveUp() {
         val unanswered = state.value.filter { it.id in active }
-        stop()
+        answer(WakePlan::stop)
         if (unanswered.isNotEmpty()) Notifications.wakeMissed(texts(), unanswered, unanswered = true)
     }
 
@@ -138,6 +172,7 @@ class WakeAlarms(
     }
 
     private fun letGo(id: Int) {
+        WakeSoftService.stop(context)
         if (active.remove(id) && active.isEmpty()) WakeService.stop(context)
     }
 
@@ -153,27 +188,57 @@ class WakeAlarms(
 
     /** Arms [alarm] for its next moment, or cancels it. A failure here must not reach the other alarms. */
     private fun arm(alarm: WakeAlarm) {
-        val intent = ring(alarm.id)
         try {
-            val at = due(alarm)?.toEpochMilli()
-            if (at == null) {
-                alarmManager.cancel(intent)
-                return
-            }
-            try {
-                alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(at, Notifications.openApp(context, Notifications.ID_WAKE)), intent)
-            } catch (e: SecurityException) {
-                // Exact alarms are switched off (Android 12): late is better than never, and the alarm screen warns.
-                Log.w(TAG, "Exact alarms are not allowed", e)
-                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
-            }
+            armRing(alarm)
         } catch (e: Exception) {
             Log.e(TAG, "Arming alarm ${alarm.id} failed", e)
         }
+        // Last and on its own: nothing here can touch the alarm itself.
+        try {
+            armBefore(alarm)
+        } catch (e: Exception) {
+            Log.e(TAG, "Arming the sound before alarm ${alarm.id} failed", e)
+        }
     }
 
-    private fun ring(id: Int): PendingIntent = PendingIntent.getBroadcast(
-        context, id, Intent(context, WakeReceiver::class.java).setAction(WakeReceiver.ACTION_RING).putExtra(WakeReceiver.EXTRA_ID, id),
+    private fun armRing(alarm: WakeAlarm) {
+        val intent = ring(alarm.id)
+        val at = due(alarm)?.toEpochMilli()
+        if (at == null) {
+            alarmManager.cancel(intent)
+            return
+        }
+        try {
+            alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(at, Notifications.openApp(context, Notifications.ID_WAKE)), intent)
+        } catch (e: SecurityException) {
+            // Exact alarms are switched off (Android 12): late is better than never, and the alarm screen warns.
+            Log.w(TAG, "Exact alarms are not allowed", e)
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
+        }
+    }
+
+    private fun armBefore(alarm: WakeAlarm) {
+        val intent = gentle(alarm.id)
+        val at = due(alarm)?.minus(beforehand(alarm))
+        if (alarm.extras.preMinutes == 0 || alarm.snoozedUntil != null || at == null || at <= now()) {
+            alarmManager.cancel(intent)
+            return
+        }
+        try {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), intent)
+        } catch (e: SecurityException) {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), intent)
+        }
+    }
+
+    private fun beforehand(alarm: WakeAlarm) = Duration.ofMinutes(alarm.extras.preMinutes.toLong())
+
+    private fun ring(id: Int) = intent(id, WakeReceiver.ACTION_RING)
+
+    private fun gentle(id: Int) = intent(id, WakeReceiver.ACTION_BEFORE)
+
+    private fun intent(id: Int, action: String): PendingIntent = PendingIntent.getBroadcast(
+        context, id, Intent(context, WakeReceiver::class.java).setAction(action).putExtra(WakeReceiver.EXTRA_ID, id),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 

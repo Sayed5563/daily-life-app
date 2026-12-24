@@ -12,9 +12,11 @@ import android.os.Build
 import android.util.Log
 import android.net.Uri
 import app.dailylife.core.wake.WakeAlarm
+import app.dailylife.core.wake.WakeExtras
 import app.dailylife.wake.WakeActivity
 import app.dailylife.wake.WakeReceiver
 import app.dailylife.wake.WakeService
+import app.dailylife.wake.WakeSoftService
 import java.util.Locale
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -43,6 +45,7 @@ object Notifications {
     const val ID_WAKE = 500
     const val ID_WAKE_ALONE = 501
     const val ID_WAKE_MISSED = 502
+    const val ID_WAKE_SOFT = 503
 
     /** Live countdowns: silent. Their start and end alert through the prayer and challenge channels. */
     const val CHANNEL_LIVE = "live"
@@ -221,6 +224,12 @@ object Notifications {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val snooze = button(WakeReceiver.ACTION_SNOOZE)
+        // With a wake-up task, Stop opens the task instead.
+        val task = WakeExtras.hardest(alarms.map { it.extras }) != null
+        val toTask = PendingIntent.getActivity(
+            context, ID_WAKE, Intent(context, WakeActivity::class.java).setAction(WakeActivity.ACTION_TASK).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
         return base(context, channel, ID_WAKE, screen)
             .setContentTitle(wakeNames(context, alarms))
             .setContentText(context.getString(R.string.wake_ringing))
@@ -233,7 +242,25 @@ object Notifications {
             .setDeleteIntent(snooze)
             .setFullScreenIntent(screen, true)
             .addAction(0, context.getString(R.string.wake_snooze), snooze)
-            .addAction(0, context.getString(R.string.wake_stop), button(WakeReceiver.ACTION_STOP))
+            .addAction(0, context.getString(R.string.wake_stop), if (task) toTask else button(WakeReceiver.ACTION_STOP))
+    }
+
+    /** The gentle sound before [alarm], or the one after Stop, with a button that ends it. */
+    fun wakeSoft(context: Context, kind: WakeSoftService.Kind, alarm: WakeAlarm?): Notification {
+        val hush = PendingIntent.getBroadcast(
+            context, ID_WAKE_SOFT, Intent(context, WakeReceiver::class.java).setAction(WakeReceiver.ACTION_HUSH),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val before = kind == WakeSoftService.Kind.BEFORE
+        return base(context, CHANNEL_WAKE, ID_WAKE_SOFT)
+            .setContentTitle(alarm?.let { wakeNames(context, listOf(it)) } ?: context.getString(R.string.wake_ringing))
+            .setContentText(context.getString(if (before) R.string.wake_soon else R.string.wake_after_playing))
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .setDeleteIntent(hush)
+            .addAction(0, context.getString(R.string.wake_hush), hush)
+            .build()
     }
 
     private fun wakeNames(context: Context, alarms: List<WakeAlarm>) = alarms.joinToString(context.getString(R.string.list_separator)) {

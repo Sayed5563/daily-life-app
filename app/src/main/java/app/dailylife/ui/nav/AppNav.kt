@@ -82,6 +82,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.CompositionLocalProvider
 import app.dailylife.ui.motion.LocalMessages
+import app.dailylife.wake.NextAlarmRow
 import app.dailylife.wake.WakeEditScreen
 import app.dailylife.wake.WakeListScreen
 import app.dailylife.ui.motion.LocalMotion
@@ -236,6 +237,7 @@ fun AppNav(request: RouteRequest? = null) {
                     onStop = { scope.launch { timers.stop() } },
                     onStartThing = { scope.launch { timers.startThing(it) } },
                     onTicked = { scope.launch { timers.stopThing(it) } },
+                    nextAlarm = { today -> NextAlarmRow(container.wake, today) { nav.navigate(Routes.WAKE) { launchSingleTop = true } } },
                 )
             }
             page(Routes.THING_NEW) { backStack ->
@@ -284,15 +286,15 @@ fun AppNav(request: RouteRequest? = null) {
             page(Routes.ME) { MeScreen(meViewModel(container), container.wake, onOpen = { nav.navigate(it) }) }
             page(Routes.WAKE) {
                 WakeListScreen(
-                    container.wake,
+                    container.wake, container.wakeSounds,
                     onAdd = { nav.navigate(Routes.WAKE_NEW) { launchSingleTop = true } },
                     onEdit = { nav.navigate("settings/wake/$it") { launchSingleTop = true } },
                     onBack = { nav.popBackStack() },
                 )
             }
-            page(Routes.WAKE_NEW) { WakeEditScreen(container.wake, null) { nav.popBackStack() } }
+            page(Routes.WAKE_NEW) { WakeEditScreen(container.wake, container.wakeSounds, null) { nav.popBackStack() } }
             page(Routes.WAKE_EDIT) { entry ->
-                WakeEditScreen(container.wake, entry.arguments?.getString("id")?.toIntOrNull() ?: 0) { nav.popBackStack() }
+                WakeEditScreen(container.wake, container.wakeSounds, entry.arguments?.getString("id")?.toIntOrNull() ?: 0) { nav.popBackStack() }
             }
             page(Routes.SETTINGS_PRAYER) { PrayerSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
             page(Routes.SETTINGS_GAMING) { GamingScreen(meViewModel(container)) { nav.popBackStack() } }

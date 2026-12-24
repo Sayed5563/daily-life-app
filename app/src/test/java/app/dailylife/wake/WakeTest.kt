@@ -113,13 +113,13 @@ class WakeTest {
         TimeZone.setDefault(TimeZone.getTimeZone("Europe/London"))
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
-        WakeService.playerFactory = { FakePlayer().also(sounds::add) }
+        WakeService.playerFactory = { _, _ -> FakePlayer().also(sounds::add) }
     }
 
     @After
     fun tearDown() {
         TimeZone.setDefault(zoneBefore)
-        WakeService.playerFactory = { WakeSound(it) }
+        WakeService.playerFactory = WakeService::player
     }
 
     private fun armed(): List<Instant> = alarmManager.scheduledAlarms.map { Instant.ofEpochMilli(it.triggerAtMs) }.sorted()
@@ -360,8 +360,8 @@ class WakeTest {
                 a.setContentView(androidx.compose.ui.platform.ComposeView(a).apply {
                     setContent {
                         DailyLifeTheme(Lang.EN) {
-                            if (page == -1) WakeListScreen(wake, onAdd = { page = null }, onEdit = { page = it }, onBack = {})
-                            else WakeEditScreen(wake, page) { page = -1 }
+                            if (page == -1) WakeListScreen(wake, app.container.wakeSounds, onAdd = { page = null }, onEdit = { page = it }, onBack = {})
+                            else WakeEditScreen(wake, app.container.wakeSounds, page) { page = -1 }
                         }
                     }
                 })
