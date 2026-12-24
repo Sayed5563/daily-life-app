@@ -522,8 +522,8 @@
     <string name="live_lock_soon">Starts at %1$s</string>
     <string name="live_lock_on">On until %1$s</string>
     <string name="live_challenge_over">Challenge time is up</string>
-    <string name="widget_name">Prayer and today</string>
-    <string name="widget_description">Next prayer with a live countdown, today\'s prayers to tick, and your challenge.</string>
+    <string name="widget_name">Next prayer</string>
+    <string name="widget_description">The time left until the next prayer, and today\'s times when you make it bigger.</string>
     <string name="widget_no_place">Open the app and choose your city</string>
     <string name="widget_prayed">%1$s, done</string>
     <string name="widget_not_prayed">%1$s, not done</string>

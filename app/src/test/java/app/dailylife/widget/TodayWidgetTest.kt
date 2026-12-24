@@ -1,39 +1,45 @@
 package app.dailylife.widget
 
+import android.app.AlarmManager
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Chronometer
 import android.widget.FrameLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
 import androidx.glance.appwidget.compose
 import androidx.test.core.app.ApplicationProvider
+import app.dailylife.R
+import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.alarm.LiveTestApp
 import app.dailylife.core.prayer.Coordinates
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.settings.Place
-import app.dailylife.core.stats.PrayerMark
 import java.io.File
 import java.time.Duration
-import java.time.LocalDate
 import java.time.ZoneId
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -44,7 +50,6 @@ import org.robolectric.annotation.GraphicsMode
 class TodayWidgetTest {
     private val app = ApplicationProvider.getApplicationContext<LiveTestApp>()
     private val c get() = app.container
-    private val today = LocalDate.of(2027, 3, 20)
 
     @Before
     fun setUp() = runBlocking {
@@ -55,7 +60,6 @@ class TodayWidgetTest {
     }
 
     private fun data() = runBlocking { loadWidgetData(c) }
-    private fun marks() = runBlocking { c.logs.logs(today, today).first().prayers }
 
     private fun views(root: View): List<View> =
         listOf(root) + if (root is ViewGroup) (0 until root.childCount).flatMap { views(root.getChildAt(it)) } else emptyList()
@@ -77,26 +81,12 @@ class TodayWidgetTest {
 
     private fun left(root: View, text: String): Int {
         val view = views(root).filterIsInstance<TextView>().first { it.text.toString() == text }
-        return android.graphics.Rect().also { (root as ViewGroup).offsetDescendantRectToMyCoords(view, it) }.left
+        return Rect().also { (root as ViewGroup).offsetDescendantRectToMyCoords(view, it) }.left
     }
 
     private fun texts(root: View) = views(root).filterIsInstance<TextView>().filter { it !is Chronometer }.map { it.text.toString() }
 
-    @Test
-    fun aTickHereIsTheAppsOwnMarkAndCanBeTakenBack() = runBlocking {
-        // 13:00: Dhuhr has begun, Fajr's time is over, Maghrib has not begun.
-        assertEquals(listOf(false, true, false), data().prayers.map { it.canTick })
-        togglePrayer(c, today, PrayerSlot.DHUHR_ASR)
-        assertEquals(listOf(PrayerMark(today, PrayerSlot.DHUHR_ASR, true)), marks())
-        assertTrue(data().prayers[1].done)
-        togglePrayer(c, today, PrayerSlot.DHUHR_ASR)
-        assertEquals(emptyList<PrayerMark>(), marks())
-        // Not begun, or late (the app asks "on time?"), or a widget left from yesterday: nothing is written.
-        togglePrayer(c, today, PrayerSlot.MAGHRIB_ISHA)
-        togglePrayer(c, today, PrayerSlot.FAJR)
-        togglePrayer(c, today.minusDays(1), PrayerSlot.DHUHR_ASR)
-        assertEquals(emptyList<PrayerMark>(), marks())
-    }
+    private fun bar(root: View) = views(root).filterIsInstance<ProgressBar>().single()
 
     @Test
     fun followsTheDayAndTheLastPrayer() {
@@ -105,39 +95,93 @@ class TodayWidgetTest {
         app.clock.advance(Duration.ofHours(8))
         assertEquals(PrayerSlot.FAJR, data().next!!.slot)
         assertTrue("tomorrow's Fajr is not in today's row", data().prayers.none { it.isNext })
+        val evening = data().next!!.progress()
         app.clock.advance(Duration.ofHours(4))
-        assertEquals(today.plusDays(1), data().date)
+        assertEquals("still the same wait after midnight", PrayerSlot.FAJR, data().next!!.slot)
+        assertTrue("the bar does not start again at midnight", data().next!!.progress() > evening)
     }
 
     @Test
-    fun everySizeKeepsTheCountdownAndTheListGoesFirst() {
+    fun theBarFillsAndTheLastQuarterOfAnHourIsAnotherColour() {
+        val start = data().next!!
+        // 13:00: Dhuhr began 12:13, Maghrib is 18:39.
+        assertEquals(47f / 386f, start.progress(), 0.01f)
+        assertFalse(start.soon())
+        assertEquals(app.clock.instant().plus(WidgetData.STEP), start.redrawAt())
+        app.clock.advance(Duration.between(app.clock.instant(), start.at).minusMinutes(17))
+        assertFalse(data().next!!.soon())
+        assertEquals("the change of colour is on time", start.at.minus(WidgetData.SOON), data().next!!.redrawAt())
+        app.clock.advance(Duration.ofMinutes(2))
+        assertTrue(data().next!!.soon())
+        assertEquals(app.clock.instant().plus(WidgetData.STEP), data().next!!.redrawAt())
+        assertTrue(bar(render(330, 180, "big_soon")).progress > 900)
+    }
+
+    @Test
+    fun whenOnlyTheTimeMovedOnItIsStillDrawnAgain() {
+        val before = data()
+        app.clock.advance(WidgetData.STEP)
+        assertNotEquals(before, data())
+        assertTrue(data().next!!.progress() > before.next!!.progress())
+    }
+
+    @Test
+    fun everySizeKeepsTheCountdownInFull() {
         val tiny = render(130, 56, "tiny_en")
-        val small = render(160, 100, "small_en")
-        val medium = render(330, 160, "medium_en")
-        val large = render(330, 330, "large_en")
-        for (v in listOf(tiny, small, medium, large)) {
+        val strip = render(330, 64, "strip_en")
+        val small = render(120, 90, "small_en")
+        val square = render(160, 170, "square_en")
+        val wide = render(330, 120, "wide_en")
+        val big = render(330, 180, "big_en")
+        val times = render(330, 290, "times_en")
+        for (v in listOf(tiny, strip, small, square, wide, big, times)) {
             val clock = views(v).filterIsInstance<Chronometer>().single()
             assertTrue(clock.isCountDown)
-            assertTrue(clock.height > 0 && clock.width > 0)
+            val r = Rect().also { (v as ViewGroup).offsetDescendantRectToMyCoords(clock, it) }
+            assertTrue("inside the widget", r.left >= 0 && r.top >= 0 && r.left + clock.width <= v.width && r.top + clock.height <= v.height)
+            assertEquals("no digit is cut", 0, clock.layout.getEllipsisCount(0))
+            assertTrue(clock.layout.getLineWidth(0) <= clock.width)
         }
-        assertFalse(texts(small).contains("Fajr"))
-        assertTrue(texts(medium).containsAll(listOf("Fajr", "Dhuhr & Asr", "Maghrib & Isha")))
-        assertFalse("no challenge any more", texts(large).contains("Daily challenge"))
+        assertFalse(texts(big).contains("Fajr"))
+        assertTrue(texts(times).containsAll(listOf("Fajr", "Dhuhr & Asr", "Maghrib & Isha", "Maghrib & Isha in", "at 18:39 in Leeds")))
+    }
+
+    @Test
+    fun nothingInItCanBeTicked() {
+        val v = render(330, 290, "times_en")
+        assertEquals("the only tap opens the app", 1, views(v).count { it.hasOnClickListeners() })
     }
 
     @Test
     fun arabicIsRightToLeftOnAnEnglishPhone() {
-        runBlocking { c.settings.update { it.copy(lang = Lang.AR) }; togglePrayer(c, today, PrayerSlot.DHUHR_ASR) }
-        val large = render(330, 330, "large_ar")
-        render(160, 100, "small_ar")
-        assertTrue(texts(large).contains("الفجر"))
-        assertTrue("Fajr comes first, on the right", left(large, "الفجر") > left(large, "الظهر والعصر"))
+        runBlocking { c.settings.update { it.copy(lang = Lang.AR) } }
+        val times = render(330, 290, "times_ar")
+        render(160, 170, "square_ar")
+        render(330, 180, "big_ar")
+        render(330, 64, "strip_ar")
+        assertTrue(texts(times).contains("باقي على المغرب والعشاء"))
+        assertTrue("Fajr comes first, on the right", left(times, "الفجر") > left(times, "الظهر والعصر"))
+        // The bar fills from the right: its right end is brighter than its left.
+        val drawn = Bitmap.createBitmap(bar(times).width, bar(times).height, Bitmap.Config.ARGB_8888).also { bar(times).draw(Canvas(it)) }
+        val y = drawn.height / 2
+        assertTrue(android.graphics.Color.alpha(drawn.getPixel(drawn.width - 8, y)) > android.graphics.Color.alpha(drawn.getPixel(8, y)))
+    }
+
+    @Test
+    @Config(qualifiers = "+w360dp")
+    fun bigPhoneTextStillFits() {
+        app.resources.configuration.fontScale = 1.5f
+        val v = render(330, 290, "times_large_text")
+        for (t in views(v).filterIsInstance<TextView>()) {
+            val r = Rect().also { (v as ViewGroup).offsetDescendantRectToMyCoords(t, it) }
+            assertTrue("${t.text}", r.top + t.height <= v.height)
+        }
     }
 
     @Test
     @Config(qualifiers = "+ar-ldrtl")
     fun englishIsLeftToRightOnAnArabicPhone() {
-        val v = render(330, 330, "large_en_on_ar")
+        val v = render(330, 290, "times_en_on_ar")
         assertTrue(left(v, "Fajr") < left(v, "Dhuhr & Asr"))
     }
 
@@ -160,8 +204,26 @@ class TodayWidgetTest {
         assertEquals("Daily Life", info.applicationInfo.loadLabel(app.packageManager).toString())
     }
 
+    private fun step() = shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.filter { shadowOf(it.operation).requestCode == AlarmScheduler.CODE_WIDGET }
+
+    @Test
+    fun aWidgetOnScreenPlansItsNextStepWithoutWakingThePhone() = runBlocking {
+        shadowOf(AppWidgetManager.getInstance(app)).createWidget(TodayWidgetReceiver::class.java, R.layout.widget_loading)
+        // Adding it started the same work in the background: stopped, so it cannot run into this test or the next.
+        app.appScope.coroutineContext.job.children.forEach { it.cancelAndJoin() }
+        AlarmScheduler(app, c).rescheduleAll()
+        val alarm = step().single()
+        assertEquals(AlarmManager.RTC, alarm.type)
+        assertEquals(app.clock.instant().plus(WidgetData.STEP).toEpochMilli(), alarm.triggerAtMs)
+        app.clock.advance(WidgetData.STEP)
+        assertTrue(AlarmScheduler(app, c).drawWidget())
+        assertEquals(app.clock.instant().plus(WidgetData.STEP).toEpochMilli(), step().single().triggerAtMs)
+    }
+
     @Test
     fun noWidgetMeansNoWork() = runBlocking {
         assertFalse(TodayWidget.refresh(app as Context, c))
+        AlarmScheduler(app, c).rescheduleAll()
+        assertTrue(step().isEmpty())
     }
 }

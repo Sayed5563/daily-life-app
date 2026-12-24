@@ -24,7 +24,7 @@ open class DailyLifeApp : Application() {
     lateinit var container: AppContainer
         protected set
 
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    internal val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** Tests replace the container (fixed clock) by overriding this. */
     protected open fun createContainer(): AppContainer = AppContainer(this)
@@ -63,7 +63,7 @@ open class DailyLifeApp : Application() {
         appScope.launch { refreshOutsideNow() }
     }
 
-    /** The same, finished when it returns: for a tap on the widget, whose process may stop right after. */
+    /** The same, finished when it returns. */
     suspend fun refreshOutsideNow() {
         try {
             // Channel names follow the language too.

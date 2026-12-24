@@ -210,7 +210,7 @@ class TodayViewModel(
     /** The only per-tick work: now, the next prayer and the progress bar. */
     private fun compose(d: DayData, now: ZonedDateTime, warnings: List<Warning>): TodayUi {
         val next = PrayerSchedule.next(now, d.prayers, d.tomorrow)
-        val previousStart = d.prayers.slots.map { it.start }.lastOrNull { !it.isAfter(now) } ?: d.date.atStartOfDay(now.zone)
+        val previousStart = PrayerSchedule.lastStart(now, d.prayers)
         val span = Duration.between(previousStart, next.at).toMillis().coerceAtLeast(1)
         val progress = (Duration.between(previousStart, now).toMillis().toFloat() / span).coerceIn(0f, 1f)
         return TodayUi(

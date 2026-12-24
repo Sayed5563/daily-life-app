@@ -114,15 +114,32 @@ class AlarmScheduler(
 
     /** Redraws the home-screen widget, if there is one, and plans the next redraw at midnight. */
     private suspend fun refreshWidget(now: ZonedDateTime) {
+        if (!drawWidget()) return
+        try {
+            arm(CODE_MIDNIGHT, now.toLocalDate().plusDays(1).atStartOfDay(now.zone).toInstant().toEpochMilli(), KIND_LIVE, null)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Planning the widget's midnight failed", e)
+        }
+    }
+
+    /**
+     * Redraws the home-screen widget and plans its next small step (the bar, or the colour of the last minutes), which
+     * never wakes the phone. False when there is no widget, so nothing is planned.
+     */
+    suspend fun drawWidget(): Boolean {
         try {
             // A redraw that gets stuck must not hold up the next re-plan.
-            if (withTimeoutOrNull(WIDGET_LIMIT_MS) { TodayWidget.refresh(context, container) } == false) return
-            arm(CODE_MIDNIGHT, now.toLocalDate().plusDays(1).atStartOfDay(now.zone).toInstant().toEpochMilli(), KIND_LIVE, null)
+            if (withTimeoutOrNull(WIDGET_LIMIT_MS) { TodayWidget.refresh(context, container) } == false) return false
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Refreshing the widget failed", e)
         }
+        // Also after a redraw that failed: the next step is the next try.
+        TodayWidget.redrawAt()?.let { arm(CODE_WIDGET, it.toEpochMilli(), KIND_WIDGET, null) }
+        return true
     }
 
     private fun mirror(texts: Context, alarm: PlannedAlarm, reminderMinutes: Int): MirroredAlarm {
@@ -179,7 +196,7 @@ class AlarmScheduler(
             if (kind == KIND_LIMIT) {
                 val show = Notifications.openApp(context, code)
                 alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), pi)
-            } else if (kind == KIND_LIVE_TICK) {
+            } else if (kind == KIND_LIVE_TICK || kind == KIND_WIDGET) {
                 // Never wakes the phone: a sleeping screen has no progress line to look at.
                 if (canScheduleExact()) alarmManager.setExact(AlarmManager.RTC, at, pi) else alarmManager.set(AlarmManager.RTC, at, pi)
             } else if (canScheduleExact()) {
@@ -213,13 +230,15 @@ class AlarmScheduler(
         const val KIND_THING = "thing"
         const val KIND_LIVE = "live"
         const val KIND_LIVE_TICK = "live_tick"
+        const val KIND_WIDGET = "widget"
         /** One alarm for the user's list: the next reminder; each firing plans the one after it. */
         const val CODE_THING = 160
         const val CODE_LIVE = 300
         const val CODE_MIDNIGHT = 301
         const val CODE_LIVE_TICK = 302
+        const val CODE_WIDGET = 303
         // 201 to 203 belonged to programme reminders, which are no longer sent.
-        val ALL_CODES = listOf(101, 102, 103, 111, 112, 113, 120, 130, CODE_THING, 201, 202, 203, CODE_LIVE, CODE_MIDNIGHT, CODE_LIVE_TICK)
+        val ALL_CODES = listOf(101, 102, 103, 111, 112, 113, 120, 130, CODE_THING, 201, 202, 203, CODE_LIVE, CODE_MIDNIGHT, CODE_LIVE_TICK, CODE_WIDGET)
         private const val WIDGET_LIMIT_MS = 10_000L
     }
 }

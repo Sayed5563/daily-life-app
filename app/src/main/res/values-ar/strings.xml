@@ -586,8 +586,8 @@
     <string name="live_lock_soon">يبدأ %1$s</string>
     <string name="live_lock_on">يعمل حتى %1$s</string>
     <string name="live_challenge_over">انتهى التحدي</string>
-    <string name="widget_name">الصلاة ويومك</string>
-    <string name="widget_description">الصلاة القادمة مع عد تنازلي مباشر، وصلوات اليوم لتعليمها، وتحدّيك.</string>
+    <string name="widget_name">الصلاة القادمة</string>
+    <string name="widget_description">الوقت الباقي على الصلاة القادمة، وأوقات اليوم إذا كبّرته.</string>
     <string name="widget_no_place">افتح التطبيق واختر مدينتك</string>
     <string name="widget_prayed">%1$s، تمت</string>
     <string name="widget_not_prayed">%1$s، لم تتم بعد</string>

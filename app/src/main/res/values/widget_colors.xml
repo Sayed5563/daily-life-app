@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The app's own navy and beige (ui/theme/Color.kt), for the parts of the widget the launcher draws. -->
-    <color name="widget_navy">#2E3A55</color>
-    <color name="widget_navy_raised">#3B4A6B</color>
-    <color name="widget_beige">#E8DCC4</color>
+    <!-- The app's own prayer indigo and amber (ui/theme/Areas.kt), for the parts of the widget the launcher draws. -->
+    <color name="widget_indigo">#4F46E5</color>
+    <color name="widget_amber">#B45309</color>
+    <color name="widget_pale">#E0E7FF</color>
+    <color name="widget_white_soft">#33FFFFFF</color>
     <color name="widget_white">#FFFFFF</color>
 </resources>

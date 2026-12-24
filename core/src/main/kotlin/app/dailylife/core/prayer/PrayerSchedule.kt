@@ -75,4 +75,8 @@ object PrayerSchedule {
         !at.isBefore(slot.start) && !at.isAfter(slot.end)
 
     fun clampNudge(minutes: Int): Int = minutes.coerceIn(-MAX_NUDGE, MAX_NUDGE)
+
+    /** When the wait for the next prayer began: the last start before [now]. Before Fajr that is about yesterday's last one. */
+    fun lastStart(now: ZonedDateTime, today: PrayerDay): ZonedDateTime =
+        today.slots.map { it.start }.lastOrNull { !it.isAfter(now) } ?: today.slots.last().start.minusDays(1)
 }

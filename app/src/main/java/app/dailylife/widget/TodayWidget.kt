@@ -5,29 +5,24 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
-import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
-import androidx.glance.action.ActionParameters
-import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.ActionCallback
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.provideContent
@@ -38,15 +33,13 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
-import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
-import androidx.glance.semantics.contentDescription
-import androidx.glance.semantics.semantics
+import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
@@ -56,17 +49,15 @@ import app.dailylife.DailyLifeApp
 import app.dailylife.MainActivity
 import app.dailylife.R
 import app.dailylife.alarm.Notifications
-import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.Lang
 import app.dailylife.ui.inLanguage
 import app.dailylife.ui.theme.OnHero
-import app.dailylife.ui.theme.Sand
-import java.time.LocalDate
+import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** The home-screen widget: the next prayer counting down, and when there is room today's prayers. */
+/** The home-screen widget, only to look at: the next prayer counting down, and when there is room today's times. */
 class TodayWidget : GlanceAppWidget() {
-    override val sizeMode = SizeMode.Responsive(setOf(TINY, SMALL, MEDIUM))
+    override val sizeMode = SizeMode.Responsive(Sizes)
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val container = (context.applicationContext as DailyLifeApp).container
@@ -79,12 +70,22 @@ class TodayWidget : GlanceAppWidget() {
     }
 
     companion object {
+        /** A strip one row high, however wide. */
         internal val TINY = DpSize(110.dp, 40.dp)
+        internal val STRIP = DpSize(250.dp, 40.dp)
         internal val SMALL = DpSize(110.dp, 84.dp)
-        internal val MEDIUM = DpSize(250.dp, 132.dp)
+        internal val SQUARE = DpSize(150.dp, 110.dp)
+        internal val WIDE = DpSize(250.dp, 110.dp)
+        internal val BIG = DpSize(250.dp, 150.dp)
+        /** Room for today's times under the countdown. */
+        internal val TIMES = DpSize(250.dp, 220.dp)
+        private val Sizes = setOf(TINY, STRIP, SMALL, SQUARE, WIDE, BIG, TIMES)
 
         /** What every widget on the screen shows; a widget already on screen follows it. */
         private val state = MutableStateFlow<WidgetData?>(null)
+
+        /** When a widget on screen should be drawn again to move its bar; null when no prayer is counted down to. */
+        internal fun redrawAt(): Instant? = state.value?.next?.redrawAt()
 
         /** Redraws the widgets; false when there are none, so nothing needs planning for them. */
         suspend fun refresh(context: Context, container: AppContainer): Boolean {
@@ -110,30 +111,14 @@ class TodayWidgetReceiver : GlanceAppWidgetReceiver() {
     }
 }
 
-private val SLOT = ActionParameters.Key<String>("slot")
-private val DATE = ActionParameters.Key<String>("date")
-
-/** A tap on a prayer's circle: the same mark the app makes. */
-class TickPrayer : ActionCallback {
-    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        val slot = parameters[SLOT]?.let { PrayerSlot.valueOf(it) } ?: return
-        val date = parameters[DATE]?.let { LocalDate.parse(it) } ?: return
-        val app = context.applicationContext as DailyLifeApp
-        togglePrayer(app.container, date, slot)
-        app.refreshOutsideNow()
-    }
-}
-
 private val OpenToday
     @Composable get() = actionStartActivity(
         Intent(androidx.glance.LocalContext.current, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
     )
 
-private fun style(size: TextUnit, light: Boolean = true, flipped: Boolean = false, align: TextAlign = if (flipped) TextAlign.End else TextAlign.Start) = TextStyle(
-    color = ColorProvider(if (light) OnHero else Sand), fontSize = size,
-    textAlign = align,
-)
+/** The widget's box does not grow, so its text follows the phone's text size only a little way. */
+private fun Context.textDp(size: Int): Float = size * resources.configuration.fontScale.coerceIn(0.85f, 1.15f)
 
 /**
  * [texts] speaks the app's language. Glance lays rows out in the phone's direction, which may be the other one: then
@@ -144,79 +129,83 @@ internal fun Content(texts: Context, data: WidgetData) {
     val phoneRtl = androidx.glance.LocalContext.current.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
     val flipped = phoneRtl != (data.lang == Lang.AR)
     val size = LocalSize.current
-    val tiny = size.height < TodayWidget.SMALL.height
+    val next = data.next
+    val background = if (next?.soon() == true) R.drawable.widget_background_soon else R.drawable.widget_background
     Box(
-        GlanceModifier.fillMaxSize().appWidgetBackground().background(ImageProvider(R.drawable.widget_background)).clickable(OpenToday)
-            .padding(horizontal = 14.dp, vertical = if (tiny) 4.dp else 14.dp),
+        GlanceModifier.fillMaxSize().appWidgetBackground().background(ImageProvider(background)).clickable(OpenToday)
+            .padding(horizontal = if (size.width < TodayWidget.WIDE.width) 14.dp else 18.dp, vertical = if (size.height < TodayWidget.SMALL.height) 4.dp else 10.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
-        val next = data.next
         when {
-            next == null -> Text(texts.getString(R.string.widget_no_place), GlanceModifier.fillMaxWidth(), style(14.sp, flipped = flipped))
-            // The list goes first when room is short; the countdown never does.
-            size.width < TodayWidget.MEDIUM.width || size.height < TodayWidget.MEDIUM.height ->
-                Header(texts, data, next, wide = false, tiny = tiny)
-            else -> Column(GlanceModifier.fillMaxSize()) {
-                Header(texts, data, next, wide = true)
-                Spacer(GlanceModifier.height(8.dp))
-                Prayers(texts, data, flipped, GlanceModifier.fillMaxWidth().defaultWeight())
+            next == null -> Text(
+                texts.getString(R.string.widget_no_place), GlanceModifier.fillMaxWidth(),
+                TextStyle(color = ColorProvider(OnHero), fontSize = 14.sp, textAlign = if (flipped) TextAlign.End else TextAlign.Start),
+            )
+            size.height >= TodayWidget.TIMES.height -> Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                Countdown(texts, data, next, size, GlanceModifier.fillMaxWidth().height(128.dp))
+                Spacer(GlanceModifier.height(12.dp))
+                Times(texts, data, flipped)
             }
+            else -> Countdown(texts, data, next, size, GlanceModifier.fillMaxSize())
         }
     }
 }
 
 /**
- * The next prayer and its clock: beside each other when [wide], else on top of each other ([tiny] leaves the time out).
- * The clock is a system Chronometer: the launcher counts the seconds itself, so the app sleeps between prayers.
+ * The next prayer, its clock, the bar and the time, as much of it as fits [size].
+ * The clock is a system Chronometer: the launcher counts the seconds itself, so the app sleeps in between.
  */
 @Composable
-private fun Header(texts: Context, data: WidgetData, next: WidgetData.Next, wide: Boolean, tiny: Boolean = false) {
+private fun Countdown(texts: Context, data: WidgetData, next: WidgetData.Next, size: DpSize, modifier: GlanceModifier) {
     val rtl = data.lang == Lang.AR
+    val strip = size.height < TodayWidget.SMALL.height
+    val wide = size.width >= TodayWidget.WIDE.width
     val layout = when {
-        wide -> if (rtl) R.layout.widget_header_wide_rtl else R.layout.widget_header_wide_ltr
-        else -> if (rtl) R.layout.widget_header_narrow_rtl else R.layout.widget_header_narrow_ltr
+        strip && wide -> if (rtl) R.layout.widget_strip_rtl else R.layout.widget_strip_ltr
+        else -> if (rtl) R.layout.widget_countdown_rtl else R.layout.widget_countdown_ltr
     }
+    val clock = when {
+        strip -> if (wide) 30f else 20f
+        !wide -> if (size.width < TodayWidget.SQUARE.width) 20f else 30f
+        size.height < TodayWidget.BIG.height -> 40f
+        else -> 56f
+    }
+    val name = Notifications.slotName(texts, next.slot)
     val views = RemoteViews(texts.packageName, layout).apply {
-        setTextViewText(R.id.widget_name, Notifications.slotName(texts, next.slot))
-        setTextViewText(R.id.widget_time, "${next.time} · ${data.city}")
-        setViewVisibility(R.id.widget_time, if (tiny) View.GONE else View.VISIBLE)
-        countDown(next.remainingMillis())
+        // "in" needs the room the name leaves.
+        setTextViewText(R.id.widget_name, if (wide) texts.getString(R.string.today_in, name) else name)
+        setTextViewTextSize(R.id.widget_name, TypedValue.COMPLEX_UNIT_DIP, texts.textDp(if (size.height >= TodayWidget.BIG.height) 16 else 13))
+        setTextViewText(R.id.widget_time, texts.getString(R.string.today_next_at, next.time, data.city))
+        setTextViewTextSize(R.id.widget_time, TypedValue.COMPLEX_UNIT_DIP, texts.textDp(if (size.height >= TodayWidget.BIG.height) 14 else 12))
+        setViewVisibility(R.id.widget_time, if (size.height >= TodayWidget.SQUARE.height || (strip && wide)) View.VISIBLE else View.GONE)
+        setViewVisibility(R.id.widget_bar, if (strip) View.GONE else View.VISIBLE)
+        setProgressBar(R.id.widget_bar, 1000, (next.progress() * 1000).toInt(), false)
+        setTextViewTextSize(R.id.widget_clock, TypedValue.COMPLEX_UNIT_DIP, clock)
+        setChronometerCountDown(R.id.widget_clock, true)
+        setChronometer(R.id.widget_clock, SystemClock.elapsedRealtime() + next.remainingMillis(), null, true)
     }
-    // Left to itself this view takes all the height there is; text grows with the phone's text size, so the row does too.
-    val width = GlanceModifier.fillMaxWidth()
-    AndroidRemoteViews(views, if (wide) width.height((44 * texts.resources.configuration.fontScale).dp) else width)
+    AndroidRemoteViews(views, modifier)
 }
 
-private fun RemoteViews.countDown(millis: Long) {
-    setChronometerCountDown(R.id.widget_clock, true)
-    setChronometer(R.id.widget_clock, SystemClock.elapsedRealtime() + millis, null, true)
-}
-
+/** Today's three times, only to read. */
 @Composable
-private fun Prayers(texts: Context, data: WidgetData, flipped: Boolean, modifier: GlanceModifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+private fun Times(texts: Context, data: WidgetData, flipped: Boolean) {
+    Row(GlanceModifier.fillMaxWidth()) {
         (if (flipped) data.prayers.asReversed() else data.prayers).forEachIndexed { i, p ->
             if (i > 0) Spacer(GlanceModifier.width(8.dp))
-            val name = Notifications.slotName(texts, p.slot)
-            // Each prayer is one big touch area: its whole third of the row.
-            val tap = if (p.canTick) {
-                actionRunCallback<TickPrayer>(actionParametersOf(SLOT to p.slot.name, DATE to data.date.toString()))
-            } else {
-                OpenToday
-            }
             Column(
-                GlanceModifier.defaultWeight().fillMaxHeight()
-                    .let { if (p.isNext) it.background(ImageProvider(R.drawable.widget_next)) else it }
-                    .clickable(tap)
-                    .semantics { contentDescription = texts.getString(if (p.done) R.string.widget_prayed else R.string.widget_not_prayed, name) },
-                verticalAlignment = Alignment.CenterVertically, horizontalAlignment = Alignment.CenterHorizontally,
+                GlanceModifier.defaultWeight().padding(vertical = 8.dp)
+                    .let { if (p.isNext) it.background(ImageProvider(R.drawable.widget_next)) else it },
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Image(
-                    ImageProvider(if (p.done) R.drawable.widget_tick_on else R.drawable.widget_tick_off), null,
-                    GlanceModifier.size(22.dp),
+                // The box is fixed here too: sp undone, the little growth of textDp kept.
+                val scale = androidx.glance.LocalContext.current.resources.configuration.fontScale
+                fun style(size: Int, bold: Boolean) = TextStyle(
+                    color = ColorProvider(OnHero), fontSize = (texts.textDp(size) / scale).sp, textAlign = TextAlign.Center,
+                    fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
                 )
-                Text(name, style = style(11.sp, align = TextAlign.Center), maxLines = 1)
-                Text(p.time, style = style(12.sp, light = false, align = TextAlign.Center), maxLines = 1)
+                Text(Notifications.slotName(texts, p.slot), style = style(12, false), maxLines = 1)
+                Text(p.time, style = style(16, true), maxLines = 1)
             }
         }
     }

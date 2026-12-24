@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:gravity="center_vertical"
-    android:layoutDirection="rtl"
+    android:layoutDirection="ltr"
     android:orientation="horizontal">
 
     <LinearLayout
@@ -21,7 +21,6 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="@color/widget_white"
-            android:textSize="16sp"
             android:textStyle="bold" />
 
         <TextView
@@ -31,8 +30,7 @@
             android:ellipsize="end"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:textColor="@color/widget_beige"
-            android:textSize="12sp" />
+            android:textColor="@color/widget_pale" />
     </LinearLayout>
 
     <Chronometer
@@ -44,6 +42,16 @@
         android:maxLines="1"
         android:textColor="@color/widget_white"
         android:textDirection="ltr"
-        android:textSize="32sp"
         android:textStyle="bold" />
+
+    <ProgressBar
+        android:id="@+id/widget_bar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="0dp"
+        android:layout_height="6dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp"
+        android:importantForAccessibility="no"
+        android:mirrorForRtl="true"
+        android:progressDrawable="@drawable/widget_bar" />
 </LinearLayout>

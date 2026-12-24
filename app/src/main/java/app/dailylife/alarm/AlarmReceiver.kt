@@ -73,6 +73,10 @@ class AlarmReceiver : BroadcastReceiver() {
             runAsync(context, reschedule = false) { AlarmScheduler(it, it.container).refreshLive() }
             return
         }
+        if (intent.getStringExtra(AlarmScheduler.EXTRA_KIND) == AlarmScheduler.KIND_WIDGET) {
+            runAsync(context, reschedule = false) { AlarmScheduler(it, it.container).drawWidget() }
+            return
+        }
         runAsync(context) { handle(it, intent) }
     }
 
