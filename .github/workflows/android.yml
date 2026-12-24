@@ -18,6 +18,13 @@ jobs:
         run: ./gradlew :core:test
       - name: App unit tests and debug APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug
+      - name: Keep the test results of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "*/build/test-results/**/*.xml"
+          if-no-files-found: ignore
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
