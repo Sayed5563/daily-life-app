@@ -224,6 +224,7 @@ object Notifications {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val snooze = button(WakeReceiver.ACTION_SNOOZE)
+        val canSnooze = alarms.none { it.snoozesLeft == 0 }
         // With a wake-up task, Stop opens the task instead.
         val task = WakeExtras.hardest(alarms.map { it.extras }) != null
         val toTask = PendingIntent.getActivity(
@@ -239,9 +240,9 @@ object Notifications {
             .setOngoing(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             // Swiped away it would ring on with no button left: it comes back after the snooze instead.
-            .setDeleteIntent(snooze)
+            .setDeleteIntent(if (canSnooze) snooze else button(WakeReceiver.ACTION_SHOW))
             .setFullScreenIntent(screen, true)
-            .addAction(0, context.getString(R.string.wake_snooze), snooze)
+            .apply { if (canSnooze) addAction(0, context.getString(R.string.wake_snooze), snooze) }
             .addAction(0, context.getString(R.string.wake_stop), if (task) toTask else button(WakeReceiver.ACTION_STOP))
     }
 

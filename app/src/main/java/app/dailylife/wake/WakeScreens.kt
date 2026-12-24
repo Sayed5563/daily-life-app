@@ -112,7 +112,7 @@ private fun rememberRingsIn(wake: WakeAlarms): (Instant?) -> Unit {
 }
 
 @Composable
-fun WakeListScreen(wake: WakeAlarms, sounds: WakeSounds, onAdd: () -> Unit, onEdit: (Int) -> Unit, onBack: () -> Unit) {
+fun WakeListScreen(wake: WakeAlarms, sounds: WakeSounds, onAdd: () -> Unit, onEdit: (Int) -> Unit, onLog: () -> Unit, onBack: () -> Unit) {
     val alarms by wake.alarms.collectAsState()
     val problems = rememberWakeProblems()
     val context = LocalContext.current
@@ -166,6 +166,7 @@ fun WakeListScreen(wake: WakeAlarms, sounds: WakeSounds, onAdd: () -> Unit, onEd
         }
         PrimaryPill(stringResource(R.string.wake_add), onAdd, Modifier.fillMaxWidth().testTag("wake_add"), icon = FeatherPlus)
         WakeFiles(wake, sounds)
+        SecondaryPill(stringResource(R.string.wake_log), Area.PRAYER, onLog, Modifier.fillMaxWidth().padding(bottom = 24.dp).testTag("wake_log_open"))
     }
 }
 

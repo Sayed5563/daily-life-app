@@ -6,6 +6,8 @@ import android.content.Intent
 import android.util.Log
 import androidx.core.os.UserManagerCompat
 import app.dailylife.DailyLifeApp
+import app.dailylife.wake.WakeBoot
+import app.dailylife.wake.WakeLog
 import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 
@@ -16,11 +18,16 @@ import kotlinx.coroutines.flow.first
 class SystemEventsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in HANDLED) return
+        when (intent.action) {
+            Intent.ACTION_LOCKED_BOOT_COMPLETED -> WakeBoot.told(context, "restarted, not unlocked yet")
+            Intent.ACTION_BOOT_COMPLETED -> WakeBoot.told(context, "restarted and unlocked")
+            else -> WakeLog.add(context, "Phone told the app: ${intent.action?.substringAfterLast('.')}")
+        }
         // The alarm clock first, and on its own: it needs no unlock and must not depend on the rest going well.
         try {
             (context.applicationContext as DailyLifeApp).container.wake.sync()
         } catch (e: Exception) {
-            Log.e("SystemEventsReceiver", "Arming the alarm clock failed", e)
+            WakeLog.add(context, "Setting the alarms failed", e)
         }
         if (!UserManagerCompat.isUserUnlocked(context)) {
             // Restarted and not yet unlocked (LOCKED_BOOT_COMPLETED): only the device-protected copy can be read.

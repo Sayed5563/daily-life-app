@@ -744,6 +744,14 @@
     <string name="wake_once">مرة واحدة</string>
     <string name="wake_today">اليوم</string>
     <string name="wake_tomorrow">غدًا</string>
+    <string name="wake_snooze_left">غفوة %1$s (المتبقي %2$d)</string>
+    <string name="wake_p_restricted">استخدام البطارية مقيّد</string>
+    <string name="wake_p_restricted_sub">هاتفك يوقف التطبيق في الخلفية، وقد لا ترن المنبهات. افتح البطارية واختر غير مقيّد.</string>
+    <string name="wake_p_restart">لم يعمل التطبيق بعد آخر إعادة تشغيل</string>
+    <string name="wake_p_restart_sub">بعد إعادة التشغيل لا ترن المنبهات حتى تفتح التطبيق. افتح البطارية واختر غير مقيّد. تختفي هذه الرسالة بعد إعادة تشغيل ناجحة.</string>
+    <string name="wake_log">سجل المنبه</string>
+    <string name="wake_log_sub">ما فعله المنبه ومتى، الأحدث أولاً. يبقى على هاتفك ما لم ترسله.</string>
+    <string name="wake_log_send">إرسال السجل</string>
     <string name="wake_snoozed">غفوة حتى %1$s</string>
     <string name="wake_rings_in">يرن بعد %1$s</string>
     <string name="dur_dh">%1$d ي %2$d س</string>
@@ -783,7 +791,7 @@
     <string name="wake_after">صوت بعد الإيقاف</string>
     <string name="wake_after_sub">يعمل مرة واحدة عند إيقاف المنبه.</string>
     <string name="wake_task">مهمة الاستيقاظ</string>
-    <string name="wake_task_sub">لا يتوقف المنبه حتى تنهيها.</string>
+    <string name="wake_task_sub">لا يتوقف المنبه حتى تنهيها. يمكنك أخذ غفوتين قبلها.</string>
     <string name="wake_task_maths">حساب</string>
     <string name="wake_task_code">كتابة رمز</string>
     <string name="wake_task_order">أزرار بالترتيب</string>

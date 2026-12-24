@@ -49,16 +49,17 @@ internal data class WakeAlarmDto(
     val snoozedUntil: Long? = null,
     val ringing: Long? = null,
     val extras: WakeExtrasDto = WakeExtrasDto(),
+    val snoozes: Int = 0,
 ) {
     fun toAlarm() = WakeAlarm(
         id, LocalTime.of(minute / 60, minute % 60), name, days.map(DayOfWeek::of).toSet(), on, snoozeMinutes,
-        Instant.ofEpochMilli(doneUntil), snoozedUntil?.let(Instant::ofEpochMilli), ringing?.let(Instant::ofEpochMilli), extras.toExtras(),
+        Instant.ofEpochMilli(doneUntil), snoozedUntil?.let(Instant::ofEpochMilli), ringing?.let(Instant::ofEpochMilli), extras.toExtras(), snoozes,
     )
 }
 
 internal fun WakeAlarm.toDto() = WakeAlarmDto(
     id, time.hour * 60 + time.minute, name, days.map { it.value }.sorted(), on, snoozeMinutes,
-    doneUntil.toEpochMilli(), snoozedUntil?.toEpochMilli(), ringing?.toEpochMilli(), extras.toDto(),
+    doneUntil.toEpochMilli(), snoozedUntil?.toEpochMilli(), ringing?.toEpochMilli(), extras.toDto(), snoozes,
 )
 
 internal fun WakeExtras.toJson(): String = Json.encodeToString(WakeExtrasDto.serializer(), toDto())

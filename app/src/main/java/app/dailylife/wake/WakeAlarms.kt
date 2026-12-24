@@ -4,6 +4,8 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import app.dailylife.adhan.AdhanService
 import app.dailylife.alarm.Notifications
@@ -42,6 +44,13 @@ class WakeAlarms(
 
     var lang: Lang by store::lang
 
+    /** Watches over the ringing from outside the service, which the phone may refuse without a word. */
+    private val watch = Handler(Looper.getMainLooper())
+    private var lastPlan: String? = null
+
+    /** False once an alarm with a wake-up task has used up its snoozes. */
+    val canSnooze: Boolean get() = state.value.none { it.ringing != null && it.snoozesLeft == 0 }
+
     /** The task that has to be done before Stop, or null. */
     val task: WakeExtras? get() = WakeExtras.hardest(state.value.filter { it.ringing != null }.map { it.extras })
 
@@ -62,7 +71,39 @@ class WakeAlarms(
         if (changed.isNotEmpty()) store.put(changed)
         state.value = settled
         settled.forEach(::arm)
-        if (missed.isNotEmpty()) Notifications.wakeMissed(texts(), missed, unanswered = false)
+        logPlan()
+        if (missed.isNotEmpty()) {
+            log("Missed alarm reported: ${missed.joinToString { it.time.toString() }}")
+            Notifications.wakeMissed(texts(), missed, unanswered = false)
+        }
+    }
+
+    /** The next moment of each alarm, whenever it is not what was logged last. */
+    private fun logPlan() {
+        val plan = state.value.mapNotNull { a -> due(a)?.let { "${a.time} for ${WakeLog.time(it.toEpochMilli())}" } }
+        val text = if (plan.isEmpty()) "No alarm is on" else "Alarms set: ${plan.joinToString()}"
+        if (text != lastPlan) log(text)
+        lastPlan = text
+        try {
+            WakeCheckJob.keep(context, plan.isNotEmpty())
+        } catch (e: Exception) {
+            WakeLog.add(context, "Setting the regular check failed", e)
+        }
+    }
+
+    private fun log(text: String) = WakeLog.add(context, text)
+
+    private fun startRinging() {
+        WakeService.start(context, this)
+        watch.removeCallbacksAndMessages(null)
+        watch.postDelayed({
+            if (isRinging && !WakeService.running) {
+                log("The alarm service did not start: ringing with a notification")
+                Notifications.wakeAlone(texts(), state.value.filter { it.ringing != null })
+            }
+        }, START_MS)
+        // The service gives up by itself; this is for when there is none.
+        watch.postDelayed({ if (isRinging) giveUp() }, WakeService.MAX_MS + 60_000)
     }
 
     /** Saves a new alarm (id 0) or a changed one, switched on. Returns when it will ring. */
@@ -71,6 +112,7 @@ class WakeAlarms(
         val id = if (alarm.id != 0) alarm.id else (state.value.maxOfOrNull { it.id } ?: 0) + 1
         val fresh = WakePlan.fresh(alarm.copy(id = id), true, now())
         put(fresh)
+        logPlan()
         letGo(id)
         return due(fresh)
     }
@@ -80,6 +122,7 @@ class WakeAlarms(
         val alarm = find(id) ?: return null
         val fresh = WakePlan.fresh(alarm, on, now())
         put(fresh)
+        logPlan()
         letGo(id)
         return due(fresh)
     }
@@ -90,6 +133,7 @@ class WakeAlarms(
         alarmManager.cancel(gentle(id))
         store.remove(id)
         state.value = state.value.filterNot { it.id == id }
+        logPlan()
         letGo(id)
     }
 
@@ -103,26 +147,29 @@ class WakeAlarms(
     /** The phone woke the app for this alarm. */
     @Synchronized
     fun fire(id: Int) {
-        val saved = find(id) ?: return
+        val saved = find(id) ?: return log("Alarm fired, but it was deleted")
         if (id in active) return
         val alarm = saved.copy(ringing = null)
-        val due = due(alarm) ?: return
+        val due = due(alarm) ?: return log("Alarm ${alarm.time} fired, but it is off")
         if (due > now().plusSeconds(EARLY_SECONDS)) {
             // Changed at the last moment: not now.
+            log("Alarm ${alarm.time} fired too early")
             arm(alarm)
             return
         }
+        log("ALARM FIRED: ${alarm.time}, ${Duration.between(due, now()).seconds} s after its time")
         active += id
         WakeSoftService.stop(context)
         // Saved first: whatever goes wrong from here on, the next start of the app knows it has not been answered.
         put(WakePlan.ring(alarm, due))
         AdhanService.stop(context)
-        WakeService.start(context, this)
+        startRinging()
     }
 
     /** Stop was pressed. */
     @Synchronized
     fun stop() {
+        if (isRinging) log("Stopped")
         val after = state.value.firstOrNull { it.id in active && it.extras.after != null }
         answer(WakePlan::stop)
         if (after != null) WakeSoftService.start(context, WakeSoftService.Kind.AFTER, after.id)
@@ -147,15 +194,27 @@ class WakeAlarms(
             put(WakePlan.fresh(alarm.copy(id = (state.value.maxOfOrNull { it.id } ?: 0) + 1), alarm.on, now()))
             added++
         }
+        logPlan()
         return added
     }
 
     @Synchronized
-    fun snooze() = answer { WakePlan.snooze(it, now()) }
+    fun snooze() {
+        if (!isRinging || !canSnooze) return
+        log("Snoozed")
+        answer { WakePlan.snooze(it, now()) }
+    }
+
+    /** The notification was swiped away with no snooze left: it comes back. */
+    @Synchronized
+    fun showAgain() {
+        if (isRinging) WakeService.start(context, this)
+    }
 
     /** Nobody answered: it stops by itself, and says so. */
     @Synchronized
     fun giveUp() {
+        log("Nobody answered: stopped by itself")
         val unanswered = state.value.filter { it.id in active }
         answer(WakePlan::stop)
         if (unanswered.isNotEmpty()) Notifications.wakeMissed(texts(), unanswered, unanswered = true)
@@ -167,7 +226,9 @@ class WakeAlarms(
     private fun answer(change: (WakeAlarm) -> WakeAlarm) {
         val answered = state.value.filter { it.id in active }
         active.clear()
+        watch.removeCallbacksAndMessages(null)
         answered.forEach { put(change(it)) }
+        logPlan()
         WakeService.stop(context)
     }
 
@@ -191,7 +252,7 @@ class WakeAlarms(
         try {
             armRing(alarm)
         } catch (e: Exception) {
-            Log.e(TAG, "Arming alarm ${alarm.id} failed", e)
+            WakeLog.add(context, "Setting alarm ${alarm.time} failed", e)
         }
         // Last and on its own: nothing here can touch the alarm itself.
         try {
@@ -212,7 +273,7 @@ class WakeAlarms(
             alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(at, Notifications.openApp(context, Notifications.ID_WAKE)), intent)
         } catch (e: SecurityException) {
             // Exact alarms are switched off (Android 12): late is better than never, and the alarm screen warns.
-            Log.w(TAG, "Exact alarms are not allowed", e)
+            WakeLog.add(context, "Exact alarms are not allowed", e)
             alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
         }
     }
@@ -245,5 +306,6 @@ class WakeAlarms(
     private companion object {
         const val TAG = "WakeAlarms"
         const val EARLY_SECONDS = 5L
+        const val START_MS = 5_000L
     }
 }

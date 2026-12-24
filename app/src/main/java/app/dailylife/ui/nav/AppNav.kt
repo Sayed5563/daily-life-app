@@ -85,6 +85,7 @@ import app.dailylife.ui.motion.LocalMessages
 import app.dailylife.wake.NextAlarmRow
 import app.dailylife.wake.WakeEditScreen
 import app.dailylife.wake.WakeListScreen
+import app.dailylife.wake.WakeLogScreen
 import app.dailylife.ui.motion.LocalMotion
 import app.dailylife.ui.motion.Motion
 import app.dailylife.ui.motion.MessageHostView
@@ -109,6 +110,7 @@ object Routes {
     const val SETUP = "setup"
     const val WAKE = "settings/wake"
     const val WAKE_NEW = "settings/wake/new"
+    const val WAKE_LOG = "settings/wake/log"
     const val WAKE_EDIT = "settings/wake/{id}"
     const val SETTINGS_PRAYER = "settings/prayer"
     const val SETTINGS_GAMING = "settings/gaming"
@@ -289,9 +291,11 @@ fun AppNav(request: RouteRequest? = null) {
                     container.wake, container.wakeSounds,
                     onAdd = { nav.navigate(Routes.WAKE_NEW) { launchSingleTop = true } },
                     onEdit = { nav.navigate("settings/wake/$it") { launchSingleTop = true } },
+                    onLog = { nav.navigate(Routes.WAKE_LOG) { launchSingleTop = true } },
                     onBack = { nav.popBackStack() },
                 )
             }
+            page(Routes.WAKE_LOG) { WakeLogScreen { nav.popBackStack() } }
             page(Routes.WAKE_NEW) { WakeEditScreen(container.wake, container.wakeSounds, null) { nav.popBackStack() } }
             page(Routes.WAKE_EDIT) { entry ->
                 WakeEditScreen(container.wake, container.wakeSounds, entry.arguments?.getString("id")?.toIntOrNull() ?: 0) { nav.popBackStack() }

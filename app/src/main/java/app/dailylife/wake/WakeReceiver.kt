@@ -15,6 +15,7 @@ class WakeReceiver : BroadcastReceiver() {
             ACTION_STOP -> if (wake.task == null) wake.stop()
             ACTION_SNOOZE -> wake.snooze()
             ACTION_BEFORE -> wake.before(intent.getIntExtra(EXTRA_ID, 0))
+            ACTION_SHOW -> wake.showAgain()
             ACTION_HUSH -> WakeSoftService.stop(context)
         }
     }
@@ -27,6 +28,8 @@ class WakeReceiver : BroadcastReceiver() {
         const val ACTION_BEFORE = "app.dailylife.WAKE_BEFORE"
         /** Ends the gentle sound, or the one after Stop. */
         const val ACTION_HUSH = "app.dailylife.WAKE_HUSH"
+        /** Puts the notification of a ringing alarm back. */
+        const val ACTION_SHOW = "app.dailylife.WAKE_SHOW"
         const val EXTRA_ID = "id"
     }
 }

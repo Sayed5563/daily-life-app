@@ -75,6 +75,8 @@ class WakeTestApp : DailyLifeApp() {
     }
     override fun createContainer() = AppContainer(this, clock)
     override val rescheduleOnStart = false
+    var refuseServices = false
+    override fun startForegroundService(service: Intent?): ComponentName? = if (refuseServices) null else super.startForegroundService(service)
 
     /** What a restart leaves: the saved alarms, a new process, and nothing armed. */
     fun restart(offFor: Duration = Duration.ofMinutes(1)) {
@@ -114,6 +116,7 @@ class WakeTest {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
         WakeService.playerFactory = { _, _ -> FakePlayer().also(sounds::add) }
+        WakeService.running = false // left by a test that never ended its service
     }
 
     @After
@@ -348,7 +351,68 @@ class WakeTest {
         ShadowAlarmManager.setCanScheduleExactAlarms(false)
         battery.setIgnoringBatteryOptimizations(app.packageName, false)
         nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE)
+        shadowOf(app.getSystemService(android.app.ActivityManager::class.java)).setBackgroundRestricted(true)
+        restartNobodyMentioned()
         assertEquals(WakeProblem.entries - fullScreen, WakeChecks.problems(app) - fullScreen)
+    }
+
+    private fun restartNobodyMentioned() {
+        android.provider.Settings.Global.putInt(app.contentResolver, android.provider.Settings.Global.BOOT_COUNT, 7)
+        WakeBoot.appStarted(app)
+        android.provider.Settings.Global.putInt(app.contentResolver, android.provider.Settings.Global.BOOT_COUNT, 8)
+        android.os.SystemClock.setCurrentTimeMillis(android.os.SystemClock.uptimeMillis() + 10 * 60_000)
+        WakeBoot.appStarted(app)
+    }
+
+    @Test
+    fun aRestartTheAppWasNotToldOfIsNoticedAndLogged() {
+        restartNobodyMentioned()
+        assertTrue(WakeBoot.passedBy(app))
+        assertTrue(WakeLog.read(app).toString(), WakeLog.read(app).any { "PHONE RESTARTED" in it })
+        SystemEventsReceiver().onReceive(app, Intent(Intent.ACTION_LOCKED_BOOT_COMPLETED))
+        assertFalse(WakeBoot.passedBy(app))
+    }
+
+    /** What Android does to a restricted app: no error, no service. */
+    @Test
+    fun aServiceRefusedWithoutAWordStillRingsAndIsReportedAsMissed() {
+        app.refuseServices = true
+        wake.save(seven)
+        ring()
+        assertNull(shadowOf(app).nextStartedService)
+        assertNotNull("rings by itself", shadowOf(nm).getNotification(Notifications.ID_WAKE_ALONE))
+        assertTrue(WakeLog.read(app).any { "silently refused" in it })
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMinutes(17))
+        assertFalse(wake.isRinging)
+        assertNotNull(shadowOf(nm).getNotification(Notifications.ID_WAKE_MISSED))
+    }
+
+    @Test
+    fun aServiceThatNeverComesIsReplacedByTheNotification() {
+        wake.save(seven)
+        val alarm = alarmManager.scheduledAlarms.single()
+        app.time = Instant.ofEpochMilli(alarm.triggerAtMs)
+        WakeReceiver().onReceive(app, shadowOf(alarm.operation).savedIntent)
+        assertNull(shadowOf(nm).getNotification(Notifications.ID_WAKE_ALONE))
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+        assertNotNull(shadowOf(nm).getNotification(Notifications.ID_WAKE_ALONE))
+    }
+
+    /** No word of the restart at all: the phone's own regular check still sets the alarms again and reports what was missed. */
+    @Test
+    fun theRegularCheckWorksWithoutTheRestartMessage() {
+        val jobs = app.getSystemService(android.app.job.JobScheduler::class.java)
+        wake.save(seven.copy(days = DayOfWeek.entries.toSet()))
+        val job = jobs.getPendingJob(WakeCheckJob.ID)!!
+        assertTrue(job.isPersisted)
+        val flags = PackageManager.MATCH_DIRECT_BOOT_AWARE or PackageManager.MATCH_DIRECT_BOOT_UNAWARE
+        assertTrue(app.packageManager.getServiceInfo(job.service, flags).directBootAware)
+        app.restart(Duration.ofHours(12))
+        Robolectric.buildService(WakeCheckJob::class.java).create().get().onStartJob(null)
+        assertEquals(listOf(at("2027-03-22T07:00:00")), armed())
+        assertNotNull(shadowOf(nm).getNotification(Notifications.ID_WAKE_MISSED))
+        wake.setOn(1, false)
+        assertNull("nothing to check while no alarm is on", jobs.getPendingJob(WakeCheckJob.ID))
     }
 
     /** The two screens, set by hand from an empty list. */
@@ -360,7 +424,7 @@ class WakeTest {
                 a.setContentView(androidx.compose.ui.platform.ComposeView(a).apply {
                     setContent {
                         DailyLifeTheme(Lang.EN) {
-                            if (page == -1) WakeListScreen(wake, app.container.wakeSounds, onAdd = { page = null }, onEdit = { page = it }, onBack = {})
+                            if (page == -1) WakeListScreen(wake, app.container.wakeSounds, onAdd = { page = null }, onEdit = { page = it }, onLog = {}, onBack = {})
                             else WakeEditScreen(wake, app.container.wakeSounds, page) { page = -1 }
                         }
                     }

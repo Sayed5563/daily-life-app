@@ -84,7 +84,11 @@ fun WakeRingScreen(
         }
         Column(Modifier.fillMaxWidth().padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(32.dp)) {
             val minutes = alarms.maxOfOrNull { it.snoozeMinutes } ?: WakeAlarm.SNOOZE_DEFAULT
-            BigButton(stringResource(R.string.wake_snooze_for, duration(minutes)), OnHeroSoft, OnHero, "wake_snooze", onSnooze)
+            val left = alarms.mapNotNull { it.snoozesLeft }.minOrNull()
+            if (left != 0) {
+                val text = if (left == null) stringResource(R.string.wake_snooze_for, duration(minutes)) else stringResource(R.string.wake_snooze_left, duration(minutes), left)
+                BigButton(text, OnHeroSoft, OnHero, "wake_snooze", onSnooze)
+            }
             BigButton(stringResource(R.string.wake_stop), OnHero, Night, "wake_stop") { if (task == null) onStop() else solving = true }
         }
     }

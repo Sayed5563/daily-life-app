@@ -1,12 +1,19 @@
 package app.dailylife
 
 import android.app.Application
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.util.Log
+import androidx.core.content.ContextCompat
 import androidx.core.os.UserManagerCompat
 import kotlinx.coroutines.CancellationException
 import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.alarm.Notifications
 import app.dailylife.ui.inLanguage
+import app.dailylife.wake.WakeBoot
+import app.dailylife.wake.WakeLog
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
@@ -34,12 +41,38 @@ open class DailyLifeApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        if (rescheduleOnStart) logCrashes()
+        WakeBoot.appStarted(this)
         container = createContainer()
         Notifications.createChannels(this)
         // Before the first unlock after a restart (direct boot) settings cannot be read; the receivers use the copy.
-        if (rescheduleOnStart && UserManagerCompat.isUserUnlocked(this)) {
-            refreshOutside()
-            watchForOutside()
+        if (!rescheduleOnStart) return
+        if (UserManagerCompat.isUserUnlocked(this)) startOutside() else waitForUnlock()
+    }
+
+    private fun startOutside() {
+        refreshOutside()
+        watchForOutside()
+    }
+
+    /** Started before the first unlock: the rest of the start follows at the unlock, whether or not the phone announces it. */
+    private fun waitForUnlock() {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                WakeLog.add(this@DailyLifeApp, "First unlock")
+                unregisterReceiver(this)
+                startOutside()
+            }
+        }
+        ContextCompat.registerReceiver(this, receiver, IntentFilter(Intent.ACTION_USER_UNLOCKED), ContextCompat.RECEIVER_NOT_EXPORTED)
+    }
+
+    /** A crash goes into the alarm log first; then it is handled as always. */
+    private fun logCrashes() {
+        val usual = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, e ->
+            WakeLog.add(this, "The app crashed at ${e.stackTrace.firstOrNull()}", e)
+            usual?.uncaughtException(thread, e)
         }
     }
 
@@ -68,7 +101,7 @@ open class DailyLifeApp : Application() {
         try {
             container.wake.sync()
         } catch (e: Exception) {
-            Log.e("DailyLifeApp", "Arming the alarm clock failed", e)
+            WakeLog.add(this, "Setting the alarms failed", e)
         }
         try {
             // Channel names follow the language too.

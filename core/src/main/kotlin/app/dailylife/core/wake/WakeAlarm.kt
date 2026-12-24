@@ -20,12 +20,18 @@ data class WakeAlarm(
     /** The moment it is ringing for; kept until Stop or Snooze, so a restart in the middle is noticed. */
     val ringing: Instant? = null,
     val extras: WakeExtras = WakeExtras(),
+    /** How often it has been snoozed since it first rang. */
+    val snoozes: Int = 0,
 ) {
     val once: Boolean get() = days.isEmpty()
+
+    /** With a wake-up task the snoozes run out; then only the task stops it. Null: no limit. */
+    val snoozesLeft: Int? get() = if (extras.task == WakeTaskKind.NONE) null else (TASK_SNOOZES - snoozes).coerceAtLeast(0)
 
     companion object {
         const val SNOOZE_STEP = 5
         const val SNOOZE_DEFAULT = 5
+        const val TASK_SNOOZES = 2
         val SnoozeRange = 5..30
     }
 }
@@ -83,15 +89,15 @@ object WakePlan {
         val at = alarm.ringing ?: return alarm
         return alarm.copy(
             ringing = null, doneUntil = maxOf(alarm.doneUntil, at),
-            snoozedUntil = now + Duration.ofMinutes(alarm.snoozeMinutes.toLong()),
+            snoozedUntil = now + Duration.ofMinutes(alarm.snoozeMinutes.toLong()), snoozes = alarm.snoozes + 1,
         )
     }
 
     /** Switched on or off, or changed: it starts afresh from [now]. */
     fun fresh(alarm: WakeAlarm, on: Boolean, now: Instant) =
-        alarm.copy(on = on, doneUntil = now, snoozedUntil = null, ringing = null)
+        alarm.copy(on = on, doneUntil = now, snoozedUntil = null, ringing = null, snoozes = 0)
 
     private fun finish(alarm: WakeAlarm, until: Instant) = alarm.copy(
-        on = !alarm.once, doneUntil = maxOf(alarm.doneUntil, until), snoozedUntil = null, ringing = null,
+        on = !alarm.once, doneUntil = maxOf(alarm.doneUntil, until), snoozedUntil = null, ringing = null, snoozes = 0,
     )
 }

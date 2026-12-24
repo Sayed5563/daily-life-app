@@ -10,9 +10,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
-import android.util.Log
 import androidx.core.app.ServiceCompat
-import androidx.core.content.ContextCompat
 import app.dailylife.DailyLifeApp
 import app.dailylife.alarm.Notifications
 import app.dailylife.core.wake.WakeExtras
@@ -38,8 +36,9 @@ class WakeService : Service() {
         }
         try {
             show()
+            Notifications.cancel(this, Notifications.ID_WAKE_ALONE)
         } catch (e: Exception) {
-            Log.e(TAG, "Not allowed to ring from a service", e)
+            WakeLog.add(this, "Not allowed to ring from a service", e)
             Notifications.wakeAlone(wake.texts(), wake.alarms.value.filter { it.ringing != null })
         }
         if (awake == null) {
@@ -53,6 +52,7 @@ class WakeService : Service() {
             sound = playerFactory(this, wanted).also { it.start() }
             playing = wanted
         }
+        running = true
         handler.removeCallbacksAndMessages(null)
         handler.postDelayed({ wake.giveUp() }, MAX_MS)
         return START_STICKY
@@ -75,11 +75,13 @@ class WakeService : Service() {
             ServiceCompat.startForeground(this, Notifications.ID_WAKE, notification, types.first())
         } catch (e: Exception) {
             if (types.size == 1) throw e
+            WakeLog.add(this, "Service type ${types.first()} refused", e)
             startAs(notification, types.drop(1))
         }
     }
 
     override fun onDestroy() {
+        running = false
         handler.removeCallbacksAndMessages(null)
         sound?.stop()
         sound = null
@@ -89,8 +91,11 @@ class WakeService : Service() {
     }
 
     companion object {
-        private const val TAG = "WakeService"
         const val MAX_MS = 15 * 60_000L
+
+        /** It has started and is making a sound. */
+        @Volatile
+        internal var running = false
 
         /** Tests replace this with a fake player. */
         internal var playerFactory: (Context, WakeExtras) -> AlarmPlayer = ::player
@@ -103,12 +108,14 @@ class WakeService : Service() {
 
         fun start(context: Context, wake: WakeAlarms) {
             try {
-                ContextCompat.startForegroundService(context, Intent(context, WakeService::class.java))
+                // Android answers a restricted app with nothing at all: no error, and no service.
+                if (context.startForegroundService(Intent(context, WakeService::class.java)) != null) return
+                WakeLog.add(context, "The phone silently refused to start the alarm service")
             } catch (e: Exception) {
-                // The phone will not let a service start now: the notification itself rings instead.
-                Log.e(TAG, "The alarm service may not start", e)
-                Notifications.wakeAlone(wake.texts(), wake.alarms.value.filter { it.ringing != null })
+                WakeLog.add(context, "The alarm service may not start", e)
             }
+            // The notification itself rings instead.
+            Notifications.wakeAlone(wake.texts(), wake.alarms.value.filter { it.ringing != null })
         }
 
         fun stop(context: Context) {

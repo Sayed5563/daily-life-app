@@ -327,6 +327,48 @@ class WakeExtrasAppTest {
     }
 
     @Test
+    fun withATaskThereAreTwoSnoozesAndThenOnlyTheTask() {
+        wake.save(with(WakeExtras(task = WakeTaskKind.MATHS)))
+        repeat(2) {
+            next()
+            assertTrue(wake.canSnooze)
+            assertEquals(2, shadowOf(service!!.get()).lastForegroundNotification.actions.size)
+            wake.snooze()
+            service!!.destroy()
+            // A restart in between does not give them back.
+            app.restart(Duration.ofSeconds(1))
+            wake.sync()
+        }
+        next()
+        assertFalse(wake.canSnooze)
+        val shown = shadowOf(service!!.get()).lastForegroundNotification
+        assertEquals("only Stop, which opens the task", 1, shown.actions.size)
+        WakeReceiver().onReceive(app, Intent(WakeReceiver.ACTION_SNOOZE))
+        assertTrue("an old snooze button does nothing", wake.isRinging)
+        WakeReceiver().onReceive(app, shadowOf(shown.deleteIntent).savedIntent)
+        assertTrue("swiped away it rings on and comes back", wake.isRinging)
+        assertNotNull(shadowOf(app).nextStartedService)
+        ActivityScenario.launch(WakeActivity::class.java).use {
+            rule.onNodeWithTag("wake_snooze").assertDoesNotExist()
+            rule.onNodeWithTag("wake_stop").performClick()
+            rule.onNodeWithTag("wake_question").assertExists()
+        }
+        stop()
+        assertEquals(0, wake.alarms.value.single().snoozes)
+    }
+
+    @Test
+    fun withoutATaskItCanBeSnoozedAsOftenAsBefore() {
+        wake.save(seven)
+        repeat(5) {
+            next()
+            assertTrue(wake.canSnooze)
+            wake.snooze()
+            service!!.destroy()
+        }
+    }
+
+    @Test
     fun stopOnTheNotificationGoesStraightToTheTask() {
         wake.save(with(WakeExtras(task = WakeTaskKind.MATHS)))
         next()

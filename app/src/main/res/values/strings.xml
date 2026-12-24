@@ -672,6 +672,14 @@
     <string name="wake_once">Once</string>
     <string name="wake_today">Today</string>
     <string name="wake_tomorrow">Tomorrow</string>
+    <string name="wake_snooze_left">Snooze %1$s (%2$d left)</string>
+    <string name="wake_p_restricted">Battery use is restricted</string>
+    <string name="wake_p_restricted_sub">Your phone stops this app in the background, so alarms may not ring. Open Battery and choose Unrestricted.</string>
+    <string name="wake_p_restart">The last restart didn\'t wake this app</string>
+    <string name="wake_p_restart_sub">After a restart, alarms can\'t ring until you open the app. Open Battery and choose Unrestricted. This goes away after a restart that works.</string>
+    <string name="wake_log">Alarm log</string>
+    <string name="wake_log_sub">What the alarm did and when, newest first. It stays on your phone unless you send it.</string>
+    <string name="wake_log_send">Send the log</string>
     <string name="wake_snoozed">Snoozed until %1$s</string>
     <string name="wake_rings_in">Rings in %1$s</string>
     <string name="dur_dh">%1$dd %2$dh</string>
@@ -711,7 +719,7 @@
     <string name="wake_after">Sound after Stop</string>
     <string name="wake_after_sub">Plays once when you stop the alarm.</string>
     <string name="wake_task">Wake-up task</string>
-    <string name="wake_task_sub">You must finish it before the alarm stops.</string>
+    <string name="wake_task_sub">You must finish it before the alarm stops. You can snooze twice first.</string>
     <string name="wake_task_maths">Maths</string>
     <string name="wake_task_code">Type a code</string>
     <string name="wake_task_order">Buttons in order</string>

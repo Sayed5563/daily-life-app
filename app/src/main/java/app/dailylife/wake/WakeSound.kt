@@ -59,6 +59,7 @@ class WakeSound(private val context: Context, private val part: WakePart = WakeP
         if (running) return
         running = true
         startedAt = SystemClock.elapsedRealtime()
+        if (part.alarm && part.own == null) WakeLog.add(context, "Sound: the built-in one")
         part.own?.let { file -> sources += { it.setDataSource(file.path) } }
         sources += { p -> context.resources.openRawResourceFd(part.builtIn).use { p.setDataSource(it.fileDescriptor, it.startOffset, it.length) } }
         attempt("volume") { AlarmVolume.raise(audio, this) }
@@ -98,9 +99,10 @@ class WakeSound(private val context: Context, private val part: WakePart = WakeP
                 level().let { p.setVolume(it, it) }
                 p.start()
                 player = p
+                WakeLog.add(context, "SOUND STARTED${if (part.alarm) "" else " (gentle or after Stop)"}, choice ${fallbacks + 1}, alarm volume ${audio.getStreamVolume(STREAM)} of ${audio.getStreamMaxVolume(STREAM)}")
                 return
             } catch (e: Exception) {
-                Log.e(TAG, "An alarm sound cannot play", e)
+                WakeLog.add(context, "A sound cannot play, trying the next", e)
                 runCatching { p.release() }
                 fallbacks++
             }
@@ -116,6 +118,7 @@ class WakeSound(private val context: Context, private val part: WakePart = WakeP
     private fun playTone() {
         if (!part.alarm) return end()
         if (tone != null) return
+        WakeLog.add(context, "Ringing with the phone's own tone")
         attempt("tone") { tone = ToneGenerator(STREAM, ToneGenerator.MAX_VOLUME).also { it.startTone(ToneGenerator.TONE_CDMA_EMERGENCY_RINGBACK) } }
     }
 

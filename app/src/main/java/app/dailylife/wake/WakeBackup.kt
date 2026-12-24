@@ -164,4 +164,4 @@ class WakeBackup(private val wake: WakeAlarms, private val sounds: WakeSounds, p
 }
 
 /** Only what the user chose, without where it stands now: two alarms that are equal like this are the same alarm. */
-internal fun WakeAlarm.plain() = copy(id = 0, on = true, doneUntil = java.time.Instant.EPOCH, snoozedUntil = null, ringing = null)
+internal fun WakeAlarm.plain() = copy(id = 0, on = true, doneUntil = java.time.Instant.EPOCH, snoozedUntil = null, ringing = null, snoozes = 0)
