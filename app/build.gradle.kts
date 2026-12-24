@@ -33,6 +33,13 @@ android {
     val canSign = signingEnv.values.all { !it.isNullOrBlank() }
 
     signingConfigs {
+        // Only for "Daily Life Test". This key is public on purpose; the real app is never signed with it.
+        create("trial") {
+            storeFile = file("test-app.keystore")
+            storePassword = "dailylifetest"
+            keyAlias = "test"
+            keyPassword = "dailylifetest"
+        }
         if (canSign) {
             create("release") {
                 storeFile = file(signingEnv.getValue("KEYSTORE_PATH")!!)
@@ -49,6 +56,14 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (canSign) signingConfig = signingConfigs.getByName("release")
+        }
+        // "Daily Life Test": the same code as the release, installed next to the real app with data of its own.
+        create("trial") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-alarm1a"
+            signingConfig = signingConfigs.getByName("trial")
+            matchingFallbacks += "release"
         }
     }
 

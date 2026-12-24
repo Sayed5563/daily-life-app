@@ -134,7 +134,7 @@ class SetupFlowTest {
             resolve("com.android.chrome", "Chrome"),
         )
 
-        val apps = lockableApps(pm)
+        val apps = lockableApps(pm, "app.dailylife")
         assertEquals(listOf("YouTube"), apps.map { it.label })
         assertFalse(apps.any { it.pkg == "com.android.chrome" })
     }

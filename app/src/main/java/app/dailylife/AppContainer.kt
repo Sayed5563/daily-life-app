@@ -31,7 +31,7 @@ class AppContainer(
     val clock: Clock = Clock.systemDefaultZone(),
     /** Seams for the setup wizard: tests pass fakes. */
     val locationFinder: LocationFinder = AndroidLocationFinder(context.applicationContext),
-    val installedApps: () -> List<AppEntry> = { lockableApps(context.applicationContext.packageManager) },
+    val installedApps: () -> List<AppEntry> = { lockableApps(context.applicationContext.packageManager, context.packageName) },
 ) {
     private val appContext = context.applicationContext
 
