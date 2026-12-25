@@ -1,5 +1,8 @@
 package app.dailylife.ui.motion
 
+import app.dailylife.ui.theme.Inset
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
@@ -209,16 +212,18 @@ fun PillGroupScope.PillChip(
 ) {
     val source = remember { MutableInteractionSource() }
     val haptic = rememberHaptic()
-    // The chip is measured at its visible 32 dp; the 48 dp touch area is kept around it so the layout is unchanged.
+    // Drawn like every other choice in the app: a round pill, orange when chosen.
     Box(Modifier.minimumInteractiveComponentSize()) {
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
             FilterChip(
                 selected = selected,
                 onClick = { haptic.tick(); onSelect() },
                 label = { Text(label, color = pillContentColor(selected, selectedLabel, unselectedLabel)) },
-                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.Transparent),
+                colors = FilterChipDefaults.filterChipColors(containerColor = Inset, selectedContainerColor = Color.Transparent),
+                shape = CircleShape,
+                border = null,
                 interactionSource = source,
-                modifier = Modifier.pressFeel(source).keyboardFocusRing(source).pillOption(key).testTag(tag),
+                modifier = Modifier.heightIn(min = 44.dp).pressFeel(source).keyboardFocusRing(source).pillOption(key).testTag(tag),
             )
         }
     }

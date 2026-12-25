@@ -26,7 +26,7 @@ import app.dailylife.today.MorningRow
 import app.dailylife.ui.components.SecondaryPill
 import app.dailylife.ui.motion.LocalMessages
 import app.dailylife.ui.motion.tap
-import app.dailylife.ui.nav.FeatherCoffee
+import app.dailylife.ui.nav.FeatherFood
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.InkSecondary
@@ -44,7 +44,7 @@ fun MealsRow(vm: MealsViewModel, now: LocalDateTime, onOpen: () -> Unit) {
     Column(Modifier.testTag("meals_card")) {
         val plan = book.planFor(date)?.plan
         MorningRow(
-            FeatherCoffee, Area.GROW, stringResource(R.string.meals_title),
+            FeatherFood, Area.PRAYER, stringResource(R.string.meals_title),
             if (plan == null) stringResource(R.string.meals_add_plan) else stringResource(R.string.meals_count, book.eaten(date), plan.meals.size),
             "meals_open", "meals_count", onOpen,
         )
@@ -75,12 +75,12 @@ fun MealsRow(vm: MealsViewModel, now: LocalDateTime, onOpen: () -> Unit) {
                 }
             }
             if (choice == null) {
-                SecondaryPill(stringResource(R.string.meals_choose), Area.GROW, onOpen, Modifier.testTag("meals_choose"))
+                SecondaryPill(stringResource(R.string.meals_choose), Area.PRAYER, onOpen, Modifier.testTag("meals_choose"))
             } else {
                 val done = stringResource(R.string.meals_eaten_message, next.name.shown())
                 val undo = stringResource(R.string.msg_undo)
                 SecondaryPill(
-                    stringResource(R.string.meals_eaten), Area.GROW,
+                    stringResource(R.string.meals_eaten), Area.PRAYER,
                     {
                         vm.toggleEaten(date, next.id)
                         // The card moves on to the next meal, so a tap by mistake is taken back from here.

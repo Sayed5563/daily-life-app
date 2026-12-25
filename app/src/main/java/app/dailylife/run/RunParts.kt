@@ -1,11 +1,14 @@
 package app.dailylife.run
 
+import app.dailylife.ui.theme.Inset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -42,7 +45,6 @@ import app.dailylife.ui.theme.OnAccent
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
-import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.cardTitle
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -88,23 +90,11 @@ internal fun RunCard(title: String?, tag: String, content: @Composable () -> Uni
     }
 }
 
-@Composable
-internal fun RunLink(text: String, tag: String, value: String = "", onClick: () -> Unit) {
-    Row(
-        Modifier.tap(onClick, role = Role.Button).fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp).testTag(tag),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(text, style = MaterialTheme.typography.titleMedium, color = Ink, modifier = Modifier.weight(1f))
-        if (value.isNotEmpty()) Text(value, style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
-        Icon(FeatherChevronRight, null, tint = InkMuted, modifier = Modifier.size(18.dp))
-    }
-}
-
 /** One of several to choose from, on the page itself. */
 @Composable
 internal fun RunChip(text: String, on: Boolean, tag: String, modifier: Modifier = Modifier, spoken: String = text, onClick: () -> Unit) {
     Box(
-        modifier.tap(onClick, role = Role.RadioButton, focusShape = CircleShape).clip(CircleShape).background(if (on) Accent else Surface)
+        modifier.tap(onClick, role = Role.RadioButton, focusShape = CircleShape).clip(CircleShape).background(if (on) Accent else Inset)
             .semantics { selected = on; contentDescription = spoken }.testTag(tag).padding(horizontal = 16.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -120,8 +110,8 @@ internal fun RunDays(chosen: Set<DayOfWeek>, onChange: (DayOfWeek) -> Unit) {
             val on = d in chosen
             val full = d.getDisplayName(TextStyle.FULL, locale)
             Box(
-                Modifier.tap({ onChange(d) }, role = Role.Checkbox, focusShape = CircleShape).size(44.dp).clip(CircleShape).background(if (on) Accent else Surface)
-                    .semantics { contentDescription = full; selected = on }.testTag("run_day_${d.value}"),
+                Modifier.weight(1f).tap({ onChange(d) }, role = Role.Checkbox, focusShape = CircleShape).height(48.dp).padding(2.dp).wrapContentSize().size(38.dp).clip(CircleShape)
+                    .background(if (on) Accent else Inset).semantics { contentDescription = full; selected = on }.testTag("run_day_${d.value}"),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(d.getDisplayName(TextStyle.NARROW, locale), style = MaterialTheme.typography.labelLarge, color = if (on) OnAccent else InkSecondary)

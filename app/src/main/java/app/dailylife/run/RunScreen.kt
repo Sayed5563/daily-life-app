@@ -1,5 +1,30 @@
 package app.dailylife.run
 
+import app.dailylife.ui.theme.thin
+import app.dailylife.ui.theme.Surface
+import app.dailylife.ui.theme.OnAccent
+import app.dailylife.ui.theme.Inset
+import app.dailylife.ui.theme.Good
+import app.dailylife.ui.theme.AccentText
+import app.dailylife.ui.theme.Accent
+import app.dailylife.ui.nav.FeatherSettings
+import app.dailylife.ui.nav.FeatherRun
+import app.dailylife.ui.nav.FeatherPlay
+import app.dailylife.ui.nav.FeatherLayers
+import app.dailylife.ui.nav.FeatherClock
+import app.dailylife.ui.motion.tap
+import app.dailylife.ui.components.TabPage
+import app.dailylife.ui.components.RoundButton
+import app.dailylife.ui.components.OpenRow
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.draw.alpha
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxHeight
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -56,7 +81,6 @@ import app.dailylife.ui.components.AppCard
 import app.dailylife.ui.components.PrimaryPill
 import app.dailylife.ui.components.SecondaryPill
 import app.dailylife.ui.motion.LocalMessages
-import app.dailylife.ui.nav.FeatherActivity
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.InkSecondary
@@ -64,7 +88,7 @@ import app.dailylife.ui.theme.RowShapeA
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 
-internal val RunArea = Area.CYAN
+internal val RunArea = Area.PRAYER
 
 /** What stands between the phone and a measured distance. */
 internal enum class RunProblem { NOT_ALLOWED, GPS_OFF, SAVER }
@@ -83,7 +107,7 @@ internal fun runProblem(context: Context): RunProblem? {
 /** The next run and everything around it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: () -> Unit, onSettings: () -> Unit, onBack: () -> Unit) {
+fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: () -> Unit, onSettings: () -> Unit) {
     val shown by vm.ui.collectAsState()
     val active by vm.active.collectAsState()
     val context = LocalContext.current
@@ -103,9 +127,12 @@ fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: ()
         onRun()
     }
 
-    SettingsPage(stringResource(R.string.run_title), "run_screen", onBack) {
-        val ui = shown ?: return@SettingsPage
-        Column(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    TabPage(
+        stringResource(R.string.run_title), "run_screen", shown?.let { weekLine(it) }?.takeIf { it.isNotEmpty() }, "run_week",
+        actions = { RoundButton(FeatherSettings, stringResource(R.string.run_settings), "run_to_settings", onClick = onSettings) },
+    ) {
+        val ui = shown ?: return@TabPage
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (active != null) RunCard(stringResource(if (active!!.ended) R.string.run_not_saved else R.string.run_going_on), "run_active") {
                 Text(stringResource(R.string.run_going_on_sub), style = MaterialTheme.typography.bodyLarge, color = InkSecondary)
                 PrimaryPill(stringResource(R.string.run_open), onRun, Modifier.fillMaxWidth().testTag("run_open_active"))
@@ -127,8 +154,8 @@ fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: ()
             }
             NextRun(vm, ui, active == null, ::start)
             ui.strength?.let { Strength(vm, it) }
-            Ahead(ui)
             Numbers(ui.stats)
+            Ahead(ui)
             RunCard(stringResource(R.string.run_kind_free), "run_free") {
                 Text(stringResource(R.string.run_free_sub), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -137,10 +164,9 @@ fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: ()
                     }
                 }
             }
-            AppCard(Modifier.fillMaxWidth()) {
-                RunLink(stringResource(R.string.run_plan), "run_to_plan") { onPlan() }
-                RunLink(stringResource(R.string.run_log), "run_to_log", runsCount(ui.stats.runs)) { onLog() }
-                RunLink(stringResource(R.string.run_settings), "run_to_settings") { onSettings() }
+            AppCard(Modifier.fillMaxWidth(), RowShapeA) {
+                OpenRow(FeatherLayers, RunArea, stringResource(R.string.run_plan), "", "run_to_plan", onClick = onPlan)
+                OpenRow(FeatherClock, RunArea, stringResource(R.string.run_log), runsCount(ui.stats.runs), "run_to_log", last = true, onClick = onLog)
             }
             Text(stringResource(R.string.run_safety), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
         }
@@ -177,12 +203,18 @@ private fun NextRun(vm: RunViewModel, ui: RunUi, canStart: Boolean, onStart: (Ru
             return@RunCard
         }
         Column {
-            Text(runDay(ui.nextDate, ui.today), style = MaterialTheme.typography.labelLarge, color = RunArea.strong, modifier = Modifier.testTag("run_when"))
-            Text(
-                "${words.name(session.kind)} · ${words.length(session)}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Ink,
-                modifier = Modifier.testTag("run_what"),
-            )
-            Text(weekLine(ui), style = MaterialTheme.typography.bodyMedium, color = InkSecondary, modifier = Modifier.testTag("run_week"))
+            Text(runDay(ui.nextDate, ui.today), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = AccentText, modifier = Modifier.testTag("run_when"))
+            // One line for whoever listens; the large number below says the same to the eye.
+            Text("${words.name(session.kind)} · ${words.length(session)}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = Ink, modifier = Modifier.testTag("run_what"))
+        }
+        if (session.runs) {
+            Row(Modifier.clearAndSetSemantics { }, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val km = session.km > 0
+                val number = if (km) kmText(session.km) else "${session.steps.sumOf { it.seconds ?: 0 } / 60}"
+                Text(number, style = MaterialTheme.typography.thin(if (number.length > 4) 76 else 92, 200), color = Ink)
+                Text(stringResource(if (km) R.string.run_unit_km else R.string.run_unit_min), style = MaterialTheme.typography.titleLarge, color = InkSecondary, modifier = Modifier.padding(bottom = 16.dp))
+            }
+            Parts(session, Modifier.fillMaxWidth())
         }
         RunDetails(session, ui.state)
         val (advice, back) = when (ui.advice) {
@@ -202,7 +234,7 @@ private fun NextRun(vm: RunViewModel, ui: RunUi, canStart: Boolean, onStart: (Ru
                 { vm.move { it.back(back) }; messages.show(done, undo, null) { vm.back(before) } }, Modifier.testTag("run_back"),
             )
         }
-        PrimaryPill(stringResource(R.string.run_start), { onStart(session) }, Modifier.fillMaxWidth().testTag("run_start"), haptic = true, enabled = canStart)
+        BigButton(stringResource(R.string.run_start), FeatherPlay, canStart, "run_start") { onStart(session) }
         val skipped = stringResource(R.string.run_skipped)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SecondaryPill(stringResource(R.string.run_move), RunArea, { moving = !moving }, Modifier.testTag("run_move"))
@@ -216,12 +248,43 @@ private fun NextRun(vm: RunViewModel, ui: RunUi, canStart: Boolean, onStart: (Ru
                     val moved = stringResource(R.string.run_moved, runDay(d, ui.today))
                     SecondaryPill(
                         if (d <= ui.today.plusDays(1)) runDay(d, ui.today) else "${d.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)} ${d.dayOfMonth}",
-                        if (d == ui.nextDate) Area.GROW else RunArea,
+                        if (d == ui.nextDate) Area.FOCUS else RunArea,
                         { moving = false; vm.move { it.moveTo(d) }; messages.show(moved, undo, null) { vm.back(before) } }, Modifier.testTag("run_move_${d}"),
                     )
                 }
             }
         }
+    }
+}
+
+/** The run as one bar: each part as long as it takes, the hard ones bright. */
+@Composable
+internal fun Parts(session: RunSession, modifier: Modifier = Modifier, done: Float = 0f) {
+    // About three metres a second, so that parts by time and parts by distance can stand in one bar.
+    val sizes = session.steps.map { it.metres?.toFloat() ?: (it.seconds!! * 3f) }
+    val all = sizes.sum()
+    if (all <= 0) return
+    Row(modifier.height(12.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        var before = 0f
+        session.steps.forEachIndexed { i, s ->
+            val from = before / all
+            before += sizes[i]
+            val color = when { !s.kind.running -> Inset; s.kind.easy -> lerp(Surface, Accent, 0.4f); else -> Accent }
+            Box(Modifier.weight(sizes[i].coerceAtLeast(all * 0.02f)).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(if (done > 0 && from < done) Good else color))
+        }
+    }
+}
+
+/** The one button of the page: made for cold and sweaty hands. */
+@Composable
+internal fun BigButton(text: String, icon: ImageVector, enabled: Boolean, tag: String, onClick: () -> Unit) {
+    Row(
+        Modifier.alpha(if (enabled) 1f else 0.4f).tap(onClick, enabled = enabled, haptic = true, role = Role.Button, focusShape = RoundedCornerShape(24.dp)).fillMaxWidth().heightIn(min = 76.dp)
+            .clip(RoundedCornerShape(24.dp)).background(Accent).padding(horizontal = 20.dp).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+    ) {
+        Icon(icon, null, tint = OnAccent, modifier = Modifier.size(26.dp))
+        Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = OnAccent)
     }
 }
 
@@ -332,7 +395,7 @@ private fun Weeks(s: RunStats) {
                 Text(if (value(i) > 0) number else "", style = MaterialTheme.typography.labelSmall, color = InkSecondary, maxLines = 1)
                 Box(
                     Modifier.fillMaxWidth().height((4 + 72 * value(i) / top).dp).clip(RoundedCornerShape(6.dp))
-                        .background(if (i == s.weeks.lastIndex) RunArea.strong else RunArea.tint),
+                        .background(if (i == s.weeks.lastIndex) Accent else RunArea.tint),
                 )
                 Text(day, style = MaterialTheme.typography.labelSmall, color = InkSecondary, maxLines = 1)
             }
@@ -357,5 +420,5 @@ fun RunRow(vm: RunViewModel, onNow: () -> Unit, onOpen: () -> Unit) {
     val active by vm.active.collectAsState()
     RunTicker(vm)
     val text = active?.let { stringResource(if (it.ended) R.string.run_not_saved else R.string.run_going_on) } ?: runLine(ui)
-    MorningRow(FeatherActivity, RunArea, stringResource(R.string.run_title), text, "run_row", "run_row_text") { if (active != null) onNow() else onOpen() }
+    MorningRow(FeatherRun, RunArea, stringResource(R.string.run_title), text, "run_row", "run_row_text") { if (active != null) onNow() else onOpen() }
 }

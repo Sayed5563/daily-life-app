@@ -1,5 +1,6 @@
 package app.dailylife.meals
 
+import java.time.LocalTime
 import android.content.ContentResolver
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -36,6 +37,10 @@ class MealsViewModel(private val repo: MealRepository, settings: SettingsStore, 
 
     /** The same day as on the Today page: it follows the prayer city. */
     val today: StateFlow<LocalDate?> = combine(instant, settings.settings) { at, s -> at.atZone(s.place?.zone ?: clock.zone).toLocalDate() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The clock there, for how long it is until the next meal. */
+    val time: StateFlow<LocalTime?> = combine(instant, settings.settings) { at, s -> at.atZone(s.place?.zone ?: clock.zone).toLocalTime() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** The day being looked at; null means today, also after midnight. */

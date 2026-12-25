@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.dailylife.ui.motion.tap
@@ -46,7 +47,7 @@ private fun Pill(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Icon(icon, null, tint = content, modifier = Modifier.size(18.dp))
-        Text(text, color = content, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
+        Text(text, color = content, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge)
     }
 }
 

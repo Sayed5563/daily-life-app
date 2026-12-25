@@ -897,7 +897,7 @@
     <string name="run_more">Show more</string>
     <string name="run_delete">Delete: %1$s</string>
     <string name="run_part_only">not finished</string>
-    <string name="run_settings">Days, plan, voice and files</string>
+    <string name="run_settings">Running settings</string>
     <string name="run_safety">If you feel chest pain, dizziness or cannot breathe well, stop at once and get help.</string>
     <string name="run_gps_off">No location: only time is counted. You can type the distance at the end.</string>
     <string name="run_gps_searching">Looking for GPS… Go outside, under open sky.</string>
@@ -1253,4 +1253,18 @@
     <string name="feat_hidden">%1$s is hidden</string>
     <string name="feat_not_now">%1$s can\'t be hidden now. Try again when it isn\'t running.</string>
     <string name="feat_back">%1$s is back. It is still off until you turn it on.</string>
+    <string name="meals_next_line">Next: %1$s in %2$s</string>
+    <string name="meals_now_line">Now: %1$s</string>
+    <string name="meals_none">No meal plan yet</string>
+    <string name="run_unit_km">km</string>
+    <string name="run_unit_min">min</string>
+    <string name="run_no_runs_sub">Your first one shows up here when you save it.</string>
+    <string name="run_lock">Lock</string>
+    <string name="run_unlock">Hold here to unlock</string>
+    <string name="run_unlock_sub">Touches do nothing until then.</string>
+    <string name="run_light">Light, for bright sun</string>
+    <string name="run_dark">Dark</string>
+    <string name="run_target_of">of %1$s km</string>
+    <string name="run_end_short">End</string>
+    <string name="meals_late_line">Not ticked yet: %1$s</string>
 </resources>

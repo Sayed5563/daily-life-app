@@ -124,7 +124,7 @@ fun SaveScreen(vm: SaveViewModel, onBack: () -> Unit) {
                 stringResource(R.string.save_all), { runCatching { save.launch("daily-life-${vm.today()}.zip") } }, Modifier.fillMaxWidth().testTag("save_all"), enabled = free,
             )
             SecondaryPill(
-                stringResource(R.string.save_add), Area.CYAN, { runCatching { open.launch(arrayOf("*/*")) } }, Modifier.fillMaxWidth().testTag("save_add"), enabled = free,
+                stringResource(R.string.save_add), Area.PRAYER, { runCatching { open.launch(arrayOf("*/*")) } }, Modifier.fillMaxWidth().testTag("save_add"), enabled = free,
             )
             Result(state, { vm.add(it) }, vm::cancel)
             Text(stringResource(R.string.save_private), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
@@ -148,7 +148,7 @@ private fun Result(state: SaveState?, onAdd: (all: Boolean) -> Unit, onCancel: (
             Counts(state.file.counts)
             Text(stringResource(R.string.save_rule), style = MaterialTheme.typography.bodyMedium, color = Ink)
             PrimaryPill(stringResource(R.string.save_add_all), { onAdd(true) }, Modifier.fillMaxWidth().testTag("save_add_all"))
-            SecondaryPill(stringResource(R.string.save_add_some), Area.CYAN, { onAdd(false) }, Modifier.fillMaxWidth().testTag("save_add_some"))
+            SecondaryPill(stringResource(R.string.save_add_some), Area.PRAYER, { onAdd(false) }, Modifier.fillMaxWidth().testTag("save_add_some"))
             SecondaryPill(stringResource(R.string.save_cancel), Area.SLATE, onCancel, Modifier.fillMaxWidth().testTag("save_cancel"))
         }
         is SaveState.Added -> when (val r = state.what) {

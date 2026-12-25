@@ -969,7 +969,7 @@
     <string name="run_more">عرض المزيد</string>
     <string name="run_delete">حذف: %1$s</string>
     <string name="run_part_only">لم يكتمل</string>
-    <string name="run_settings">الأيام والخطة والصوت والملفات</string>
+    <string name="run_settings">إعدادات الجري</string>
     <string name="run_safety">إذا شعرت بألم في الصدر أو دوخة أو ضيق شديد في التنفّس، توقّف فوراً واطلب المساعدة.</string>
     <string name="run_gps_off">لا يوجد موقع: يُحسب الوقت فقط. يمكنك كتابة المسافة في النهاية.</string>
     <string name="run_gps_searching">جارٍ البحث عن GPS… اخرج إلى مكان مفتوح.</string>
@@ -1361,4 +1361,18 @@
     <string name="feat_hidden">%1$s مخفي</string>
     <string name="feat_not_now">لا يمكن إخفاء %1$s الآن. حاول عندما لا يكون يعمل.</string>
     <string name="feat_back">عاد %1$s. ويبقى مطفأ حتى تشغّله.</string>
+    <string name="meals_next_line">التالي: %1$s بعد %2$s</string>
+    <string name="meals_now_line">الآن: %1$s</string>
+    <string name="meals_none">لا توجد خطة وجبات بعد</string>
+    <string name="run_unit_km">كم</string>
+    <string name="run_unit_min">د</string>
+    <string name="run_no_runs_sub">يظهر جريك الأول هنا عند حفظه.</string>
+    <string name="run_lock">قفل</string>
+    <string name="run_unlock">اضغط مطولًا هنا لفتح القفل</string>
+    <string name="run_unlock_sub">لن تفعل اللمسات شيئًا حتى ذلك.</string>
+    <string name="run_light">فاتح، للشمس القوية</string>
+    <string name="run_dark">داكن</string>
+    <string name="run_target_of">من %1$s كم</string>
+    <string name="run_end_short">إنهاء</string>
+    <string name="meals_late_line">لم تؤشر عليها بعد: %1$s</string>
 </resources>

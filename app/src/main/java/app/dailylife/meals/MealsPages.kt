@@ -1,5 +1,7 @@
 package app.dailylife.meals
 
+import app.dailylife.ui.theme.Surface
+import app.dailylife.ui.theme.Good
 import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -44,7 +46,6 @@ import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
-import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.RowShapeA
 import app.dailylife.ui.theme.cardTitle
 import java.time.LocalDate
@@ -73,7 +74,7 @@ fun MealsAdviceScreen(vm: MealsViewModel, onBack: () -> Unit) {
                             .fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp).testTag("advice_$i"),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        CheckCircle(on, Area.GROW.fill, OnHero, InkMuted)
+                        CheckCircle(on, Good, Surface, InkMuted)
                         Text(text, style = written, color = Ink, modifier = Modifier.weight(1f))
                     }
                 }
@@ -128,10 +129,10 @@ fun MealsFilesScreen(vm: MealsViewModel, onBack: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(R.string.meals_files_sub), style = MaterialTheme.typography.bodyLarge, color = InkSecondary)
             SecondaryPill(
-                stringResource(R.string.meals_file_add), Area.GROW, add, Modifier.fillMaxWidth().testTag("meals_file_add"), enabled = file != MealsFile.Busy,
+                stringResource(R.string.meals_file_add), Area.PRAYER, add, Modifier.fillMaxWidth().testTag("meals_file_add"), enabled = file != MealsFile.Busy,
             )
             SecondaryPill(
-                stringResource(R.string.meals_file_save), Area.GROW, { runCatching { save.launch("daily-life-meals.json") } },
+                stringResource(R.string.meals_file_save), Area.PRAYER, { runCatching { save.launch("daily-life-meals.json") } },
                 Modifier.fillMaxWidth().testTag("meals_file_save"), enabled = book?.hasPlan == true && file != MealsFile.Busy,
             )
             FileResult(file)

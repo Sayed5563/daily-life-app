@@ -110,7 +110,7 @@ private fun WeekPicker(vm: MeViewModel, onBack: () -> Unit, onEdit: (DayTemplate
             val chosen = u.settings.week[day]
             Card {
                 Text(day.getDisplayName(TextStyle.FULL, locale), style = MaterialTheme.typography.titleMedium)
-                PillGroup(selected = chosen, pillColor = Accent, cornerRadius = 8.dp) {
+                PillGroup(selected = chosen, pillColor = Accent, cornerRadius = 22.dp) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         DayTemplate.entries.forEach { t ->
                             PillChip(

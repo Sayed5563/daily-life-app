@@ -1,5 +1,8 @@
 package app.dailylife.run
 
+import app.dailylife.ui.nav.FeatherRun
+import app.dailylife.ui.components.EmptyCard
+import app.dailylife.ui.components.Group
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -110,7 +113,7 @@ fun RunLogScreen(vm: RunViewModel, onBack: () -> Unit) {
     SettingsPage(stringResource(R.string.run_log), "run_log_screen", onBack) {
         val ui = shown ?: return@SettingsPage
         Column(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (ui.runs.isEmpty()) Text(stringResource(R.string.run_no_runs), style = MaterialTheme.typography.bodyLarge, color = InkSecondary)
+            if (ui.runs.isEmpty()) EmptyCard(FeatherRun, stringResource(R.string.run_no_runs), stringResource(R.string.run_no_runs_sub), "run_log_empty")
             ui.runs.take(count).forEach { r ->
                 LogRow(r) { vm.delete(r); messages.show(deleted, undo, "run") { vm.restore(r) } }
             }
@@ -159,7 +162,7 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit) {
     SettingsPage(stringResource(R.string.run_settings), "run_settings_screen", onBack) {
         val ui = shown ?: return@SettingsPage
         val s = ui.state
-        Column(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        Column(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Part(R.string.run_days, R.string.run_days_sub) {
                 RunDays(s.choices.runDays) { d ->
                     vm.choose { c ->
@@ -202,15 +205,7 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Part(title: Int, sub: Int?, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column {
-            Text(stringResource(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Ink)
-            if (sub != null) Text(stringResource(sub), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
-        }
-        content()
-    }
-}
+private fun Part(title: Int, sub: Int?, content: @Composable () -> Unit) = Group(stringResource(title), sub?.let { stringResource(it) }, content)
 
 /** Says one sentence, so the voice can be checked at home. */
 @Composable

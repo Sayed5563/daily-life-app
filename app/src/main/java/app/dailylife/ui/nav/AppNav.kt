@@ -338,7 +338,7 @@ fun AppNav(request: RouteRequest? = null) {
             page(Routes.MEALS) {
                 MealsScreen(
                     mealsViewModel(container), onAdvice = { nav.navigate(Routes.MEALS_ADVICE) { launchSingleTop = true } },
-                    onFiles = { nav.navigate(Routes.MEALS_FILES) { launchSingleTop = true } }, onBack = { nav.popBackStack() },
+                    onFiles = { nav.navigate(Routes.MEALS_FILES) { launchSingleTop = true } },
                 )
             }
             page(Routes.MEALS_ADVICE) { backStack ->
@@ -351,7 +351,7 @@ fun AppNav(request: RouteRequest? = null) {
                 RunScreen(
                     runViewModel(container), onRun = { nav.navigate(Routes.RUN_LIVE) { launchSingleTop = true } },
                     onPlan = { nav.navigate(Routes.RUN_PLAN) { launchSingleTop = true } }, onLog = { nav.navigate(Routes.RUN_LOG) { launchSingleTop = true } },
-                    onSettings = { nav.navigate(Routes.RUN_SETTINGS) { launchSingleTop = true } }, onBack = { nav.popBackStack() },
+                    onSettings = { nav.navigate(Routes.RUN_SETTINGS) { launchSingleTop = true } },
                 )
             }
             page(Routes.RUN_LIVE) { backStack ->

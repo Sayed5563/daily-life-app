@@ -95,7 +95,7 @@ fun PrayerSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
         }
         Card {
             Text(stringResource(R.string.ps_reminder_title), style = MaterialTheme.typography.titleMedium)
-            PillGroup(selected = u.settings.reminderMinutes, pillColor = Accent, cornerRadius = 8.dp) {
+            PillGroup(selected = u.settings.reminderMinutes, pillColor = Accent, cornerRadius = 22.dp) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ReminderOptions.forEach { m ->
                         PillChip(

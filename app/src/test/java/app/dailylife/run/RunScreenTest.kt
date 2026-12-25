@@ -1,5 +1,10 @@
 package app.dailylife.run
 
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.geometry.Offset
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +38,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** Today is Saturday 20 March 2027. */
@@ -58,7 +64,7 @@ class RunScreenTest {
             DailyLifeTheme(lang) {
                 when (page) {
                     On.ROW -> RunRow(vm, { page = On.LIVE }) { page = On.HOME }
-                    On.HOME -> RunScreen(vm, { page = On.LIVE }, { page = On.PLAN }, { page = On.LOG }, { page = On.SETTINGS }) {}
+                    On.HOME -> RunScreen(vm, { page = On.LIVE }, { page = On.PLAN }, { page = On.LOG }, { page = On.SETTINGS })
                     On.LIVE -> RunLiveScreen(vm, { page = On.HOME }) { page = On.HOME }
                     On.PLAN -> RunPlanScreen(vm) { page = On.HOME }
                     On.LOG -> RunLogScreen(vm) { page = On.HOME }
@@ -130,6 +136,53 @@ class RunScreenTest {
         says("run_advice", "You ran today")
         says("run_when", "Mon 22 Mar")
     }
+
+    @Test fun lockedNothingWorksButAHoldAnywhereOnTheFieldEvenAShakyOne() {
+        give()
+        show(On.HOME)
+        tap("run_start")
+        tap("run_lock")
+        waitFor("run_unlock")
+        listOf("run_pause", "run_end", "back", "run_light", "run_next_part").forEach { rule.onNodeWithTag(it).assertDoesNotExist() }
+        rule.onNodeWithTag("run_unlock").performClickBriefly()
+        rule.onNodeWithTag("run_unlock").assertExists()
+        // The finger slides, and loses the glass for a moment.
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithTag("run_unlock").performTouchInput { down(center) }
+        frames(500)
+        rule.onNodeWithTag("run_unlock").performTouchInput { moveBy(Offset(120f, 60f)); up() }
+        frames(200)
+        rule.onNodeWithTag("run_unlock").assertExists()
+        rule.onNodeWithTag("run_unlock").performTouchInput { down(centerLeft + Offset(30f, 0f)) }
+        frames(500)
+        rule.onNodeWithTag("run_live").performTouchInput { up() }
+        rule.mainClock.autoAdvance = true
+        waitFor("run_pause")
+        // A screen reader opens it with one press.
+        tap("run_lock")
+        rule.onNodeWithTag("run_unlock").performSemanticsAction(SemanticsActions.OnClick)
+        waitFor("run_pause")
+        assertFalse(live.state.value!!.ended)
+    }
+
+    @Test fun theLightVersionIsRemembered() {
+        give()
+        show(On.HOME)
+        tap("run_start")
+        waitFor("run_light")
+        val prefs = app.getSharedPreferences("look", 0)
+        rule.onNodeWithTag("run_light").performClick()
+        rule.waitForIdle()
+        assertFalse(prefs.getBoolean("run_light", true))
+        rule.onNodeWithTag("run_light").performClick()
+        rule.waitForIdle()
+        assertTrue(prefs.getBoolean("run_light", false))
+    }
+
+    /** The clock by hand, with the main thread working in between, as on a phone. */
+    private fun frames(ms: Long) = repeat((ms / 16).toInt()) { shadowOf(android.os.Looper.getMainLooper()).idle(); rule.mainClock.advanceTimeByFrame() }
+
+    private fun SemanticsNodeInteraction.performClickBriefly() = performTouchInput { down(center); advanceEventTime(80); up() }
 
     @Test fun endedByMistakeOrThrownAway() {
         show(On.HOME)

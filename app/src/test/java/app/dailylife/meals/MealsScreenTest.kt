@@ -56,7 +56,7 @@ class MealsScreenTest {
             DailyLifeTheme(lang) {
                 when (page) {
                     On.CARD -> MealsRow(vm, today.atTime(time)) { opened++ }
-                    On.SCREEN -> MealsScreen(vm, { page = On.ADVICE }, { page = On.FILES }) {}
+                    On.SCREEN -> MealsScreen(vm, { page = On.ADVICE }, { page = On.FILES })
                     On.ADVICE -> MealsAdviceScreen(vm) { page = On.SCREEN }
                     On.FILES -> MealsFilesScreen(vm) { page = On.SCREEN }
                 }
@@ -106,6 +106,22 @@ class MealsScreenTest {
         until { day().eaten.isEmpty() }
         tap("option_a_0")
         until { day().chosen["a"] == 0 }
+    }
+
+    @Test fun theCircleTicksAMealOnceSomethingIsChosen() {
+        givePlan()
+        show(On.SCREEN)
+        node("meals_next_line").assertTextContains("Not ticked yet: Meal a")
+        tap("meal_check_a")
+        waitFor("option_a_0")
+        assertTrue(day().eaten.isEmpty())
+        tap("option_a_0")
+        until { day().chosen["a"] == 0 }
+        tap("meal_check_a")
+        until { "a" in day().eaten }
+        until { runCatching { node("meals_next_line").assertTextContains("Next: Meal b in", substring = true) }.isSuccess }
+        tap("meal_check_a")
+        until { day().eaten.isEmpty() }
     }
 
     @Test fun anEarlierDayCanBeChangedAndTomorrowCannotBeOpened() {
