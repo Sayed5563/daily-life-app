@@ -1,5 +1,6 @@
 package app.dailylife.core.things
 
+import app.dailylife.core.focus.FocusPlan
 import app.dailylife.core.limit.TimeLimitRecord
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -16,6 +17,8 @@ data class Thing(
     val time: LocalTime? = null,
     val days: Set<DayOfWeek> = DayOfWeek.entries.toSet(),
     val minutes: Int? = null,
+    /** Time a day for it, kept by the focus tracker. */
+    val focus: FocusPlan? = null,
 )
 
 /** Every thing whose reminder falls at the same moment. */

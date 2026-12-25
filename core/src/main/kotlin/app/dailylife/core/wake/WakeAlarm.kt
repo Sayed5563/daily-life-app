@@ -22,8 +22,14 @@ data class WakeAlarm(
     val extras: WakeExtras = WakeExtras(),
     /** How often it has been snoozed since it first rang. */
     val snoozes: Int = 0,
+    /** Rings in quiet hours that let important alarms through. */
+    val important: Boolean = false,
+    val category: WakeCategory = WakeCategory.PERSONAL,
+    /** The quick timer: rings at exactly this moment, whatever [time] says. */
+    val at: Instant? = null,
 ) {
     val once: Boolean get() = days.isEmpty()
+    val timer: Boolean get() = at != null
 
     /** With a wake-up task the snoozes run out; then only the task stops it. Null: no limit. */
     val snoozesLeft: Int? get() = if (extras.task == WakeTaskKind.NONE) null else (TASK_SNOOZES - snoozes).coerceAtLeast(0)
@@ -36,6 +42,8 @@ data class WakeAlarm(
     }
 }
 
+enum class WakeCategory { WORK, SCHOOL, GYM, STUDY, PERSONAL, OTHER }
+
 /** When alarms ring. Pure: the phone's clock and zone come in from outside. */
 object WakePlan {
     /** An alarm whose moment passed while the phone was off still rings this long after it; later it counts as missed. */
@@ -46,6 +54,7 @@ object WakePlan {
 
     /** The first time on the clock after [after] that [alarm] is set for. */
     fun occurrence(alarm: WakeAlarm, after: Instant, zone: ZoneId): Instant {
+        alarm.at?.let { return it }
         val from = after.atZone(zone).toLocalDate()
         return (0L..8L).asSequence().map { from.plusDays(it) }
             .filter { alarm.once || it.dayOfWeek in alarm.days }
@@ -60,6 +69,24 @@ object WakePlan {
         alarm.ringing != null -> if (alarm.once) null else occurrence(alarm, maxOf(alarm.doneUntil, alarm.ringing), zone)
         else -> alarm.snoozedUntil ?: occurrence(alarm, alarm.doneUntil, zone)
     }
+
+    /**
+     * The moment [alarm] will really ring, with what [rules] skip left out; null when it is off or everything is skipped.
+     * One that has been snoozed always rings.
+     */
+    fun nextRing(alarm: WakeAlarm, rules: WakeRules, zone: ZoneId): Instant? {
+        var at = due(alarm, zone) ?: return null
+        if (alarm.snoozedUntil != null) return at
+        repeat(8) {
+            if (rules.skip(alarm, at, zone) == null) return at
+            if (alarm.once) return null
+            at = occurrence(alarm, at, zone)
+        }
+        return null
+    }
+
+    /** Lets the moment [at] go by without ringing. An alarm for one time is then done, as if it had rung. */
+    fun skip(alarm: WakeAlarm, at: Instant): WakeAlarm = finish(alarm.copy(ringing = null), at)
 
     class Settled(val alarm: WakeAlarm, val missed: Boolean)
 

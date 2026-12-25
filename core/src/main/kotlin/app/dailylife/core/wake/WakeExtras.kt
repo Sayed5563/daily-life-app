@@ -2,8 +2,8 @@ package app.dailylife.core.wake
 
 import kotlin.random.Random
 
-enum class WakeVibration { OFF, NORMAL, STRONG }
-enum class WakeTaskKind { NONE, MATHS, CODE, ORDER }
+enum class WakeVibration { OFF, SHORT, NORMAL, STRONG }
+enum class WakeTaskKind { NONE, MATHS, CODE, ORDER, QR }
 enum class WakeLevel { EASY, MEDIUM, HARD }
 
 /** Everything about an alarm beyond when it rings. The defaults are the plain alarm: loud, at once, stopped with one tap. */
@@ -21,11 +21,24 @@ data class WakeExtras(
     val task: WakeTaskKind = WakeTaskKind.NONE,
     val level: WakeLevel = WakeLevel.EASY,
     val rounds: Int = 1,
+    /** The sound before the alarm, null for the gentle built-in one, and how loud it is. */
+    val preSound: String? = null,
+    val preVolume: Int = PRE_VOLUME,
+    /** How loud the sound after Stop is; null is as loud as the alarm. */
+    val afterVolume: Int? = null,
+    /** The sound after Stop has to play to its end. */
+    val afterMust: Boolean = false,
+    /** It stops by itself after this many minutes. */
+    val ringMinutes: Int = RING_MINUTES,
+    /** What the scanned code has to say; null takes any code. */
+    val qr: String? = null,
 ) {
     /** The same with every number inside its range, whatever a file or an old version said. */
     fun sane() = copy(
         volume = volume.coerceIn(VolumeRange), fadeSeconds = if (fadeSeconds in Fades) fadeSeconds else 0,
         preMinutes = preMinutes.coerceIn(PreRange), rounds = rounds.coerceIn(RoundRange),
+        preVolume = preVolume.coerceIn(VolumeRange), afterVolume = afterVolume?.coerceIn(VolumeRange),
+        ringMinutes = if (ringMinutes in RingMinutes) ringMinutes else RING_MINUTES, qr = qr?.take(MAX_QR)?.ifBlank { null },
     )
 
     companion object {
@@ -33,12 +46,17 @@ data class WakeExtras(
         fun together(all: List<WakeExtras>) = WakeExtras(
             sound = all.firstNotNullOfOrNull { it.sound }, volume = all.maxOfOrNull { it.volume } ?: 100,
             fadeSeconds = all.minOfOrNull { it.fadeSeconds } ?: 0, vibration = all.maxOfOrNull { it.vibration } ?: WakeVibration.NORMAL,
+            ringMinutes = all.maxOfOrNull { it.ringMinutes } ?: RING_MINUTES,
         )
 
         /** The one whose task has to be done before Stop, or null: the longest of them. */
         fun hardest(all: List<WakeExtras>): WakeExtras? =
-            all.filter { it.task != WakeTaskKind.NONE }.maxWithOrNull(compareBy({ it.rounds }, { it.level }))
+            all.filter { it.task != WakeTaskKind.NONE }.maxWithOrNull(compareBy({ it.task == WakeTaskKind.QR }, { it.rounds }, { it.level }))
 
+        const val PRE_VOLUME = 35
+        const val RING_MINUTES = 15
+        val RingMinutes = listOf(5, 10, 15, 30)
+        const val MAX_QR = 500
         const val BUILT_IN = "built-in"
         const val STEP = 10
         const val PRE_STEP = 5
@@ -61,7 +79,7 @@ sealed interface WakeTask {
         fun next(kind: WakeTaskKind, level: WakeLevel, random: Random = Random.Default): WakeTask? {
             val size = 4 + level.ordinal
             return when (kind) {
-                WakeTaskKind.NONE -> null
+                WakeTaskKind.NONE, WakeTaskKind.QR -> null
                 WakeTaskKind.MATHS -> maths(level, random)
                 WakeTaskKind.CODE -> Code(List(size) { random.nextInt(10) }.joinToString(""))
                 WakeTaskKind.ORDER -> (1..size).toList().let { Order(it.shuffled(random), it.shuffled(random)) }
