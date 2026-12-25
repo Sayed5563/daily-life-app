@@ -37,6 +37,7 @@ class TwoTapsTest {
 
     /** What a finger does faster than the page can go. */
     private fun quick(tag: String, times: Int) {
+        wait(tag)
         val tap = rule.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
         rule.runOnUiThread { repeat(times) { tap() } }
     }
