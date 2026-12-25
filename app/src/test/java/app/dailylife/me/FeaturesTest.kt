@@ -137,6 +137,20 @@ class FeaturesTest {
         until { !settings().shows(Feature.MEALS) }
     }
 
+    @Test fun todaySaysWhichAlarmWillNotRingAndShowsTheOneThatWill() {
+        runBlocking { c.settings.update { it.copy(setupDone = true, place = Place("Leeds", Coordinates(53.8, -1.55), ZoneId.of("Europe/London"))) } }
+        c.wake.save(WakeAlarm(0, LocalTime.of(6, 0), "Six", daily))
+        c.wake.save(WakeAlarm(0, LocalTime.of(9, 0), "Nine", daily))
+        rule.setContent { DailyLifeTheme(Lang.EN) { AppNav(null) } }
+        val six = c.wake.alarms.value.single { it.name == "Six" }.id
+        until { there("next_alarm") }
+        assertFalse(there("today_skip_$six"))
+        c.wake.setRules { it.copy(quiet = QuietHours(on = true, from = LocalTime.of(22, 0), to = LocalTime.of(7, 0))) }
+        until { there("today_skip_$six") }
+        until { rule.onAllNodes(androidx.compose.ui.test.hasText("Nine", substring = true), true).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals("Nine", c.wake.next()!!.first.name)
+    }
+
     @Test fun theBarAndTodayFollow() {
         runBlocking { c.settings.update { it.copy(setupDone = true, place = Place("Leeds", Coordinates(53.8, -1.55), ZoneId.of("Europe/London"))) } }
         rule.setContent { DailyLifeTheme(Lang.EN) { AppNav(null) } }

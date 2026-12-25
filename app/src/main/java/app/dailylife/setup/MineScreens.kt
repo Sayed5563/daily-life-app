@@ -169,7 +169,7 @@ private fun GoalTile(g: Goal, on: Boolean, modifier: Modifier, onTap: () -> Unit
     Column(
         modifier.tap(onTap, role = Role.Checkbox, focusShape = RowShapeA).semantics { selected = on }.testTag("goal_${g.name}")
             .softShadow(CardShadowA, RowShapeA).clip(RowShapeA).background(Surface)
-            .then(if (on) Modifier.border(2.dp, Ink, RowShapeA) else Modifier)
+            .then(if (on) Modifier.border(2.dp, Accent, RowShapeA) else Modifier)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

@@ -61,6 +61,7 @@ import app.dailylife.R
 import app.dailylife.ui.components.IconCircle
 import app.dailylife.ui.components.PrimaryPill
 import app.dailylife.ui.components.SecondaryPill
+import app.dailylife.ui.theme.Accent
 import app.dailylife.ui.theme.HeaderShape
 import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.PrayerPale
@@ -236,7 +237,7 @@ private fun ChoiceBody(
             .background(if (dashed) Canvas else Surface)
             .then(
                 when {
-                    selected && ring -> Modifier.border(BorderStroke(2.dp, Ink), shape)
+                    selected && ring -> Modifier.border(BorderStroke(2.dp, Accent), shape)
                     dashed -> Modifier.border(BorderStroke(1.dp, Dot), shape)
                     else -> Modifier
                 },

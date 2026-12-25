@@ -128,6 +128,7 @@ class UndoSkillTest {
         eventually(::skills) { it.map { s -> s.id } == listOf("s1", "s3") }
         rule.waitForIdle()
         assertEquals("back runs once", 1, backs)
+        waitFor("message_action")
         rule.onNodeWithTag("message_action").performClick()
         eventually(::skills) { it.size == 3 }
         assertEquals(three, skills())

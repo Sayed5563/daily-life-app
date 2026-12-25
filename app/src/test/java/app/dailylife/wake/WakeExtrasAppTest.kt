@@ -31,6 +31,9 @@ import app.dailylife.alarm.Notifications
 import app.dailylife.alarm.SystemEventsReceiver
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.wake.WakeAlarm
+import app.dailylife.core.wake.WakeRules
+import app.dailylife.core.wake.WakeProfile
+import app.dailylife.core.wake.QuietHours
 import app.dailylife.core.wake.WakeExtras
 import app.dailylife.core.wake.WakeLevel
 import app.dailylife.core.wake.WakeTask
@@ -444,6 +447,31 @@ class WakeExtrasAppTest {
         assertEquals("sound mine", sounds.file(wake.alarms.value[1].extras.sound)!!.readText())
         assertEquals("My song", sounds.name(id))
         assertEquals("the two that are on", 2, armed().size)
+    }
+
+    /** Profiles, looks and history travel too, but nothing from a file may keep an alarm from ringing. */
+    @Test
+    fun aFileBringsProfilesAndHistoryBackSwitchedOff() {
+        wake.save(seven.copy(name = "A"))
+        wake.save(seven.copy(name = "B", time = LocalTime.of(8, 0)))
+        val b = wake.alarms.value.single { it.name == "B" }.id
+        wake.setRules { WakeRules(QuietHours(on = true, from = LocalTime.of(1, 0)), listOf(WakeProfile("p", "Exams", setOf(b))), "p") }
+        wake.settings.setLook(WakeLook(clock = WakeClock.ROUND.name))
+        val bytes = file()
+        wake.alarms.value.forEach { wake.delete(it.id) }
+        wake.setRules { WakeRules() }
+        wake.settings.setLook(WakeLook())
+        // Its numbers are other ones now.
+        wake.save(seven.copy(name = "Here", time = LocalTime.of(5, 0)))
+        assertEquals(WakeBackup.Added(2, 0, 0), read(bytes))
+        val rules = wake.settings.rules.value
+        assertEquals("Exams", rules.profiles.single().name)
+        assertEquals(setOf(wake.alarms.value.single { it.name == "B" }.id), rules.profiles.single().alarms)
+        assertEquals(null, rules.activeProfile)
+        assertEquals(false, rules.quiet.on)
+        assertEquals(LocalTime.of(1, 0), rules.quiet.from)
+        assertEquals(WakeClock.ROUND, wake.settings.look.value.face)
+        assertTrue(wake.alarms.value.all { wake.skipped(it) == null })
     }
 
     @Test
