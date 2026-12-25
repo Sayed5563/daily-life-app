@@ -114,7 +114,11 @@ fun WakeEditScreen(wake: WakeAlarms, sounds: WakeSounds, id: Int?, onDone: () ->
         initial?.id ?: 0, LocalTime.of(hour, minute), name.trim(), DayOfWeek.entries.filterIndexed { i, _ -> days[i] == '1' }.toSet(),
         snoozeMinutes = snooze, extras = wakeExtras(extras), important = important, category = category,
     )
+    // A second quick tap, while the page closes, must not make a second alarm.
+    var closing by remember { mutableStateOf(false) }
     fun save(a: WakeAlarm) {
+        if (closing) return
+        closing = true
         val before = wake.alarms.value.map { it.id }.toSet()
         val at = wake.save(a)
         said(if (a.id != 0) a.id else wake.alarms.value.firstOrNull { it.id !in before }?.id ?: 0, at)

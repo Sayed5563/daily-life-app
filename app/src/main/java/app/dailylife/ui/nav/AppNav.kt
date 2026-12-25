@@ -1,5 +1,6 @@
 package app.dailylife.ui.nav
 
+import androidx.navigation.NavHostController
 import kotlinx.coroutines.delay
 import app.dailylife.today.rememberStartOfDay
 import app.dailylife.today.StartTop
@@ -313,7 +314,7 @@ fun AppNav(request: RouteRequest? = null) {
                 else if (initialState.destination.route in Sheets) sheetDown(motion) else if (isTabChange()) tabExit(motion) else pageExit(motion)
             },
         ) {
-            page(growth, Routes.SETUP) {
+            page(growth, nav, Routes.SETUP) {
                 val context = LocalContext.current.applicationContext
                 val vm = viewModel<SetupViewModel>(
                     factory = viewModelFactory {
@@ -330,81 +331,81 @@ fun AppNav(request: RouteRequest? = null) {
                     },
                 )
                 SetupFlow(vm) {
-                    nav.navigate(Routes.TODAY) { popUpTo(Routes.SETUP) { inclusive = true } }
+                    go { nav.navigate(Routes.TODAY) { popUpTo(Routes.SETUP) { inclusive = true } } }
                 }
             }
-            page(growth, Routes.TODAY) {
+            page(growth, nav, Routes.TODAY) {
                 val context = LocalContext.current.applicationContext
                 val scope = rememberCoroutineScope()
                 val timers = remember { TimeLimitController(context, container) }
                 TodayScreen(
                     todayViewModel(container),
-                    onSetCity = { nav.navigate(Routes.SETTINGS_PRAYER) },
-                    onOpenPrayerSettings = { nav.navigate(Routes.SETTINGS_PRAYER) },
-                    onAddThing = { nav.navigate(Routes.THING_NEW) { launchSingleTop = true } },
-                    onEditThing = { nav.navigate("today/thing/$it") { launchSingleTop = true } },
+                    onSetCity = { open(Routes.SETTINGS_PRAYER) },
+                    onOpenPrayerSettings = { open(Routes.SETTINGS_PRAYER) },
+                    onAddThing = { open(Routes.THING_NEW) },
+                    onEditThing = { open("today/thing/$it") },
                     onPlay = { scope.launch { timers.startGaming() } },
                     onStop = { scope.launch { timers.stop() } },
                     onStartThing = { scope.launch { timers.startThing(it) } },
                     onTicked = { scope.launch { timers.stopThing(it) } },
                     focusLine = { rememberFocusLine(container, it) },
-                    onFocus = { id -> scope.launch { container.focus.start(id) }; wakeTab = WakeTab.FOCUS; toTab(Routes.WAKE) },
+                    onFocus = { id -> scope.launch { container.focus.start(id) }; wakeTab = WakeTab.FOCUS; go { toTab(Routes.WAKE) } },
                     morning = { now, prayer ->
                         val start = rememberStartOfDay(container.wake)
                         MorningCard(
                             now, start = if (!start.on || Feature.TODAY_START in hidden) null else ({ StartTop(start.close); prayer() }),
-                            alarm = if (Feature.TODAY_ALARM in hidden) null else ({ today -> MorningAlarm(container.wake, today) { toTab(Routes.WAKE) } }),
+                            alarm = if (Feature.TODAY_ALARM in hidden) null else ({ today -> MorningAlarm(container.wake, today) { go { toTab(Routes.WAKE) } } }),
                             skips = { MorningSkips(container.wake) },
-                            meals = if (Feature.MEALS in hidden || Feature.TODAY_MEALS in hidden) null else ({ MealsRow(mealsViewModel(container), it) { toTab(Routes.MEALS) } }),
+                            meals = if (Feature.MEALS in hidden || Feature.TODAY_MEALS in hidden) null else ({ MealsRow(mealsViewModel(container), it) { go { toTab(Routes.MEALS) } } }),
                             run = if (Feature.RUNNING in hidden || Feature.TODAY_RUN in hidden) null else ({
-                                RunRow(runViewModel(container), onNow = { toTab(Routes.RUN); nav.navigate(Routes.RUN_LIVE) { launchSingleTop = true } }) { toTab(Routes.RUN) }
+                                RunRow(runViewModel(container), onNow = { go { toTab(Routes.RUN); nav.navigate(Routes.RUN_LIVE) { launchSingleTop = true } } }) { go { toTab(Routes.RUN) } }
                             }),
                         )
                     },
                 )
             }
-            page(growth, Routes.MEALS) {
+            page(growth, nav, Routes.MEALS) {
                 MealsScreen(
-                    mealsViewModel(container), onAdvice = { nav.navigate(Routes.MEALS_ADVICE) { launchSingleTop = true } },
-                    onFiles = { nav.navigate(Routes.MEALS_FILES) { launchSingleTop = true } },
+                    mealsViewModel(container), onAdvice = { open(Routes.MEALS_ADVICE) },
+                    onFiles = { open(Routes.MEALS_FILES) },
                 )
             }
-            page(growth, Routes.MEALS_ADVICE) { backStack ->
-                MealsAdviceScreen(mealsViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.MEALS) })) { nav.popBackStack() }
+            page(growth, nav, Routes.MEALS_ADVICE) { backStack ->
+                MealsAdviceScreen(mealsViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.MEALS) })) { back() }
             }
-            page(growth, Routes.MEALS_FILES) { backStack ->
-                MealsFilesScreen(mealsViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.MEALS) })) { nav.popBackStack() }
+            page(growth, nav, Routes.MEALS_FILES) { backStack ->
+                MealsFilesScreen(mealsViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.MEALS) })) { back() }
             }
-            page(growth, Routes.RUN) {
+            page(growth, nav, Routes.RUN) {
                 RunScreen(
-                    runViewModel(container), onRun = { nav.navigate(Routes.RUN_LIVE) { launchSingleTop = true } },
-                    onPlan = { nav.navigate(Routes.RUN_PLAN) { launchSingleTop = true } }, onLog = { nav.navigate(Routes.RUN_LOG) { launchSingleTop = true } },
-                    onSettings = { nav.navigate(Routes.RUN_SETTINGS) { launchSingleTop = true } },
+                    runViewModel(container), onRun = { open(Routes.RUN_LIVE) },
+                    onPlan = { open(Routes.RUN_PLAN) }, onLog = { open(Routes.RUN_LOG) },
+                    onSettings = { open(Routes.RUN_SETTINGS) },
                 )
             }
-            page(growth, Routes.RUN_LIVE) { backStack ->
+            page(growth, nav, Routes.RUN_LIVE) { backStack ->
                 RunLiveScreen(
-                    runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) }), onDone = { nav.popBackStack() }, onBack = { nav.popBackStack() },
+                    runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) }), onDone = { back() }, onBack = { back() },
                 )
             }
-            page(growth, Routes.RUN_PLAN) { backStack ->
-                RunPlanScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { nav.popBackStack() }
+            page(growth, nav, Routes.RUN_PLAN) { backStack ->
+                RunPlanScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { back() }
             }
-            page(growth, Routes.RUN_LOG) { backStack ->
-                RunLogScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { nav.popBackStack() }
+            page(growth, nav, Routes.RUN_LOG) { backStack ->
+                RunLogScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { back() }
             }
-            page(growth, Routes.RUN_SETTINGS) { backStack ->
-                RunSettingsScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { nav.popBackStack() }
+            page(growth, nav, Routes.RUN_SETTINGS) { backStack ->
+                RunSettingsScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { back() }
             }
-            page(growth, Routes.THING_NEW) { backStack ->
+            page(growth, nav, Routes.THING_NEW) { backStack ->
                 val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
-                ThingScreen(null, onSave = { vm.saveThing(it); nav.popBackStack() }, onDelete = {}, onBack = { nav.popBackStack() })
+                ThingScreen(null, onSave = { go { vm.saveThing(it); back() } }, onDelete = {}, onBack = { back() })
             }
-            page(growth, Routes.FOCUS_NEW) { backStack ->
+            page(growth, nav, Routes.FOCUS_NEW) { backStack ->
                 val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
-                ThingScreen(null, onSave = { vm.saveThing(it); nav.popBackStack() }, onDelete = {}, onBack = { nav.popBackStack() }, startFocus = true)
+                ThingScreen(null, onSave = { go { vm.saveThing(it); back() } }, onDelete = {}, onBack = { back() }, startFocus = true)
             }
-            page(growth, Routes.THING) { backStack ->
+            page(growth, nav, Routes.THING) { backStack ->
                 val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
                 val id = backStack.arguments?.getString("id")
                 // Read once: deleting it must not empty the page while it slides away.
@@ -414,13 +415,13 @@ fun AppNav(request: RouteRequest? = null) {
                 }
                 val (thing, index) = found ?: return@page
                 if (thing == null) {
-                    LaunchedEffect(id) { nav.popBackStack() }
+                    LaunchedEffect(id) { back() }
                 } else {
                     val context = LocalContext.current.applicationContext
                     val deleted = stringResource(R.string.msg_deleted)
                     val undo = stringResource(R.string.msg_undo)
                     ThingScreen(
-                        thing, onSave = { vm.saveThing(it); nav.popBackStack() },
+                        thing, onSave = { go { vm.saveThing(it); back() } },
                         onDelete = {
                             vm.deleteThing(thing.id)
                             vm.viewModelScope.launch {
@@ -428,9 +429,9 @@ fun AppNav(request: RouteRequest? = null) {
                                 if (container.focus.state.value.run?.thing == thing.id) container.focus.done()
                             }
                             messages.show(deleted, undo, "thing") { vm.restoreThing(thing, index) }
-                            nav.popBackStack()
+                            back()
                         },
-                        onBack = { nav.popBackStack() },
+                        onBack = { back() },
                     )
                 }
             }
@@ -443,40 +444,40 @@ fun AppNav(request: RouteRequest? = null) {
                     },
                 )
                 NightReadingScreen(vm, container.clock) {
-                    nav.navigate(Routes.TODAY) { popUpTo(Routes.READING) { inclusive = true } }
+                    if (nav.currentDestination?.route == Routes.READING) nav.navigate(Routes.TODAY) { popUpTo(Routes.READING) { inclusive = true } }
                 }
             }
-            page(growth, Routes.ME) { MeScreen(meViewModel(container), container.wake, onOpen = { nav.navigate(it) }) }
-            page(growth, Routes.WAKE) {
+            page(growth, nav, Routes.ME) { MeScreen(meViewModel(container), container.wake, onOpen = { open(it) }) }
+            page(growth, nav, Routes.WAKE) {
                 WakePage(
-                    container.wake, onAdd = { nav.navigate(Routes.WAKE_NEW) { launchSingleTop = true } },
-                    onEdit = { nav.navigate("wake/edit/$it") { launchSingleTop = true } },
-                    onSettings = { nav.navigate(Routes.WAKE_SETTINGS) { launchSingleTop = true } }, first = wakeTab, onTab = { wakeTab = it },
-                    focus = { FocusPage(container, { nav.navigate("today/thing/$it") { launchSingleTop = true } }) { nav.navigate(Routes.FOCUS_NEW) { launchSingleTop = true } } },
+                    container.wake, onAdd = { open(Routes.WAKE_NEW) },
+                    onEdit = { open("wake/edit/$it") },
+                    onSettings = { open(Routes.WAKE_SETTINGS) }, first = wakeTab, onTab = { wakeTab = it },
+                    focus = { FocusPage(container, { open("today/thing/$it") }) { open(Routes.FOCUS_NEW) } },
                 )
             }
-            page(growth, Routes.WAKE_SETTINGS) { WakeSettingsScreen(container.wake, container.wakeSounds, { nav.navigate("wake/$it") { launchSingleTop = true } }) { nav.popBackStack() } }
-            page(growth, Routes.WAKE_DEFAULTS) { WakeDefaultsScreen(container.wake, container.wakeSounds) { nav.popBackStack() } }
-            page(growth, Routes.WAKE_PROFILES) { WakeProfilesScreen(container.wake) { nav.popBackStack() } }
-            page(growth, Routes.WAKE_QUIET) { WakeQuietScreen(container.wake) { nav.popBackStack() } }
-            page(growth, Routes.WAKE_LOOK) { WakeLookScreen(container.wake, container.wakeSounds) { nav.popBackStack() } }
-            page(growth, Routes.WAKE_HISTORY) { WakeHistoryScreen(container.wake, { nav.navigate(Routes.WAKE_LOG) { launchSingleTop = true } }) { nav.popBackStack() } }
-            page(growth, Routes.WAKE_LOG) { WakeLogScreen { nav.popBackStack() } }
-            page(growth, Routes.WAKE_NEW) { WakeEditScreen(container.wake, container.wakeSounds, null) { nav.popBackStack() } }
-            page(growth, Routes.WAKE_EDIT) { entry ->
-                WakeEditScreen(container.wake, container.wakeSounds, entry.arguments?.getString("id")?.toIntOrNull() ?: 0) { nav.popBackStack() }
+            page(growth, nav, Routes.WAKE_SETTINGS) { WakeSettingsScreen(container.wake, container.wakeSounds, { open("wake/$it") }) { back() } }
+            page(growth, nav, Routes.WAKE_DEFAULTS) { WakeDefaultsScreen(container.wake, container.wakeSounds) { back() } }
+            page(growth, nav, Routes.WAKE_PROFILES) { WakeProfilesScreen(container.wake) { back() } }
+            page(growth, nav, Routes.WAKE_QUIET) { WakeQuietScreen(container.wake) { back() } }
+            page(growth, nav, Routes.WAKE_LOOK) { WakeLookScreen(container.wake, container.wakeSounds) { back() } }
+            page(growth, nav, Routes.WAKE_HISTORY) { WakeHistoryScreen(container.wake, { open(Routes.WAKE_LOG) }) { back() } }
+            page(growth, nav, Routes.WAKE_LOG) { WakeLogScreen { back() } }
+            page(growth, nav, Routes.WAKE_NEW) { WakeEditScreen(container.wake, container.wakeSounds, null) { back() } }
+            page(growth, nav, Routes.WAKE_EDIT) { entry ->
+                WakeEditScreen(container.wake, container.wakeSounds, entry.arguments?.getString("id")?.toIntOrNull() ?: 0) { back() }
             }
-            page(growth, Routes.SETTINGS_FEATURES) { FeaturesScreen(container) { nav.popBackStack() } }
-            page(growth, Routes.SETTINGS_PRAYER) { PrayerSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
-            page(growth, Routes.SETTINGS_GAMING) { GamingScreen(meViewModel(container)) { nav.popBackStack() } }
-            page(growth, Routes.SETTINGS_LOCK) { LockSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
-            page(growth, Routes.SETTINGS_LANGUAGE) { LanguageScreen(meViewModel(container)) { nav.popBackStack() } }
-            page(growth, Routes.SETTINGS_LOOK) { LookScreen { nav.popBackStack() } }
-            page(growth, Routes.SETTINGS_SAVE) {
+            page(growth, nav, Routes.SETTINGS_FEATURES) { FeaturesScreen(container) { back() } }
+            page(growth, nav, Routes.SETTINGS_PRAYER) { PrayerSettingsScreen(meViewModel(container)) { back() } }
+            page(growth, nav, Routes.SETTINGS_GAMING) { GamingScreen(meViewModel(container)) { back() } }
+            page(growth, nav, Routes.SETTINGS_LOCK) { LockSettingsScreen(meViewModel(container)) { back() } }
+            page(growth, nav, Routes.SETTINGS_LANGUAGE) { LanguageScreen(meViewModel(container)) { back() } }
+            page(growth, nav, Routes.SETTINGS_LOOK) { LookScreen { back() } }
+            page(growth, nav, Routes.SETTINGS_SAVE) {
                 val app = LocalContext.current.applicationContext as DailyLifeApp
-                SaveScreen(viewModel(factory = viewModelFactory { initializer { SaveViewModel(Everything(app, container), container, app::refreshOutside) } })) { nav.popBackStack() }
+                SaveScreen(viewModel(factory = viewModelFactory { initializer { SaveViewModel(Everything(app, container), container, app::refreshOutside) } })) { back() }
             }
-            page(growth, Routes.SETTINGS_HELP) { HelpScreen { nav.popBackStack() } }
+            page(growth, nav, Routes.SETTINGS_HELP) { HelpScreen { back() } }
         }
     }
     }
@@ -526,12 +527,24 @@ private fun Move.pageUncovered(m: MotionPrefs) =
 private fun Move.pageExit(m: MotionPrefs) = slideOutOfContainer(SlideDirection.End, tween(m.screen, easing = Motion.EaseOut))
 
 /** A screen on the app's own background, so while pages slide the one below never shows through. */
-private fun NavGraphBuilder.page(growth: Growth, route: String, content: @Composable (NavBackStackEntry) -> Unit) =
+private fun NavGraphBuilder.page(growth: Growth, nav: NavHostController, route: String, content: @Composable Here.(NavBackStackEntry) -> Unit) =
     composable(route) { entry ->
         CompositionLocalProvider(LocalGrow provides remember(entry) { GrowPlace(growth, entry.path) }) {
-            Box(Modifier.grown(growth, entry.id, transition).fillMaxSize().room().statusBarsPadding()) { content(entry) }
+            Box(Modifier.grown(growth, entry.id, transition).fillMaxSize().room().statusBarsPadding()) { remember(nav, entry) { Here(nav, entry) }.content(entry) }
         }
     }
+
+/**
+ * How a page opens and closes pages. A page can still be tapped while it moves away, and a save can end after its page has closed:
+ * then it must do nothing. Otherwise a second tap closes the page below as well, in the end even Today, or opens a page with nothing
+ * under it.
+ */
+private class Here(private val nav: NavHostController, private val entry: NavBackStackEntry) {
+    /** Only while this page is the one on top. */
+    inline fun go(what: () -> Unit) { if (nav.currentBackStackEntry?.id == entry.id) what() }
+    fun back() = go { nav.popBackStack() }
+    fun open(route: String) = go { nav.navigate(route) { launchSingleTop = true } }
+}
 
 /** The route with its argument filled in, as it is asked for. */
 private val NavBackStackEntry.path: String get() = destination.route.orEmpty().replace("{id}", arguments?.getString("id").orEmpty())
