@@ -56,13 +56,18 @@ class WakeSoftService : Service() {
             return START_NOT_STICKY
         }
         val part = when (kind) {
-            Kind.BEFORE -> WakePart(builtIn = R.raw.wake_gentle, volume = GENTLE, fadeSeconds = 10, vibration = WakeVibration.OFF, alarm = false)
+            Kind.BEFORE -> WakePart(
+                container.wakeSounds.file(alarm.extras.preSound), WakeTone.of(alarm.extras.preSound)?.raw ?: R.raw.wake_gentle,
+                volume = alarm.extras.preVolume, fadeSeconds = 10, vibration = WakeVibration.OFF, alarm = false,
+            )
             Kind.AFTER -> WakePart(
-                container.wakeSounds.file(alarm.extras.after?.takeIf { it != WakeExtras.BUILT_IN }), R.raw.wake_after, alarm.extras.volume,
+                container.wakeSounds.file(alarm.extras.after?.takeIf { it != WakeExtras.BUILT_IN }), WakeTone.of(alarm.extras.after)?.raw ?: R.raw.wake_after,
+                alarm.extras.afterVolume ?: alarm.extras.volume,
                 vibration = WakeVibration.OFF, alarm = false, onEnd = ::stopSelf,
             )
         }
         playing.value = kind
+        must = kind == Kind.AFTER && alarm.extras.afterMust
         sound = playerFactory(this, part).also { it.start() }
         handler.removeCallbacksAndMessages(null)
         handler.postDelayed(::stopSelf, if (kind == Kind.BEFORE) BEFORE_MS else AFTER_MS)
@@ -74,12 +79,12 @@ class WakeSoftService : Service() {
         sound?.stop()
         sound = null
         playing.value = null
+        must = false
         super.onDestroy()
     }
 
     companion object {
         private const val TAG = "WakeSoftService"
-        private const val GENTLE = 35
         const val BEFORE_MS = 2 * 60_000L
         const val AFTER_MS = 5 * 60_000L
 
@@ -98,6 +103,16 @@ class WakeSoftService : Service() {
             } catch (e: Exception) {
                 Log.e(TAG, "The phone does not let it start now", e)
             }
+        }
+
+        /** The sound after Stop that has to play to its end. */
+        @Volatile
+        var must = false
+            private set
+
+        /** The user wants it quiet. */
+        fun hush(context: Context) {
+            if (!must) stop(context)
         }
 
         /** Only when it is there: stopping one that is still starting would crash the app. That one sees for itself. */

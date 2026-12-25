@@ -268,7 +268,7 @@ object Notifications {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setDeleteIntent(hush)
-            .addAction(0, context.getString(R.string.wake_hush), hush)
+            .apply { if (before || alarm?.extras?.afterMust != true) addAction(0, context.getString(R.string.wake_hush), hush) }
             .build()
     }
 

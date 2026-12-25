@@ -1022,4 +1022,15 @@
     <string name="look_phone">Like the phone</string>
     <string name="look_light">Light</string>
     <string name="look_dark">Dark</string>
+    <string name="tone_soft_piano">Soft piano</string>
+    <string name="tone_calm_bells">Calm bells</string>
+    <string name="tone_rain">Rain</string>
+    <string name="tone_classic">Classic alarm</string>
+    <string name="tone_beeps">Beeps</string>
+    <string name="tone_rising">Rising tone</string>
+    <string name="tone_cartoon">Cartoon</string>
+    <string name="tone_digital">Digital</string>
+    <string name="tone_bright_bells">Bright bells</string>
+    <string name="wake_vibration_short">Short</string>
+    <string name="wake_task_qr">Scan a code</string>
 </resources>

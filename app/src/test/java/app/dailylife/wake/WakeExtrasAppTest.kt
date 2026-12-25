@@ -458,11 +458,15 @@ class WakeExtrasAppTest {
         val (a, c) = wake.alarms.value
         assertEquals(setOf(DayOfWeek.SUNDAY, DayOfWeek.MONDAY), a.days)
         assertEquals(
-            WakeExtras(null, 70, 30, WakeVibration.STRONG, 10, WakeExtras.BUILT_IN, WakeTaskKind.MATHS, WakeLevel.HARD, 2), a.extras,
+            WakeExtras(null, 70, 30, WakeVibration.STRONG, 7, WakeTone.RISING.id, WakeTaskKind.MATHS, WakeLevel.HARD, 2), a.extras,
         )
         assertTrue(a.snoozeMinutes % 5 == 0)
         assertFalse(c.on)
-        assertEquals(WakeTaskKind.NONE, c.extras.task)
+        assertEquals(WakeTaskKind.QR, c.extras.task)
+        // Added by the version before, which knew less: the same alarm is not added a second time.
+        wake.delete(a.id); wake.delete(c.id)
+        wake.save(a.copy(id = 0, extras = WakeExtras(null, 70, 30, WakeVibration.STRONG, 10, WakeExtras.BUILT_IN, WakeTaskKind.MATHS, WakeLevel.HARD, 2)))
+        assertEquals(WakeBackup.Added(1, 1, 1), read(old.toByteArray()))
     }
 
     @Test

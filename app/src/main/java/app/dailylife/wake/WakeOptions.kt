@@ -86,6 +86,7 @@ internal fun WakeOptions(sounds: WakeSounds, e: WakeExtras, onChange: (WakeExtra
             stringResource(
                 when (it) {
                     WakeVibration.OFF -> R.string.wake_off
+                    WakeVibration.SHORT -> R.string.wake_vibration_short
                     WakeVibration.NORMAL -> R.string.wake_vib_normal
                     WakeVibration.STRONG -> R.string.wake_vib_strong
                 },
@@ -114,6 +115,7 @@ internal fun WakeOptions(sounds: WakeSounds, e: WakeExtras, onChange: (WakeExtra
         Chips(WakeTaskKind.entries, e.task, "wake_task", {
             stringResource(
                 when (it) {
+                    WakeTaskKind.QR -> R.string.wake_task_qr
                     WakeTaskKind.NONE -> R.string.wake_off
                     WakeTaskKind.MATHS -> R.string.wake_task_maths
                     WakeTaskKind.CODE -> R.string.wake_task_code

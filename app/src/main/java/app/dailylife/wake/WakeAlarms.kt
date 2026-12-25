@@ -12,12 +12,18 @@ import app.dailylife.alarm.Notifications
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.wake.WakeAlarm
 import app.dailylife.core.wake.WakeExtras
+import app.dailylife.core.wake.WakeEntry
+import app.dailylife.core.wake.WakeOutcome
 import app.dailylife.core.wake.WakePlan
+import app.dailylife.core.wake.WakeRules
+import app.dailylife.core.wake.WakeSkip
+import app.dailylife.core.wake.WakeTaskKind
 import app.dailylife.ui.inLanguage
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,6 +40,7 @@ class WakeAlarms(
 ) {
     private val context = context.applicationContext
     private val store = WakeStore(this.context)
+    val settings = WakeSettings(this.context)
     private val state = MutableStateFlow(store.all())
     val alarms: StateFlow<List<WakeAlarm>> = state.asStateFlow()
 
@@ -56,7 +63,101 @@ class WakeAlarms(
 
     fun now(): Instant = clock.instant()
 
-    fun due(alarm: WakeAlarm): Instant? = WakePlan.due(alarm, zone())
+    /** The next moment of [alarm], whether or not it will be skipped. */
+    private fun moment(alarm: WakeAlarm): Instant? = WakePlan.due(alarm, zone())
+
+    /** When [alarm] will really ring. If that cannot be worked out, its next moment: then it rings. */
+    fun due(alarm: WakeAlarm): Instant? = try {
+        val at = moment(alarm)
+        if (at == null || why(alarm, at) == null) at else WakePlan.nextRing(alarm, settings.rules.value, zone())
+    } catch (e: Exception) {
+        WakeLog.add(context, "Checking for a skip failed: it rings", e)
+        moment(alarm)
+    }
+
+    /** The next moment of an alarm that will not ring then, why, and when it rings after that, if ever. */
+    class Skipped(val at: Instant, val why: WakeSkip, val next: Instant?)
+
+    fun skipped(alarm: WakeAlarm): Skipped? {
+        val at = moment(alarm) ?: return null
+        return why(alarm, at)?.let { Skipped(at, it, due(alarm)) }
+    }
+
+    /** The alarm that really rings next, of those in the list. */
+    fun next(): Pair<WakeAlarm, Instant>? = state.value.filter { !it.timer }.mapNotNull { a -> due(a)?.let { a to it } }.minByOrNull { it.second }
+
+    /** Tests make the check fail. */
+    internal var check: (WakeAlarm, Instant) -> WakeSkip? = { alarm, at -> settings.rules.value.skip(alarm, at, zone()) }
+
+    /** Null is: ring. So is every failure, and an alarm that rang already and was snoozed. */
+    private fun why(alarm: WakeAlarm, at: Instant): WakeSkip? = try {
+        if (alarm.snoozedUntil != null) null else check(alarm, at)
+    } catch (e: Exception) {
+        WakeLog.add(context, "Checking for a skip failed: it rings", e)
+        null
+    }
+
+    /** Lets the moments go by that have come and are skipped, and writes each one down. */
+    private fun passSkipped(saved: WakeAlarm): WakeAlarm {
+        var alarm = saved
+        repeat(MAX_PASSED) {
+            val at = moment(alarm) ?: return alarm
+            if (at > now().plusSeconds(EARLY_SECONDS)) return alarm
+            val why = why(alarm, at) ?: return alarm
+            log("Alarm ${alarm.time} of ${WakeLog.time(at.toEpochMilli())} skipped: $why")
+            record(alarm.copy(ringing = at), if (why == WakeSkip.QUIET) WakeOutcome.SKIPPED_QUIET else WakeOutcome.SKIPPED_PROFILE)
+            alarm = WakePlan.skip(alarm, at)
+        }
+        return alarm
+    }
+
+    private fun record(alarm: WakeAlarm, outcome: WakeOutcome) {
+        val rang = outcome == WakeOutcome.SOLVED || outcome == WakeOutcome.STOPPED || outcome == WakeOutcome.GAVE_UP
+        settings.record(
+            listOf(
+                WakeEntry(
+                    alarm.ringing ?: now(), alarm.name, alarm.category, outcome, alarm.snoozes, alarm.extras.task != WakeTaskKind.NONE,
+                    if (rang) wrong else 0, alarm.timer, if (rang) now() else null,
+                ),
+            ),
+        )
+    }
+
+    /** Changes what may skip an alarm, and arms every alarm again by the new rules. */
+    @Synchronized
+    fun setRules(change: (WakeRules) -> WakeRules) {
+        settings.setRules(change(settings.rules.value))
+        sync()
+    }
+
+    /** The quick timer: an alarm for one exact moment, gone once it has been answered. */
+    val timer: WakeAlarm? get() = state.value.firstOrNull { it.timer }
+
+    @Synchronized
+    fun startTimer(length: Duration, name: String): Instant {
+        val at = now() + length
+        val own = settings.defaults.value.extras
+        put(
+            WakeAlarm(
+                TIMER, at.atZone(zone()).toLocalTime().truncatedTo(ChronoUnit.MINUTES), name, at = at, doneUntil = now(),
+                extras = WakeExtras(sound = own.sound, volume = own.volume, vibration = own.vibration),
+            ),
+        )
+        logPlan()
+        return at
+    }
+
+    fun cancelTimer() = delete(TIMER)
+
+    /** Wrong answers to the wake-up task since it last rang. */
+    private var wrong = 0
+
+    fun wrongAnswer() { wrong++ }
+
+    /** When the QR task was first opened for what rings now; a minute later there is another task. */
+    private var scanning: Instant? = null
+
+    fun scanningSince(): Instant = scanning ?: now().also { scanning = it }
 
     /** Settles what happened while the app was away, and arms every alarm again. Safe to call at any time. */
     @Synchronized
@@ -65,8 +166,17 @@ class WakeAlarms(
         val now = now()
         val settled = state.value.map { saved ->
             val alarm = if (saved.ringing != null && saved.id !in active) saved.copy(ringing = null) else saved
-            WakePlan.settle(alarm, now, zone()).also { if (it.missed) missed += alarm }.alarm
-        }
+            if (saved.id in active) return@map saved
+            val passed = passSkipped(alarm)
+            val at = moment(passed)
+            WakePlan.settle(passed, now, zone()).also {
+                if (it.missed) {
+                    missed += passed
+                    record(passed.copy(ringing = at), WakeOutcome.MISSED)
+                }
+            }.alarm
+        }.filterNot(::gone)
+        state.value.filter { old -> settled.none { it.id == old.id } }.forEach { drop(it.id) }
         val changed = settled - state.value.toSet()
         if (changed.isNotEmpty()) store.put(changed)
         state.value = settled
@@ -103,13 +213,17 @@ class WakeAlarms(
             }
         }, START_MS)
         // The service gives up by itself; this is for when there is none.
-        watch.postDelayed({ if (isRinging) giveUp() }, WakeService.MAX_MS + 60_000)
+        watch.postDelayed({ if (isRinging) giveUp() }, ringMs() + 60_000)
     }
+
+    /** How long it may ring before it stops by itself. */
+    internal fun ringMs(): Long = WakeExtras.together(state.value.filter { it.ringing != null }.map { it.extras }).ringMinutes * 60_000L
 
     /** Saves a new alarm (id 0) or a changed one, switched on. Returns when it will ring. */
     @Synchronized
     fun save(alarm: WakeAlarm): Instant? {
-        val id = if (alarm.id != 0) alarm.id else (state.value.maxOfOrNull { it.id } ?: 0) + 1
+        val id = if (alarm.id != 0) alarm.id else newId()
+        if (alarm.id == 0) join(id)
         val fresh = WakePlan.fresh(alarm.copy(id = id), true, now())
         put(fresh)
         logPlan()
@@ -129,10 +243,10 @@ class WakeAlarms(
 
     @Synchronized
     fun delete(id: Int) {
-        alarmManager.cancel(ring(id))
-        alarmManager.cancel(gentle(id))
-        store.remove(id)
-        state.value = state.value.filterNot { it.id == id }
+        drop(id)
+        val rules = settings.rules.value
+        profilesOf[id] = rules.profiles.filter { id in it.alarms }.map { it.id }.toSet()
+        if (rules.profiles.isNotEmpty()) runCatching { settings.setRules(rules.without(id)) }
         logPlan()
         letGo(id)
     }
@@ -140,6 +254,11 @@ class WakeAlarms(
     /** Undo of [delete]. */
     @Synchronized
     fun restore(alarm: WakeAlarm) {
+        val back = profilesOf[alarm.id].orEmpty()
+        val rules = settings.rules.value
+        if (back.isNotEmpty()) {
+            runCatching { settings.setRules(rules.copy(profiles = rules.profiles.map { if (it.id in back) it.copy(alarms = it.alarms + alarm.id) else it })) }
+        }
         put(alarm.copy(ringing = null))
         sync()
     }
@@ -149,8 +268,14 @@ class WakeAlarms(
     fun fire(id: Int) {
         val saved = find(id) ?: return log("Alarm fired, but it was deleted")
         if (id in active) return
-        val alarm = saved.copy(ringing = null)
-        val due = due(alarm) ?: return log("Alarm ${alarm.time} fired, but it is off")
+        val alarm = passSkipped(saved.copy(ringing = null))
+        if (alarm != saved.copy(ringing = null)) {
+            // Skipped, and written down. If what comes next is still to come, that is all.
+            put(alarm)
+            logPlan()
+            if (moment(alarm).let { it == null || it > now().plusSeconds(EARLY_SECONDS) }) return
+        }
+        val due = moment(alarm) ?: return log("Alarm ${alarm.time} fired, but it is off")
         if (due > now().plusSeconds(EARLY_SECONDS)) {
             // Changed at the last moment: not now.
             log("Alarm ${alarm.time} fired too early")
@@ -159,6 +284,8 @@ class WakeAlarms(
         }
         log("ALARM FIRED: ${alarm.time}, ${Duration.between(due, now()).seconds} s after its time")
         active += id
+        wrong = 0
+        scanning = null
         WakeSoftService.stop(context)
         // Saved first: whatever goes wrong from here on, the next start of the app knows it has not been answered.
         put(WakePlan.ring(alarm, due))
@@ -171,6 +298,7 @@ class WakeAlarms(
     fun stop() {
         if (isRinging) log("Stopped")
         val after = state.value.firstOrNull { it.id in active && it.extras.after != null }
+        state.value.filter { it.id in active }.forEach { record(it, if (it.extras.task == WakeTaskKind.NONE) WakeOutcome.STOPPED else WakeOutcome.SOLVED) }
         answer(WakePlan::stop)
         if (after != null) WakeSoftService.start(context, WakeSoftService.Kind.AFTER, after.id)
     }
@@ -187,11 +315,21 @@ class WakeAlarms(
 
     /** Adds alarms from a file, on or off as they were, and returns how many: those that are here already are left out. */
     @Synchronized
-    fun add(alarms: List<WakeAlarm>): Int {
+    fun add(
+        alarms: List<WakeAlarm>,
+        /** What an earlier version made of the same alarm: that one is the same too. */
+        before: (WakeAlarm) -> WakeAlarm = { it },
+        /** Receives the id each of them has here. */
+        ids: MutableList<Int> = mutableListOf(),
+    ): Int {
         var added = 0
         for (alarm in alarms) {
-            if (state.value.any { it.plain() == alarm.plain() }) continue
-            put(WakePlan.fresh(alarm.copy(id = (state.value.maxOfOrNull { it.id } ?: 0) + 1), alarm.on, now()))
+            val here = state.value.firstOrNull { it.plain() == alarm.plain() || it.plain() == before(alarm).plain() }
+            val id = here?.id ?: newId()
+            ids += id
+            if (here != null) continue
+            join(id)
+            put(WakePlan.fresh(alarm.copy(id = id), alarm.on, now()))
             added++
         }
         logPlan()
@@ -216,6 +354,7 @@ class WakeAlarms(
     fun giveUp() {
         log("Nobody answered: stopped by itself")
         val unanswered = state.value.filter { it.id in active }
+        unanswered.forEach { record(it, WakeOutcome.GAVE_UP) }
         answer(WakePlan::stop)
         if (unanswered.isNotEmpty()) Notifications.wakeMissed(texts(), unanswered, unanswered = true)
     }
@@ -239,7 +378,27 @@ class WakeAlarms(
 
     private fun find(id: Int) = state.value.firstOrNull { it.id == id }
 
+    /** In which profiles a deleted alarm was, for Undo. */
+    private val profilesOf = mutableMapOf<Int, Set<String>>()
+
+    private fun newId() = (state.value.filter { !it.timer }.maxOfOrNull { it.id } ?: 0) + 1
+
+    /** A new alarm belongs to the profile that is on: otherwise it would never ring. */
+    private fun join(id: Int) {
+        if (settings.rules.value.profile != null) runCatching { settings.setRules(settings.rules.value.with(id)) }
+    }
+
+    /** A timer that has been answered is not kept. */
+    private fun gone(alarm: WakeAlarm) = alarm.timer && !alarm.on
+
+    private fun drop(id: Int) {
+        for (action in listOf(WakeReceiver.ACTION_RING, WakeReceiver.ACTION_BEFORE, WakeReceiver.ACTION_SKIPPED)) alarmManager.cancel(intent(id, action))
+        store.remove(id)
+        state.value = state.value.filterNot { it.id == id }
+    }
+
     private fun put(alarm: WakeAlarm) {
+        if (gone(alarm)) return drop(alarm.id)
         store.put(listOf(alarm))
         state.value = (state.value.filterNot { it.id == alarm.id } + alarm).sortedBy { it.id }
         arm(alarm)
@@ -259,6 +418,11 @@ class WakeAlarms(
             armBefore(alarm)
         } catch (e: Exception) {
             Log.e(TAG, "Arming the sound before alarm ${alarm.id} failed", e)
+        }
+        try {
+            armSkipped(alarm)
+        } catch (e: Exception) {
+            Log.e(TAG, "Arming the skipped moment of alarm ${alarm.id} failed", e)
         }
     }
 
@@ -292,6 +456,24 @@ class WakeAlarms(
         }
     }
 
+    /**
+     * The alarm itself is armed for when it really rings, so nothing that happens here can lose it. The moment that is
+     * skipped only gets a look: it is written down then, or rings after all when the rules have changed or cannot be read.
+     */
+    private fun armSkipped(alarm: WakeAlarm) {
+        val intent = intent(alarm.id, WakeReceiver.ACTION_SKIPPED)
+        val at = moment(alarm)
+        if (at == null || why(alarm, at) == null) {
+            alarmManager.cancel(intent)
+            return
+        }
+        try {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), intent)
+        } catch (e: SecurityException) {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), intent)
+        }
+    }
+
     private fun beforehand(alarm: WakeAlarm) = Duration.ofMinutes(alarm.extras.preMinutes.toLong())
 
     private fun ring(id: Int) = intent(id, WakeReceiver.ACTION_RING)
@@ -307,5 +489,7 @@ class WakeAlarms(
         const val TAG = "WakeAlarms"
         const val EARLY_SECONDS = 5L
         const val START_MS = 5_000L
+        const val TIMER = 1_000_000
+        const val MAX_PASSED = 400
     }
 }

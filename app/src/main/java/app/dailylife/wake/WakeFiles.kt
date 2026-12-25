@@ -82,7 +82,7 @@ internal fun WakeFiles(wake: WakeAlarms, sounds: WakeSounds) {
     }
     // Copies of sounds that no alarm uses any more.
     LaunchedEffect(Unit) {
-        withContext(Dispatchers.IO) { runCatching { sounds.prune(wake.alarms.value.flatMap { listOfNotNull(it.extras.sound, it.extras.after) }.toSet()) } }
+        withContext(Dispatchers.IO) { runCatching { sounds.prune((wake.alarms.value.map { it.extras } + wake.settings.defaults.value.extras).flatMap { it.sounds() }.toSet()) } }
     }
     WakeSection(R.string.wake_file, R.string.wake_file_sub) {
         Column(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

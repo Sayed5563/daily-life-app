@@ -12,11 +12,12 @@ import android.os.Looper
 import android.os.PowerManager
 import androidx.core.app.ServiceCompat
 import app.dailylife.DailyLifeApp
+import app.dailylife.R
 import app.dailylife.alarm.Notifications
 import app.dailylife.core.wake.WakeExtras
 import app.dailylife.limit.AlarmPlayer
 
-/** Rings, with a notification that opens the ringing screen, until the alarm is answered or [MAX_MS] have passed. */
+/** Rings, with a notification that opens the ringing screen, until the alarm is answered or its time is up. */
 class WakeService : Service() {
     private val wake get() = (application as DailyLifeApp).container.wake
     private val handler = Handler(Looper.getMainLooper())
@@ -43,7 +44,7 @@ class WakeService : Service() {
         }
         if (awake == null) {
             awake = getSystemService(PowerManager::class.java)?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "dailylife:alarm")
-                ?.also { it.acquire(MAX_MS + 60_000) }
+                ?.also { it.acquire(wake.ringMs() + 60_000) }
         }
         val wanted = WakeExtras.together(wake.alarms.value.filter { it.ringing != null }.map { it.extras })
         // A second alarm joining in only changes the sound when it asks for more.
@@ -54,7 +55,7 @@ class WakeService : Service() {
         }
         running = true
         handler.removeCallbacksAndMessages(null)
-        handler.postDelayed({ wake.giveUp() }, MAX_MS)
+        handler.postDelayed({ wake.giveUp() }, wake.ringMs())
         return START_STICKY
     }
 
@@ -91,7 +92,8 @@ class WakeService : Service() {
     }
 
     companion object {
-        const val MAX_MS = 15 * 60_000L
+        /** When an alarm says nothing else. */
+        const val MAX_MS = WakeExtras.RING_MINUTES * 60_000L
 
         /** It has started and is making a sound. */
         @Volatile
@@ -103,7 +105,7 @@ class WakeService : Service() {
         internal fun player(context: Context, e: WakeExtras): AlarmPlayer {
             // Whatever is wrong with the user's own sound, the alarm rings.
             val own = runCatching { (context.applicationContext as DailyLifeApp).container.wakeSounds.file(e.sound) }.getOrNull()
-            return WakeSound(context, WakePart(own, volume = e.volume, fadeSeconds = e.fadeSeconds, vibration = e.vibration))
+            return WakeSound(context, WakePart(own, WakeTone.of(e.sound)?.raw ?: R.raw.wake_tone, volume = e.volume, fadeSeconds = e.fadeSeconds, vibration = e.vibration))
         }
 
         fun start(context: Context, wake: WakeAlarms) {

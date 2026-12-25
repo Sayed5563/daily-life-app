@@ -24,7 +24,7 @@ import java.io.File
 
 /** What [WakeSound] plays. As it stands: the plain alarm, loud at once, until it is stopped. */
 class WakePart(
-    /** The user's own sound; when it is missing or will not play, [builtIn] takes its place. */
+    /** The user's own sound; when it is missing or will not play, [builtIn] takes its place, and then the app's own alarm sound. */
     val own: File? = null,
     val builtIn: Int = R.raw.wake_tone,
     /** Of the alarm volume, in percent. */
@@ -61,7 +61,9 @@ class WakeSound(private val context: Context, private val part: WakePart = WakeP
         startedAt = SystemClock.elapsedRealtime()
         if (part.alarm && part.own == null) WakeLog.add(context, "Sound: the built-in one")
         part.own?.let { file -> sources += { it.setDataSource(file.path) } }
-        sources += { p -> context.resources.openRawResourceFd(part.builtIn).use { p.setDataSource(it.fileDescriptor, it.startOffset, it.length) } }
+        for (raw in setOf(part.builtIn, if (part.alarm) R.raw.wake_tone else part.builtIn)) {
+            sources += { p -> context.resources.openRawResourceFd(raw).use { p.setDataSource(it.fileDescriptor, it.startOffset, it.length) } }
+        }
         attempt("volume") { AlarmVolume.raise(audio, this) }
         // Pauses music and videos. The alarm rings whatever the answer is.
         attempt("focus") { audio.requestAudioFocus(focus) }
@@ -171,6 +173,7 @@ class WakeSound(private val context: Context, private val part: WakePart = WakeP
     private fun vibrate() {
         val pattern = when (part.vibration) {
             WakeVibration.OFF -> return
+            WakeVibration.SHORT -> longArrayOf(0, 250, 1750)
             WakeVibration.NORMAL -> longArrayOf(0, 600, 400, 600, 400, 600, 1200)
             WakeVibration.STRONG -> longArrayOf(0, 1000, 200, 1000, 200, 1000, 400)
         }

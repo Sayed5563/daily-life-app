@@ -1110,4 +1110,15 @@
     <string name="look_phone">مثل الهاتف</string>
     <string name="look_light">فاتح</string>
     <string name="look_dark">داكن</string>
+    <string name="tone_soft_piano">بيانو هادئ</string>
+    <string name="tone_calm_bells">أجراس هادئة</string>
+    <string name="tone_rain">مطر</string>
+    <string name="tone_classic">منبه كلاسيكي</string>
+    <string name="tone_beeps">صفير متقطع</string>
+    <string name="tone_rising">نغمة متصاعدة</string>
+    <string name="tone_cartoon">كرتون</string>
+    <string name="tone_digital">رقمي</string>
+    <string name="tone_bright_bells">أجراس مشرقة</string>
+    <string name="wake_vibration_short">قصير</string>
+    <string name="wake_task_qr">امسح رمزًا</string>
 </resources>
