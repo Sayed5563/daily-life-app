@@ -14,8 +14,8 @@ class AreasTest {
         assertEquals(Area.FOCUS, BlockKind.STUDY.area()); assertEquals(Area.FOCUS, BlockKind.WORK.area())
         assertEquals(Area.GAMING, BlockKind.GAMING.area())
         assertEquals(Area.READING, BlockKind.NIGHT_READING.area())
-        assertEquals(Color(0xFF4F46E5), Area.PRAYER.strong); assertEquals(Color(0xFFEDE9FE), Area.PRAYER.tint)
-        assertEquals(Color(0xFF16A34A), Area.GROW.strong); assertEquals(Color(0xFFF2F3F7), Canvas)
+        assertEquals(Color(0xFFA8480F), Area.PRAYER.strong); assertEquals(Color(0xFFFCE9DD), Area.PRAYER.tint)
+        assertEquals(Color(0xFF16A34A), Area.GROW.strong); assertEquals(Color(0xFFF1F2F6), Canvas)
     }
 
     @Test fun otherKindsMapToTheirGroups() {

@@ -23,7 +23,7 @@ object Corners {
     val Hero = 24.dp
     val HeaderBottom = 28.dp
     val Card = 24.dp
-    val RowA = 20.dp
+    val RowA = 22.dp
     val HeroA = 28.dp
 }
 
@@ -96,6 +96,16 @@ fun Modifier.slateGlows(shape: Shape): Modifier = drawBehind {
             ),
         )
     }
+}
+
+/** The page itself: its colour, and the warm light in the corner where the page begins. */
+fun Modifier.room(): Modifier = background(Canvas).drawBehind {
+    val centre = Offset(if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width * 0.8f else size.width * 0.2f, -size.width * 0.15f)
+    val r = size.width * 1.05f
+    drawRect(
+        Brush.radialGradient(listOf(Glow, Glow.copy(alpha = 0f)), centre, r),
+        size = androidx.compose.ui.geometry.Size(size.width, minOf(size.height, r)),
+    )
 }
 
 /** A soft shadow cast upward from the top edge (the bottom bar), drawn as a short fade instead of a divider line. */

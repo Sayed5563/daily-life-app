@@ -52,6 +52,8 @@ data class WakeLook(
     val clock: String = WakeClock.THIN.name,
     /** 13:05 instead of 1:05. */
     val hour24: Boolean = true,
+    /** Off when the QR task is hidden: an alarm that has it asks a sum instead. */
+    val qr: Boolean = true,
 ) {
     val wall get() = WakeWallpaper.entries.firstOrNull { it.name == wallpaper } ?: WakeWallpaper.SUNRISE
     val tint get() = WakeAccent.entries.firstOrNull { it.name == accent } ?: WakeAccent.AMBER
@@ -127,7 +129,10 @@ class WakeSettings(context: Context) {
         rulesState.value = rules
     }
 
+    init { hour24 = lookState.value.hour24 }
+
     fun setLook(look: WakeLook) {
+        hour24 = look.hour24
         prefs.edit().putString(LOOK, json.encodeToString(WakeLook.serializer(), look)).apply()
         lookState.value = look
     }

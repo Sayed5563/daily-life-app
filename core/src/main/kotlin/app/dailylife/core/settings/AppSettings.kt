@@ -46,4 +46,8 @@ data class AppSettings(
     /** Whether [gamingApps] stay closed except while gaming time runs. */
     val gamingClosed: Boolean = false,
     val gamingApps: Set<String> = emptySet(),
-)
+    /** What the user took off the screen. */
+    val hidden: Set<Feature> = emptySet(),
+) {
+    fun shows(f: Feature): Boolean = f !in hidden
+}

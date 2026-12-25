@@ -70,10 +70,12 @@ import app.dailylife.ui.nav.FeatherSmartphone
 import app.dailylife.ui.nav.FeatherUsers
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
+import app.dailylife.ui.theme.room
 import app.dailylife.ui.theme.CardShadowA
 import app.dailylife.ui.theme.HeroShapeA
 import app.dailylife.ui.theme.Ink
-import app.dailylife.ui.theme.InkFill
+import app.dailylife.ui.theme.Accent
+import app.dailylife.ui.theme.OnAccent
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.RowShapeA
@@ -92,7 +94,7 @@ import java.util.Locale
 fun MineFlow(vm: MineViewModel, onClose: () -> Unit) {
     val m = vm.maker
     BackHandler(enabled = vm.step > 0) { vm.back() }
-    Column(Modifier.fillMaxSize().background(Canvas).navigationBarsPadding().testTag("mine_root")) {
+    Column(Modifier.fillMaxSize().room().navigationBarsPadding().testTag("mine_root")) {
         TopBar(vm.step + 1, MINE_STEPS) { if (vm.step > 0) vm.back() else onClose() }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (m.ready) when (vm.step) {
@@ -182,8 +184,8 @@ private fun GoalTile(g: Goal, on: Boolean, modifier: Modifier, onTap: () -> Unit
 
 @Composable
 internal fun Tick() {
-    Box(Modifier.size(24.dp).clip(CircleShape).background(InkFill), contentAlignment = Alignment.Center) {
-        Icon(FeatherCheck, contentDescription = null, tint = OnHero, modifier = Modifier.size(14.dp))
+    Box(Modifier.size(24.dp).clip(CircleShape).background(Accent), contentAlignment = Alignment.Center) {
+        Icon(FeatherCheck, contentDescription = null, tint = OnAccent, modifier = Modifier.size(14.dp))
     }
 }
 
@@ -228,12 +230,12 @@ private fun DayCircle(d: DayOfWeek, on: Boolean, modifier: Modifier, onTap: () -
     Box(
         modifier.aspectRatio(1f).tap(onTap, role = Role.Checkbox, focusShape = CircleShape)
             .semantics { selected = on; contentDescription = full }.testTag("busy_${d.name}")
-            .clip(CircleShape).background(if (on) InkFill else Canvas),
+            .clip(CircleShape).background(if (on) Accent else Canvas),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             d.getDisplayName(TextStyle.NARROW_STANDALONE, locale), fontSize = 14.sp, fontWeight = FontWeight.Bold,
-            color = if (on) OnHero else InkSecondary, modifier = Modifier.clearAndSetSemantics {},
+            color = if (on) OnAccent else InkSecondary, modifier = Modifier.clearAndSetSemantics {},
         )
     }
 }

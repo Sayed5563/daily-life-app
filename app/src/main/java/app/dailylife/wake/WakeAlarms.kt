@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import app.dailylife.adhan.AdhanService
 import app.dailylife.alarm.Notifications
@@ -83,6 +84,17 @@ class WakeAlarms(
         return why(alarm, at)?.let { Skipped(at, it, due(alarm)) }
     }
 
+    /** What an alarm in the making would do if it were saved now. A new one joins the profile that is on. */
+    fun draft(alarm: WakeAlarm): Pair<Instant?, Skipped?> {
+        val all = settings.rules.value
+        val rules = if (alarm.id == 0) all.copy(activeProfile = null) else all
+        val fresh = WakePlan.fresh(alarm, true, now())
+        val at = moment(fresh) ?: return null to null
+        val why = runCatching { rules.skip(fresh, at, zone()) }.getOrNull() ?: return at to null
+        val next = runCatching { WakePlan.nextRing(fresh, rules, zone()) }.getOrNull()
+        return next to Skipped(at, why, next)
+    }
+
     /** The alarm that really rings next, of those in the list. */
     fun next(): Pair<WakeAlarm, Instant>? = state.value.filter { !it.timer }.mapNotNull { a -> due(a)?.let { a to it } }.minByOrNull { it.second }
 
@@ -154,10 +166,13 @@ class WakeAlarms(
 
     fun wrongAnswer() { wrong++ }
 
-    /** When the QR task was first opened for what rings now; a minute later there is another task. */
-    private var scanning: Instant? = null
+    /** Since when the QR task is open for what rings now; a minute later there is another task. Not the clock on the wall: that can be set back. */
+    private var scanning: Long? = null
 
-    fun scanningSince(): Instant = scanning ?: now().also { scanning = it }
+    /** Tests turn the time forward. */
+    internal var ticks: () -> Long = SystemClock::elapsedRealtime
+
+    fun scannedFor(): Duration = Duration.ofMillis(ticks() - (scanning ?: ticks().also { scanning = it }))
 
     /** Settles what happened while the app was away, and arms every alarm again. Safe to call at any time. */
     @Synchronized

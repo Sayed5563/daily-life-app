@@ -52,7 +52,8 @@ import app.dailylife.ui.motion.Reveal
 import app.dailylife.ui.motion.tap
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Ink
-import app.dailylife.ui.theme.InkFill
+import app.dailylife.ui.theme.Accent
+import app.dailylife.ui.theme.OnAccent
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
@@ -130,13 +131,13 @@ fun ThingScreen(initial: Thing?, onSave: (Thing) -> Unit, onDelete: () -> Unit, 
                     val full = d.getDisplayName(TextStyle.FULL, locale)
                     Box(
                         Modifier.tap({ days = days.replaceRange(i, i + 1, if (on) "0" else "1") }, role = Role.Checkbox, focusShape = CircleShape)
-                            .size(44.dp).clip(CircleShape).background(if (on) InkFill else Surface)
+                            .size(44.dp).clip(CircleShape).background(if (on) Accent else Surface)
                             .semantics { contentDescription = full; selected = on }.testTag("thing_day_${d.name}"),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             d.getDisplayName(TextStyle.NARROW, locale), style = MaterialTheme.typography.labelLarge,
-                            color = if (on) OnHero else InkSecondary,
+                            color = if (on) OnAccent else InkSecondary,
                         )
                     }
                 }
@@ -185,6 +186,6 @@ private fun Option(on: Boolean, title: Int, sub: Int, tag: String, onClick: () -
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Ink)
             Text(stringResource(sub), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
         }
-        CheckCircle(on, Area.PRAYER.fill, OnHero, InkMuted)
+        CheckCircle(on, Accent, OnAccent, InkMuted)
     }
 }

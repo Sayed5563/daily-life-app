@@ -62,7 +62,8 @@ import app.dailylife.ui.nav.FeatherMinus
 import app.dailylife.ui.nav.FeatherPlus
 import app.dailylife.ui.theme.Spacing
 import app.dailylife.ui.theme.Ink
-import app.dailylife.ui.theme.InkFill
+import app.dailylife.ui.theme.Accent
+import app.dailylife.ui.theme.OnAccent
 import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
@@ -94,13 +95,13 @@ fun PrayerSettingsScreen(vm: MeViewModel, onBack: () -> Unit) {
         }
         Card {
             Text(stringResource(R.string.ps_reminder_title), style = MaterialTheme.typography.titleMedium)
-            PillGroup(selected = u.settings.reminderMinutes, pillColor = InkFill, cornerRadius = 8.dp) {
+            PillGroup(selected = u.settings.reminderMinutes, pillColor = Accent, cornerRadius = 8.dp) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ReminderOptions.forEach { m ->
                         PillChip(
                             key = m, selected = u.settings.reminderMinutes == m, onSelect = { vm.setReminder(m) },
                             label = stringResource(if (m == 0) R.string.me_off else R.string.ps_reminder_option, m),
-                            tag = "reminder_$m", selectedLabel = OnHero, unselectedLabel = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tag = "reminder_$m", selectedLabel = OnAccent, unselectedLabel = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }

@@ -50,6 +50,7 @@ import app.dailylife.ui.motion.tap
 import app.dailylife.ui.nav.FeatherX
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
+import app.dailylife.ui.theme.room
 import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.SegmentTrack
@@ -70,7 +71,7 @@ fun LessonScreen(path: LearnPath, lesson: Lesson, readAgain: Boolean, onClose: (
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val lessonNumber = path.lessons.indexOfFirst { it.id == lesson.id } + 1
 
-    Column(Modifier.fillMaxSize().background(Canvas).statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().room().statusBarsPadding().navigationBarsPadding()) {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 CloseButton(onClose, Modifier.testTag("lesson_close"))

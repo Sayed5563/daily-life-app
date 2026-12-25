@@ -27,9 +27,9 @@ import app.dailylife.ui.nav.FeatherUsers
  * has white on it or sits on white. In light colours [strong] and [fill] are the same.
  */
 enum class Area(val fill: Color, private val lightTint: Color, private val darkStrong: Color, private val darkTint: Color) {
-    PRAYER(Color(0xFF4F46E5), Color(0xFFEDE9FE), Color(0xFFA5B4FC), Color(0xFF2B2A5C)),
+    PRAYER(Color(0xFFA8480F), Color(0xFFFCE9DD), Color(0xFFFFAA75), Color(0xFF33231B)),
     FOCUS(Color(0xFF0D9488), Color(0xFFCCFBF1), Color(0xFF5EEAD4), Color(0xFF11403C)),
-    GAMING(Color(0xFFEA580C), Color(0xFFFFEDD5), Color(0xFFFDBA74), Color(0xFF4A2812)),
+    GAMING(Color(0xFFD02F4B), Color(0xFFFDE5E8), Color(0xFFFF9BA8), Color(0xFF45181F)),
     READING(Color(0xFFDB2777), Color(0xFFFCE7F3), Color(0xFFF9A8D4), Color(0xFF4C1D38)),
     GROW(Color(0xFF16A34A), Color(0xFFDCFCE7), Color(0xFF86EFAC), Color(0xFF143E26)),
     CYAN(Color(0xFF0891B2), Color(0xFFCFFAFE), Color(0xFF67E8F9), Color(0xFF103E4B)),
@@ -49,9 +49,9 @@ fun Area.heatLevel(level: Int): Color = when (level) {
     else -> tint.copy(alpha = 0.5f)
 }
 
-/** Lighter prayer indigo pair, for accents on the indigo hero card. */
-val PrayerLight = Color(0xFFA5B4FC)
-val PrayerPale = Color(0xFFE0E7FF)
+/** Lighter warm pair, for accents on the prayer hero card. */
+val PrayerLight = Color(0xFFFFC9A3)
+val PrayerPale = Color(0xFFFFE7D6)
 
 fun BlockKind.area(): Area = when (this) {
     BlockKind.STUDY, BlockKind.WORK -> Area.FOCUS

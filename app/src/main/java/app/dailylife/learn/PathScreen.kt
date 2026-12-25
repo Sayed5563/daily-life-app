@@ -47,8 +47,10 @@ import app.dailylife.ui.nav.FeatherCheck
 import app.dailylife.ui.nav.FeatherChevronLeft
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
+import app.dailylife.ui.theme.room
 import app.dailylife.ui.theme.Ink
-import app.dailylife.ui.theme.InkFill
+import app.dailylife.ui.theme.Accent
+import app.dailylife.ui.theme.OnAccent
 import app.dailylife.ui.theme.LockedRow
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
@@ -71,7 +73,7 @@ fun PathScreen(
     LaunchedEffect(d) {
         if (d != null) loaded.value = true else if (loaded.value) onBack()
     }
-    if (d == null) return Box(Modifier.fillMaxSize().background(Canvas)) { ScreenSkeleton(Modifier.statusBarsPadding()) }
+    if (d == null) return Box(Modifier.fillMaxSize().room()) { ScreenSkeleton(Modifier.statusBarsPadding()) }
     PathContent(d, onBack, onOpenLesson)
 }
 
@@ -82,7 +84,7 @@ fun PathContent(detail: PathDetail, onBack: () -> Unit, onOpenLesson: (pathId: S
     val arabic = isArabic()
     val total = path.lessons.size
     val done = detail.statuses.count { it == LessonStatus.DONE }
-    Column(Modifier.fillMaxSize().background(Canvas).verticalScroll(rememberScrollState()).testTag("path_screen")) {
+    Column(Modifier.fillMaxSize().room().verticalScroll(rememberScrollState()).testTag("path_screen")) {
         Column(
             Modifier.fillMaxWidth().background(area.fill, RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
                 .statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
@@ -166,8 +168,8 @@ private fun OpenRow(lesson: Lesson, number: Int, area: Area, onOpen: () -> Unit)
             )
         }
         Text(
-            stringResource(R.string.learn_start), color = OnHero, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.testTag("path_start_${lesson.id}").clip(CircleShape).background(InkFill, CircleShape)
+            stringResource(R.string.learn_start), color = OnAccent, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.testTag("path_start_${lesson.id}").clip(CircleShape).background(Accent, CircleShape)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         )
     }

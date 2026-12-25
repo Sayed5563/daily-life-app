@@ -66,6 +66,7 @@ import app.dailylife.ui.motion.tap
 import app.dailylife.ui.nav.FeatherChevronLeft
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
+import app.dailylife.ui.theme.room
 import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
@@ -103,7 +104,7 @@ fun ProgrammeScreen(vm: ProgrammeViewModel, onBack: () -> Unit, onFinished: () -
     }
     val progress = ui.progress
     if (run == null || progress == null) {
-        Box(Modifier.fillMaxSize().background(Canvas).testTag("programme_screen"))
+        Box(Modifier.fillMaxSize().room().testTag("programme_screen"))
         return
     }
 
@@ -117,7 +118,7 @@ fun ProgrammeScreen(vm: ProgrammeViewModel, onBack: () -> Unit, onFinished: () -
     val todayRecord = run.days[progress.day]
 
     Column(
-        Modifier.fillMaxSize().background(Canvas).verticalScroll(rememberScrollState()).testTag("programme_screen"),
+        Modifier.fillMaxSize().room().verticalScroll(rememberScrollState()).testTag("programme_screen"),
     ) {
         Header(ui, area, onBack)
         Column(Modifier.padding(horizontal = Spacing.Screen, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {

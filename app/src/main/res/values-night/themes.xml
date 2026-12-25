@@ -2,6 +2,6 @@
 <resources>
     <!-- Only the moment before the first picture; the app draws its own colours. -->
     <style name="Theme.DailyLife" parent="Theme.AppCompat.NoActionBar">
-        <item name="android:windowBackground">#0F1217</item>
+        <item name="android:windowBackground">#0A0D14</item>
     </style>
 </resources>

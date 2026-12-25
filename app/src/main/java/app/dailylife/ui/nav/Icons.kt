@@ -399,3 +399,69 @@ val FeatherLightbulb: ImageVector = feather("lightbulb") {
     strokeSvg("M15 14C15.2 13 15.7 12.3 16.5 11.5C17.5 10.6 18 9.3 18 8A6 6 0 0 0 6 8C6 9 6.2 10.2 7.5 11.5C8.2 12.2 8.8 13 9 14")
     strokeSvg("M9 18H15M10 22H14")
 }
+
+/** An alarm clock. */
+val FeatherAlarm: ImageVector = feather("alarm") {
+    strokeSvg("M19 13A7 7 0 1 1 5 13A7 7 0 1 1 19 13Z")
+    strokeSvg("M12 9.5V13L14.5 14.5M5 3.5L2 6.2M19 3.5L22 6.2M7 18.5L5 21M17 18.5L19 21")
+}
+
+/** A fork and a knife. */
+val FeatherFood: ImageVector = feather("food") {
+    strokeSvg("M7 2V22M4 2V7A3 3 0 0 0 10 7V2M17 22V2C14.5 3 13.5 6 13.5 9.5V14H17")
+}
+
+/** Someone running. */
+val FeatherRun: ImageVector = feather("run") {
+    strokeSvg("M16.5 4A1.7 1.7 0 1 1 13.1 4A1.7 1.7 0 1 1 16.5 4Z")
+    strokeSvg("M5 10.5L8.5 7.5L13 8L10 13.5L14 16.5L13 21.5M10 13.5L8.5 17L4 18.5M13 8L15.5 11.5L19 11")
+}
+
+/** Feather "bell". */
+val FeatherBell: ImageVector = feather("bell") {
+    strokeSvg("M18 8A6 6 0 0 0 6 8C6 15 3 17 3 17H21S18 15 18 8M13.73 21A2 2 0 0 1 10.27 21")
+}
+
+/** Feather "bell-off". */
+val FeatherBellOff: ImageVector = feather("bell-off") {
+    strokeSvg("M13.73 21A2 2 0 0 1 10.27 21M18.63 13A17.89 17.89 0 0 1 18 8M6.26 6.26A5.86 5.86 0 0 0 6 8C6 15 3 17 3 17H17M18 8A6 6 0 0 0 8.67 3.05M1 1L23 23")
+}
+
+/** Feather "volume-2". */
+val FeatherVolume: ImageVector = feather("volume") {
+    strokeSvg("M11 5L6 9H2V15H6L11 19ZM15.54 8.46A5 5 0 0 1 15.54 15.53M19.07 4.93A10 10 0 0 1 19.07 19.07")
+}
+
+/** Feather "image". */
+val FeatherImage: ImageVector = feather("image") {
+    strokeSvg("M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM10 8.5A1.5 1.5 0 1 1 7 8.5A1.5 1.5 0 1 1 10 8.5ZM21 15L16 10L5 21")
+}
+
+/** Feather "layers". */
+val FeatherLayers: ImageVector = feather("layers") { strokeSvg("M12 2L2 7L12 12L22 7ZM2 17L12 22L22 17M2 12L12 17L22 12") }
+
+/** Feather "copy". */
+val FeatherCopy: ImageVector = feather("copy") {
+    strokeSvg("M11 9H20A2 2 0 0 1 22 11V20A2 2 0 0 1 20 22H11A2 2 0 0 1 9 20V11A2 2 0 0 1 11 9ZM5 15H4A2 2 0 0 1 2 13V4A2 2 0 0 1 4 2H13A2 2 0 0 1 15 4V5")
+}
+
+/** Feather "file-text". */
+val FeatherFile: ImageVector = feather("file") { strokeSvg("M14 2H6A2 2 0 0 0 4 4V20A2 2 0 0 0 6 22H18A2 2 0 0 0 20 20V8ZM14 2V8H20M16 13H8M16 17H8") }
+
+/** Feather "eye". */
+val FeatherEye: ImageVector = feather("eye") { strokeSvg("M1 12S5 4 12 4S23 12 23 12S19 20 12 20S1 12 1 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12Z") }
+
+/** Feather "lock". */
+val FeatherLock: ImageVector = feather("lock") {
+    strokeSvg("M5 11H19A2 2 0 0 1 21 13V20A2 2 0 0 1 19 22H5A2 2 0 0 1 3 20V13A2 2 0 0 1 5 11ZM7 11V7A5 5 0 0 1 17 7V11")
+}
+
+/** Feather "play" and "pause". */
+val FeatherPlay: ImageVector = feather("play") { strokeSvg("M6 3L20 12L6 21Z") }
+val FeatherPause: ImageVector = feather("pause") { strokeSvg("M7 4V20M17 4V20") }
+
+/** Feather "bar-chart". */
+val FeatherChart: ImageVector = feather("chart") { strokeSvg("M12 20V10M18 20V4M6 20V16") }
+
+/** The corners of a code to scan. */
+val FeatherScan: ImageVector = feather("scan") { strokeSvg("M3 8V5A2 2 0 0 1 5 3H8M16 3H19A2 2 0 0 1 21 5V8M21 16V19A2 2 0 0 1 19 21H16M8 21H5A2 2 0 0 1 3 19V16M7 12H17") }

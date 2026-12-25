@@ -34,8 +34,8 @@ fun DailyLifeTheme(lang: Lang, dark: Boolean = isDark(), content: @Composable ()
     // Before anything below reads a colour.
     if (darkColours != dark) darkColours = dark
     val colors = (if (dark) darkColorScheme() else lightColorScheme()).copy(
-        primary = InkFill,
-        onPrimary = OnHero,
+        primary = Accent,
+        onPrimary = OnAccent,
         secondary = Area.SLATE.fill,
         onSecondary = OnHero,
         secondaryContainer = Area.SLATE.tint,

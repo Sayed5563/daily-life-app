@@ -49,7 +49,8 @@ import app.dailylife.ui.components.AppCard
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
 import app.dailylife.ui.theme.Ink
-import app.dailylife.ui.theme.InkFill
+import app.dailylife.ui.theme.Accent
+import app.dailylife.ui.theme.OnAccent
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
@@ -107,7 +108,7 @@ internal fun HeatMap(u: MeUi, vm: MeViewModel) {
             }
             PillSelector(
                 options = ShownHabits, selected = u.habit, onSelect = vm::chooseHabit,
-                pillColor = InkFill, cornerRadius = 50.dp, trackColor = Canvas, tag = { "heat_chip_${it.name}" },
+                pillColor = Accent, cornerRadius = 50.dp, trackColor = Canvas, tag = { "heat_chip_${it.name}" },
             ) { h, selected -> HabitChip(h, selected, u.streaks[h] ?: 0) }
             Grid(u, locale)
             Legend(u.habit.area())
@@ -131,12 +132,12 @@ private fun HabitChip(h: Habit, selected: Boolean, streak: Int) {
         Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(habitName(h), style = MaterialTheme.typography.labelMedium, color = pillContentColor(selected, OnHero, InkSecondary))
+        Text(habitName(h), style = MaterialTheme.typography.labelMedium, color = pillContentColor(selected, OnAccent, InkSecondary))
         if (streak > 0) {
             AnimatedCount(streak) { shown ->
                 Text(
-                    shown.toString(), style = MaterialTheme.typography.labelSmall, color = pillContentColor(selected, InkFill, OnHero),
-                    modifier = Modifier.clip(CircleShape).background(pillContentColor(selected, OnHero, h.area().fill)).padding(horizontal = 6.dp)
+                    shown.toString(), style = MaterialTheme.typography.labelSmall, color = pillContentColor(selected, Accent, OnAccent),
+                    modifier = Modifier.clip(CircleShape).background(pillContentColor(selected, OnAccent, h.area().fill)).padding(horizontal = 6.dp)
                         .testTag("streak_${h.name}"),
                 )
             }

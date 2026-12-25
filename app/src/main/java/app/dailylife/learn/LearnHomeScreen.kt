@@ -52,6 +52,7 @@ import app.dailylife.ui.nav.FeatherCheck
 import app.dailylife.ui.motion.tap
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
+import app.dailylife.ui.theme.room
 import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
@@ -76,7 +77,7 @@ fun LearnHomeScreen(
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
     val ui by vm.ui.collectAsState()
-    val u = ui ?: return Box(Modifier.fillMaxSize().background(Canvas))
+    val u = ui ?: return Box(Modifier.fillMaxSize().room())
     LearnHomeContent(u, onOpenLesson, onOpenReview, onOpenPath)
 }
 

@@ -384,7 +384,7 @@ class WakeExtrasAppTest {
     fun buttonsInOrder() {
         var solved = false
         val order = WakeTask.Order(listOf(3, 1, 4, 2), listOf(1, 2, 3, 4))
-        show { WakeTaskPanel(WakeExtras(task = WakeTaskKind.ORDER), { solved = true }, {}, { order }) }.use {
+        show { WakeTaskPanel(WakeExtras(task = WakeTaskKind.ORDER), { solved = true }, {}, newTask = { order }) }.use {
             press("wake_key_3"); press("wake_key_2")
             rule.onNodeWithTag("wake_wrong").assertTextContains("Not right. Try again.")
             listOf(3, 1, 4).forEach { press("wake_key_$it") }
@@ -495,7 +495,7 @@ class WakeExtrasAppTest {
     fun theOptionsAreChosenInTheApp() {
         var done = false
         show { WakeEditScreen(wake, sounds, null) { done = true } }.use {
-            rule.onNodeWithTag("wake_volume_less").assertDoesNotExist()
+            rule.onNodeWithTag("wake_task_ORDER").assertDoesNotExist()
             listOf(
                 "wake_more_options", "wake_volume_less", "wake_fade_30", "wake_vibration_STRONG", "wake_before_more", "wake_after_true",
                 "wake_task_ORDER", "wake_level_MEDIUM", "wake_rounds_more", "wake_save",

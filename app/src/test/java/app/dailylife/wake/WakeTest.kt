@@ -424,19 +424,19 @@ class WakeTest {
                 a.setContentView(androidx.compose.ui.platform.ComposeView(a).apply {
                     setContent {
                         DailyLifeTheme(Lang.EN) {
-                            if (page == -1) WakeListScreen(wake, app.container.wakeSounds, onAdd = { page = null }, onEdit = { page = it }, onLog = {}, onBack = {})
+                            if (page == -1) WakePage(wake, onAdd = { page = null }, onEdit = { page = it }, onSettings = {})
                             else WakeEditScreen(wake, app.container.wakeSounds, page) { page = -1 }
                         }
                     }
                 })
             }
-            fun tap(tag: String) { rule.onNodeWithTag(tag).performScrollTo().performClick() }
+            fun tap(tag: String) { runCatching { rule.onNodeWithTag(tag).performScrollTo() }; rule.onNodeWithTag(tag).performClick() }
             rule.onNodeWithTag("wake_none").assertExists()
             tap("wake_add")
-            tap("wake_day_MONDAY"); tap("wake_more")
-            rule.onNodeWithTag("wake_name").performTextInput("Exam")
+            tap("wake_day_MONDAY"); tap("wake_snooze_for_10")
+            rule.onNodeWithTag("wake_name").performScrollTo().performTextInput("Exam")
             tap("wake_save")
-            rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("Exam · Mon")).fetchSemanticsNodes().isNotEmpty() }
+            rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("Exam · Mon", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             assertEquals(10, wake.alarms.value.single().snoozeMinutes)
             rule.onNodeWithTag("wake_on_1").performScrollTo().assertIsOn().performClick()
             rule.onNodeWithTag("wake_on_1").assertIsOff()

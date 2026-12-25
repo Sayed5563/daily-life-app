@@ -2,7 +2,7 @@
 <resources>
     <!-- The same as values/themes.xml, plus the Android 12+ start screen in the app's own background. -->
     <style name="Theme.DailyLife" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="android:windowBackground">#F6F7F8</item>
-        <item name="android:windowSplashScreenBackground">#F6F7F8</item>
+        <item name="android:windowBackground">#F1F2F6</item>
+        <item name="android:windowSplashScreenBackground">#F1F2F6</item>
     </style>
 </resources>

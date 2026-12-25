@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The app's own prayer indigo and amber (ui/theme/Areas.kt), for the parts of the widget the launcher draws. -->
-    <color name="widget_indigo">#4F46E5</color>
+    <!-- The app's own prayer orange and amber (ui/theme/Areas.kt), for the parts of the widget the launcher draws. -->
+    <color name="widget_indigo">#A8480F</color>
     <color name="widget_amber">#B45309</color>
-    <color name="widget_pale">#E0E7FF</color>
+    <color name="widget_pale">#FCE9DD</color>
     <color name="widget_white_soft">#33FFFFFF</color>
     <color name="widget_white">#FFFFFF</color>
 </resources>

@@ -40,6 +40,8 @@ metrics-performance = { module = "androidx.metrics:metrics-performance", version
 core = { module = "androidx.core:core-ktx", version.ref = "core" }
 glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 
+zxing-core = { module = "com.google.zxing:core", version = "3.5.3" }
+
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

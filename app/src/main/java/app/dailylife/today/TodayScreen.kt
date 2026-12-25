@@ -62,8 +62,10 @@ import app.dailylife.ui.nav.FeatherMonitor
 import app.dailylife.ui.nav.FeatherPlus
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
+import app.dailylife.ui.theme.room
 import app.dailylife.ui.theme.Ink
-import app.dailylife.ui.theme.InkFill
+import app.dailylife.ui.theme.Accent
+import app.dailylife.ui.theme.OnAccent
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
@@ -106,7 +108,7 @@ fun TodayScreen(
     // The ticking state is reduced to what the screen as a whole needs; only the clock reads every second.
     val state by remember(vm) { vm.state.map { it.steady() }.distinctUntilChanged() }.collectAsState(vm.state.value.steady())
     // Placeholder shapes show at once; the content cross-fades in over them when it is ready.
-    LoadingGate(state != null, placeholder = { Box(Modifier.fillMaxSize().background(Canvas)) { ScreenSkeleton(blocks = listOf(280.dp, 200.dp, 72.dp)) } }) {
+    LoadingGate(state != null, placeholder = { Box(Modifier.fillMaxSize().room()) { ScreenSkeleton(blocks = listOf(280.dp, 200.dp, 72.dp)) } }) {
         when (val s = state) {
             null -> Unit
             TodayState.NoPlace -> NoPlace(onSetCity)
@@ -129,7 +131,7 @@ private fun TodayState?.steady(): TodayState? = when (this) {
 @Composable
 private fun NoPlace(onSetCity: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().background(Canvas).padding(32.dp).testTag("today_no_place"),
+        Modifier.fillMaxSize().room().padding(32.dp).testTag("today_no_place"),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -149,7 +151,7 @@ private fun Page(
     val date = ui.date.format(DateTimeFormatter.ofPattern("EEEE d MMMM", LocalConfiguration.current.locales[0]))
 
     Column(
-        Modifier.fillMaxSize().background(Canvas).verticalScroll(rememberScrollState())
+        Modifier.fillMaxSize().room().verticalScroll(rememberScrollState())
             .padding(horizontal = Spacing.Screen, vertical = 20.dp).testTag("today_scroll"),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
@@ -233,7 +235,7 @@ private fun ThingRow(t: Thing, done: Boolean, left: Int?, running: Int?, onToggl
                 .padding(start = 20.dp, top = 12.dp, bottom = 12.dp).testTag("thing_${t.id}"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            CheckCircle(done, InkFill, OnHero, InkMuted)
+            CheckCircle(done, Accent, OnAccent, InkMuted)
             Column(Modifier.weight(1f)) {
                 Text(
                     t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,

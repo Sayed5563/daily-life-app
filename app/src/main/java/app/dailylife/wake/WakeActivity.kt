@@ -82,10 +82,18 @@ class WakeActivity : ComponentActivity() {
                             time = clockTime()
                         }
                     }
+                    val look by wake.settings.look.collectAsState()
+                    val photo = rememberWakePhoto(wake.settings, look)
                     if (ringing.isEmpty() && stopped) {
-                        WakeDoneScreen(time, sound == WakeSoftService.Kind.AFTER, { WakeSoftService.stop(this) }, ::openToday, ::finish)
+                        WakeDoneScreen(
+                            time, sound == WakeSoftService.Kind.AFTER, { WakeSoftService.hush(this) }, ::openToday, ::finish,
+                            look, photo, must = WakeSoftService.must,
+                        )
                     } else {
-                        WakeRingScreen(time, shown, onSnooze = wake::snooze, onStop = { stopped = true; wake.stop() }, toTask = toTask)
+                        WakeRingScreen(
+                            time, shown, onSnooze = wake::snooze, onStop = { stopped = true; wake.stop() }, toTask = toTask,
+                            look = look, photo = photo, qr = QrTask(look.qr, wake::scannedFor), onWrong = wake::wrongAnswer,
+                        )
                     }
                 }
             }
@@ -100,7 +108,7 @@ class WakeActivity : ComponentActivity() {
     /** The Today page is behind the lock: the phone asks for its code first, and nothing happens if that is cancelled. */
     private fun openToday() {
         val open = {
-            WakeSoftService.stop(this)
+            WakeSoftService.hush(this)
             startActivity(
                 Intent(this, MainActivity::class.java).putExtra(Notifications.EXTRA_ROUTE, Routes.TODAY)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),

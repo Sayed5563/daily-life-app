@@ -80,6 +80,7 @@ import app.dailylife.ui.theme.RowShapeA
 import app.dailylife.ui.theme.softShadow
 import app.dailylife.ui.theme.floatingCard
 import app.dailylife.ui.theme.Canvas
+import app.dailylife.ui.theme.room
 import app.dailylife.ui.theme.Night
 import app.dailylife.ui.theme.SlateMuted
 import app.dailylife.ui.theme.Ink
@@ -97,7 +98,7 @@ private val Hhmm = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
 @Composable
 fun SetupFlow(vm: SetupViewModel, onFinished: () -> Unit) {
     BackHandler(enabled = vm.step > 0) { vm.back() }
-    Column(Modifier.fillMaxSize().background(Canvas).navigationBarsPadding().testTag("setup_root")) {
+    Column(Modifier.fillMaxSize().room().navigationBarsPadding().testTag("setup_root")) {
         if (vm.step == 0) {
             WelcomeHeader()
         } else {

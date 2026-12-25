@@ -65,7 +65,8 @@ import app.dailylife.ui.theme.CardShadowA
 import app.dailylife.ui.theme.RowShapeA
 import app.dailylife.ui.theme.floatingCard
 import app.dailylife.ui.theme.Ink
-import app.dailylife.ui.theme.InkFill
+import app.dailylife.ui.theme.Accent
+import app.dailylife.ui.theme.OnAccent
 import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
@@ -109,12 +110,12 @@ private fun WeekPicker(vm: MeViewModel, onBack: () -> Unit, onEdit: (DayTemplate
             val chosen = u.settings.week[day]
             Card {
                 Text(day.getDisplayName(TextStyle.FULL, locale), style = MaterialTheme.typography.titleMedium)
-                PillGroup(selected = chosen, pillColor = InkFill, cornerRadius = 8.dp) {
+                PillGroup(selected = chosen, pillColor = Accent, cornerRadius = 8.dp) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         DayTemplate.entries.forEach { t ->
                             PillChip(
                                 key = t, selected = chosen == t, onSelect = { vm.setDayTemplate(day, t) }, label = templateName(t),
-                                tag = "day_${day.name}_${t.name}", selectedLabel = OnHero, unselectedLabel = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tag = "day_${day.name}_${t.name}", selectedLabel = OnAccent, unselectedLabel = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }

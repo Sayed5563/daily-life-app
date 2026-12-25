@@ -40,7 +40,7 @@ import app.dailylife.R
 import app.dailylife.core.wake.WakeExtras
 import app.dailylife.core.wake.WakeTask
 import app.dailylife.ui.motion.tap
-import app.dailylife.ui.theme.Night
+import app.dailylife.ui.theme.Wall
 import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.OnHeroMuted
 import app.dailylife.ui.theme.OnHeroSoft
@@ -50,7 +50,10 @@ import app.dailylife.ui.theme.OnHeroSoft
  * keyboard may not be there on the lock screen, and is not there before the first unlock.
  */
 @Composable
-internal fun WakeTaskPanel(extras: WakeExtras, onSolved: () -> Unit, onBack: () -> Unit, newTask: (WakeExtras) -> WakeTask? = { WakeTask.next(it.task, it.level) }) {
+internal fun WakeTaskPanel(
+    extras: WakeExtras, onSolved: () -> Unit, onBack: () -> Unit, accent: Color = OnHero, onWrong: () -> Unit = {},
+    newTask: (WakeExtras) -> WakeTask? = { WakeTask.next(it.task, it.level) },
+) {
     var round by rememberSaveable { mutableIntStateOf(1) }
     var wrong by remember(round) { mutableStateOf(false) }
     val task = remember(round, extras.task, extras.level) { newTask(extras) }
@@ -58,6 +61,7 @@ internal fun WakeTaskPanel(extras: WakeExtras, onSolved: () -> Unit, onBack: () 
         wrong = false
         if (round >= extras.rounds) onSolved() else round += 1
     }
+    val says = { bad: Boolean -> wrong = bad; if (bad) onWrong() }
     Column(Modifier.fillMaxWidth().testTag("wake_task"), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             stringResource(
@@ -72,9 +76,9 @@ internal fun WakeTaskPanel(extras: WakeExtras, onSolved: () -> Unit, onBack: () 
         // Sums and number keys run from left to right in Arabic too.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             when (task) {
-                is WakeTask.Maths -> Typed(round, task.question, task.answer.toString(), done) { wrong = it }
-                is WakeTask.Code -> Typed(round, task.code.toList().joinToString(" "), task.code, done) { wrong = it }
-                is WakeTask.Order -> InOrder(round, task, done) { wrong = it }
+                is WakeTask.Maths -> Typed(round, task.question, task.answer.toString(), accent, done, says)
+                is WakeTask.Code -> Typed(round, task.code.toList().joinToString(" "), task.code, accent, done, says)
+                is WakeTask.Order -> InOrder(round, task, done, says)
                 null -> Unit
             }
         }
@@ -90,7 +94,7 @@ internal fun WakeTaskPanel(extras: WakeExtras, onSolved: () -> Unit, onBack: () 
 }
 
 @Composable
-private fun Typed(round: Int, question: String, answer: String, onRight: () -> Unit, onWrong: (Boolean) -> Unit) {
+private fun Typed(round: Int, question: String, answer: String, accent: Color, onRight: () -> Unit, onWrong: (Boolean) -> Unit) {
     var typed by remember(round) { mutableStateOf("") }
     Text(question, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 40.sp, lineHeight = 48.sp), color = OnHero, modifier = Modifier.testTag("wake_question"))
     Text(
@@ -105,7 +109,7 @@ private fun Typed(round: Int, question: String, answer: String, onRight: () -> U
     Keys {
         Key("⌫", "wake_key_delete", Modifier.weight(1f).semantics { contentDescription = remove }) { typed = typed.dropLast(1) }
         Key("0", "wake_key_0", Modifier.weight(1f)) { add(0) }
-        Key(stringResource(R.string.wake_key_ok), "wake_key_ok", Modifier.weight(1f), OnHero, Night) {
+        Key(stringResource(R.string.wake_key_ok), "wake_key_ok", Modifier.weight(1f), accent, Wall.OnStop) {
             if (typed == answer) onRight() else if (typed.isNotEmpty()) { typed = ""; onWrong(true) }
         }
     }
@@ -117,7 +121,7 @@ private fun InOrder(round: Int, task: WakeTask.Order, onRight: () -> Unit, onWro
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("wake_question")) {
         task.target.forEachIndexed { i, n ->
             Text(
-                "$n", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, color = if (i < pressed) Night else OnHero,
+                "$n", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, color = if (i < pressed) Wall.OnStop else OnHero,
                 modifier = Modifier.clip(Rounded).background(if (i < pressed) OnHero else OnHeroSoft).padding(horizontal = 14.dp, vertical = 8.dp),
             )
         }

@@ -27,6 +27,7 @@ import app.dailylife.R
 import app.dailylife.ui.motion.tap
 import app.dailylife.ui.nav.FeatherChevronLeft
 import app.dailylife.ui.theme.Canvas
+import app.dailylife.ui.theme.room
 import app.dailylife.ui.theme.Spacing
 import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.screenTitle
@@ -34,7 +35,7 @@ import app.dailylife.ui.theme.screenTitle
 /** The frame every settings screen shares: a back arrow, a title and a scrolling body. */
 @Composable
 internal fun SettingsPage(title: String, tag: String, onBack: () -> Unit, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Canvas).statusBarsPadding().testTag(tag)) {
+    Column(Modifier.fillMaxSize().room().statusBarsPadding().testTag(tag)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),

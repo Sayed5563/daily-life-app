@@ -56,6 +56,7 @@ import app.dailylife.ui.nav.FeatherMoon
 import app.dailylife.ui.nav.FeatherPlus
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
+import app.dailylife.ui.theme.room
 import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.InkMuted
@@ -64,7 +65,8 @@ import app.dailylife.ui.theme.PrayerLight
 import app.dailylife.ui.theme.PrayerPale
 import app.dailylife.ui.theme.RowShapeA
 import app.dailylife.ui.theme.CardShadowA
-import app.dailylife.ui.theme.InkFill
+import app.dailylife.ui.theme.Accent
+import app.dailylife.ui.theme.OnAccent
 import app.dailylife.ui.theme.Spacing
 import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.area
@@ -85,7 +87,7 @@ fun FullDayScreen(
     val state by vm.state.collectAsState()
     val ui = (state as? TodayState.Ready)?.ui
     if (ui == null) {
-        Box(Modifier.fillMaxSize().background(Canvas).testTag("full_day")) { ScreenSkeleton(blocks = listOf(72.dp, 72.dp, 72.dp, 72.dp)) }
+        Box(Modifier.fillMaxSize().room().testTag("full_day")) { ScreenSkeleton(blocks = listOf(72.dp, 72.dp, 72.dp, 72.dp)) }
         return
     }
     CompositionLocalProvider(LocalActiveLimit provides activeLimitUi(activeLimit, ui)) {
@@ -102,7 +104,7 @@ private fun Content(vm: TodayViewModel, ui: TodayUi, onBack: () -> Unit, onStart
     val deletedText = stringResource(R.string.msg_deleted)
     val undoText = stringResource(R.string.msg_undo)
 
-    Column(Modifier.fillMaxSize().background(Canvas).verticalScroll(rememberScrollState()).testTag("full_day")) {
+    Column(Modifier.fillMaxSize().room().verticalScroll(rememberScrollState()).testTag("full_day")) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -284,7 +286,7 @@ private fun BlockRow(item: TimelineItem.Planned, done: Boolean, onOpen: () -> Un
                     )
                 }
             }
-            CheckCircle(done, InkFill, OnHero, InkMuted, Modifier.tap(onToggle, haptic = true, focusShape = CircleShape).testTag("check_${block.id}"))
+            CheckCircle(done, Accent, OnAccent, InkMuted, Modifier.tap(onToggle, haptic = true, focusShape = CircleShape).testTag("check_${block.id}"))
         }
     }
 }

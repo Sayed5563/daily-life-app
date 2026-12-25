@@ -17,21 +17,38 @@ val Dusk = Color(0xFFC98A6B)
 val TextPrimary = Color(0xFF1A1D22)
 
 // Night screens and shared surfaces (the night screens keep these).
-val Surface: Color get() = pick(Color(0xFFFFFFFF), Color(0xFF1B1F28))
+val Surface: Color get() = pick(Color(0xFFFFFFFF), Color(0xFF141923))
+
+/** A tile inside a card, and the track of a row of choices. */
+val Inset: Color get() = pick(Color(0xFFF0F1F5), Color(0xFF1D2430))
 val SlateRail = Color(0xFF3B4A6B)
 val SlateMuted = Color(0xFFC9D6E8)
 
 /** Quiet track and divider grey. */
-val ProgressTrack: Color get() = pick(Color(0xFFEEF2F5), Color(0xFF2B303B))
+val ProgressTrack: Color get() = pick(Color(0xFFE4E6EC), Color(0xFF262E3B))
 
-// New look A: page background and ink scale.
-val Canvas: Color get() = pick(Color(0xFFF2F3F7), Color(0xFF0F1217))
-val Ink: Color get() = pick(Color(0xFF14161C), Color(0xFFF1F3F7))
-val InkSecondary: Color get() = pick(Color(0xFF6B7280), Color(0xFFA9B1BF))
-val InkMuted: Color get() = pick(Color(0xFF9CA3AF), Color(0xFF7D8594))
+// The Nightstand look: a quiet room, and one warm light.
+val Canvas: Color get() = pick(Color(0xFFF1F2F6), Color(0xFF0A0D14))
+val Ink: Color get() = pick(Color(0xFF151922), Color(0xFFF0F2F7))
+val InkSecondary: Color get() = pick(Color(0xFF5F6878), Color(0xFF98A2B3))
+val InkMuted: Color get() = pick(Color(0xFF8A92A0), Color(0xFF7D8594))
 
-/** The black of a main button or a chosen chip, with [OnHero] on it: in the dark it is a colour, as black would not be seen. */
-val InkFill: Color get() = pick(Color(0xFF14161C), Color(0xFF4F46E5))
+/** The warm light: what is chosen or on, and the main button. [OnAccent] is what stands on it. */
+val Accent: Color get() = pick(Color(0xFFF08A48), Color(0xFFFF9A5E))
+val OnAccent = Color(0xFF2A1406)
+
+/** The warm light as words and icons, and as a quiet fill behind them. */
+val AccentText: Color get() = pick(Color(0xFFA8480F), Color(0xFFFFAA75))
+val AccentSoft: Color get() = pick(Color(0xFFFCE9DD), Color(0xFF33231B))
+
+/** The light at the top of a page. */
+val Glow: Color get() = pick(Color(0x33F08A48), Color(0x2BFF9254))
+
+/** Done, or all is well. */
+val Good: Color get() = pick(Color(0xFF1B7F4B), Color(0xFF5CCB8F))
+
+/** A short message at the bottom of the page, with [OnHero] on it. */
+val InkFill: Color get() = pick(Color(0xFF151922), Color(0xFF2A3240))
 
 /** Content on a hero card, and the translucent fill of a secondary pill on one. */
 val OnHero = Color.White

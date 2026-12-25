@@ -53,7 +53,8 @@ import app.dailylife.ui.components.IconCircle
 import app.dailylife.ui.motion.tap
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Ink
-import app.dailylife.ui.theme.InkFill
+import app.dailylife.ui.theme.Accent
+import app.dailylife.ui.theme.OnAccent
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
 import app.dailylife.ui.theme.OnHeroFaint
@@ -223,9 +224,9 @@ fun TopicPills(topics: List<Topic>, selected: Topic?, onSelect: (Topic?) -> Unit
 internal fun ChoicePill(label: String, on: Boolean, tag: String, onClick: () -> Unit) {
     val shape = RoundedCornerShape(percent = 50)
     Text(
-        label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (on) OnHero else Ink,
+        label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (on) OnAccent else Ink,
         modifier = Modifier.clip(shape).tap(onClick, role = Role.Tab, focusShape = shape)
-            .background(if (on) InkFill else Surface, shape).padding(horizontal = 16.dp, vertical = 10.dp)
+            .background(if (on) Accent else Surface, shape).padding(horizontal = 16.dp, vertical = 10.dp)
             .semantics { selected = on }
             .testTag(tag),
     )

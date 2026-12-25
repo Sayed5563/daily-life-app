@@ -1,26 +1,32 @@
 package app.dailylife.wake
 
+import android.content.res.Resources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,53 +35,61 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.dailylife.R
+import app.dailylife.core.settings.Feature
 import app.dailylife.core.wake.WakeAlarm
-import app.dailylife.core.wake.WakeExtras
-import app.dailylife.me.duration
-import app.dailylife.me.settings.SettingsPage
-import app.dailylife.setup.TimeCard
+import app.dailylife.core.wake.WakeCategory
+import app.dailylife.core.wake.WakeTaskKind
 import app.dailylife.ui.components.AppCard
 import app.dailylife.ui.components.AppSwitch
+import app.dailylife.ui.components.EmptyCard
+import app.dailylife.ui.components.Mark
+import app.dailylife.ui.components.Notice
 import app.dailylife.ui.components.PrimaryPill
-import app.dailylife.ui.components.SecondaryPill
+import app.dailylife.ui.components.RoundButton
+import app.dailylife.ui.components.Segments
+import app.dailylife.ui.components.TabPage
 import app.dailylife.ui.motion.LocalMessages
 import app.dailylife.ui.motion.Message
+import app.dailylife.ui.motion.appearIn
 import app.dailylife.ui.motion.tap
+import app.dailylife.ui.nav.FeatherActivity
+import app.dailylife.ui.nav.FeatherAlarm
+import app.dailylife.ui.nav.FeatherBell
+import app.dailylife.ui.nav.FeatherBellOff
+import app.dailylife.ui.nav.FeatherLayers
+import app.dailylife.ui.nav.FeatherMoon
 import app.dailylife.ui.nav.FeatherPlus
+import app.dailylife.ui.nav.FeatherScan
+import app.dailylife.ui.nav.FeatherSettings
+import app.dailylife.ui.nav.FeatherStar
+import app.dailylife.ui.nav.FeatherTrash
+import app.dailylife.ui.nav.FeatherVolume
+import app.dailylife.ui.nav.shows
+import app.dailylife.ui.theme.Accent
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Ink
-import app.dailylife.ui.theme.InkFill
-import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
-import app.dailylife.ui.theme.OnHero
+import app.dailylife.ui.theme.OnAccent
 import app.dailylife.ui.theme.RowShapeA
 import app.dailylife.ui.theme.Surface
-import app.dailylife.ui.theme.statNumber
-import java.time.DayOfWeek
+import app.dailylife.ui.theme.thin
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
-import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
 
 /** What stands in the alarm's way now; looked at again each time the user comes back from the phone's settings. */
 @Composable
@@ -91,210 +105,215 @@ internal fun rememberWakeProblems(): List<WakeProblem> {
     return problems
 }
 
-/** Says when the alarm that was just set will ring: a wrong time or day shows at once. */
+/** What an alarm that was just set will do: skipped comes first, so it is never a surprise in the morning. */
+private fun setText(r: Resources, wake: WakeAlarms, id: Int, at: Instant?): String? {
+    val alarm = wake.alarms.value.firstOrNull { it.id == id }
+    val skipped = alarm?.let(wake::skipped)
+    return if (skipped != null) skipText(r, wake, skipped)
+    else at?.let { r.getString(R.string.wake_rings_in, lengthText(r, Duration.between(wake.now(), it))) }
+}
+
 @Composable
-private fun rememberRingsIn(wake: WakeAlarms): (Instant?) -> Unit {
+internal fun rememberSaid(wake: WakeAlarms): (id: Int, at: Instant?) -> Unit {
     val messages = LocalMessages.current
     val resources = LocalContext.current.resources
-    return { at ->
-        if (at != null) {
-            // Rounded up: 7:00 set at 6:58:30 is "in 2 minutes".
-            val minutes = ((Duration.between(wake.now(), at).seconds + 59) / 60).toInt()
-            val days = minutes / (24 * 60)
-            val text = when {
-                days > 0 -> resources.getString(R.string.dur_dh, days, minutes / 60 % 24)
-                minutes < 60 -> resources.getString(R.string.dur_m, minutes)
-                minutes % 60 == 0 -> resources.getString(R.string.dur_h, minutes / 60)
-                else -> resources.getString(R.string.dur_hm, minutes / 60, minutes % 60)
-            }
-            messages.show(Message(resources.getString(R.string.wake_rings_in, text), mergeKey = null))
-        }
-    }
+    return { id, at -> setText(resources, wake, id, at)?.let { messages.show(Message(it, mergeKey = null)) } }
 }
 
+enum class WakeTab { ALARMS, FOCUS, TIMER }
+
+/** The Alarm page: the list, the focus tracker and the quick timer. [focus] is the tracker's own page. */
 @Composable
-fun WakeListScreen(wake: WakeAlarms, sounds: WakeSounds, onAdd: () -> Unit, onEdit: (Int) -> Unit, onLog: () -> Unit, onBack: () -> Unit) {
-    val alarms by wake.alarms.collectAsState()
-    val problems = rememberWakeProblems()
+fun WakePage(
+    wake: WakeAlarms, onAdd: () -> Unit, onEdit: (Int) -> Unit, onSettings: () -> Unit,
+    first: WakeTab = WakeTab.ALARMS, focus: @Composable () -> Unit = {},
+) {
+    val tabs = WakeTab.entries.filter { (it != WakeTab.FOCUS || shows(Feature.FOCUS)) && (it != WakeTab.TIMER || shows(Feature.TIMER)) }
+    var chosen by rememberSaveable { mutableStateOf(first) }
+    val tab = chosen.takeIf { it in tabs } ?: WakeTab.ALARMS
     val context = LocalContext.current
-    val ringsIn = rememberRingsIn(wake)
-    SettingsPage(stringResource(R.string.wake_title), "wake_list", onBack) {
-        if (problems.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.wake_problems), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Area.GAMING.strong)
-            problems.forEach { p ->
-                Column(
-                    Modifier.fillMaxWidth().clip(RowShapeA).background(Area.GAMING.tint).padding(16.dp).testTag("wake_problem_${p.name}"),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Column {
-                        Text(stringResource(p.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Ink)
-                        Text(stringResource(p.sub), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
-                    }
-                    PrimaryPill(stringResource(R.string.wake_fix), { WakeChecks.fix(context, p) }, Modifier.testTag("wake_fix_${p.name}"))
-                }
+    val alarms by wake.alarms.collectAsState()
+    val rules by wake.settings.rules.collectAsState()
+    val now = rememberNow(wake)
+    val next = remember(alarms, rules, now) { wake.next() }
+    Box(Modifier.fillMaxSize()) {
+        TabPage(
+            stringResource(R.string.wake_title), "wake_list", bottom = if (tab == WakeTab.ALARMS) 104.dp else 32.dp,
+            sub = when {
+                tab != WakeTab.ALARMS -> null
+                next == null -> stringResource(R.string.wake_none_set)
+                else -> stringResource(R.string.wake_rings_in, lengthText(context.resources, Duration.between(now, next.second)))
+            },
+            subTag = "wake_rings_in",
+            actions = { RoundButton(FeatherSettings, stringResource(R.string.wake_settings), "wake_settings_open", onClick = onSettings) },
+        ) {
+            if (tabs.size > 1) Segments(tabs, tab, "wake_tab", {
+                stringResource(
+                    when (it) {
+                        WakeTab.ALARMS -> R.string.wake_title
+                        WakeTab.FOCUS -> R.string.focus_title
+                        WakeTab.TIMER -> R.string.timer_title
+                    },
+                )
+            }) { chosen = it }
+            when (tab) {
+                WakeTab.ALARMS -> AlarmList(wake, onAdd, onEdit)
+                WakeTab.FOCUS -> focus()
+                WakeTab.TIMER -> TimerTab(wake)
             }
         }
-        if (alarms.isEmpty()) {
-            Text(
-                stringResource(R.string.wake_none), style = MaterialTheme.typography.bodyLarge, color = InkSecondary, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp).testTag("wake_none"),
-            )
-        } else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            alarms.sortedWith(compareBy({ it.time }, { it.id })).forEach { a ->
-                AppCard(Modifier.fillMaxWidth(), RowShapeA) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Column(
-                            Modifier.tap({ onEdit(a.id) }, focusShape = RowShapeA).weight(1f).alpha(if (a.on) 1f else 0.5f)
-                                .padding(start = 20.dp, top = 16.dp, bottom = 16.dp).testTag("wake_alarm_${a.id}"),
-                        ) {
-                            Text(a.time.format(WakeTime), style = MaterialTheme.typography.statNumber, color = Ink)
-                            Text(
-                                listOf(a.name, whenText(a, wake)).filter { it.isNotBlank() }.joinToString(" · "),
-                                style = MaterialTheme.typography.bodyMedium, color = InkSecondary,
-                            )
-                        }
-                        val label = a.time.format(WakeTime)
-                        AppSwitch(
-                            a.on, { on -> ringsIn(wake.setOn(a.id, on)) },
-                            Modifier.semantics { contentDescription = label }.testTag("wake_on_${a.id}"),
-                        )
-                    }
-                }
-            }
-        }
-        PrimaryPill(stringResource(R.string.wake_add), onAdd, Modifier.fillMaxWidth().testTag("wake_add"), icon = FeatherPlus)
-        WakeFiles(wake, sounds)
-        SecondaryPill(stringResource(R.string.wake_log), Area.PRAYER, onLog, Modifier.fillMaxWidth().padding(bottom = 24.dp).testTag("wake_log_open"))
-    }
-}
-
-/** "Every day", "Mon, Fri", "Today", "Tomorrow", or "Snoozed until 07:05". */
-@Composable
-private fun whenText(alarm: WakeAlarm, wake: WakeAlarms): String {
-    val zone = ZoneId.systemDefault()
-    val snoozed = alarm.snoozedUntil
-    val locale = LocalConfiguration.current.locales[0]
-    return when {
-        alarm.on && snoozed != null -> stringResource(R.string.wake_snoozed, snoozed.atZone(zone).toLocalTime().format(WakeTime))
-        alarm.days.size == 7 -> stringResource(R.string.wake_every_day)
-        !alarm.once -> alarm.days.sorted().map { it.getDisplayName(TextStyle.SHORT, locale) }.joinToString(stringResource(R.string.list_separator))
-        !alarm.on -> stringResource(R.string.wake_once)
-        else -> {
-            val today = wake.now().atZone(zone).toLocalDate()
-            val day = wake.due(alarm)?.atZone(zone)?.toLocalDate()
-            stringResource(if (day != null && day > today) R.string.wake_tomorrow else R.string.wake_today)
+        if (tab == WakeTab.ALARMS && alarms.any { !it.timer }) {
+            val add = stringResource(R.string.wake_add)
+            Box(
+                Modifier.align(Alignment.BottomEnd).padding(20.dp).tap(onAdd, haptic = true, role = Role.Button, focusShape = RoundedCornerShape(24.dp))
+                    .size(64.dp).clip(RoundedCornerShape(24.dp)).background(Accent).semantics { contentDescription = add }.testTag("wake_add"),
+                contentAlignment = Alignment.Center,
+            ) { Icon(FeatherPlus, null, tint = OnAccent, modifier = Modifier.size(28.dp)) }
         }
     }
 }
 
-/** Adds an alarm, or changes [id]. */
 @Composable
-fun WakeEditScreen(wake: WakeAlarms, sounds: WakeSounds, id: Int?, onDone: () -> Unit) {
-    // Read once: deleting it must not empty the page while it slides away.
-    val initial = remember(id) { wake.alarms.value.firstOrNull { it.id == id } }
-    if (id != null && initial == null) {
-        LaunchedEffect(id) { onDone() }
+private fun AlarmList(wake: WakeAlarms, onAdd: () -> Unit, onEdit: (Int) -> Unit) {
+    val context = LocalContext.current
+    val all by wake.alarms.collectAsState()
+    val rules by wake.settings.rules.collectAsState()
+    val alarms = all.filter { !it.timer }
+    val now = rememberNow(wake)
+    // Worked out here and handed to each row, so the notes follow a change of the rules, and the clock, at once.
+    val skips = remember(all, rules, now) { alarms.associate { it.id to wake.skipped(it) } }
+    val said = rememberSaid(wake)
+    val problems = rememberWakeProblems()
+    if (problems.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.wake_problems), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Area.GAMING.strong)
+        problems.forEach { p ->
+            Column(
+                Modifier.fillMaxWidth().clip(RowShapeA).background(Area.GAMING.tint).padding(16.dp).testTag("wake_problem_${p.name}"),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column {
+                    Text(stringResource(p.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Ink)
+                    Text(stringResource(p.sub), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
+                }
+                PrimaryPill(stringResource(R.string.wake_fix), { WakeChecks.fix(context, p) }, Modifier.testTag("wake_fix_${p.name}"))
+            }
+        }
+    }
+    if (shows(Feature.QUICK_ALARMS)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        QUICK.forEach { minutes ->
+            Box(
+                Modifier.weight(1f).tap({ quick(wake, minutes)?.let { (id, at) -> said(id, at) } }, haptic = true, role = Role.Button, focusShape = RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(18.dp)).background(Surface).heightIn(min = 56.dp).testTag("wake_quick_$minutes"),
+                contentAlignment = Alignment.Center,
+            ) { Text(stringResource(R.string.wake_quick, minutes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Ink) }
+        }
+    }
+    val profile = rules.profile
+    if (profile != null && shows(Feature.PROFILES)) Mark(FeatherLayers, stringResource(R.string.wake_profile_on, profile.name), Area.PRAYER.strong, Modifier.padding(horizontal = 4.dp).testTag("wake_profile_on"))
+    if (alarms.isEmpty()) {
+        EmptyCard(FeatherAlarm, stringResource(R.string.wake_none), stringResource(R.string.wake_none_sub), "wake_none", Modifier.appearIn(0)) {
+            PrimaryPill(stringResource(R.string.wake_add), onAdd, Modifier.testTag("wake_add"), icon = FeatherPlus)
+        }
         return
     }
-    var time by rememberSaveable { mutableStateOf((initial?.time ?: LocalTime.of(7, 0)).toString()) }
-    var name by rememberSaveable { mutableStateOf(initial?.name.orEmpty()) }
-    var days by rememberSaveable { mutableStateOf(DayOfWeek.entries.joinToString("") { if (initial != null && it in initial.days) "1" else "0" }) }
-    var snooze by rememberSaveable { mutableIntStateOf(initial?.snoozeMinutes ?: WakeAlarm.SNOOZE_DEFAULT) }
-    var extras by rememberSaveable { mutableStateOf((initial?.extras ?: WakeExtras()).toJson()) }
-    val focus = LocalFocusManager.current
     val messages = LocalMessages.current
-    val ringsIn = rememberRingsIn(wake)
+    val deleted = stringResource(R.string.msg_deleted)
+    val undo = stringResource(R.string.msg_undo)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        alarms.sortedWith(compareBy({ it.time }, { it.id })).forEach { a ->
+            key(a.id) {
+                Swipe("wake_swipe_${a.id}", {
+                    wake.delete(a.id)
+                    messages.show(Message(deleted, undo, { wake.restore(a) }, "wake"))
+                }) { AlarmRow(a, skips[a.id], wake, onEdit) { on -> said(a.id, wake.setOn(a.id, on)) } }
+            }
+        }
+    }
+}
 
-    SettingsPage(stringResource(if (initial == null) R.string.wake_new else R.string.wake_change), "wake_edit", onDone) {
-        TimeCard(Modifier.fillMaxWidth(), R.string.wake_time, LocalTime.parse(time), dark = false, tag = "wake_time") { time = it.toString() }
-        WakeSection(R.string.wake_days, if ('1' in days) null else R.string.wake_days_none) {
-            val locale = LocalConfiguration.current.locales[0]
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                DayOfWeek.entries.forEachIndexed { i, d ->
-                    val on = days[i] == '1'
-                    val full = d.getDisplayName(TextStyle.FULL, locale)
-                    Box(
-                        Modifier.tap({ days = days.replaceRange(i, i + 1, if (on) "0" else "1") }, role = Role.Checkbox, focusShape = CircleShape)
-                            .size(44.dp).clip(CircleShape).background(if (on) InkFill else Surface)
-                            .semantics { contentDescription = full; selected = on }.testTag("wake_day_${d.name}"),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(d.getDisplayName(TextStyle.NARROW, locale), style = MaterialTheme.typography.labelLarge, color = if (on) OnHero else InkSecondary)
-                    }
-                }
-            }
-        }
-        WakeSection(R.string.wake_name) {
-            BasicTextField(
-                value = name, onValueChange = { name = it.take(WakeBackup.MAX_NAME) }, singleLine = true,
-                textStyle = MaterialTheme.typography.titleMedium.copy(color = Ink), cursorBrush = SolidColor(Area.PRAYER.strong),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
-                modifier = Modifier.fillMaxWidth().testTag("wake_name"),
-                decorationBox = { field ->
-                    Box(Modifier.fillMaxWidth().clip(RowShapeA).background(Surface).padding(horizontal = 20.dp, vertical = 18.dp)) {
-                        if (name.isEmpty()) Text(stringResource(R.string.wake_name_hint), style = MaterialTheme.typography.titleMedium, color = InkMuted)
-                        field()
-                    }
-                },
-            )
-        }
-        WakeSection(R.string.wake_snooze) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                val step = WakeAlarm.SNOOZE_STEP
-                SecondaryPill(stringResource(R.string.gs_less, step), Area.PRAYER, { snooze -= step }, Modifier.testTag("wake_less"), enabled = snooze > WakeAlarm.SnoozeRange.first)
+private val QUICK = listOf(5, 10, 15)
+
+/** An alarm that rings once, in [minutes] full minutes or a few seconds more. */
+internal fun quick(wake: WakeAlarms, minutes: Int): Pair<Int, Instant?>? {
+    val at = wake.now().plusSeconds(minutes * 60L + 59).atZone(ZoneId.systemDefault()).truncatedTo(ChronoUnit.MINUTES)
+    val d = wake.settings.defaults.value
+    val before = wake.alarms.value.map { it.id }.toSet()
+    // Its gentle sound before would be playing at once.
+    val rings = wake.save(WakeAlarm(0, LocalTime.of(at.hour, at.minute), snoozeMinutes = d.snoozeMinutes, extras = d.extras.copy(preMinutes = 0)))
+    return wake.alarms.value.firstOrNull { it.id !in before }?.let { it.id to rings }
+}
+
+/** Pulled to the side it is deleted; Undo brings it back. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Swipe(tag: String, onDelete: () -> Unit, content: @Composable () -> Unit) {
+    val state = rememberSwipeToDismissBoxState(positionalThreshold = { it * 0.4f })
+    LaunchedEffect(state.currentValue) { if (state.currentValue != SwipeToDismissBoxValue.Settled) onDelete() }
+    SwipeToDismissBox(
+        state, modifier = Modifier.testTag(tag),
+        backgroundContent = {
+            val start = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
+            Box(
+                Modifier.fillMaxSize().clip(RowShapeA).background(Area.GAMING.tint).padding(horizontal = 24.dp),
+                contentAlignment = if (start) Alignment.CenterStart else Alignment.CenterEnd,
+            ) { Icon(FeatherTrash, null, tint = Area.GAMING.strong, modifier = Modifier.size(24.dp)) }
+        },
+    ) { content() }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AlarmRow(a: WakeAlarm, skipped: WakeAlarms.Skipped?, wake: WakeAlarms, onEdit: (Int) -> Unit, onSwitch: (Boolean) -> Unit) {
+    val resources = LocalContext.current.resources
+    AppCard(Modifier.fillMaxWidth(), RowShapeA) {
+        Row(Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier.tap({ onEdit(a.id) }, focusShape = RowShapeA).weight(1f).alpha(if (a.on) 1f else 0.5f)
+                    .padding(start = 20.dp, top = 14.dp, bottom = 14.dp).testTag("wake_alarm_${a.id}"),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(a.time.format(WakeTime), style = MaterialTheme.typography.thin(if (hour24) 46 else 40), color = Ink, maxLines = 1)
                 Text(
-                    duration(snooze), style = MaterialTheme.typography.titleLarge, color = Ink, textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f).testTag("wake_minutes"),
+                    listOf(a.name, whenText(a, wake)).filter { it.isNotBlank() }.joinToString(" · "),
+                    style = MaterialTheme.typography.bodyMedium, color = InkSecondary,
                 )
-                SecondaryPill(stringResource(R.string.gs_more, step), Area.PRAYER, { snooze += step }, Modifier.testTag("wake_more"), enabled = snooze < WakeAlarm.SnoozeRange.last)
+                Marks(a)
             }
+            val label = a.time.format(WakeTime)
+            AppSwitch(a.on, onSwitch, Modifier.semantics { contentDescription = label }.testTag("wake_on_${a.id}"))
         }
-        WakeOptions(sounds, wakeExtras(extras)) { extras = it.toJson() }
-        Column(Modifier.imePadding().padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PrimaryPill(
-                stringResource(R.string.wake_save),
-                {
-                    ringsIn(
-                        wake.save(
-                            WakeAlarm(
-                                initial?.id ?: 0, LocalTime.parse(time), name.trim(),
-                                DayOfWeek.entries.filterIndexed { i, _ -> days[i] == '1' }.toSet(), snoozeMinutes = snooze,
-                                extras = wakeExtras(extras),
-                            ),
-                        ),
-                    )
-                    onDone()
-                },
-                Modifier.fillMaxWidth().testTag("wake_save"),
+        skipped?.let { s ->
+            Notice(
+                if (s.why == app.dailylife.core.wake.WakeSkip.QUIET) FeatherMoon else FeatherBellOff, skipText(resources, wake, s), "wake_skip_${a.id}",
+                Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
             )
-            if (initial != null) {
-                val deleted = stringResource(R.string.msg_deleted)
-                val undo = stringResource(R.string.msg_undo)
-                SecondaryPill(
-                    stringResource(R.string.wake_delete), Area.GAMING,
-                    {
-                        wake.delete(initial.id)
-                        messages.show(Message(deleted, undo, { wake.restore(initial) }, "wake"))
-                        onDone()
-                    },
-                    Modifier.fillMaxWidth().testTag("wake_delete"),
-                )
-            }
         }
+    }
+}
+
+/** Small signs of what is special about an alarm. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Marks(a: WakeAlarm) {
+    val e = a.extras
+    val marks = buildList {
+        if (a.category != WakeCategory.PERSONAL) add(a.category.icon() to categoryName(a.category))
+        if (a.important) add(FeatherStar to stringResource(R.string.wake_important))
+        when (e.task) {
+            WakeTaskKind.NONE -> Unit
+            WakeTaskKind.QR -> add(FeatherScan to taskName(e.task))
+            else -> add(FeatherActivity to taskName(e.task))
+        }
+        if (e.preMinutes > 0) add(FeatherBell to stringResource(R.string.wake_mark_before, e.preMinutes))
+        if (e.after != null) add(FeatherVolume to stringResource(R.string.wake_after))
+    }
+    if (marks.isEmpty()) return
+    FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        marks.forEach { (icon, text) -> Mark(icon, text) }
     }
 }
 
 @Composable
 internal fun WakeSection(title: Int, sub: Int? = null, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column {
-            Text(stringResource(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Ink)
-            if (sub != null) Text(stringResource(sub), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
-        }
-        content()
-    }
+    app.dailylife.ui.components.Group(stringResource(title), sub?.let { stringResource(it) }, content)
 }

@@ -16,6 +16,9 @@ import app.dailylife.core.prayer.HighLatRule
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.programme.Level
 import app.dailylife.core.settings.AppSettings
+import app.dailylife.core.focus.FocusBlocks
+import app.dailylife.core.focus.FocusPlan
+import app.dailylife.core.settings.Feature
 import app.dailylife.core.things.Thing
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.settings.Place
@@ -79,10 +82,21 @@ data class AppSettingsDto(
     val gamingWaits: Boolean = true,
     val gamingClosed: Boolean = false,
     val gamingApps: List<String> = emptyList(),
+    val hidden: List<String> = emptyList(),
 )
 
 @Serializable
-data class ThingDto(val id: String, val name: String, val time: String? = null, val days: List<String>, val minutes: Int? = null)
+data class ThingDto(val id: String, val name: String, val time: String? = null, val days: List<String>, val minutes: Int? = null, val focus: FocusPlanDto? = null)
+
+@Serializable
+data class FocusBlocksDto(val focus: Int, val pause: Int, val longPause: Int, val longEvery: Int)
+
+@Serializable
+data class FocusPlanDto(val limit: Boolean = false, val minutes: Int, val blocks: FocusBlocksDto? = null)
+
+internal fun FocusPlan.toDto() = FocusPlanDto(limit, minutes, blocks?.let { FocusBlocksDto(it.focus, it.pause, it.longPause, it.longEvery) })
+
+internal fun FocusPlanDto.toPlan() = FocusPlan(limit, minutes, blocks?.let { FocusBlocks(it.focus, it.pause, it.longPause, it.longEvery) }).sane()
 
 @Serializable
 data class PathPickDto(val pathId: String, val since: String)
@@ -139,11 +153,12 @@ fun AppSettings.toDto() = AppSettingsDto(
     pathPick = pathPick?.let { PathPickDto(it.pathId, it.since.toString()) },
     adhanName = adhanName,
     adhanSlots = adhanSlots.map { it.name },
-    things = things.map { t -> ThingDto(t.id, t.name, t.time?.toString(), t.days.map { it.name }, t.minutes) },
+    things = things.map { t -> ThingDto(t.id, t.name, t.time?.toString(), t.days.map { it.name }, t.minutes, t.focus?.toDto()) },
     gamingMinutes = gamingMinutes,
     gamingWaits = gamingWaits,
     gamingClosed = gamingClosed,
     gamingApps = gamingApps.toList(),
+    hidden = hidden.map { it.name },
 )
 
 fun AppSettingsDto.toSettings() = AppSettings(
@@ -166,11 +181,12 @@ fun AppSettingsDto.toSettings() = AppSettings(
     pathPick = pathPick?.let { PathPick(it.pathId, LocalDate.parse(it.since)) },
     adhanName = adhanName,
     adhanSlots = PrayerSlot.entries.filter { it.name in adhanSlots }.toSet(),
-    things = things.map { t -> Thing(t.id, t.name, t.time?.let(LocalTime::parse), DayOfWeek.entries.filter { it.name in t.days }.toSet(), t.minutes) },
+    things = things.map { t -> Thing(t.id, t.name, t.time?.let(LocalTime::parse), DayOfWeek.entries.filter { it.name in t.days }.toSet(), t.minutes, t.focus?.toPlan()) },
     gamingMinutes = gamingMinutes,
     gamingWaits = gamingWaits,
     gamingClosed = gamingClosed,
     gamingApps = gamingApps.toSet(),
+    hidden = Feature.entries.filter { it.name in hidden }.toSet(),
 )
 
 fun LockState.toDto() = LockStateDto(

@@ -54,7 +54,8 @@ import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.RowShapeA
 import app.dailylife.ui.theme.Canvas
 import app.dailylife.ui.theme.Ink
-import app.dailylife.ui.theme.InkFill
+import app.dailylife.ui.theme.Accent
+import app.dailylife.ui.theme.OnAccent
 import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
@@ -270,8 +271,8 @@ private fun PermissionCard(
 @Composable
 private fun NumberedStep(n: Int, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(20.dp).clip(CircleShape).background(InkFill), contentAlignment = Alignment.Center) {
-            Text(n.toString(), style = MaterialTheme.typography.labelSmall, color = OnHero)
+        Box(Modifier.size(20.dp).clip(CircleShape).background(Accent), contentAlignment = Alignment.Center) {
+            Text(n.toString(), style = MaterialTheme.typography.labelSmall, color = OnAccent)
         }
         Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
@@ -280,7 +281,7 @@ private fun NumberedStep(n: Int, text: String) {
 @Composable
 private fun FakeSwitch() {
     Box(
-        Modifier.size(width = 40.dp, height = 24.dp).clip(CircleShape).background(InkFill).padding(2.dp),
+        Modifier.size(width = 40.dp, height = 24.dp).clip(CircleShape).background(Accent).padding(2.dp),
         contentAlignment = Alignment.CenterEnd,
     ) {
         Box(Modifier.size(20.dp).clip(CircleShape).background(OnHero))

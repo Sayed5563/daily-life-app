@@ -41,6 +41,7 @@ import app.dailylife.ui.components.PrimaryPill
 import app.dailylife.ui.motion.tap
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
+import app.dailylife.ui.theme.room
 import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
@@ -64,7 +65,7 @@ fun QuizScreen(vm: QuizViewModel, path: LearnPath?, doneCount: Int, onClose: () 
     if (u == null) {
         // No questions (a review whose ids were not ready, or a lesson that left the library): nothing to show, so leave.
         LaunchedEffect(Unit) { onClose() }
-        Box(Modifier.fillMaxSize().background(Canvas))
+        Box(Modifier.fillMaxSize().room())
         return
     }
     QuizContent(u, path, doneCount, onPick = vm::pick, onNext = vm::next, onClose = onClose)
@@ -81,7 +82,7 @@ internal fun QuizContent(
     onNext: () -> Unit,
     onClose: () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().background(Canvas).statusBarsPadding().navigationBarsPadding().testTag("quiz_screen")) {
+    Column(Modifier.fillMaxSize().room().statusBarsPadding().navigationBarsPadding().testTag("quiz_screen")) {
         if (ui.finished) Result(ui, path, doneCount, onClose) else QuestionPage(ui, onPick, onNext, onClose)
     }
 }

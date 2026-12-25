@@ -37,7 +37,8 @@ import app.dailylife.ui.components.AppCard
 import app.dailylife.ui.motion.tap
 import app.dailylife.ui.nav.FeatherChevronRight
 import app.dailylife.ui.theme.Ink
-import app.dailylife.ui.theme.InkFill
+import app.dailylife.ui.theme.Accent
+import app.dailylife.ui.theme.OnAccent
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.OnHero
@@ -103,11 +104,11 @@ internal fun RunLink(text: String, tag: String, value: String = "", onClick: () 
 @Composable
 internal fun RunChip(text: String, on: Boolean, tag: String, modifier: Modifier = Modifier, spoken: String = text, onClick: () -> Unit) {
     Box(
-        modifier.tap(onClick, role = Role.RadioButton, focusShape = CircleShape).clip(CircleShape).background(if (on) InkFill else Surface)
+        modifier.tap(onClick, role = Role.RadioButton, focusShape = CircleShape).clip(CircleShape).background(if (on) Accent else Surface)
             .semantics { selected = on; contentDescription = spoken }.testTag(tag).padding(horizontal = 16.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = if (on) OnHero else InkSecondary, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = if (on) OnAccent else InkSecondary, maxLines = 1)
     }
 }
 
@@ -119,11 +120,11 @@ internal fun RunDays(chosen: Set<DayOfWeek>, onChange: (DayOfWeek) -> Unit) {
             val on = d in chosen
             val full = d.getDisplayName(TextStyle.FULL, locale)
             Box(
-                Modifier.tap({ onChange(d) }, role = Role.Checkbox, focusShape = CircleShape).size(44.dp).clip(CircleShape).background(if (on) InkFill else Surface)
+                Modifier.tap({ onChange(d) }, role = Role.Checkbox, focusShape = CircleShape).size(44.dp).clip(CircleShape).background(if (on) Accent else Surface)
                     .semantics { contentDescription = full; selected = on }.testTag("run_day_${d.value}"),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(d.getDisplayName(TextStyle.NARROW, locale), style = MaterialTheme.typography.labelLarge, color = if (on) OnHero else InkSecondary)
+                Text(d.getDisplayName(TextStyle.NARROW, locale), style = MaterialTheme.typography.labelLarge, color = if (on) OnAccent else InkSecondary)
             }
         }
     }

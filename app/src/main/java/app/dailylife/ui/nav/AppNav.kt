@@ -1,5 +1,27 @@
 package app.dailylife.ui.nav
 
+import kotlinx.coroutines.flow.distinctUntilChanged
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
+import app.dailylife.wake.WakeHistoryScreen
+import app.dailylife.wake.WakeLookScreen
+import app.dailylife.wake.WakeQuietScreen
+import app.dailylife.wake.WakeProfilesScreen
+import app.dailylife.wake.WakeDefaultsScreen
+import app.dailylife.wake.WakeSettingsScreen
+import app.dailylife.wake.WakePage
+import app.dailylife.ui.theme.InkSecondary
+import app.dailylife.ui.theme.AccentText
+import app.dailylife.ui.theme.AccentSoft
+import app.dailylife.ui.motion.tap
+import app.dailylife.ui.motion.PillGroup
+import app.dailylife.core.settings.Feature
 import app.dailylife.ui.motion.MotionPrefs
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavBackStackEntry
@@ -102,43 +124,45 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.CompositionLocalProvider
 import app.dailylife.ui.motion.LocalMessages
 import app.dailylife.wake.WakeEditScreen
-import app.dailylife.wake.WakeListScreen
 import app.dailylife.wake.WakeLogScreen
 import app.dailylife.ui.motion.LocalMotion
 import app.dailylife.ui.motion.Motion
 import app.dailylife.ui.motion.MessageHostView
-import app.dailylife.ui.motion.PillLayout
-import app.dailylife.ui.motion.PillSelector
 import app.dailylife.ui.motion.pillContentColor
 import app.dailylife.ui.motion.rememberMessageHost
 import app.dailylife.ui.theme.upwardShadow
 import app.dailylife.ui.theme.Canvas
+import app.dailylife.ui.theme.room
 import app.dailylife.ui.theme.InkMuted
-import app.dailylife.ui.theme.OnHero
 import androidx.compose.ui.text.font.FontWeight
 import app.dailylife.ui.theme.Ink
-import app.dailylife.ui.theme.InkFill
 import app.dailylife.ui.theme.Surface
 
 object Routes {
     const val TODAY = "today"
     const val THING_NEW = "today/thing"
     const val THING = "today/thing/{id}"
-    const val MEALS = "today/meals"
-    const val MEALS_ADVICE = "today/meals/advice"
-    const val MEALS_FILES = "today/meals/files"
-    const val RUN = "today/run"
-    const val RUN_LIVE = "today/run/now"
-    const val RUN_PLAN = "today/run/plan"
-    const val RUN_LOG = "today/run/log"
-    const val RUN_SETTINGS = "today/run/settings"
+    const val MEALS = "meals"
+    const val MEALS_ADVICE = "meals/advice"
+    const val MEALS_FILES = "meals/files"
+    const val RUN = "run"
+    const val RUN_LIVE = "run/now"
+    const val RUN_PLAN = "run/plan"
+    const val RUN_LOG = "run/log"
+    const val RUN_SETTINGS = "run/settings"
     const val ME = "me"
     const val READING = "reading"
     const val SETUP = "setup"
-    const val WAKE = "settings/wake"
-    const val WAKE_NEW = "settings/wake/new"
-    const val WAKE_LOG = "settings/wake/log"
-    const val WAKE_EDIT = "settings/wake/{id}"
+    const val WAKE = "wake"
+    const val WAKE_NEW = "wake/new"
+    const val WAKE_EDIT = "wake/edit/{id}"
+    const val WAKE_SETTINGS = "wake/settings"
+    const val WAKE_LOG = "wake/log"
+    const val WAKE_DEFAULTS = "wake/defaults"
+    const val WAKE_PROFILES = "wake/profiles"
+    const val WAKE_QUIET = "wake/quiet"
+    const val WAKE_LOOK = "wake/look"
+    const val WAKE_HISTORY = "wake/history"
     const val SETTINGS_PRAYER = "settings/prayer"
     const val SETTINGS_GAMING = "settings/gaming"
     const val SETTINGS_LOCK = "settings/lock"
@@ -146,15 +170,23 @@ object Routes {
     const val SETTINGS_HELP = "settings/help"
     const val SETTINGS_LOOK = "settings/look"
     const val SETTINGS_SAVE = "settings/save"
+    const val SETTINGS_FEATURES = "settings/features"
 }
 
 /** Screens that fill the whole display: no bottom bar. */
 private val HiddenBar = setOf(Routes.SETUP, Routes.READING, Routes.THING_NEW, Routes.THING, Routes.RUN_LIVE, Routes.WAKE_NEW, Routes.WAKE_EDIT)
 
-private class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector)
+/** Pages that come up from below, like a sheet, and go back down. */
+private val Sheets = setOf(Routes.WAKE_NEW, Routes.WAKE_EDIT)
+
+/** [feature]: hidden with it, and never without one. */
+private class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector, val feature: Feature? = null)
 
 private val Tabs = listOf(
-    Tab(Routes.TODAY, R.string.tab_today, FeatherHome),
+    Tab(Routes.TODAY, R.string.tab_today, FeatherSun),
+    Tab(Routes.WAKE, R.string.tab_alarm, FeatherAlarm),
+    Tab(Routes.MEALS, R.string.tab_meals, FeatherFood, Feature.MEALS),
+    Tab(Routes.RUN, R.string.tab_run, FeatherRun, Feature.RUNNING),
     Tab(Routes.ME, R.string.tab_me, FeatherUser),
 )
 
@@ -195,7 +227,9 @@ fun AppNav(request: RouteRequest? = null) {
         if (asked?.route != Notifications.ROUTE_RUN) handled = asked
         value = route
     }
-    val first = start ?: return Box(Modifier.fillMaxSize().background(Canvas))
+    val hiddenNow by remember(container) { container.settings.settings.map { it.hidden }.distinctUntilChanged() }.collectAsState(null)
+    val first = start ?: return Box(Modifier.fillMaxSize().room())
+    val hidden = hiddenNow ?: return Box(Modifier.fillMaxSize().room())
 
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
@@ -210,7 +244,7 @@ fun AppNav(request: RouteRequest? = null) {
             // The saved-settings reads above may resume on another thread; the controller needs the main one.
             withContext(Dispatchers.Main) { nav.navigate(Routes.READING) { launchSingleTop = true } }
         }
-        if (request != null && request !== handled && request.route == Notifications.ROUTE_RUN) {
+        if (request != null && request !== handled && request.route == Notifications.ROUTE_RUN && Feature.RUNNING !in hidden) {
             handled = request
             nav.navigate(Routes.RUN) { launchSingleTop = true; popUpTo(Routes.TODAY) }
             nav.navigate(Routes.RUN_LIVE) { launchSingleTop = true }
@@ -218,27 +252,28 @@ fun AppNav(request: RouteRequest? = null) {
     }
     val messages = rememberMessageHost()
     val motion = LocalMotion.current
-    CompositionLocalProvider(LocalMessages provides messages) {
+    val toTab = { route: String ->
+        nav.navigate(route) {
+            // Today is always the base of the tab stack, whether or not setup came first.
+            popUpTo(Routes.TODAY) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+    CompositionLocalProvider(LocalMessages provides messages, LocalHidden provides hidden) {
     Scaffold(
         containerColor = Canvas,
         snackbarHost = { MessageHostView(messages) },
         bottomBar = {
-            if (current !in HiddenBar) BottomBar(current) { route ->
-                nav.navigate(route) {
-                    // Today is always the base of the tab stack, whether or not setup came first.
-                    popUpTo(Routes.TODAY) { saveState = true }
-                    launchSingleTop = true
-                    restoreState = true
-                }
-            }
+            if (current !in HiddenBar) BottomBar(current, onSelect = toTab)
         },
     ) { padding ->
         NavHost(
-            nav, startDestination = first, modifier = Modifier.padding(padding),
-            enterTransition = { if (isTabChange()) tabEnter(motion) else pageEnter(motion) },
-            exitTransition = { if (isTabChange()) tabExit(motion) else pageCovered(motion) },
-            popEnterTransition = { if (isTabChange()) tabEnter(motion) else pageUncovered(motion) },
-            popExitTransition = { if (isTabChange()) tabExit(motion) else pageExit(motion) },
+            nav, startDestination = first, modifier = Modifier.padding(bottom = padding.calculateBottomPadding()).consumeWindowInsets(PaddingValues(bottom = padding.calculateBottomPadding())),
+            enterTransition = { if (targetState.destination.route in Sheets) sheetUp(motion) else if (isTabChange()) tabEnter(motion) else pageEnter(motion) },
+            exitTransition = { if (targetState.destination.route in Sheets) stay(motion) else if (isTabChange()) tabExit(motion) else pageCovered(motion) },
+            popEnterTransition = { if (initialState.destination.route in Sheets) EnterTransition.None else if (isTabChange()) tabEnter(motion) else pageUncovered(motion) },
+            popExitTransition = { if (initialState.destination.route in Sheets) sheetDown(motion) else if (isTabChange()) tabExit(motion) else pageExit(motion) },
         ) {
             page(Routes.SETUP) {
                 val context = LocalContext.current.applicationContext
@@ -277,10 +312,10 @@ fun AppNav(request: RouteRequest? = null) {
                     morning = { now ->
                         MorningCard(
                             now,
-                            alarm = { today -> MorningAlarm(container.wake, today) { nav.navigate(Routes.WAKE) { launchSingleTop = true } } },
-                            meals = { MealsRow(mealsViewModel(container), it) { nav.navigate(Routes.MEALS) { launchSingleTop = true } } },
+                            alarm = { today -> MorningAlarm(container.wake, today) { toTab(Routes.WAKE) } },
+                            meals = { MealsRow(mealsViewModel(container), it) { toTab(Routes.MEALS) } },
                             run = {
-                                RunRow(runViewModel(container), onNow = { nav.navigate(Routes.RUN); nav.navigate(Routes.RUN_LIVE) }) { nav.navigate(Routes.RUN) { launchSingleTop = true } }
+                                RunRow(runViewModel(container), onNow = { toTab(Routes.RUN); nav.navigate(Routes.RUN_LIVE) { launchSingleTop = true } }) { toTab(Routes.RUN) }
                             },
                         )
                     },
@@ -364,14 +399,18 @@ fun AppNav(request: RouteRequest? = null) {
             }
             page(Routes.ME) { MeScreen(meViewModel(container), container.wake, onOpen = { nav.navigate(it) }) }
             page(Routes.WAKE) {
-                WakeListScreen(
-                    container.wake, container.wakeSounds,
-                    onAdd = { nav.navigate(Routes.WAKE_NEW) { launchSingleTop = true } },
-                    onEdit = { nav.navigate("settings/wake/$it") { launchSingleTop = true } },
-                    onLog = { nav.navigate(Routes.WAKE_LOG) { launchSingleTop = true } },
-                    onBack = { nav.popBackStack() },
+                WakePage(
+                    container.wake, onAdd = { nav.navigate(Routes.WAKE_NEW) { launchSingleTop = true } },
+                    onEdit = { nav.navigate("wake/edit/$it") { launchSingleTop = true } },
+                    onSettings = { nav.navigate(Routes.WAKE_SETTINGS) { launchSingleTop = true } },
                 )
             }
+            page(Routes.WAKE_SETTINGS) { WakeSettingsScreen(container.wake, container.wakeSounds, { nav.navigate("wake/$it") { launchSingleTop = true } }) { nav.popBackStack() } }
+            page(Routes.WAKE_DEFAULTS) { WakeDefaultsScreen(container.wake, container.wakeSounds) { nav.popBackStack() } }
+            page(Routes.WAKE_PROFILES) { WakeProfilesScreen(container.wake) { nav.popBackStack() } }
+            page(Routes.WAKE_QUIET) { WakeQuietScreen(container.wake) { nav.popBackStack() } }
+            page(Routes.WAKE_LOOK) { WakeLookScreen(container.wake, container.wakeSounds) { nav.popBackStack() } }
+            page(Routes.WAKE_HISTORY) { WakeHistoryScreen(container.wake, { nav.navigate(Routes.WAKE_LOG) { launchSingleTop = true } }) { nav.popBackStack() } }
             page(Routes.WAKE_LOG) { WakeLogScreen { nav.popBackStack() } }
             page(Routes.WAKE_NEW) { WakeEditScreen(container.wake, container.wakeSounds, null) { nav.popBackStack() } }
             page(Routes.WAKE_EDIT) { entry ->
@@ -419,6 +458,11 @@ private fun tabEnter(m: MotionPrefs): EnterTransition {
 
 private fun tabExit(m: MotionPrefs): ExitTransition = fadeOut(tween(m.ms(Motion.TAB_OUT), easing = Motion.EaseOut))
 
+// A sheet comes up over the page below, which stays where it is.
+private fun Move.sheetUp(m: MotionPrefs) = slideIntoContainer(SlideDirection.Up, tween(m.screen, easing = Motion.EaseOut))
+private fun Move.sheetDown(m: MotionPrefs) = slideOutOfContainer(SlideDirection.Down, tween(m.screen, easing = Motion.EaseOut))
+private fun stay(m: MotionPrefs): ExitTransition = fadeOut(tween(m.ms(1), m.screen))
+
 // Pages slide over from the end side (the left in Arabic) and back out the same way; the page below shifts a little.
 private fun Move.pageEnter(m: MotionPrefs) = slideIntoContainer(SlideDirection.Start, tween(m.screen, easing = Motion.EaseOut))
 
@@ -432,7 +476,7 @@ private fun Move.pageExit(m: MotionPrefs) = slideOutOfContainer(SlideDirection.E
 
 /** A screen on the app's own background, so while pages slide the one below never shows through. */
 private fun NavGraphBuilder.page(route: String, content: @Composable (NavBackStackEntry) -> Unit) =
-    composable(route) { entry -> Box(Modifier.fillMaxSize().background(Canvas)) { content(entry) } }
+    composable(route) { entry -> Box(Modifier.fillMaxSize().room().statusBarsPadding()) { content(entry) } }
 
 @Composable
 private fun todayViewModel(
@@ -490,32 +534,34 @@ private fun meViewModel(container: AppContainer): MeViewModel {
     )
 }
 
+/** The tabs the user has not hidden: they share the width between them. */
 @Composable
-private fun BottomBar(current: String?, onSelect: (String) -> Unit) {
-    val active = Tabs.firstOrNull { tab ->
-        current?.startsWith(tab.route) == true || (tab.route == Routes.ME && current?.startsWith("settings/") == true)
-    }
+internal fun BottomBar(current: String?, onSelect: (String) -> Unit) {
+    val hidden = LocalHidden.current
+    val tabs = Tabs.filter { it.feature == null || it.feature !in hidden }
+    val active = tabs.firstOrNull { it.route == current.tab() }
     Column(Modifier.fillMaxWidth().upwardShadow().background(Surface)) {
-        // One black pill behind the selected tab's icon slides to the chosen one.
-        PillSelector(
-            options = Tabs, selected = active, onSelect = { onSelect(it.route) },
-            pillColor = InkFill, cornerRadius = 50.dp, role = Role.Tab,
-            layout = PillLayout.Row, arrangement = Arrangement.SpaceAround,
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
-            tag = { "tab_${it.route}" },
-        ) { tab, selected ->
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Box(Modifier.pillTarget().padding(horizontal = 24.dp, vertical = 4.dp)) {
-                    Icon(tab.icon, contentDescription = null, tint = pillContentColor(selected, OnHero, InkMuted))
+        // One warm pill behind the selected tab's icon slides to the chosen one.
+        PillGroup(active, AccentSoft, 50.dp, Modifier.fillMaxWidth().navigationBarsPadding()) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
+                tabs.forEach { tab ->
+                    val selected = tab == active
+                    Column(
+                        Modifier.weight(1f).tap({ onSelect(tab.route) }, haptic = true, role = Role.Tab).semantics { this.selected = selected }
+                            .padding(vertical = 10.dp).testTag("tab_${tab.route}"),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Box(Modifier.size(54.dp, 32.dp).pillOption(tab), contentAlignment = Alignment.Center) {
+                            Icon(tab.icon, contentDescription = null, tint = pillContentColor(selected, AccentText, InkMuted), modifier = Modifier.size(22.dp))
+                        }
+                        Text(
+                            stringResource(tab.label), style = MaterialTheme.typography.labelMedium, maxLines = 1,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, color = pillContentColor(selected, Ink, InkSecondary),
+                            // Marks the selected tab for tests: "tab_<route>_selected" exists only on the chosen tab.
+                            modifier = if (selected) Modifier.testTag("tab_${tab.route}_selected") else Modifier,
+                        )
+                    }
                 }
-                Text(
-                    stringResource(tab.label),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    color = pillContentColor(selected, Ink, InkMuted),
-                    // Marks the selected tab for tests: "tab_<route>_selected" exists only on the chosen tab.
-                    modifier = if (selected) Modifier.testTag("tab_${tab.route}_selected") else Modifier,
-                )
             }
         }
     }
