@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -70,6 +71,7 @@ private val String.pageName: Int? get() = when (this) {
 @Composable
 fun SmoothScreen(onBack: () -> Unit) {
     val context = LocalContext.current
+    val view = LocalView.current
     var pages by remember { mutableStateOf(Smooth.log.all().filter { it.enough }.sortedByDescending { it.slowPercent }) }
     SettingsPage(stringResource(R.string.smooth_title), "smooth_screen", onBack) {
         Column(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -81,7 +83,7 @@ fun SmoothScreen(onBack: () -> Unit) {
             }
             AppCard(Modifier.fillMaxWidth(), RowShapeA) { Column(Modifier.padding(vertical = 8.dp)) { pages.forEach { Speed(it) } } }
             PrimaryPill(stringResource(R.string.smooth_send), {
-                val phone = "${Build.MODEL}, Android ${Build.VERSION.RELEASE}, ${runCatching { context.display?.refreshRate?.toInt() }.getOrNull() ?: 0} Hz"
+                val phone = "${Build.MODEL}, Android ${Build.VERSION.RELEASE}, ${view.display?.refreshRate?.toInt() ?: 0} Hz"
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Smooth.report(phone))
                 runCatching { context.startActivity(Intent.createChooser(send, null)) }
             }, Modifier.fillMaxWidth().testTag("smooth_send"))

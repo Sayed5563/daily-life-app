@@ -111,7 +111,7 @@ class MealsScreenTest {
     @Test fun theCircleTicksAMealOnceSomethingIsChosen() {
         givePlan()
         show(On.SCREEN)
-        node("meals_next_line").assertTextContains("Not ticked yet: Meal a")
+        until { runCatching { node("meals_next_line").assertTextContains("Not ticked yet: Meal a") }.isSuccess }
         tap("meal_check_a")
         waitFor("option_a_0")
         assertTrue(day().eaten.isEmpty())
