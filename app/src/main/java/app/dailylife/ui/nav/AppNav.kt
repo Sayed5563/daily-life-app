@@ -43,6 +43,8 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavBackStackEntry
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.ExitTransition
+import androidx.activity.OnBackPressedDispatcherOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -261,6 +263,8 @@ fun AppNav(request: RouteRequest? = null) {
     val hidden = hiddenNow ?: return Box(Modifier.fillMaxSize().room())
 
     val nav = rememberNavController()
+    val swipe = rememberSafeBack(nav)
+    val backOwner = LocalOnBackPressedDispatcherOwner.current
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination?.route
     var wakeTab by rememberSaveable { mutableStateOf(WakeTab.ALARMS) }
@@ -326,9 +330,10 @@ fun AppNav(request: RouteRequest? = null) {
         containerColor = Canvas,
         snackbarHost = { MessageHostView(messages) },
         bottomBar = {
-            if (current !in HiddenBar) BottomBar(current, onSelect = toTab)
+            if (current !in HiddenBar) BottomBar(current, onSelect = { if (!swipe.pulling) toTab(it) })
         },
     ) { padding ->
+        CompositionLocalProvider(LocalOnBackPressedDispatcherOwner provides swipe.forPages) {
         NavHost(
             nav, startDestination = first, modifier = Modifier.padding(bottom = padding.calculateBottomPadding()).consumeWindowInsets(PaddingValues(bottom = padding.calculateBottomPadding())),
             enterTransition = {
@@ -348,7 +353,7 @@ fun AppNav(request: RouteRequest? = null) {
                 else if (initialState.destination.route in Sheets) sheetDown(motion) else if (isTabChange()) tabExit(motion) else pageExit(motion)
             },
         ) {
-            page(growth, nav, Routes.SETUP) {
+            page(growth, nav, swipe, backOwner, Routes.SETUP) {
                 val context = LocalContext.current.applicationContext
                 val vm = viewModel<SetupViewModel>(
                     factory = viewModelFactory {
@@ -368,7 +373,7 @@ fun AppNav(request: RouteRequest? = null) {
                     go { nav.navigate(Routes.TODAY) { popUpTo(Routes.SETUP) { inclusive = true } } }
                 }
             }
-            page(growth, nav, Routes.TODAY) {
+            page(growth, nav, swipe, backOwner, Routes.TODAY) {
                 val context = LocalContext.current.applicationContext
                 val scope = rememberCoroutineScope()
                 val timers = remember { TimeLimitController(context, container) }
@@ -399,48 +404,48 @@ fun AppNav(request: RouteRequest? = null) {
                     },
                 )
             }
-            page(growth, nav, Routes.MEALS) {
+            page(growth, nav, swipe, backOwner, Routes.MEALS) {
                 MealsScreen(
                     mealsViewModel(container), onAdvice = { open(Routes.MEALS_ADVICE) },
                     onFiles = { open(Routes.MEALS_FILES) },
                 )
             }
-            page(growth, nav, Routes.MEALS_ADVICE) { backStack ->
+            page(growth, nav, swipe, backOwner, Routes.MEALS_ADVICE) { backStack ->
                 MealsAdviceScreen(mealsViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.MEALS) })) { back() }
             }
-            page(growth, nav, Routes.MEALS_FILES) { backStack ->
+            page(growth, nav, swipe, backOwner, Routes.MEALS_FILES) { backStack ->
                 MealsFilesScreen(mealsViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.MEALS) })) { back() }
             }
-            page(growth, nav, Routes.RUN) {
+            page(growth, nav, swipe, backOwner, Routes.RUN) {
                 RunScreen(
                     runViewModel(container), onRun = { open(Routes.RUN_LIVE) },
                     onPlan = { open(Routes.RUN_PLAN) }, onLog = { open(Routes.RUN_LOG) },
                     onSettings = { open(Routes.RUN_SETTINGS) }, startNow = runNow, onStarted = { runNow = false },
                 )
             }
-            page(growth, nav, Routes.RUN_LIVE) { backStack ->
+            page(growth, nav, swipe, backOwner, Routes.RUN_LIVE) { backStack ->
                 RunLiveScreen(
                     runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) }), onDone = { back() }, onBack = { back() },
                 )
             }
-            page(growth, nav, Routes.RUN_PLAN) { backStack ->
+            page(growth, nav, swipe, backOwner, Routes.RUN_PLAN) { backStack ->
                 RunPlanScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { back() }
             }
-            page(growth, nav, Routes.RUN_LOG) { backStack ->
+            page(growth, nav, swipe, backOwner, Routes.RUN_LOG) { backStack ->
                 RunLogScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { back() }
             }
-            page(growth, nav, Routes.RUN_SETTINGS) { backStack ->
+            page(growth, nav, swipe, backOwner, Routes.RUN_SETTINGS) { backStack ->
                 RunSettingsScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { back() }
             }
-            page(growth, nav, Routes.THING_NEW) { backStack ->
+            page(growth, nav, swipe, backOwner, Routes.THING_NEW) { backStack ->
                 val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
                 ThingScreen(null, onSave = { go { vm.saveThing(it); back() } }, onDelete = {}, onBack = { back() })
             }
-            page(growth, nav, Routes.FOCUS_NEW) { backStack ->
+            page(growth, nav, swipe, backOwner, Routes.FOCUS_NEW) { backStack ->
                 val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
                 ThingScreen(null, onSave = { go { vm.saveThing(it); back() } }, onDelete = {}, onBack = { back() }, startFocus = true)
             }
-            page(growth, nav, Routes.THING) { backStack ->
+            page(growth, nav, swipe, backOwner, Routes.THING) { backStack ->
                 val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
                 val id = backStack.arguments?.getString("id")
                 // Read once: deleting it must not empty the page while it slides away.
@@ -482,8 +487,8 @@ fun AppNav(request: RouteRequest? = null) {
                     if (nav.currentDestination?.route == Routes.READING) nav.navigate(Routes.TODAY) { popUpTo(Routes.READING) { inclusive = true } }
                 }
             }
-            page(growth, nav, Routes.ME) { MeScreen(meViewModel(container), container.wake, onOpen = { open(it) }) }
-            page(growth, nav, Routes.WAKE) {
+            page(growth, nav, swipe, backOwner, Routes.ME) { MeScreen(meViewModel(container), container.wake, onOpen = { open(it) }) }
+            page(growth, nav, swipe, backOwner, Routes.WAKE) {
                 WakePage(
                     container.wake, onAdd = { open(Routes.WAKE_NEW) },
                     onEdit = { open("wake/edit/$it") },
@@ -491,30 +496,31 @@ fun AppNav(request: RouteRequest? = null) {
                     focus = { FocusPage(container, { open("today/thing/$it") }) { open(Routes.FOCUS_NEW) } }, ideas = { WakeIdeasCard(container) },
                 )
             }
-            page(growth, nav, Routes.WAKE_SETTINGS) { WakeSettingsScreen(container.wake, container.wakeSounds, { open("wake/$it") }) { back() } }
-            page(growth, nav, Routes.WAKE_DEFAULTS) { WakeDefaultsScreen(container.wake, container.wakeSounds) { back() } }
-            page(growth, nav, Routes.WAKE_PROFILES) { WakeProfilesScreen(container.wake) { back() } }
-            page(growth, nav, Routes.WAKE_QUIET) { WakeQuietScreen(container.wake) { back() } }
-            page(growth, nav, Routes.WAKE_LOOK) { WakeLookScreen(container.wake, container.wakeSounds) { back() } }
-            page(growth, nav, Routes.WAKE_HISTORY) { WakeHistoryScreen(container.wake, { open(Routes.WAKE_LOG) }) { back() } }
-            page(growth, nav, Routes.WAKE_LOG) { WakeLogScreen { back() } }
-            page(growth, nav, Routes.WAKE_NEW) { WakeEditScreen(container.wake, container.wakeSounds, null) { back() } }
-            page(growth, nav, Routes.WAKE_EDIT) { entry ->
+            page(growth, nav, swipe, backOwner, Routes.WAKE_SETTINGS) { WakeSettingsScreen(container.wake, container.wakeSounds, { open("wake/$it") }) { back() } }
+            page(growth, nav, swipe, backOwner, Routes.WAKE_DEFAULTS) { WakeDefaultsScreen(container.wake, container.wakeSounds) { back() } }
+            page(growth, nav, swipe, backOwner, Routes.WAKE_PROFILES) { WakeProfilesScreen(container.wake) { back() } }
+            page(growth, nav, swipe, backOwner, Routes.WAKE_QUIET) { WakeQuietScreen(container.wake) { back() } }
+            page(growth, nav, swipe, backOwner, Routes.WAKE_LOOK) { WakeLookScreen(container.wake, container.wakeSounds) { back() } }
+            page(growth, nav, swipe, backOwner, Routes.WAKE_HISTORY) { WakeHistoryScreen(container.wake, { open(Routes.WAKE_LOG) }) { back() } }
+            page(growth, nav, swipe, backOwner, Routes.WAKE_LOG) { WakeLogScreen { back() } }
+            page(growth, nav, swipe, backOwner, Routes.WAKE_NEW) { WakeEditScreen(container.wake, container.wakeSounds, null) { back() } }
+            page(growth, nav, swipe, backOwner, Routes.WAKE_EDIT) { entry ->
                 WakeEditScreen(container.wake, container.wakeSounds, entry.arguments?.getString("id")?.toIntOrNull() ?: 0) { back() }
             }
-            page(growth, nav, Routes.SETTINGS_FEATURES) { FeaturesScreen(container) { back() } }
-            page(growth, nav, Routes.SETTINGS_PRAYER) { PrayerSettingsScreen(meViewModel(container)) { back() } }
-            page(growth, nav, Routes.SETTINGS_GAMING) { GamingScreen(meViewModel(container)) { back() } }
-            page(growth, nav, Routes.SETTINGS_LOCK) { LockSettingsScreen(meViewModel(container)) { back() } }
-            page(growth, nav, Routes.SETTINGS_LANGUAGE) { LanguageScreen(meViewModel(container)) { back() } }
-            page(growth, nav, Routes.SETTINGS_LOOK) { LookScreen { back() } }
-            page(growth, nav, Routes.SETTINGS_SAVE) {
+            page(growth, nav, swipe, backOwner, Routes.SETTINGS_FEATURES) { FeaturesScreen(container) { back() } }
+            page(growth, nav, swipe, backOwner, Routes.SETTINGS_PRAYER) { PrayerSettingsScreen(meViewModel(container)) { back() } }
+            page(growth, nav, swipe, backOwner, Routes.SETTINGS_GAMING) { GamingScreen(meViewModel(container)) { back() } }
+            page(growth, nav, swipe, backOwner, Routes.SETTINGS_LOCK) { LockSettingsScreen(meViewModel(container)) { back() } }
+            page(growth, nav, swipe, backOwner, Routes.SETTINGS_LANGUAGE) { LanguageScreen(meViewModel(container)) { back() } }
+            page(growth, nav, swipe, backOwner, Routes.SETTINGS_LOOK) { LookScreen { back() } }
+            page(growth, nav, swipe, backOwner, Routes.SETTINGS_SAVE) {
                 val app = LocalContext.current.applicationContext as DailyLifeApp
                 SaveScreen(viewModel(factory = viewModelFactory { initializer { SaveViewModel(Everything(app, container), container, app::refreshOutside) } })) { back() }
             }
-            page(growth, nav, Routes.SETTINGS_HELP) { HelpScreen({ open(Routes.SETTINGS_SMOOTH) }) { back() } }
-            page(growth, nav, Routes.SETTINGS_SMOOTH) { SmoothScreen { back() } }
-            page(growth, nav, Routes.WEEK) { WeekScreen(weekViewModel(container)) { back() } }
+            page(growth, nav, swipe, backOwner, Routes.SETTINGS_HELP) { HelpScreen({ open(Routes.SETTINGS_SMOOTH) }) { back() } }
+            page(growth, nav, swipe, backOwner, Routes.SETTINGS_SMOOTH) { SmoothScreen { back() } }
+            page(growth, nav, swipe, backOwner, Routes.WEEK) { WeekScreen(weekViewModel(container)) { back() } }
+        }
         }
     }
     }
@@ -564,10 +570,12 @@ private fun Move.pageUncovered(m: MotionPrefs) =
 private fun Move.pageExit(m: MotionPrefs) = slideOutOfContainer(SlideDirection.End, tween(m.screen, easing = Motion.EaseOut))
 
 /** A screen on the app's own background, so while pages slide the one below never shows through. */
-private fun NavGraphBuilder.page(growth: Growth, nav: NavHostController, route: String, content: @Composable Here.(NavBackStackEntry) -> Unit) =
+private fun NavGraphBuilder.page(
+    growth: Growth, nav: NavHostController, swipe: SafeBack, backOwner: OnBackPressedDispatcherOwner?, route: String, content: @Composable Here.(NavBackStackEntry) -> Unit,
+) =
     composable(route) { entry ->
-        CompositionLocalProvider(LocalGrow provides remember(entry) { GrowPlace(growth, entry.path) }) {
-            Box(Modifier.grown(growth, entry.id, transition).fillMaxSize().room().statusBarsPadding()) { remember(nav, entry) { Here(nav, entry) }.content(entry) }
+        CompositionLocalProvider(LocalGrow provides remember(entry) { GrowPlace(growth, entry.path) }, LocalOnBackPressedDispatcherOwner provides checkNotNull(backOwner)) {
+            Box(Modifier.grown(growth, entry.id, transition).fillMaxSize().room().statusBarsPadding()) { remember(nav, entry, swipe) { Here(nav, entry, swipe) }.content(entry) }
         }
     }
 
@@ -576,9 +584,9 @@ private fun NavGraphBuilder.page(growth: Growth, nav: NavHostController, route: 
  * then it must do nothing. Otherwise a second tap closes the page below as well, in the end even Today, or opens a page with nothing
  * under it.
  */
-private class Here(private val nav: NavHostController, private val entry: NavBackStackEntry) {
-    /** Only while this page is the one on top. */
-    inline fun go(what: () -> Unit) { if (nav.currentBackStackEntry?.id == entry.id) what() }
+private class Here(private val nav: NavHostController, private val entry: NavBackStackEntry, private val swipe: SafeBack) {
+    /** Only while this page is the one on top, and no finger is pulling it away. */
+    inline fun go(what: () -> Unit) { if (nav.currentBackStackEntry?.id == entry.id && !swipe.pulling) what() }
     fun back() = go { nav.popBackStack() }
     fun open(route: String) = go { nav.navigate(route) { launchSingleTop = true } }
 }
