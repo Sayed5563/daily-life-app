@@ -1,5 +1,6 @@
 package app.dailylife.me
 
+import app.dailylife.ui.motion.growsInto
 import app.dailylife.ui.motion.ScreenSkeleton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -231,31 +232,31 @@ private fun SettingsList(u: MeUi, wake: WakeAlarms, onOpen: (String) -> Unit) {
                     rememberWakeProblems().isNotEmpty() -> stringResource(R.string.wake_check)
                     else -> next.atZone(ZoneId.systemDefault()).toLocalTime().format(WakeTime)
                 },
-                "row_wake",
-            ) { onOpen(Routes.WAKE_SETTINGS) }
-            SettingsRow(FeatherMapPin, Area.PRAYER, R.string.me_row_prayer, s.place?.nameIn(s.lang) ?: stringResource(R.string.me_no_city), "row_prayer") { onOpen(Routes.SETTINGS_PRAYER) }
-            if (shows(Feature.GAMING)) SettingsRow(FeatherMonitor, Area.GAMING, R.string.tile_gaming, duration(s.gamingMinutes), "row_gaming") { onOpen(Routes.SETTINGS_GAMING) }
+                "row_wake", to = Routes.WAKE_SETTINGS, onOpen = onOpen
+            )
+            SettingsRow(FeatherMapPin, Area.PRAYER, R.string.me_row_prayer, s.place?.nameIn(s.lang) ?: stringResource(R.string.me_no_city), "row_prayer", to = Routes.SETTINGS_PRAYER, onOpen = onOpen)
+            if (shows(Feature.GAMING)) SettingsRow(FeatherMonitor, Area.GAMING, R.string.tile_gaming, duration(s.gamingMinutes), "row_gaming", to = Routes.SETTINGS_GAMING, onOpen = onOpen)
             if (shows(Feature.NIGHT_LOCK)) SettingsRow(
                 FeatherMoon, Area.SLATE, R.string.me_row_lock,
                 if (s.lock.enabled) pluralStringResource(R.plurals.me_lock_summary, s.lock.lockedPackages.size, lockTime, s.lock.lockedPackages.size)
                 else stringResource(R.string.me_off),
-                "row_lock",
-            ) { onOpen(Routes.SETTINGS_LOCK) }
+                "row_lock", to = Routes.SETTINGS_LOCK, onOpen = onOpen
+            )
             SettingsRow(
                 FeatherGlobe, Area.CYAN, R.string.me_row_language,
-                stringResource(if (s.lang == Lang.AR) R.string.language_arabic else R.string.language_english), "row_language",
-            ) { onOpen(Routes.SETTINGS_LANGUAGE) }
-            SettingsRow(FeatherSun, Area.READING, R.string.look_title, stringResource(rememberLook().text), "row_look") { onOpen(Routes.SETTINGS_LOOK) }
-            SettingsRow(FeatherEye, Area.PRAYER, R.string.feat_title, "", "row_features") { onOpen(Routes.SETTINGS_FEATURES) }
-            SettingsRow(FeatherSmartphone, Area.GROW, R.string.save_title, "", "row_save") { onOpen(Routes.SETTINGS_SAVE) }
-            SettingsRow(FeatherLifeBuoy, Area.AMBER, R.string.me_row_help, "", "row_help", last = true) { onOpen(Routes.SETTINGS_HELP) }
+                stringResource(if (s.lang == Lang.AR) R.string.language_arabic else R.string.language_english), "row_language", to = Routes.SETTINGS_LANGUAGE, onOpen = onOpen
+            )
+            SettingsRow(FeatherSun, Area.READING, R.string.look_title, stringResource(rememberLook().text), "row_look", to = Routes.SETTINGS_LOOK, onOpen = onOpen)
+            SettingsRow(FeatherEye, Area.PRAYER, R.string.feat_title, "", "row_features", to = Routes.SETTINGS_FEATURES, onOpen = onOpen)
+            SettingsRow(FeatherSmartphone, Area.GROW, R.string.save_title, "", "row_save", to = Routes.SETTINGS_SAVE, onOpen = onOpen)
+            SettingsRow(FeatherLifeBuoy, Area.AMBER, R.string.me_row_help, "", "row_help", last = true, to = Routes.SETTINGS_HELP, onOpen = onOpen)
         }
     }
 }
 
 @Composable
-private fun SettingsRow(icon: ImageVector, area: Area, label: Int, value: String, tag: String, last: Boolean = false, onClick: () -> Unit) {
-    Column(Modifier.tap(onClick).fillMaxWidth().testTag(tag)) {
+private fun SettingsRow(icon: ImageVector, area: Area, label: Int, value: String, tag: String, last: Boolean = false, to: String, onOpen: (String) -> Unit) {
+    Column(Modifier.growsInto(to).tap({ onOpen(to) }).fillMaxWidth().testTag(tag)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),

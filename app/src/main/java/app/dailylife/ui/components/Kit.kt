@@ -175,8 +175,8 @@ private fun StepButton(icon: ImageVector, label: String, tag: String, enabled: B
 
 /** A row that opens a page, inside an [AppCard]: icon, name, what is set now. */
 @Composable
-fun OpenRow(icon: ImageVector, area: Area, title: String, value: String, tag: String, last: Boolean = false, sub: String? = null, onClick: () -> Unit) {
-    Column(Modifier.tap(onClick, role = Role.Button).fillMaxWidth().testTag(tag)) {
+fun OpenRow(icon: ImageVector, area: Area, title: String, value: String, tag: String, last: Boolean = false, sub: String? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier.tap(onClick, role = Role.Button).fillMaxWidth().testTag(tag)) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),

@@ -1,5 +1,7 @@
 package app.dailylife.meals
 
+import app.dailylife.ui.nav.Routes
+import app.dailylife.ui.motion.growsInto
 import java.time.LocalTime
 import java.time.Duration
 import app.dailylife.ui.theme.thin
@@ -145,7 +147,7 @@ fun MealsScreen(vm: MealsViewModel, onAdvice: () -> Unit, onFiles: () -> Unit) {
         if (plan.advice.isNotEmpty() || plan.notes.isNotEmpty() || plan.picture != null) AppCard(Modifier.fillMaxWidth(), RowShapeA) {
             OpenRow(
                 FeatherLightbulb, Area.AMBER, stringResource(R.string.meals_advice), if (plan.advice.isNotEmpty()) "${day.ticked.size}/${plan.advice.size}" else "",
-                "meals_advice", last = true, onClick = onAdvice,
+                "meals_advice", last = true, modifier = Modifier.growsInto(Routes.MEALS_ADVICE), onClick = onAdvice,
             )
         }
     }

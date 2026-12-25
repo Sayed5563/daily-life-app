@@ -64,6 +64,12 @@ class SaveViewModel(private val everything: Everything, private val container: A
     private val _state = MutableStateFlow<SaveState?>(null)
     val state: StateFlow<SaveState?> = _state
 
+    val auto: AutoSave get() = container.autoSave
+
+    fun keepIn(folder: Uri) = viewModelScope.launch { auto.choose(folder.toString()) }
+    fun saveNow() = viewModelScope.launch { auto.run(now = true) }
+    fun stopAuto() = viewModelScope.launch { auto.off() }
+
     fun today(): LocalDate = LocalDate.now(container.clock)
 
     fun save(files: ContentResolver, uri: Uri) = work(SaveState.SaveFailed) {
@@ -127,8 +133,38 @@ fun SaveScreen(vm: SaveViewModel, onBack: () -> Unit) {
                 stringResource(R.string.save_add), Area.PRAYER, { runCatching { open.launch(arrayOf("*/*")) } }, Modifier.fillMaxWidth().testTag("save_add"), enabled = free,
             )
             Result(state, { vm.add(it) }, vm::cancel)
+            AutoCard(vm)
             Text(stringResource(R.string.save_private), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
         }
+    }
+}
+
+/** The weekly copy: which folder, when the last one was made, and whether that worked. */
+@Composable
+private fun AutoCard(vm: SaveViewModel) {
+    val auto by vm.auto.state.collectAsState()
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> if (uri != null) vm.keepIn(uri) }
+    RunCard(stringResource(R.string.auto_title), "auto_save") {
+        val folder = auto.folder
+        if (folder == null) {
+            Text(stringResource(R.string.auto_sub), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
+            if (auto.failed) Text(stringResource(R.string.auto_no_folder), style = MaterialTheme.typography.bodyMedium, color = Area.GAMING.strong)
+            PrimaryPill(stringResource(R.string.auto_choose), { runCatching { pick.launch(null) } }, Modifier.fillMaxWidth().testTag("auto_choose"))
+            return@RunCard
+        }
+        val day = DateTimeFormatter.ofPattern("EEE d MMM", LocalConfiguration.current.locales[0])
+        Text(stringResource(R.string.auto_folder, folder), style = MaterialTheme.typography.bodyMedium, color = InkSecondary, modifier = Modifier.testTag("auto_folder"))
+        Text(
+            when {
+                auto.busy -> stringResource(R.string.meals_file_busy)
+                auto.failed -> stringResource(R.string.auto_failed_text)
+                else -> auto.last?.let { stringResource(R.string.auto_last, day.format(it.atZone(ZoneId.systemDefault()))) }.orEmpty()
+            },
+            style = MaterialTheme.typography.titleMedium, color = if (auto.failed && !auto.busy) Area.GAMING.strong else Ink, modifier = Modifier.testTag("auto_text"),
+        )
+        SecondaryPill(stringResource(R.string.auto_now), Area.PRAYER, { vm.saveNow() }, Modifier.fillMaxWidth().testTag("auto_now"), enabled = !auto.busy)
+        SecondaryPill(stringResource(R.string.auto_change), Area.PRAYER, { runCatching { pick.launch(null) } }, Modifier.fillMaxWidth().testTag("auto_change"), enabled = !auto.busy)
+        SecondaryPill(stringResource(R.string.auto_off), Area.SLATE, { vm.stopAuto() }, Modifier.fillMaxWidth().testTag("auto_off"), enabled = !auto.busy)
     }
 }
 

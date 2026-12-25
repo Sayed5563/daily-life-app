@@ -1,5 +1,6 @@
 package app.dailylife
 
+import app.dailylife.save.AutoSave
 import android.content.Context
 import androidx.room.Room
 import app.dailylife.alarm.AlarmScheduler
@@ -71,6 +72,8 @@ class AppContainer(
     val live: RunLive by lazy { RunLive(File(appContext.filesDir, RunLive.FILE)) }
 
     val focus: FocusTracker by lazy { FocusTracker(appContext, this, File(appContext.filesDir, FocusTracker.FILE)) }
+
+    val autoSave: AutoSave by lazy { AutoSave(appContext, this) }
 
     val learn: LearnRepository by lazy { LearnRepository(db) }
 

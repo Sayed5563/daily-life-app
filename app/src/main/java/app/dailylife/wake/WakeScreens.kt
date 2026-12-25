@@ -1,5 +1,7 @@
 package app.dailylife.wake
 
+import app.dailylife.ui.nav.Routes
+import app.dailylife.ui.motion.growsInto
 import android.content.res.Resources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -165,7 +167,7 @@ fun WakePage(
         if (tab == WakeTab.ALARMS && alarms.any { !it.timer }) {
             val add = stringResource(R.string.wake_add)
             Box(
-                Modifier.align(Alignment.BottomEnd).padding(20.dp).tap(onAdd, haptic = true, role = Role.Button, focusShape = RoundedCornerShape(24.dp))
+                Modifier.align(Alignment.BottomEnd).padding(20.dp).growsInto(Routes.WAKE_NEW).tap(onAdd, haptic = true, role = Role.Button, focusShape = RoundedCornerShape(24.dp))
                     .size(64.dp).clip(RoundedCornerShape(24.dp)).background(Accent).semantics { contentDescription = add }.testTag("wake_add"),
                 contentAlignment = Alignment.Center,
             ) { Icon(FeatherPlus, null, tint = OnAccent, modifier = Modifier.size(28.dp)) }
@@ -265,7 +267,7 @@ private fun Swipe(tag: String, onDelete: () -> Unit, content: @Composable () -> 
 @Composable
 private fun AlarmRow(a: WakeAlarm, skipped: WakeAlarms.Skipped?, wake: WakeAlarms, onEdit: (Int) -> Unit, onSwitch: (Boolean) -> Unit) {
     val resources = LocalContext.current.resources
-    AppCard(Modifier.fillMaxWidth(), RowShapeA) {
+    AppCard(Modifier.growsInto("wake/edit/${a.id}").fillMaxWidth(), RowShapeA) {
         Row(Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(
                 Modifier.tap({ onEdit(a.id) }, focusShape = RowShapeA).weight(1f).alpha(if (a.on) 1f else 0.5f)

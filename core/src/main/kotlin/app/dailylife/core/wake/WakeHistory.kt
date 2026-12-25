@@ -25,6 +25,15 @@ data class WakeEntry(
     val end: Instant? = null,
 )
 
+/** The day has started: an alarm of this morning (from three o'clock) was stopped, and it is not noon yet. The timer is no alarm. */
+fun startOfDay(history: List<WakeEntry>, now: Instant, zone: ZoneId): Boolean {
+    val here = now.atZone(zone)
+    return here.hour < 12 && history.any { e ->
+        val at = e.at.atZone(zone)
+        !e.timer && e.outcome.answered && e.at <= now && at.toLocalDate() == here.toLocalDate() && at.hour >= 3
+    }
+}
+
 data class WakeStats(
     val streak: Int,
     val snoozesToday: Int,

@@ -1300,4 +1300,25 @@
     <string name="run_rate_slow">Slow</string>
     <string name="run_rate_normal">Normal</string>
     <string name="run_rate_fast">Fast</string>
+    <string name="start_sub">Your start of the day</string>
+    <string name="start_close">Close until tomorrow</string>
+    <string name="start_next">At %1$s</string>
+    <string name="start_until">Until %1$s</string>
+    <string name="start_not_ticked">Not ticked yet</string>
+    <string name="start_prayed">Prayed</string>
+    <string name="day_complete">Your day is complete</string>
+    <string name="day_complete_sub">All prayers and your whole list are done.</string>
+    <string name="feat_today_start_name">Start of the day</string>
+    <string name="feat_today_start">After your morning alarm, until noon</string>
+    <string name="auto_title">A copy every week</string>
+    <string name="auto_sub">Choose a folder on your phone, for example a new one inside Documents. The app keeps the last 4 copies there by itself.</string>
+    <string name="auto_choose">Choose a folder</string>
+    <string name="auto_no_folder">That folder can\'t be used. Choose another one.</string>
+    <string name="auto_folder">Folder: %1$s</string>
+    <string name="auto_last">Last copy: %1$s</string>
+    <string name="auto_now">Make a copy now</string>
+    <string name="auto_change">Change the folder</string>
+    <string name="auto_off">Turn off</string>
+    <string name="auto_failed">No copy was made</string>
+    <string name="auto_failed_text">The last copy was not saved. Check that the folder is still there, or choose another one.</string>
 </resources>

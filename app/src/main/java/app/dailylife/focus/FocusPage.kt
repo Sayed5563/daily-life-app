@@ -1,5 +1,6 @@
 package app.dailylife.focus
 
+import app.dailylife.ui.motion.growsInto
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -196,7 +197,7 @@ private fun FocusRow(t: Thing, s: FocusState, now: Instant, zone: ZoneId, runnin
     val met = !plan.limit && minutes >= plan.minutes
     AppCard(modifier.fillMaxWidth(), RowShapeA) {
         Row(Modifier.padding(end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).tap(onEdit, role = Role.Button, focusShape = RowShapeA).padding(18.dp).testTag("focus_thing_${t.id}"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.growsInto("today/thing/${t.id}").weight(1f).tap(onEdit, role = Role.Button, focusShape = RowShapeA).padding(18.dp).testTag("focus_thing_${t.id}"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Ink)
                 Text(focusText(t, minutes), style = MaterialTheme.typography.bodyMedium, color = if (over) Area.GAMING.strong else if (met) Good else InkSecondary, modifier = Modifier.testTag("focus_text_${t.id}"))
                 Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(ProgressTrack)) {

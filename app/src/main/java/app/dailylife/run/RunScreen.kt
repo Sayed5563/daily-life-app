@@ -1,5 +1,7 @@
 package app.dailylife.run
 
+import app.dailylife.ui.nav.Routes
+import app.dailylife.ui.motion.growsInto
 import app.dailylife.ui.theme.thin
 import app.dailylife.ui.theme.Surface
 import app.dailylife.ui.theme.OnAccent
@@ -165,8 +167,8 @@ fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: ()
                 }
             }
             AppCard(Modifier.fillMaxWidth(), RowShapeA) {
-                OpenRow(FeatherLayers, RunArea, stringResource(R.string.run_plan), "", "run_to_plan", onClick = onPlan)
-                OpenRow(FeatherClock, RunArea, stringResource(R.string.run_log), runsCount(ui.stats.runs), "run_to_log", last = true, onClick = onLog)
+                OpenRow(FeatherLayers, RunArea, stringResource(R.string.run_plan), "", "run_to_plan", modifier = Modifier.growsInto(Routes.RUN_PLAN), onClick = onPlan)
+                OpenRow(FeatherClock, RunArea, stringResource(R.string.run_log), runsCount(ui.stats.runs), "run_to_log", last = true, modifier = Modifier.growsInto(Routes.RUN_LOG), onClick = onLog)
             }
             Text(stringResource(R.string.run_safety), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
         }

@@ -1,5 +1,8 @@
 package app.dailylife.today
 
+import app.dailylife.ui.motion.Motion
+import app.dailylife.ui.motion.LocalMotion
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -89,8 +92,9 @@ internal fun NextPrayerCard(vm: TodayViewModel, ui: TodayUi, modifier: Modifier 
                 }
                 Line(stringResource(R.string.today_next_at, ui.next.at.format(Clock24), ui.placeName), PrayerPale) { it.bodyMedium }
             }
+            val part by animateFloatAsState(ui.progress, LocalMotion.current.tween(Motion.COUNT), label = "progress")
             Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(OnHeroSoft)) {
-                Box(Modifier.fillMaxWidth(ui.progress).fillMaxHeight().clip(CircleShape).background(OnHero))
+                Box(Modifier.fillMaxWidth(part).fillMaxHeight().clip(CircleShape).background(OnHero))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrayerSlot.entries.forEach { PrayerTick(vm, ui, it, Modifier.weight(1f)) }
@@ -111,7 +115,7 @@ private fun PrayerTick(vm: TodayViewModel, ui: TodayUi, slot: PrayerSlot, modifi
     val name = slotName(slot)
     val state = stringResource(if (onTime != null) R.string.widget_prayed else R.string.widget_not_prayed, name)
     Column(
-        modifier.tap({ vm.onPrayerTap(slot) }, enabled = available, haptic = true).heightIn(min = 48.dp)
+        modifier.tap({ vm.onPrayerTap(slot) }, enabled = available, haptic = true, finishes = onTime == null).heightIn(min = 48.dp)
             .semantics { stateDescription = state }.testTag("prayer_${slot.name}"),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

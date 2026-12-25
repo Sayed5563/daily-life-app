@@ -170,6 +170,12 @@
                 android:value="A 15-minute countdown the user started, shown while it runs" />
         </service>
 
+        <!-- The weekly copy of everything, into the folder the user chose. -->
+        <service
+            android:name=".save.AutoSaveJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <service
             android:name=".run.RunService"
             android:exported="false"

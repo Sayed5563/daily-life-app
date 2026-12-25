@@ -52,6 +52,7 @@ private val Feature.texts: Triple<Int, Int, Int?>
         Feature.MONTH -> Triple(R.string.feat_month_name, R.string.feat_month, null)
         Feature.TODAY_ALARM -> Triple(R.string.wake_next, R.string.feat_today_alarm, null)
         Feature.TODAY_MEALS -> Triple(R.string.feat_today_meals_name, R.string.feat_today_meals, null)
+        Feature.TODAY_START -> Triple(R.string.feat_today_start_name, R.string.feat_today_start, null)
         Feature.TODAY_RUN -> Triple(R.string.feat_today_run_name, R.string.feat_today_run, null)
     }
 
@@ -60,7 +61,7 @@ private val GROUPS = listOf(
     R.string.feat_alarm to listOf(
         Feature.FOCUS, Feature.TIMER, Feature.QUICK_ALARMS, Feature.PROFILES, Feature.QUIET_HOURS, Feature.HISTORY, Feature.RINGING_LOOK, Feature.QR_TASK,
     ),
-    R.string.feat_today to listOf(Feature.TODAY_ALARM, Feature.TODAY_MEALS, Feature.TODAY_RUN, Feature.THINGS, Feature.GAMING, Feature.NIGHT_LOCK, Feature.MONTH),
+    R.string.feat_today to listOf(Feature.TODAY_START, Feature.TODAY_ALARM, Feature.TODAY_MEALS, Feature.TODAY_RUN, Feature.THINGS, Feature.GAMING, Feature.NIGHT_LOCK, Feature.MONTH),
 )
 
 /** A switch for every extra. The alarm itself, the prayers and the settings are always there. */

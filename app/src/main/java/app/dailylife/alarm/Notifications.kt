@@ -71,6 +71,7 @@ object Notifications {
     const val ID_THING_FIRST = 1000
 
     const val ID_LOCK_OFF_WARNING = 140
+    const val ID_AUTO_SAVE = 141
     const val ID_LIMIT_UP = 130
     const val ID_LIMIT_RUNNING = 131
     const val EXTRA_ROUTE = "route"
@@ -344,6 +345,15 @@ object Notifications {
             .setContentText(text)
             .setFullScreenIntent(open, true)
         post(context, id, b.build())
+    }
+
+    fun autoSaveFailed(context: Context) {
+        val text = context.getString(R.string.auto_failed_text)
+        post(
+            context, ID_AUTO_SAVE,
+            base(context, CHANNEL_WARNING, ID_AUTO_SAVE).setContentTitle(context.getString(R.string.auto_failed)).setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text)).build(),
+        )
     }
 
     fun lockOffWarning(context: Context) {

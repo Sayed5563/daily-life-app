@@ -1,5 +1,6 @@
 package app.dailylife.ui.motion
 
+import android.os.Build
 import app.dailylife.ui.theme.Canvas
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.Brush
@@ -75,6 +76,9 @@ object Motion {
     const val SCREEN = 250
     const val PILL = 250
     const val THEME = 350
+
+    /** A card becoming the page it opens. */
+    const val GROW = 320
 
     /** Changing tab: the old one leaves first, then the new one arrives. */
     const val TAB_OUT = 90
@@ -156,6 +160,9 @@ fun rememberMotionPrefs(): MotionPrefs {
 /** A light tick. Tests swap in a fake through [LocalHaptic]. */
 fun interface Haptic {
     fun tick()
+
+    /** Something is finished: fuller than a tick, on phones that have it. */
+    fun done() = tick()
 }
 
 val LocalHaptic = compositionLocalOf<Haptic?> { null }
@@ -165,7 +172,12 @@ val LocalHaptic = compositionLocalOf<Haptic?> { null }
 fun rememberHaptic(): Haptic {
     val provided = LocalHaptic.current
     val view = LocalView.current
-    return provided ?: remember(view) { Haptic { view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) } }
+    return provided ?: remember(view) {
+        object : Haptic {
+            override fun tick() { view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
+            override fun done() { if (Build.VERSION.SDK_INT < 30 || !view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)) tick() }
+        }
+    }
 }
 
 // ── Tap feel ───────────────────────────────────────────────────────────────────────────────
@@ -217,6 +229,8 @@ fun Modifier.tap(
     onClick: () -> Unit,
     enabled: Boolean = true,
     haptic: Boolean = false,
+    /** This tap finishes something: with [haptic], the fuller one. */
+    finishes: Boolean = false,
     role: Role? = null,
     onClickLabel: String? = null,
     focusShape: Shape = RoundedCornerShape(12.dp),
@@ -226,7 +240,7 @@ fun Modifier.tap(
     pressFeel(source, enabled)
         .keyboardFocusRing(source, focusShape)
         .clickable(interactionSource = source, indication = null, enabled = enabled, onClickLabel = onClickLabel, role = role) {
-            tick?.tick()
+            if (finishes) tick?.done() else tick?.tick()
             onClick()
         }
 }

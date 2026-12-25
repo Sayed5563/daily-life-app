@@ -1,5 +1,6 @@
 package app.dailylife.wake
 
+import app.dailylife.ui.motion.growsInto
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -113,16 +114,16 @@ fun WakeSettingsScreen(wake: WakeAlarms, sounds: WakeSounds, onOpen: (String) ->
     SettingsPage(stringResource(R.string.wake_settings), "wake_settings", onBack) {
         AppCard(Modifier.fillMaxWidth()) {
             if (shows(Feature.PROFILES)) OpenRow(
-                FeatherLayers, Area.PRAYER, stringResource(R.string.wake_profiles), rules.profile?.name ?: stringResource(R.string.wake_off), "wake_open_profiles",
+                FeatherLayers, Area.PRAYER, stringResource(R.string.wake_profiles), rules.profile?.name ?: stringResource(R.string.wake_off), "wake_open_profiles", modifier = Modifier.growsInto("wake/profiles")
             ) { onOpen("profiles") }
             if (shows(Feature.QUIET_HOURS)) OpenRow(
                 FeatherMoon, Area.SLATE, stringResource(R.string.wake_quiet),
-                if (rules.quiet.on) rules.quiet.from.format(WakeTime) + "–" + rules.quiet.to.format(WakeTime) else stringResource(R.string.wake_off), "wake_open_quiet",
+                if (rules.quiet.on) rules.quiet.from.format(WakeTime) + "–" + rules.quiet.to.format(WakeTime) else stringResource(R.string.wake_off), "wake_open_quiet", modifier = Modifier.growsInto("wake/quiet")
             ) { onOpen("quiet") }
-            if (shows(Feature.RINGING_LOOK)) OpenRow(FeatherImage, Area.READING, stringResource(R.string.wake_look), wallName(look.wall), "wake_open_look") { onOpen("look") }
-            OpenRow(FeatherSettings, Area.CYAN, stringResource(R.string.wake_defaults), "", "wake_open_defaults") { onOpen("defaults") }
-            if (history) OpenRow(FeatherClock, Area.GROW, stringResource(R.string.wake_history), "", "wake_open_history", last = true) { onOpen("history") }
-            else OpenRow(FeatherFile, Area.SLATE, stringResource(R.string.wake_log), "", "wake_log_open", last = true) { onOpen("log") }
+            if (shows(Feature.RINGING_LOOK)) OpenRow(FeatherImage, Area.READING, stringResource(R.string.wake_look), wallName(look.wall), "wake_open_look", modifier = Modifier.growsInto("wake/look")) { onOpen("look") }
+            OpenRow(FeatherSettings, Area.CYAN, stringResource(R.string.wake_defaults), "", "wake_open_defaults", modifier = Modifier.growsInto("wake/defaults")) { onOpen("defaults") }
+            if (history) OpenRow(FeatherClock, Area.GROW, stringResource(R.string.wake_history), "", "wake_open_history", last = true, modifier = Modifier.growsInto("wake/history")) { onOpen("history") }
+            else OpenRow(FeatherFile, Area.SLATE, stringResource(R.string.wake_log), "", "wake_log_open", last = true, modifier = Modifier.growsInto("wake/log")) { onOpen("log") }
         }
         AppCard(Modifier.fillMaxWidth(), RowShapeA) {
             SwitchRow(stringResource(R.string.wake_24), stringResource(R.string.wake_24_sub), look.hour24, "wake_24") { wake.settings.setLook(look.copy(hour24 = it)) }

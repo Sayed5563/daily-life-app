@@ -1408,4 +1408,25 @@
     <string name="run_rate_slow">بطيء</string>
     <string name="run_rate_normal">عادي</string>
     <string name="run_rate_fast">سريع</string>
+    <string name="start_sub">بداية يومك</string>
+    <string name="start_close">إغلاق حتى الغد</string>
+    <string name="start_next">الساعة %1$s</string>
+    <string name="start_until">حتى %1$s</string>
+    <string name="start_not_ticked">لم تُسجَّل بعد</string>
+    <string name="start_prayed">صلّيت</string>
+    <string name="day_complete">اكتمل يومك</string>
+    <string name="day_complete_sub">سجّلت كل الصلوات وأنهيت كل قائمتك.</string>
+    <string name="feat_today_start_name">بداية اليوم</string>
+    <string name="feat_today_start">بعد منبه الصباح، حتى الظهر</string>
+    <string name="auto_title">نسخة كل أسبوع</string>
+    <string name="auto_sub">اختر مجلدًا على هاتفك، مثلًا مجلدًا جديدًا داخل Documents. يحفظ التطبيق فيه آخر 4 نسخ وحده.</string>
+    <string name="auto_choose">اختر مجلدًا</string>
+    <string name="auto_no_folder">لا يمكن استخدام هذا المجلد. اختر مجلدًا آخر.</string>
+    <string name="auto_folder">المجلد: %1$s</string>
+    <string name="auto_last">آخر نسخة: %1$s</string>
+    <string name="auto_now">احفظ نسخة الآن</string>
+    <string name="auto_change">غيّر المجلد</string>
+    <string name="auto_off">إيقاف</string>
+    <string name="auto_failed">لم تُحفظ النسخة</string>
+    <string name="auto_failed_text">لم تُحفظ آخر نسخة. تأكد أن المجلد ما زال موجودًا، أو اختر غيره.</string>
 </resources>

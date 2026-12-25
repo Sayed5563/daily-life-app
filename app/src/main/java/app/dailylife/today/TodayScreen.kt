@@ -1,5 +1,10 @@
 package app.dailylife.today
 
+import app.dailylife.ui.motion.Motion
+import app.dailylife.ui.motion.LocalMotion
+import androidx.compose.animation.animateColorAsState
+import app.dailylife.ui.nav.Routes
+import app.dailylife.ui.motion.growsInto
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
@@ -101,7 +106,7 @@ fun TodayScreen(
     focusLine: @Composable (Thing) -> String? = { null },
     onFocus: (id: String) -> Unit = {},
     /** The next alarm, the meals and the run. */
-    morning: @Composable (now: LocalDateTime) -> Unit = {},
+    morning: @Composable (now: LocalDateTime, prayer: @Composable () -> Unit) -> Unit = { _, _ -> },
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     TodayTicker(vm)
@@ -150,7 +155,7 @@ private fun NoPlace(onSetCity: () -> Unit) {
 private fun Page(
     vm: TodayViewModel, ui: TodayUi, onOpenPrayerSettings: () -> Unit, onAddThing: () -> Unit, onEditThing: (String) -> Unit,
     onPlay: () -> Unit, onStop: () -> Unit, onStartThing: (String) -> Unit, onTicked: (String) -> Unit,
-    focusLine: @Composable (Thing) -> String?, onFocus: (String) -> Unit, morning: @Composable (LocalDateTime) -> Unit,
+    focusLine: @Composable (Thing) -> String?, onFocus: (String) -> Unit, morning: @Composable (LocalDateTime, @Composable () -> Unit) -> Unit,
 ) {
     val context = LocalContext.current
     var guide by remember { mutableStateOf(false) }
@@ -175,7 +180,8 @@ private fun Page(
                 }
             }
         }
-        morning(ui.now.toLocalDateTime())
+        DayComplete(ui.complete)
+        morning(ui.now.toLocalDateTime()) { StartPrayer(vm, ui) }
         if (shows(Feature.THINGS)) MyThings(
             ui, { if (it.id !in ui.done) onTicked(it.id); vm.toggleThing(it) }, onAddThing, onEditThing, onStartThing, onStop, focusLine, onFocus, Modifier.appearIn(1),
         )
@@ -218,7 +224,7 @@ private fun MyThings(
                 { onToggle(t) }, { onEdit(t.id) }, { onStart(t.id) }, onStop, focusLine(t), { onFocus(t.id) },
             ) } }
             Row(
-                Modifier.tap(onAdd, role = Role.Button).fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp).testTag("add_thing"),
+                Modifier.growsInto(Routes.THING_NEW).tap(onAdd, role = Role.Button).fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp).testTag("add_thing"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Icon(FeatherPlus, null, tint = Area.PRAYER.strong, modifier = Modifier.padding(horizontal = 3.dp).size(22.dp))
@@ -237,9 +243,10 @@ private fun ThingRow(
     t: Thing, done: Boolean, left: Int?, running: Int?, onToggle: () -> Unit, onEdit: () -> Unit, onStart: () -> Unit, onStop: () -> Unit, focus: String?, onFocus: () -> Unit,
 ) {
     val timer = left != null && !done || running != null
-    Row(Modifier.fillMaxWidth().testTag("thing_row_${t.id}"), verticalAlignment = Alignment.CenterVertically) {
+    val ink by animateColorAsState(if (done) InkMuted else Ink, LocalMotion.current.tween(Motion.SCREEN), label = "thing")
+    Row(Modifier.growsInto("today/thing/${t.id}").fillMaxWidth().testTag("thing_row_${t.id}"), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).tap(onToggle, haptic = true, role = Role.Checkbox)
+            Modifier.weight(1f).tap(onToggle, haptic = true, finishes = !done, role = Role.Checkbox)
                 .semantics { toggleableState = ToggleableState(done) }
                 .padding(start = 20.dp, top = 12.dp, bottom = 12.dp).testTag("thing_${t.id}"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -248,7 +255,7 @@ private fun ThingRow(
             Column(Modifier.weight(1f)) {
                 Text(
                     t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-                    color = if (done) InkMuted else Ink, textDecoration = if (done) TextDecoration.LineThrough else null,
+                    color = ink, textDecoration = if (done) TextDecoration.LineThrough else null,
                 )
                 if (timer) {
                     val minutes = when {
@@ -291,7 +298,7 @@ private fun OtherDays(things: List<Thing>, onEdit: (String) -> Unit, modifier: M
                 modifier = Modifier.padding(horizontal = 20.dp),
             )
             things.forEach { t ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.growsInto("today/thing/${t.id}"), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f).padding(start = 20.dp, top = 8.dp, bottom = 8.dp)) {
                         Text(t.name, style = MaterialTheme.typography.titleMedium, color = InkSecondary)
                         Text(daysLine(t), style = MaterialTheme.typography.bodySmall, color = InkSecondary)

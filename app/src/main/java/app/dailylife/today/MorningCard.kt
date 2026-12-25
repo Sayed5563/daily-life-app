@@ -50,22 +50,23 @@ import java.time.format.TextStyle
 
 /**
  * The next alarm, the meals and the run, in one card; a line that is hidden is null. [skips] says which alarms will not ring. It is
- * there with the alarm line hidden too: an alarm is never skipped without a word.
+ * there with the alarm line hidden too: an alarm is never skipped without a word. [start]: in the morning, the start of the day takes
+ * the place of the alarm line, which has done its work.
  */
 @Composable
 internal fun MorningCard(
     now: LocalDateTime, alarm: (@Composable (LocalDate) -> Unit)?, meals: (@Composable (LocalDateTime) -> Unit)?, run: (@Composable () -> Unit)?, skips: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier, start: (@Composable () -> Unit)? = null,
 ) {
-    if (alarm == null) skips()
-    if (alarm == null && meals == null && run == null) return
+    if (alarm == null || start != null) skips()
+    if (start == null && alarm == null && meals == null && run == null) return
     AppCard(modifier.fillMaxWidth().testTag("morning")) {
-        if (alarm != null) {
+        if (start != null) start() else if (alarm != null) {
             alarm(now.toLocalDate())
             Column(Modifier.padding(horizontal = 16.dp)) { skips() }
         }
-        if (meals != null) { if (alarm != null) Divider(); meals(now) }
-        if (run != null) { if (alarm != null || meals != null) Divider(); run() }
+        if (meals != null) { if (alarm != null || start != null) Divider(); meals(now) }
+        if (run != null) { if (alarm != null || meals != null || start != null) Divider(); run() }
     }
 }
 

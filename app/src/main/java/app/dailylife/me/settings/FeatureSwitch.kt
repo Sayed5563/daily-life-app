@@ -66,7 +66,7 @@ class FeatureSwitch(private val context: Context, private val container: AppCont
             Feature.QUIET_HOURS -> wake.setRules { it.copy(quiet = it.quiet.copy(on = false)) }
             Feature.QR_TASK -> wake.settings.run { setLook(look.value.copy(qr = false)) }
             Feature.MEALS, Feature.RUNNING, Feature.QUICK_ALARMS, Feature.HISTORY, Feature.RINGING_LOOK, Feature.MONTH,
-            Feature.TODAY_ALARM, Feature.TODAY_MEALS, Feature.TODAY_RUN -> Unit
+            Feature.TODAY_ALARM, Feature.TODAY_MEALS, Feature.TODAY_RUN, Feature.TODAY_START -> Unit
         }
     }
 

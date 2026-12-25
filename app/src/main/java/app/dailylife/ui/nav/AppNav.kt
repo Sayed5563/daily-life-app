@@ -1,5 +1,12 @@
 package app.dailylife.ui.nav
 
+import kotlinx.coroutines.delay
+import app.dailylife.today.rememberStartOfDay
+import app.dailylife.today.StartTop
+import app.dailylife.ui.motion.grown
+import app.dailylife.ui.motion.LocalGrow
+import app.dailylife.ui.motion.GrowPlace
+import app.dailylife.ui.motion.Growth
 import app.dailylife.today.MorningSkips
 import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.runtime.collectAsState
@@ -273,6 +280,12 @@ fun AppNav(request: RouteRequest? = null) {
     }
     val messages = rememberMessageHost()
     val motion = LocalMotion.current
+    val growth = remember { Growth() }
+    // A copy that is due is made when the app has settled, in case the phone does not let the daily look happen.
+    LaunchedEffect(Unit) {
+        delay(AUTO_SAVE_WAIT_MS)
+        container.autoSave.run()
+    }
     CompositionLocalProvider(LocalMessages provides messages, LocalHidden provides hidden) {
     Scaffold(
         containerColor = Canvas,
@@ -283,12 +296,24 @@ fun AppNav(request: RouteRequest? = null) {
     ) { padding ->
         NavHost(
             nav, startDestination = first, modifier = Modifier.padding(bottom = padding.calculateBottomPadding()).consumeWindowInsets(PaddingValues(bottom = padding.calculateBottomPadding())),
-            enterTransition = { if (targetState.destination.route in Sheets) sheetUp(motion) else if (isTabChange()) tabEnter(motion) else pageEnter(motion) },
-            exitTransition = { if (targetState.destination.route in Sheets) stay(motion) else if (isTabChange()) tabExit(motion) else pageCovered(motion) },
-            popEnterTransition = { if (initialState.destination.route in Sheets) EnterTransition.None else if (isTabChange()) tabEnter(motion) else pageUncovered(motion) },
-            popExitTransition = { if (initialState.destination.route in Sheets) sheetDown(motion) else if (isTabChange()) tabExit(motion) else pageExit(motion) },
+            enterTransition = {
+                if (opensFromCard(growth, motion)) EnterTransition.None
+                else if (targetState.destination.route in Sheets) sheetUp(motion) else if (isTabChange()) tabEnter(motion) else pageEnter(motion)
+            },
+            exitTransition = {
+                if (opensFromCard(growth, motion)) stay(motion, Motion.GROW)
+                else if (targetState.destination.route in Sheets) stay(motion) else if (isTabChange()) tabExit(motion) else pageCovered(motion)
+            },
+            popEnterTransition = {
+                if (growth.closes(initialState.id, targetState.path) || initialState.destination.route in Sheets) EnterTransition.None
+                else if (isTabChange()) tabEnter(motion) else pageUncovered(motion)
+            },
+            popExitTransition = {
+                if (growth.closes(initialState.id, targetState.path)) stay(motion, Motion.GROW)
+                else if (initialState.destination.route in Sheets) sheetDown(motion) else if (isTabChange()) tabExit(motion) else pageExit(motion)
+            },
         ) {
-            page(Routes.SETUP) {
+            page(growth, Routes.SETUP) {
                 val context = LocalContext.current.applicationContext
                 val vm = viewModel<SetupViewModel>(
                     factory = viewModelFactory {
@@ -308,7 +333,7 @@ fun AppNav(request: RouteRequest? = null) {
                     nav.navigate(Routes.TODAY) { popUpTo(Routes.SETUP) { inclusive = true } }
                 }
             }
-            page(Routes.TODAY) {
+            page(growth, Routes.TODAY) {
                 val context = LocalContext.current.applicationContext
                 val scope = rememberCoroutineScope()
                 val timers = remember { TimeLimitController(context, container) }
@@ -324,9 +349,10 @@ fun AppNav(request: RouteRequest? = null) {
                     onTicked = { scope.launch { timers.stopThing(it) } },
                     focusLine = { rememberFocusLine(container, it) },
                     onFocus = { id -> scope.launch { container.focus.start(id) }; wakeTab = WakeTab.FOCUS; toTab(Routes.WAKE) },
-                    morning = { now ->
+                    morning = { now, prayer ->
+                        val start = rememberStartOfDay(container.wake)
                         MorningCard(
-                            now,
+                            now, start = if (!start.on || Feature.TODAY_START in hidden) null else ({ StartTop(start.close); prayer() }),
                             alarm = if (Feature.TODAY_ALARM in hidden) null else ({ today -> MorningAlarm(container.wake, today) { toTab(Routes.WAKE) } }),
                             skips = { MorningSkips(container.wake) },
                             meals = if (Feature.MEALS in hidden || Feature.TODAY_MEALS in hidden) null else ({ MealsRow(mealsViewModel(container), it) { toTab(Routes.MEALS) } }),
@@ -337,48 +363,48 @@ fun AppNav(request: RouteRequest? = null) {
                     },
                 )
             }
-            page(Routes.MEALS) {
+            page(growth, Routes.MEALS) {
                 MealsScreen(
                     mealsViewModel(container), onAdvice = { nav.navigate(Routes.MEALS_ADVICE) { launchSingleTop = true } },
                     onFiles = { nav.navigate(Routes.MEALS_FILES) { launchSingleTop = true } },
                 )
             }
-            page(Routes.MEALS_ADVICE) { backStack ->
+            page(growth, Routes.MEALS_ADVICE) { backStack ->
                 MealsAdviceScreen(mealsViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.MEALS) })) { nav.popBackStack() }
             }
-            page(Routes.MEALS_FILES) { backStack ->
+            page(growth, Routes.MEALS_FILES) { backStack ->
                 MealsFilesScreen(mealsViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.MEALS) })) { nav.popBackStack() }
             }
-            page(Routes.RUN) {
+            page(growth, Routes.RUN) {
                 RunScreen(
                     runViewModel(container), onRun = { nav.navigate(Routes.RUN_LIVE) { launchSingleTop = true } },
                     onPlan = { nav.navigate(Routes.RUN_PLAN) { launchSingleTop = true } }, onLog = { nav.navigate(Routes.RUN_LOG) { launchSingleTop = true } },
                     onSettings = { nav.navigate(Routes.RUN_SETTINGS) { launchSingleTop = true } },
                 )
             }
-            page(Routes.RUN_LIVE) { backStack ->
+            page(growth, Routes.RUN_LIVE) { backStack ->
                 RunLiveScreen(
                     runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) }), onDone = { nav.popBackStack() }, onBack = { nav.popBackStack() },
                 )
             }
-            page(Routes.RUN_PLAN) { backStack ->
+            page(growth, Routes.RUN_PLAN) { backStack ->
                 RunPlanScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { nav.popBackStack() }
             }
-            page(Routes.RUN_LOG) { backStack ->
+            page(growth, Routes.RUN_LOG) { backStack ->
                 RunLogScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { nav.popBackStack() }
             }
-            page(Routes.RUN_SETTINGS) { backStack ->
+            page(growth, Routes.RUN_SETTINGS) { backStack ->
                 RunSettingsScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { nav.popBackStack() }
             }
-            page(Routes.THING_NEW) { backStack ->
+            page(growth, Routes.THING_NEW) { backStack ->
                 val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
                 ThingScreen(null, onSave = { vm.saveThing(it); nav.popBackStack() }, onDelete = {}, onBack = { nav.popBackStack() })
             }
-            page(Routes.FOCUS_NEW) { backStack ->
+            page(growth, Routes.FOCUS_NEW) { backStack ->
                 val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
                 ThingScreen(null, onSave = { vm.saveThing(it); nav.popBackStack() }, onDelete = {}, onBack = { nav.popBackStack() }, startFocus = true)
             }
-            page(Routes.THING) { backStack ->
+            page(growth, Routes.THING) { backStack ->
                 val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
                 val id = backStack.arguments?.getString("id")
                 // Read once: deleting it must not empty the page while it slides away.
@@ -420,8 +446,8 @@ fun AppNav(request: RouteRequest? = null) {
                     nav.navigate(Routes.TODAY) { popUpTo(Routes.READING) { inclusive = true } }
                 }
             }
-            page(Routes.ME) { MeScreen(meViewModel(container), container.wake, onOpen = { nav.navigate(it) }) }
-            page(Routes.WAKE) {
+            page(growth, Routes.ME) { MeScreen(meViewModel(container), container.wake, onOpen = { nav.navigate(it) }) }
+            page(growth, Routes.WAKE) {
                 WakePage(
                     container.wake, onAdd = { nav.navigate(Routes.WAKE_NEW) { launchSingleTop = true } },
                     onEdit = { nav.navigate("wake/edit/$it") { launchSingleTop = true } },
@@ -429,28 +455,28 @@ fun AppNav(request: RouteRequest? = null) {
                     focus = { FocusPage(container, { nav.navigate("today/thing/$it") { launchSingleTop = true } }) { nav.navigate(Routes.FOCUS_NEW) { launchSingleTop = true } } },
                 )
             }
-            page(Routes.WAKE_SETTINGS) { WakeSettingsScreen(container.wake, container.wakeSounds, { nav.navigate("wake/$it") { launchSingleTop = true } }) { nav.popBackStack() } }
-            page(Routes.WAKE_DEFAULTS) { WakeDefaultsScreen(container.wake, container.wakeSounds) { nav.popBackStack() } }
-            page(Routes.WAKE_PROFILES) { WakeProfilesScreen(container.wake) { nav.popBackStack() } }
-            page(Routes.WAKE_QUIET) { WakeQuietScreen(container.wake) { nav.popBackStack() } }
-            page(Routes.WAKE_LOOK) { WakeLookScreen(container.wake, container.wakeSounds) { nav.popBackStack() } }
-            page(Routes.WAKE_HISTORY) { WakeHistoryScreen(container.wake, { nav.navigate(Routes.WAKE_LOG) { launchSingleTop = true } }) { nav.popBackStack() } }
-            page(Routes.WAKE_LOG) { WakeLogScreen { nav.popBackStack() } }
-            page(Routes.WAKE_NEW) { WakeEditScreen(container.wake, container.wakeSounds, null) { nav.popBackStack() } }
-            page(Routes.WAKE_EDIT) { entry ->
+            page(growth, Routes.WAKE_SETTINGS) { WakeSettingsScreen(container.wake, container.wakeSounds, { nav.navigate("wake/$it") { launchSingleTop = true } }) { nav.popBackStack() } }
+            page(growth, Routes.WAKE_DEFAULTS) { WakeDefaultsScreen(container.wake, container.wakeSounds) { nav.popBackStack() } }
+            page(growth, Routes.WAKE_PROFILES) { WakeProfilesScreen(container.wake) { nav.popBackStack() } }
+            page(growth, Routes.WAKE_QUIET) { WakeQuietScreen(container.wake) { nav.popBackStack() } }
+            page(growth, Routes.WAKE_LOOK) { WakeLookScreen(container.wake, container.wakeSounds) { nav.popBackStack() } }
+            page(growth, Routes.WAKE_HISTORY) { WakeHistoryScreen(container.wake, { nav.navigate(Routes.WAKE_LOG) { launchSingleTop = true } }) { nav.popBackStack() } }
+            page(growth, Routes.WAKE_LOG) { WakeLogScreen { nav.popBackStack() } }
+            page(growth, Routes.WAKE_NEW) { WakeEditScreen(container.wake, container.wakeSounds, null) { nav.popBackStack() } }
+            page(growth, Routes.WAKE_EDIT) { entry ->
                 WakeEditScreen(container.wake, container.wakeSounds, entry.arguments?.getString("id")?.toIntOrNull() ?: 0) { nav.popBackStack() }
             }
-            page(Routes.SETTINGS_FEATURES) { FeaturesScreen(container) { nav.popBackStack() } }
-            page(Routes.SETTINGS_PRAYER) { PrayerSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
-            page(Routes.SETTINGS_GAMING) { GamingScreen(meViewModel(container)) { nav.popBackStack() } }
-            page(Routes.SETTINGS_LOCK) { LockSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
-            page(Routes.SETTINGS_LANGUAGE) { LanguageScreen(meViewModel(container)) { nav.popBackStack() } }
-            page(Routes.SETTINGS_LOOK) { LookScreen { nav.popBackStack() } }
-            page(Routes.SETTINGS_SAVE) {
+            page(growth, Routes.SETTINGS_FEATURES) { FeaturesScreen(container) { nav.popBackStack() } }
+            page(growth, Routes.SETTINGS_PRAYER) { PrayerSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
+            page(growth, Routes.SETTINGS_GAMING) { GamingScreen(meViewModel(container)) { nav.popBackStack() } }
+            page(growth, Routes.SETTINGS_LOCK) { LockSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
+            page(growth, Routes.SETTINGS_LANGUAGE) { LanguageScreen(meViewModel(container)) { nav.popBackStack() } }
+            page(growth, Routes.SETTINGS_LOOK) { LookScreen { nav.popBackStack() } }
+            page(growth, Routes.SETTINGS_SAVE) {
                 val app = LocalContext.current.applicationContext as DailyLifeApp
                 SaveScreen(viewModel(factory = viewModelFactory { initializer { SaveViewModel(Everything(app, container), container, app::refreshOutside) } })) { nav.popBackStack() }
             }
-            page(Routes.SETTINGS_HELP) { HelpScreen { nav.popBackStack() } }
+            page(growth, Routes.SETTINGS_HELP) { HelpScreen { nav.popBackStack() } }
         }
     }
     }
@@ -486,7 +512,7 @@ private fun tabExit(m: MotionPrefs): ExitTransition = fadeOut(tween(m.ms(Motion.
 // A sheet comes up over the page below, which stays where it is.
 private fun Move.sheetUp(m: MotionPrefs) = slideIntoContainer(SlideDirection.Up, tween(m.screen, easing = Motion.EaseOut))
 private fun Move.sheetDown(m: MotionPrefs) = slideOutOfContainer(SlideDirection.Down, tween(m.screen, easing = Motion.EaseOut))
-private fun stay(m: MotionPrefs): ExitTransition = fadeOut(tween(m.ms(1), m.screen))
+private fun stay(m: MotionPrefs, ms: Int = Motion.SCREEN): ExitTransition = fadeOut(tween(m.ms(1), m.ms(ms)))
 
 // Pages slide over from the end side (the left in Arabic) and back out the same way; the page below shifts a little.
 private fun Move.pageEnter(m: MotionPrefs) = slideIntoContainer(SlideDirection.Start, tween(m.screen, easing = Motion.EaseOut))
@@ -500,8 +526,21 @@ private fun Move.pageUncovered(m: MotionPrefs) =
 private fun Move.pageExit(m: MotionPrefs) = slideOutOfContainer(SlideDirection.End, tween(m.screen, easing = Motion.EaseOut))
 
 /** A screen on the app's own background, so while pages slide the one below never shows through. */
-private fun NavGraphBuilder.page(route: String, content: @Composable (NavBackStackEntry) -> Unit) =
-    composable(route) { entry -> Box(Modifier.fillMaxSize().room().statusBarsPadding()) { content(entry) } }
+private fun NavGraphBuilder.page(growth: Growth, route: String, content: @Composable (NavBackStackEntry) -> Unit) =
+    composable(route) { entry ->
+        CompositionLocalProvider(LocalGrow provides remember(entry) { GrowPlace(growth, entry.path) }) {
+            Box(Modifier.grown(growth, entry.id, transition).fillMaxSize().room().statusBarsPadding()) { content(entry) }
+        }
+    }
+
+/** The route with its argument filled in, as it is asked for. */
+private val NavBackStackEntry.path: String get() = destination.route.orEmpty().replace("{id}", arguments?.getString("id").orEmpty())
+
+private const val AUTO_SAVE_WAIT_MS = 5_000L
+
+/** A page that is not a tab comes out of the card that opens it, when that card is there and the phone is fast enough. */
+private fun Move.opensFromCard(growth: Growth, m: MotionPrefs): Boolean =
+    growth.opens(targetState.id, initialState.path, targetState.path, allowed = !m.reduced && !m.lite)
 
 @Composable
 private fun todayViewModel(
