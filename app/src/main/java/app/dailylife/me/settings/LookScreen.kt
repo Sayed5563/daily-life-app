@@ -11,6 +11,11 @@ import androidx.compose.ui.unit.dp
 import app.dailylife.R
 import app.dailylife.run.RunChip
 import app.dailylife.save.Look
+import app.dailylife.save.rememberCalm
+import app.dailylife.save.saveCalm
+import app.dailylife.ui.components.AppCard
+import app.dailylife.ui.components.SwitchRow
+import app.dailylife.ui.theme.RowShapeA
 import app.dailylife.save.rememberLook
 import app.dailylife.save.saveLook
 
@@ -27,6 +32,9 @@ fun LookScreen(onBack: () -> Unit) {
     SettingsPage(stringResource(R.string.look_title), "look_screen", onBack) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Look.entries.forEach { l -> RunChip(stringResource(l.text), l == now, "look_${l.name}", Modifier.fillMaxWidth()) { context.saveLook(l) } }
+        }
+        AppCard(Modifier.fillMaxWidth(), RowShapeA) {
+            SwitchRow(stringResource(R.string.look_calm), stringResource(R.string.look_calm_sub), rememberCalm(), "look_calm") { context.saveCalm(it) }
         }
     }
 }

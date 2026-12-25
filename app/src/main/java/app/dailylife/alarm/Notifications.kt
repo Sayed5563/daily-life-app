@@ -22,10 +22,14 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import app.dailylife.MainActivity
 import app.dailylife.R
+import app.dailylife.core.focus.FocusPhase
+import app.dailylife.core.focus.FocusRun
 import app.dailylife.core.prayer.PrayerSlot
+import app.dailylife.focus.FocusTracker
 import app.dailylife.core.things.Thing
 import app.dailylife.limit.AlarmSound
 import app.dailylife.limit.TimeUpActivity
+import java.time.Duration
 import java.time.Instant
 
 object Notifications {
@@ -56,6 +60,12 @@ object Notifications {
     const val ID_RUN = 600
     const val ID_RUN_OVER = 601
     const val ROUTE_RUN = "run"
+
+    /** The focus tracker: what runs now, and what it has to say. */
+    const val CHANNEL_FOCUS = "focus"
+    const val ID_FOCUS_RUNNING = 610
+    const val ID_FOCUS_SAYS = 611
+    const val ROUTE_FOCUS = "focus"
 
     /** Reminders of the user's list: this plus the minute of the day. */
     const val ID_THING_FIRST = 1000
@@ -97,6 +107,7 @@ object Notifications {
                 NotificationChannel(CHANNEL_BEDTIME, context.getString(R.string.channel_bedtime), NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(CHANNEL_WARNING, context.getString(R.string.channel_warning), NotificationManager.IMPORTANCE_DEFAULT),
                 NotificationChannel(CHANNEL_THING, context.getString(R.string.channel_thing), NotificationManager.IMPORTANCE_HIGH),
+                NotificationChannel(CHANNEL_FOCUS, context.getString(R.string.channel_focus), NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(CHANNEL_LIVE, context.getString(R.string.channel_live), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) },
                 NotificationChannel(CHANNEL_RUN, context.getString(R.string.channel_run), NotificationManager.IMPORTANCE_LOW)
                     .apply { setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC },
@@ -203,6 +214,46 @@ object Notifications {
             .setUsesChronometer(true)
             .setChronometerCountDown(true)
         post(context, ID_LIMIT_RUNNING, b.build())
+    }
+
+    /** The silent clock of the focus tracker: down in a block or a break, up when nothing ends it. */
+    fun focusRunning(context: Context, thing: String, run: FocusRun) {
+        val ends = run.ends
+        if (ends == null || ends > Instant.now()) cancel(context, ID_FOCUS_SAYS)
+        val b = NotificationCompat.Builder(context, CHANNEL_LIMIT_RUNNING)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(thing.ifEmpty { context.getString(R.string.focus_title) })
+            .setContentText(context.getString(if (run.phase == FocusPhase.BREAK) R.string.focus_break else R.string.focus_on))
+            .setContentIntent(openApp(context, ID_FOCUS_RUNNING, ROUTE_FOCUS))
+            .setOngoing(true).setOnlyAlertOnce(true).setSilent(true).setShowWhen(true)
+            .setWhen((ends ?: run.since).toEpochMilli()).setUsesChronometer(true).setChronometerCountDown(ends != null)
+        post(context, ID_FOCUS_RUNNING, b.build())
+    }
+
+    fun cancelFocus(context: Context, all: Boolean) {
+        cancel(context, ID_FOCUS_RUNNING)
+        if (all) cancel(context, ID_FOCUS_SAYS)
+    }
+
+    /** [what]: one of FocusTracker's messages. */
+    fun focusSays(context: Context, what: Int, thing: String, run: FocusRun?) {
+        val minutes = run?.ends?.let { Duration.between(run.since, it).toMinutes().toInt() } ?: 0
+        val text = when (what) {
+            FocusTracker.R_BREAK -> context.getString(R.string.focus_say_break, minutes)
+            FocusTracker.R_BACK -> context.getString(R.string.focus_say_back)
+            FocusTracker.R_STILL -> context.getString(R.string.focus_say_still)
+            else -> context.getString(R.string.focus_say_stopped)
+        }
+        val b = base(context, CHANNEL_FOCUS, ID_FOCUS_SAYS, openApp(context, ID_FOCUS_SAYS, ROUTE_FOCUS))
+            .setContentTitle(thing.ifEmpty { context.getString(R.string.focus_title) }).setContentText(text)
+        if (what == FocusTracker.R_STILL) b.addAction(
+            0, context.getString(R.string.focus_yes),
+            PendingIntent.getBroadcast(
+                context, ID_FOCUS_SAYS, Intent(context, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_FOCUS_SEEN),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            ),
+        )
+        post(context, ID_FOCUS_SAYS, b.build())
     }
 
     fun cancelLimitRunning(context: Context) = cancel(context, ID_LIMIT_RUNNING)

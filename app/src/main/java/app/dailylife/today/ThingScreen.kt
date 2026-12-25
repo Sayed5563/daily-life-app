@@ -41,6 +41,13 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
+import app.dailylife.core.focus.FocusBlocks
+import app.dailylife.core.focus.FocusPlan
+import app.dailylife.core.settings.Feature
+import app.dailylife.ui.components.AppCard
+import app.dailylife.ui.components.Choices
+import app.dailylife.ui.components.PlusMinus
+import app.dailylife.ui.nav.shows
 import app.dailylife.core.things.Thing
 import app.dailylife.core.things.ThingTimer
 import app.dailylife.me.duration
@@ -67,12 +74,16 @@ private const val MAX_NAME = 60
 
 /** Adds a thing, or changes [initial]: its name, any time or one time, with or without a timer, and its days. */
 @Composable
-fun ThingScreen(initial: Thing?, onSave: (Thing) -> Unit, onDelete: () -> Unit, onBack: () -> Unit) {
+fun ThingScreen(initial: Thing?, onSave: (Thing) -> Unit, onDelete: () -> Unit, onBack: () -> Unit, startFocus: Boolean = false) {
     var name by rememberSaveable { mutableStateOf(initial?.name.orEmpty()) }
     var timed by rememberSaveable { mutableStateOf(initial?.time != null) }
     var time by rememberSaveable { mutableStateOf((initial?.time ?: LocalTime.of(17, 0)).toString()) }
     var withTimer by rememberSaveable { mutableStateOf(initial?.minutes != null) }
     var minutes by rememberSaveable { mutableIntStateOf(initial?.minutes ?: ThingTimer.DEFAULT) }
+    // 0 no focus time, 1 a goal, 2 a limit.
+    var aim by rememberSaveable { mutableIntStateOf(initial?.focus?.let { if (it.limit) 2 else 1 } ?: if (startFocus) 1 else 0) }
+    var aimMinutes by rememberSaveable { mutableIntStateOf(initial?.focus?.minutes ?: 60) }
+    var blockFocus by rememberSaveable { mutableIntStateOf(if (initial?.focus == null) 25 else initial.focus?.blocks?.focus ?: 0) }
     // One letter per chosen day, Monday first: survives a rotation as plain text.
     var days by rememberSaveable { mutableStateOf(DayOfWeek.entries.joinToString("") { if (initial == null || it in initial.days) "1" else "0" }) }
     val focus = LocalFocusManager.current
@@ -123,6 +134,24 @@ fun ThingScreen(initial: Thing?, onSave: (Thing) -> Unit, onDelete: () -> Unit, 
                 }
             }
         }
+        if (shows(Feature.FOCUS)) Question(R.string.focus_title) {
+            AppCard(Modifier.fillMaxWidth(), RowShapeA) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Choices(listOf(0, 1, 2), aim, "thing_aim", { stringResource(listOf(R.string.focus_aim_none, R.string.focus_aim_goal, R.string.focus_aim_limit)[it]) }) { focus.clearFocus(); aim = it }
+                    if (aim > 0) {
+                        val step = FocusPlan.STEP
+                        PlusMinus(
+                            stringResource(R.string.focus_a_day, duration(aimMinutes)), "thing_aim_minutes", aimMinutes > FocusPlan.Range.first, aimMinutes < FocusPlan.Range.last,
+                            stringResource(R.string.gs_less, step), stringResource(R.string.gs_more, step),
+                        ) { aimMinutes = (aimMinutes + it * step).coerceIn(FocusPlan.Range) }
+                        Text(stringResource(R.string.focus_blocks_sub), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
+                        Choices((listOf(0) + BLOCKS.map { it.focus } + blockFocus).distinct(), blockFocus, "thing_blocks", {
+                            if (it == 0) stringResource(R.string.focus_no_blocks) else stringResource(R.string.focus_block, it, blocks(it, initial)!!.pause)
+                        }) { blockFocus = it }
+                    }
+                }
+            }
+        }
         Question(R.string.thing_days) {
             val locale = LocalConfiguration.current.locales[0]
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -152,6 +181,7 @@ fun ThingScreen(initial: Thing?, onSave: (Thing) -> Unit, onDelete: () -> Unit, 
                             initial?.id.orEmpty(), name.trim(), if (timed) LocalTime.parse(time) else null,
                             DayOfWeek.entries.filterIndexed { i, _ -> days[i] == '1' }.toSet(),
                             if (withTimer) minutes else null,
+                            if (aim == 0) null else FocusPlan(aim == 2, aimMinutes, blocks(blockFocus, initial)),
                         ),
                     )
                 },
@@ -161,6 +191,12 @@ fun ThingScreen(initial: Thing?, onSave: (Thing) -> Unit, onDelete: () -> Unit, 
         }
     }
 }
+
+private val BLOCKS = listOf(FocusBlocks(25, 5, 15, 4), FocusBlocks(50, 10, 20, 4), FocusBlocks(90, 15, 30, 2))
+
+/** The blocks of [focus] minutes: the thing's own when it already has some of that length. */
+private fun blocks(focus: Int, initial: Thing?): FocusBlocks? =
+    if (focus == 0) null else initial?.focus?.blocks?.takeIf { it.focus == focus } ?: BLOCKS.firstOrNull { it.focus == focus } ?: FocusBlocks(focus)
 
 @Composable
 private fun Question(title: Int, content: @Composable () -> Unit) {

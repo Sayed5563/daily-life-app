@@ -13,6 +13,7 @@ import app.dailylife.core.alarm.PlannedAlarm
 import app.dailylife.core.prayer.PrayerDay
 import app.dailylife.core.prayer.PrayerSchedule
 import app.dailylife.core.prayer.PrayerSlot
+import app.dailylife.core.settings.Feature
 import app.dailylife.core.things.ThingTimer
 import app.dailylife.core.things.Things
 import app.dailylife.core.prayer.SlotTime
@@ -62,7 +63,7 @@ class AlarmScheduler(
         // A failure here must never stop prayer, bedtime and limit alarms from being armed.
         val things = try {
             // A thing already done is left out when the alarm rings, so unticking it brings the reminder back.
-            Things.reminders(settings.things, now)
+            if (settings.shows(Feature.THINGS)) Things.reminders(settings.things, now) else emptyList()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -73,6 +74,14 @@ class AlarmScheduler(
         ALL_CODES.forEach(::cancel)
         planned.forEach(::set)
         things.firstOrNull()?.let { arm(CODE_THING, it.at.toInstant().toEpochMilli(), KIND_THING, null) }
+
+        try {
+            armFocus(container.focus.state.value.wakeAt(now.toInstant()))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Arming the focus tracker failed", e)
+        }
 
         refreshLive(planned.map { it.at.toInstant() })
 
@@ -95,6 +104,12 @@ class AlarmScheduler(
         BootMirror(context).write(mirrored + thingsMirrored)
         // Last: the alarms and their copy must not wait for the launcher.
         refreshWidget(now)
+    }
+
+    /** The one alarm of the focus tracker. */
+    fun armFocus(at: Instant?) {
+        cancel(CODE_FOCUS)
+        if (at != null) arm(CODE_FOCUS, at.toEpochMilli(), KIND_FOCUS, null)
     }
 
     /**
@@ -233,14 +248,16 @@ class AlarmScheduler(
         const val KIND_LIVE = "live"
         const val KIND_LIVE_TICK = "live_tick"
         const val KIND_WIDGET = "widget"
+        const val KIND_FOCUS = "focus"
         /** One alarm for the user's list: the next reminder; each firing plans the one after it. */
         const val CODE_THING = 160
         const val CODE_LIVE = 300
         const val CODE_MIDNIGHT = 301
         const val CODE_LIVE_TICK = 302
         const val CODE_WIDGET = 303
+        const val CODE_FOCUS = 304
         // 201 to 203 belonged to programme reminders, which are no longer sent.
-        val ALL_CODES = listOf(101, 102, 103, 111, 112, 113, 120, 130, CODE_THING, 201, 202, 203, CODE_LIVE, CODE_MIDNIGHT, CODE_LIVE_TICK, CODE_WIDGET)
+        val ALL_CODES = listOf(101, 102, 103, 111, 112, 113, 120, 130, CODE_THING, 201, 202, 203, CODE_LIVE, CODE_MIDNIGHT, CODE_LIVE_TICK, CODE_WIDGET, CODE_FOCUS)
         private const val WIDGET_LIMIT_MS = 10_000L
     }
 }

@@ -181,6 +181,7 @@ private val CheckLine.Name.text: Int get() = when (this) {
     CheckLine.Name.RUNS -> R.string.save_runs
     CheckLine.Name.PRAYERS -> R.string.save_prayers
     CheckLine.Name.THINGS -> R.string.save_things
+    CheckLine.Name.FOCUS -> R.string.save_focus
     CheckLine.Name.PHOTOS -> R.string.save_photos
     CheckLine.Name.OTHER -> R.string.save_other
 }
@@ -189,7 +190,7 @@ private val CheckLine.Name.text: Int get() = when (this) {
 private fun Counts(c: SavedCounts) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     listOf(
         CheckLine.Name.ALARMS to c.alarms, CheckLine.Name.MEALS to c.mealDays, CheckLine.Name.RUNS to c.runs, CheckLine.Name.PRAYERS to c.prayers,
-        CheckLine.Name.THINGS to c.things, CheckLine.Name.PHOTOS to c.photos, CheckLine.Name.OTHER to c.other,
+        CheckLine.Name.THINGS to c.things, CheckLine.Name.FOCUS to c.focus, CheckLine.Name.PHOTOS to c.photos, CheckLine.Name.OTHER to c.other,
     ).forEach { (name, n) -> Line(stringResource(name.text), null, "$n") }
 }
 

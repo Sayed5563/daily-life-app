@@ -9,6 +9,8 @@ import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.node.DelegatableNode
 import app.dailylife.ui.motion.LocalMotion
+import app.dailylife.save.rememberCalm
+import app.dailylife.ui.motion.MotionPrefs
 import app.dailylife.ui.motion.rememberMotionPrefs
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -50,7 +52,9 @@ fun DailyLifeTheme(lang: Lang, dark: Boolean = isDark(), content: @Composable ()
     )
     val typography = remember(lang) { dailyLifeTypography(lang) }
     val direction = if (lang == Lang.AR) LayoutDirection.Rtl else LayoutDirection.Ltr
-    val motion = rememberMotionPrefs()
+    val phone = rememberMotionPrefs()
+    val calm = rememberCalm()
+    val motion = if (calm) remember { MotionPrefs(reduced = true) } else phone
     CompositionLocalProvider(LocalLayoutDirection provides direction, LocalMotion provides motion) {
         MaterialTheme(colorScheme = colors, typography = typography) {
             // No ripple anywhere (material components and plain clickables alike).

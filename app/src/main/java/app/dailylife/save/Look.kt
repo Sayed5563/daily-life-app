@@ -19,6 +19,22 @@ internal val Context.lookPrefs: SharedPreferences get() = applicationContext.get
 /** The choice while the app runs; null until it is first read. */
 private var chosen by mutableStateOf<Look?>(null)
 
+/** "Less motion", on top of the phone's own setting. */
+private var calmChosen by mutableStateOf<Boolean?>(null)
+private const val CALM = "calm"
+
+internal fun Context.saveCalm(on: Boolean) {
+    lookPrefs.edit().putBoolean(CALM, on).apply()
+    calmChosen = on
+}
+
+@Composable
+internal fun rememberCalm(): Boolean {
+    val context = LocalContext.current
+    val saved = remember { runCatching { context.lookPrefs.getBoolean(CALM, false) }.getOrDefault(false) }
+    return calmChosen ?: saved
+}
+
 internal fun Context.saveLook(look: Look) {
     lookPrefs.edit().putString(LOOK, look.name).apply()
     chosen = look

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.data.AppDatabase
+import app.dailylife.focus.FocusTracker
 import app.dailylife.grow.ChallengeSession
 import app.dailylife.data.LibraryRepository
 import app.dailylife.data.LogRepository
@@ -68,6 +69,8 @@ class AppContainer(
 
     /** The run that is going on now, if any. */
     val live: RunLive by lazy { RunLive(File(appContext.filesDir, RunLive.FILE)) }
+
+    val focus: FocusTracker by lazy { FocusTracker(appContext, this, File(appContext.filesDir, FocusTracker.FILE)) }
 
     val learn: LearnRepository by lazy { LearnRepository(db) }
 

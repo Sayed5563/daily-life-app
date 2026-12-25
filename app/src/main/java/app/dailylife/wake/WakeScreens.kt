@@ -126,11 +126,11 @@ enum class WakeTab { ALARMS, FOCUS, TIMER }
 @Composable
 fun WakePage(
     wake: WakeAlarms, onAdd: () -> Unit, onEdit: (Int) -> Unit, onSettings: () -> Unit,
-    first: WakeTab = WakeTab.ALARMS, focus: @Composable () -> Unit = {},
+    first: WakeTab? = null, onTab: (WakeTab) -> Unit = {}, focus: @Composable () -> Unit = {},
 ) {
     val tabs = WakeTab.entries.filter { (it != WakeTab.FOCUS || shows(Feature.FOCUS)) && (it != WakeTab.TIMER || shows(Feature.TIMER)) }
-    var chosen by rememberSaveable { mutableStateOf(first) }
-    val tab = chosen.takeIf { it in tabs } ?: WakeTab.ALARMS
+    var own by rememberSaveable { mutableStateOf(WakeTab.ALARMS) }
+    val tab = (first ?: own).takeIf { it in tabs } ?: WakeTab.ALARMS
     val context = LocalContext.current
     val alarms by wake.alarms.collectAsState()
     val rules by wake.settings.rules.collectAsState()
@@ -155,7 +155,7 @@ fun WakePage(
                         WakeTab.TIMER -> R.string.timer_title
                     },
                 )
-            }) { chosen = it }
+            }) { own = it; onTab(it) }
             when (tab) {
                 WakeTab.ALARMS -> AlarmList(wake, onAdd, onEdit)
                 WakeTab.FOCUS -> focus()

@@ -46,6 +46,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.dailylife.R
+import app.dailylife.core.settings.Feature
+import app.dailylife.ui.nav.shows
+import app.dailylife.ui.theme.AccentText
 import app.dailylife.core.things.Thing
 import app.dailylife.setup.PermissionGuide
 import app.dailylife.setup.appNotificationSettingsIntent
@@ -94,6 +97,9 @@ fun TodayScreen(
     onStartThing: (id: String) -> Unit = {},
     /** Ticked by hand: its timer, if it runs, has nothing left to do. */
     onTicked: (id: String) -> Unit = {},
+    /** Today's focus time of a thing with a goal or limit, for its line; and starting it. */
+    focusLine: @Composable (Thing) -> String? = { null },
+    onFocus: (id: String) -> Unit = {},
     /** The next alarm, the meals and the run. */
     morning: @Composable (now: LocalDateTime) -> Unit = {},
 ) {
@@ -112,7 +118,7 @@ fun TodayScreen(
         when (val s = state) {
             null -> Unit
             TodayState.NoPlace -> NoPlace(onSetCity)
-            is TodayState.Ready -> Page(vm, s.ui, onOpenPrayerSettings, onAddThing, onEditThing, onPlay, onStop, onStartThing, onTicked, morning)
+            is TodayState.Ready -> Page(vm, s.ui, onOpenPrayerSettings, onAddThing, onEditThing, onPlay, onStop, onStartThing, onTicked, focusLine, onFocus, morning)
         }
     }
 }
@@ -144,7 +150,7 @@ private fun NoPlace(onSetCity: () -> Unit) {
 private fun Page(
     vm: TodayViewModel, ui: TodayUi, onOpenPrayerSettings: () -> Unit, onAddThing: () -> Unit, onEditThing: (String) -> Unit,
     onPlay: () -> Unit, onStop: () -> Unit, onStartThing: (String) -> Unit, onTicked: (String) -> Unit,
-    morning: @Composable (LocalDateTime) -> Unit,
+    focusLine: @Composable (Thing) -> String?, onFocus: (String) -> Unit, morning: @Composable (LocalDateTime) -> Unit,
 ) {
     val context = LocalContext.current
     var guide by remember { mutableStateOf(false) }
@@ -170,10 +176,11 @@ private fun Page(
             }
         }
         morning(ui.now.toLocalDateTime())
-        MyThings(
-            ui, { if (it.id !in ui.done) onTicked(it.id); vm.toggleThing(it) }, onAddThing, onEditThing, onStartThing, onStop, Modifier.appearIn(1))
-        GamingRow(ui.gaming, onPlay, onStop, Modifier.appearIn(2))
-        if (ui.otherThings.isNotEmpty()) OtherDays(ui.otherThings, onEditThing, Modifier.appearIn(3))
+        if (shows(Feature.THINGS)) MyThings(
+            ui, { if (it.id !in ui.done) onTicked(it.id); vm.toggleThing(it) }, onAddThing, onEditThing, onStartThing, onStop, focusLine, onFocus, Modifier.appearIn(1),
+        )
+        if (shows(Feature.GAMING)) GamingRow(ui.gaming, onPlay, onStop, Modifier.appearIn(2))
+        if (ui.otherThings.isNotEmpty() && shows(Feature.THINGS)) OtherDays(ui.otherThings, onEditThing, Modifier.appearIn(3))
     }
 
     PrayerAskDialog(vm)
@@ -189,7 +196,7 @@ private fun Page(
 @Composable
 private fun MyThings(
     ui: TodayUi, onToggle: (Thing) -> Unit, onAdd: () -> Unit, onEdit: (String) -> Unit,
-    onStart: (String) -> Unit, onStop: () -> Unit, modifier: Modifier = Modifier,
+    onStart: (String) -> Unit, onStop: () -> Unit, focusLine: @Composable (Thing) -> String?, onFocus: (String) -> Unit, modifier: Modifier = Modifier,
 ) {
     AppCard(modifier.fillMaxWidth().testTag("my_things")) {
         Column(Modifier.padding(top = 20.dp, bottom = 8.dp)) {
@@ -208,7 +215,7 @@ private fun MyThings(
             }
             ui.things.forEach { t -> key(t.id) { ThingRow(
                 t, t.id in ui.done, ui.timers[t.id], ui.runningThing?.takeIf { it.id == t.id }?.minutesLeft,
-                { onToggle(t) }, { onEdit(t.id) }, { onStart(t.id) }, onStop,
+                { onToggle(t) }, { onEdit(t.id) }, { onStart(t.id) }, onStop, focusLine(t), { onFocus(t.id) },
             ) } }
             Row(
                 Modifier.tap(onAdd, role = Role.Button).fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp).testTag("add_thing"),
@@ -226,7 +233,9 @@ private fun MyThings(
 
 /** A tap anywhere ticks it; the pencil at the end changes it. [left]: minutes its timer has to go; [running]: while it runs. */
 @Composable
-private fun ThingRow(t: Thing, done: Boolean, left: Int?, running: Int?, onToggle: () -> Unit, onEdit: () -> Unit, onStart: () -> Unit, onStop: () -> Unit) {
+private fun ThingRow(
+    t: Thing, done: Boolean, left: Int?, running: Int?, onToggle: () -> Unit, onEdit: () -> Unit, onStart: () -> Unit, onStop: () -> Unit, focus: String?, onFocus: () -> Unit,
+) {
     val timer = left != null && !done || running != null
     Row(Modifier.fillMaxWidth().testTag("thing_row_${t.id}"), verticalAlignment = Alignment.CenterVertically) {
         Row(
@@ -252,11 +261,13 @@ private fun ThingRow(t: Thing, done: Boolean, left: Int?, running: Int?, onToggl
                         color = if (running != null) Area.PRAYER.strong else InkSecondary,
                     )
                 }
+                if (focus != null) Text(focus, style = MaterialTheme.typography.bodyMedium, color = AccentText, modifier = Modifier.testTag("thing_focus_${t.id}"))
             }
             if (t.time != null && !timer) Text(t.time!!.format(Clock24), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
         }
         if (running != null) SecondaryPill(stringResource(R.string.gaming_stop), Area.PRAYER, onStop, Modifier.testTag("stop_${t.id}"), haptic = true)
         else if (timer) SecondaryPill(stringResource(R.string.thing_start), Area.PRAYER, onStart, Modifier.testTag("start_${t.id}"), haptic = true)
+        else if (focus != null && !done) SecondaryPill(stringResource(R.string.thing_start), Area.PRAYER, onFocus, Modifier.testTag("start_focus_${t.id}"), haptic = true)
         EditButton(t, onEdit)
     }
 }

@@ -64,6 +64,11 @@ class AlarmReceiver : BroadcastReceiver() {
             if (UserManagerCompat.isUserUnlocked(context)) runAsync(context) { LiveUpdates(it, it.container).dismiss(key) }
             return
         }
+        if (intent.action == ACTION_FOCUS_SEEN) {
+            Notifications.cancel(context, Notifications.ID_FOCUS_SAYS)
+            if (UserManagerCompat.isUserUnlocked(context)) runAsync(context, reschedule = false) { it.container.focus.seen() }
+            return
+        }
         if (intent.action != AlarmScheduler.ACTION_ALARM) return
         if (!UserManagerCompat.isUserUnlocked(context)) {
             handleBeforeUnlock(context, intent)
@@ -95,6 +100,11 @@ class AlarmReceiver : BroadcastReceiver() {
         } catch (e: Exception) {
             Log.e(TAG, "Handling alarm $code before unlock failed", e)
         }
+    }
+
+    companion object {
+        /** "Yes" to the question whether the focus clock goes on. */
+        const val ACTION_FOCUS_SEEN = "app.dailylife.FOCUS_SEEN"
     }
 
     internal suspend fun handle(context: Context, intent: Intent) {
@@ -133,6 +143,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 app, texts, settings.things, settings.place?.zone ?: app.container.clock.zone,
                 intent.getLongExtra(AlarmScheduler.EXTRA_AT, 0),
             )
+            AlarmScheduler.KIND_FOCUS -> app.container.focus.rang()
             AlarmScheduler.KIND_LIMIT -> {
                 val limits = TimeLimitController(app, app.container)
                 // Stopped just before its alarm came: nothing to ring for.

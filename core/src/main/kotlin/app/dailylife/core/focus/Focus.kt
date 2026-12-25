@@ -148,6 +148,25 @@ data class FocusState(
         return n
     }
 
+    /** This and what [old] knows too, from a saved file: nothing twice, and nothing here is changed. */
+    fun with(old: FocusState): FocusState = copy(
+        spans = (spans + old.spans).distinctBy { Triple(it.thing, it.start, it.end) }.sortedBy { it.start },
+        targets = (old.targets.keys + targets.keys).associateWith { old.targets[it].orEmpty() + targets[it].orEmpty() },
+        blocksDone = (old.blocksDone.keys + blocksDone.keys).associateWith { day ->
+            val a = blocksDone[day].orEmpty()
+            val b = old.blocksDone[day].orEmpty()
+            (a.keys + b.keys).associateWith { maxOf(a[it] ?: 0, b[it] ?: 0) }
+        },
+    )
+
+    /** When the app has to look again, by itself: the end of a block or a break, or the question whether it goes on. */
+    fun wakeAt(now: Instant): Instant? {
+        val r = run ?: return null
+        if (r.phase == FocusPhase.FREE) return (r.seen + ASK_EVERY).let { if (it > now) it else it + ASK_GRACE }
+        // A block that ended while the phone was off is told at once.
+        return r.ends?.let { if (it > now) it else if (r.phase == FocusPhase.FOCUS) now else null }
+    }
+
     private fun addBlock(day: LocalDate, thing: String) =
         copy(blocksDone = blocksDone + (day to (blocksDone[day].orEmpty() + (thing to blocks(day, thing) + 1))))
 

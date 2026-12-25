@@ -28,14 +28,21 @@ import app.dailylife.ui.components.AppCard
 import app.dailylife.ui.components.IconCircle
 import app.dailylife.ui.motion.tap
 import app.dailylife.ui.nav.FeatherChevronRight
-import app.dailylife.ui.nav.FeatherClock
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.Canvas
 import app.dailylife.ui.theme.Ink
 import app.dailylife.ui.theme.InkMuted
 import app.dailylife.ui.theme.InkSecondary
+import app.dailylife.ui.components.Notice
+import app.dailylife.ui.nav.FeatherAlarm
+import app.dailylife.ui.nav.FeatherBellOff
 import app.dailylife.wake.WakeAlarms
+import app.dailylife.wake.rememberNow
+import app.dailylife.wake.skipText
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import app.dailylife.wake.WakeTime
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -44,14 +51,12 @@ import java.time.format.TextStyle
 /** The next alarm, the meals and the run, in one card. */
 @Composable
 internal fun MorningCard(
-    now: LocalDateTime, alarm: @Composable (LocalDate) -> Unit, meals: @Composable (LocalDateTime) -> Unit, run: @Composable () -> Unit, modifier: Modifier = Modifier,
+    now: LocalDateTime, alarm: @Composable (LocalDate) -> Unit, meals: (@Composable (LocalDateTime) -> Unit)?, run: (@Composable () -> Unit)?, modifier: Modifier = Modifier,
 ) {
     AppCard(modifier.fillMaxWidth().testTag("morning")) {
         alarm(now.toLocalDate())
-        Divider()
-        meals(now)
-        Divider()
-        run()
+        if (meals != null) { Divider(); meals(now) }
+        if (run != null) { Divider(); run() }
     }
 }
 
@@ -74,11 +79,18 @@ internal fun MorningRow(icon: ImageVector, area: Area, title: String, text: Stri
     }
 }
 
-/** When the next alarm rings. */
+/** When the next alarm really rings, and before that every one that will not because of a profile or quiet hours. */
 @Composable
 fun MorningAlarm(wake: WakeAlarms, today: LocalDate, onOpen: () -> Unit) {
     val alarms by wake.alarms.collectAsState()
-    val next = alarms.mapNotNull { a -> wake.due(a)?.let { a to it } }.minByOrNull { it.second }
+    val rules by wake.settings.rules.collectAsState()
+    val now = rememberNow(wake)
+    val next = remember(alarms, rules, now) { wake.next() }
+    val skipped = remember(alarms, rules, now) {
+        // Only what would have come first, or in the coming day: a list of everything would hide it.
+        alarms.mapNotNull { a -> wake.skipped(a)?.let { a to it } }.filter { (_, s) -> next == null || s.at < next.second || s.at < now + Duration.ofHours(24) }.sortedBy { it.second.at }
+    }
+    val resources = LocalContext.current.resources
     val text = if (next == null) stringResource(R.string.wake_none_set) else {
         val at = next.second.atZone(ZoneId.systemDefault())
         val day = when (at.toLocalDate()) {
@@ -88,5 +100,11 @@ fun MorningAlarm(wake: WakeAlarms, today: LocalDate, onOpen: () -> Unit) {
         }
         listOf("$day ${at.toLocalTime().format(WakeTime)}", next.first.name).filter { it.isNotBlank() }.joinToString(" · ")
     }
-    MorningRow(FeatherClock, Area.PRAYER, stringResource(R.string.wake_next), text, "next_alarm", "next_alarm_time", onOpen)
+    MorningRow(FeatherAlarm, Area.PRAYER, stringResource(R.string.wake_next), text, "next_alarm", "next_alarm_time", onOpen)
+    skipped.take(3).forEach { (a, s) ->
+        Notice(
+            FeatherBellOff, listOf(a.name, skipText(resources, wake, s)).filter { it.isNotBlank() }.joinToString(": "), "today_skip_${a.id}",
+            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+        )
+    }
 }

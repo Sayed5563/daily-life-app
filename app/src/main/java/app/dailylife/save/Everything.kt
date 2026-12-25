@@ -12,6 +12,8 @@ import app.dailylife.AppContainer
 import app.dailylife.programme.RunState
 import app.dailylife.core.settings.AppSettings
 import app.dailylife.data.ALL_MIGRATIONS
+import app.dailylife.focus.FocusTracker
+import app.dailylife.me.settings.FeatureSwitch
 import app.dailylife.data.AppDatabase
 import app.dailylife.data.AppSettingsDto
 import app.dailylife.data.toDto
@@ -34,11 +36,11 @@ import kotlinx.serialization.json.Json
 
 /** What is in a file, to show before anything is added. */
 @Serializable
-data class SavedCounts(val alarms: Int, val mealDays: Int, val runs: Int, val prayers: Int, val things: Int, val photos: Int, val other: Int)
+data class SavedCounts(val alarms: Int, val mealDays: Int, val runs: Int, val prayers: Int, val things: Int, val photos: Int, val other: Int, val focus: Int = 0)
 
 /** One line of the check: how many the file has, and how many of those are in the app now. */
 data class CheckLine(val name: Name, val file: Int, val app: Int) {
-    enum class Name { ALARMS, MEALS, RUNS, PRAYERS, THINGS, PHOTOS, OTHER }
+    enum class Name { ALARMS, MEALS, RUNS, PRAYERS, THINGS, FOCUS, PHOTOS, OTHER }
 }
 
 sealed interface Restored {
@@ -113,8 +115,8 @@ class Everything(context: Context, private val container: AppContainer) {
                     c.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
                     val all = tables(c).associateWith { c.count(it) }
                     SavedCounts(
-                        container.wake.alarms.value.size, mealDays(), container.runs.runs.first().size, all.getValue(PRAYERS), settings.things.size, photos.size,
-                        all.filterKeys { it != PRAYERS }.values.sum(),
+                        container.wake.alarms.value.count { !it.timer }, mealDays(), container.runs.runs.first().size, all.getValue(PRAYERS), settings.things.size, photos.size,
+                        all.filterKeys { it != PRAYERS }.values.sum(), container.focus.state.value.spans.size,
                     )
                 }
                 copy.close()
@@ -130,6 +132,7 @@ class Everything(context: Context, private val container: AppContainer) {
                     put(MEALS, meals.byteInputStream())
                     put(RUNS, runs.byteInputStream())
                     put(ALARMS, alarms.inputStream())
+                    put(FOCUS, FocusTracker.text(container.focus.state.value.copy(run = null)).byteInputStream())
                     adhan.takeIf { it.isFile }?.let { put(ADHAN, it.inputStream()) }
                     photos.forEach { put(PHOTOS + it.name, it.inputStream()) }
                 }
@@ -236,6 +239,13 @@ class Everything(context: Context, private val container: AppContainer) {
                     things = opened.settings.things + mine.things.filter { it.id !in ids },
                 )
             }
+            z.getEntry(FOCUS)?.let { e ->
+                val old = FocusTracker.read(z.text(e))
+                container.focus.add(old)
+                val here = container.focus.state.value.spans.toSet()
+                lines += CheckLine(CheckLine.Name.FOCUS, old.spans.size, old.spans.count { it in here })
+            }
+            FeatureSwitch(app, container).apply()
             opened.look.takeIf { it.isNotEmpty() }?.let { name -> Look.entries.firstOrNull { it.name == name }?.let { app.saveLook(it) } }
             val things = container.settings.settings.first().things.map { it.id }.toSet()
             lines += CheckLine(CheckLine.Name.THINGS, opened.settings.things.size, opened.settings.things.count { it.id in things })
@@ -317,6 +327,7 @@ class Everything(context: Context, private val container: AppContainer) {
         const val MEALS = "meals.json"
         const val RUNS = "runs.json"
         const val ALARMS = "alarms.zip"
+        const val FOCUS = "focus.json"
         const val ADHAN = "adhan"
         const val PHOTOS = "photos/"
         const val PHOTO_DIR = "programme-photos"

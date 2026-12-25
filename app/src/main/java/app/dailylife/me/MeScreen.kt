@@ -2,6 +2,7 @@ package app.dailylife.me
 
 import app.dailylife.ui.motion.ScreenSkeleton
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,7 +35,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
 import app.dailylife.core.plan.DayTemplate
+import app.dailylife.core.settings.Feature
 import app.dailylife.core.settings.Lang
+import app.dailylife.ui.nav.FeatherAlarm
+import app.dailylife.ui.nav.FeatherEye
+import app.dailylife.ui.nav.shows
 import app.dailylife.ui.components.AppCard
 import app.dailylife.ui.components.HeroCard
 import app.dailylife.ui.components.IconCircle
@@ -131,7 +136,7 @@ fun MeScreen(vm: MeViewModel, wake: WakeAlarms, onOpen: (String) -> Unit) {
                 )
             }
         }
-        Box(Modifier.appearIn(1).padding(horizontal = Spacing.Screen)) { HeatMap(u, vm) }
+        if (shows(Feature.MONTH)) Box(Modifier.appearIn(1).padding(horizontal = Spacing.Screen)) { HeatMap(u, vm) }
         Box(Modifier.appearIn(2)) { SettingsList(u, wake, onOpen) }
     }
     }
@@ -217,19 +222,20 @@ private fun SettingsList(u: MeUi, wake: WakeAlarms, onOpen: (String) -> Unit) {
         )
         AppCard(Modifier.fillMaxWidth()) {
             val alarms by wake.alarms.collectAsState()
-            val next = alarms.mapNotNull(wake::due).minOrNull()
+            val rules by wake.settings.rules.collectAsState()
+            val next = remember(alarms, rules) { wake.next()?.second }
             SettingsRow(
-                FeatherClock, Area.CYAN, R.string.me_row_wake,
+                FeatherAlarm, Area.PRAYER, R.string.me_row_wake,
                 when {
                     next == null -> stringResource(R.string.me_off)
                     rememberWakeProblems().isNotEmpty() -> stringResource(R.string.wake_check)
                     else -> next.atZone(ZoneId.systemDefault()).toLocalTime().format(WakeTime)
                 },
                 "row_wake",
-            ) { onOpen(Routes.WAKE) }
+            ) { onOpen(Routes.WAKE_SETTINGS) }
             SettingsRow(FeatherMapPin, Area.PRAYER, R.string.me_row_prayer, s.place?.nameIn(s.lang) ?: stringResource(R.string.me_no_city), "row_prayer") { onOpen(Routes.SETTINGS_PRAYER) }
-            SettingsRow(FeatherMonitor, Area.GAMING, R.string.tile_gaming, duration(s.gamingMinutes), "row_gaming") { onOpen(Routes.SETTINGS_GAMING) }
-            SettingsRow(
+            if (shows(Feature.GAMING)) SettingsRow(FeatherMonitor, Area.GAMING, R.string.tile_gaming, duration(s.gamingMinutes), "row_gaming") { onOpen(Routes.SETTINGS_GAMING) }
+            if (shows(Feature.NIGHT_LOCK)) SettingsRow(
                 FeatherMoon, Area.SLATE, R.string.me_row_lock,
                 if (s.lock.enabled) pluralStringResource(R.plurals.me_lock_summary, s.lock.lockedPackages.size, lockTime, s.lock.lockedPackages.size)
                 else stringResource(R.string.me_off),
@@ -240,6 +246,7 @@ private fun SettingsList(u: MeUi, wake: WakeAlarms, onOpen: (String) -> Unit) {
                 stringResource(if (s.lang == Lang.AR) R.string.language_arabic else R.string.language_english), "row_language",
             ) { onOpen(Routes.SETTINGS_LANGUAGE) }
             SettingsRow(FeatherSun, Area.READING, R.string.look_title, stringResource(rememberLook().text), "row_look") { onOpen(Routes.SETTINGS_LOOK) }
+            SettingsRow(FeatherEye, Area.PRAYER, R.string.feat_title, "", "row_features") { onOpen(Routes.SETTINGS_FEATURES) }
             SettingsRow(FeatherSmartphone, Area.GROW, R.string.save_title, "", "row_save") { onOpen(Routes.SETTINGS_SAVE) }
             SettingsRow(FeatherLifeBuoy, Area.AMBER, R.string.me_row_help, "", "row_help", last = true) { onOpen(Routes.SETTINGS_HELP) }
         }

@@ -22,6 +22,11 @@ import app.dailylife.ui.theme.AccentSoft
 import app.dailylife.ui.motion.tap
 import app.dailylife.ui.motion.PillGroup
 import app.dailylife.core.settings.Feature
+import app.dailylife.focus.FocusPage
+import app.dailylife.focus.rememberFocusLine
+import app.dailylife.me.settings.FeaturesScreen
+import app.dailylife.wake.WakeTab
+import androidx.compose.runtime.saveable.rememberSaveable
 import app.dailylife.ui.motion.MotionPrefs
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavBackStackEntry
@@ -155,6 +160,7 @@ object Routes {
     const val SETUP = "setup"
     const val WAKE = "wake"
     const val WAKE_NEW = "wake/new"
+    const val FOCUS_NEW = "today/focus"
     const val WAKE_EDIT = "wake/edit/{id}"
     const val WAKE_SETTINGS = "wake/settings"
     const val WAKE_LOG = "wake/log"
@@ -174,7 +180,7 @@ object Routes {
 }
 
 /** Screens that fill the whole display: no bottom bar. */
-private val HiddenBar = setOf(Routes.SETUP, Routes.READING, Routes.THING_NEW, Routes.THING, Routes.RUN_LIVE, Routes.WAKE_NEW, Routes.WAKE_EDIT)
+private val HiddenBar = setOf(Routes.SETUP, Routes.READING, Routes.THING_NEW, Routes.FOCUS_NEW, Routes.THING, Routes.RUN_LIVE, Routes.WAKE_NEW, Routes.WAKE_EDIT)
 
 /** Pages that come up from below, like a sheet, and go back down. */
 private val Sheets = setOf(Routes.WAKE_NEW, Routes.WAKE_EDIT)
@@ -224,7 +230,7 @@ fun AppNav(request: RouteRequest? = null) {
         val asked = latest
         val route = startRoute(container, asked)
         // Reading is a first page itself; the run opens on top of Today.
-        if (asked?.route != Notifications.ROUTE_RUN) handled = asked
+        if (asked?.route != Notifications.ROUTE_RUN && asked?.route != Notifications.ROUTE_FOCUS) handled = asked
         value = route
     }
     val hiddenNow by remember(container) { container.settings.settings.map { it.hidden }.distinctUntilChanged() }.collectAsState(null)
@@ -234,6 +240,15 @@ fun AppNav(request: RouteRequest? = null) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination?.route
+    var wakeTab by rememberSaveable { mutableStateOf(WakeTab.ALARMS) }
+    val toTab = { route: String ->
+        nav.navigate(route) {
+            // Today is always the base of the tab stack, whether or not setup came first.
+            popUpTo(Routes.TODAY) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
     // A later request (the app was already open) goes straight to night reading.
     LaunchedEffect(request) {
         if (request != null && request !== handled && request.route == Routes.READING) {
@@ -244,6 +259,11 @@ fun AppNav(request: RouteRequest? = null) {
             // The saved-settings reads above may resume on another thread; the controller needs the main one.
             withContext(Dispatchers.Main) { nav.navigate(Routes.READING) { launchSingleTop = true } }
         }
+        if (request != null && request !== handled && request.route == Notifications.ROUTE_FOCUS) {
+            handled = request
+            wakeTab = WakeTab.FOCUS
+            toTab(Routes.WAKE)
+        }
         if (request != null && request !== handled && request.route == Notifications.ROUTE_RUN && Feature.RUNNING !in hidden) {
             handled = request
             nav.navigate(Routes.RUN) { launchSingleTop = true; popUpTo(Routes.TODAY) }
@@ -252,14 +272,6 @@ fun AppNav(request: RouteRequest? = null) {
     }
     val messages = rememberMessageHost()
     val motion = LocalMotion.current
-    val toTab = { route: String ->
-        nav.navigate(route) {
-            // Today is always the base of the tab stack, whether or not setup came first.
-            popUpTo(Routes.TODAY) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
-        }
-    }
     CompositionLocalProvider(LocalMessages provides messages, LocalHidden provides hidden) {
     Scaffold(
         containerColor = Canvas,
@@ -309,14 +321,16 @@ fun AppNav(request: RouteRequest? = null) {
                     onStop = { scope.launch { timers.stop() } },
                     onStartThing = { scope.launch { timers.startThing(it) } },
                     onTicked = { scope.launch { timers.stopThing(it) } },
+                    focusLine = { rememberFocusLine(container, it) },
+                    onFocus = { id -> scope.launch { container.focus.start(id) }; wakeTab = WakeTab.FOCUS; toTab(Routes.WAKE) },
                     morning = { now ->
                         MorningCard(
                             now,
                             alarm = { today -> MorningAlarm(container.wake, today) { toTab(Routes.WAKE) } },
-                            meals = { MealsRow(mealsViewModel(container), it) { toTab(Routes.MEALS) } },
-                            run = {
+                            meals = if (Feature.MEALS in hidden) null else ({ MealsRow(mealsViewModel(container), it) { toTab(Routes.MEALS) } }),
+                            run = if (Feature.RUNNING in hidden) null else ({
                                 RunRow(runViewModel(container), onNow = { toTab(Routes.RUN); nav.navigate(Routes.RUN_LIVE) { launchSingleTop = true } }) { toTab(Routes.RUN) }
-                            },
+                            }),
                         )
                     },
                 )
@@ -358,6 +372,10 @@ fun AppNav(request: RouteRequest? = null) {
                 val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
                 ThingScreen(null, onSave = { vm.saveThing(it); nav.popBackStack() }, onDelete = {}, onBack = { nav.popBackStack() })
             }
+            page(Routes.FOCUS_NEW) { backStack ->
+                val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
+                ThingScreen(null, onSave = { vm.saveThing(it); nav.popBackStack() }, onDelete = {}, onBack = { nav.popBackStack() }, startFocus = true)
+            }
             page(Routes.THING) { backStack ->
                 val vm = todayViewModel(container, owner = remember(backStack) { nav.getBackStackEntry(Routes.TODAY) })
                 val id = backStack.arguments?.getString("id")
@@ -377,7 +395,10 @@ fun AppNav(request: RouteRequest? = null) {
                         thing, onSave = { vm.saveThing(it); nav.popBackStack() },
                         onDelete = {
                             vm.deleteThing(thing.id)
-                            vm.viewModelScope.launch { TimeLimitController(context, container).stopThing(thing.id) }
+                            vm.viewModelScope.launch {
+                                TimeLimitController(context, container).stopThing(thing.id)
+                                if (container.focus.state.value.run?.thing == thing.id) container.focus.done()
+                            }
                             messages.show(deleted, undo, "thing") { vm.restoreThing(thing, index) }
                             nav.popBackStack()
                         },
@@ -402,7 +423,8 @@ fun AppNav(request: RouteRequest? = null) {
                 WakePage(
                     container.wake, onAdd = { nav.navigate(Routes.WAKE_NEW) { launchSingleTop = true } },
                     onEdit = { nav.navigate("wake/edit/$it") { launchSingleTop = true } },
-                    onSettings = { nav.navigate(Routes.WAKE_SETTINGS) { launchSingleTop = true } },
+                    onSettings = { nav.navigate(Routes.WAKE_SETTINGS) { launchSingleTop = true } }, first = wakeTab, onTab = { wakeTab = it },
+                    focus = { FocusPage(container, { nav.navigate("today/thing/$it") { launchSingleTop = true } }) { nav.navigate(Routes.FOCUS_NEW) { launchSingleTop = true } } },
                 )
             }
             page(Routes.WAKE_SETTINGS) { WakeSettingsScreen(container.wake, container.wakeSounds, { nav.navigate("wake/$it") { launchSingleTop = true } }) { nav.popBackStack() } }
@@ -416,6 +438,7 @@ fun AppNav(request: RouteRequest? = null) {
             page(Routes.WAKE_EDIT) { entry ->
                 WakeEditScreen(container.wake, container.wakeSounds, entry.arguments?.getString("id")?.toIntOrNull() ?: 0) { nav.popBackStack() }
             }
+            page(Routes.SETTINGS_FEATURES) { FeaturesScreen(container) { nav.popBackStack() } }
             page(Routes.SETTINGS_PRAYER) { PrayerSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
             page(Routes.SETTINGS_GAMING) { GamingScreen(meViewModel(container)) { nav.popBackStack() } }
             page(Routes.SETTINGS_LOCK) { LockSettingsScreen(meViewModel(container)) { nav.popBackStack() } }
