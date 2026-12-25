@@ -7,4 +7,7 @@ enum class Feature(
 ) {
     MEALS, RUNNING(true), THINGS(true), GAMING(true), NIGHT_LOCK(true), FOCUS(true), TIMER(true), QUICK_ALARMS, PROFILES(true),
     QUIET_HOURS(true), HISTORY, RINGING_LOOK, QR_TASK(true), MONTH,
+
+    /** Only the lines on Today; the pages stay. */
+    TODAY_ALARM, TODAY_MEALS, TODAY_RUN,
 }

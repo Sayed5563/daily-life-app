@@ -24,9 +24,9 @@ import app.dailylife.ui.nav.FeatherUsers
 
 /**
  * The colour family of an area of life: [strong] for arcs, icons and words, [tint] for tracks and circles, [fill] for whatever
- * has white on it or sits on white. In light colours [strong] and [fill] are the same.
+ * has white on it or sits on white. In light colours [strong] and [fill] are the same. PRAYER is the colour the user chose.
  */
-enum class Area(val fill: Color, private val lightTint: Color, private val darkStrong: Color, private val darkTint: Color) {
+enum class Area(private val base: Color, private val lightTint: Color, private val darkStrong: Color, private val darkTint: Color) {
     PRAYER(Color(0xFFA8480F), Color(0xFFFCE9DD), Color(0xFFFFAA75), Color(0xFF33231B)),
     FOCUS(Color(0xFF0D9488), Color(0xFFCCFBF1), Color(0xFF5EEAD4), Color(0xFF11403C)),
     GAMING(Color(0xFFD02F4B), Color(0xFFFDE5E8), Color(0xFFFF9BA8), Color(0xFF45181F)),
@@ -37,8 +37,9 @@ enum class Area(val fill: Color, private val lightTint: Color, private val darkS
     SLATE(Color(0xFF4B5563), Color(0xFFE5E7EB), Color(0xFFCBD5E1), Color(0xFF2F3542)),
     ;
 
-    val strong: Color get() = if (darkColours) darkStrong else fill
-    val tint: Color get() = if (darkColours) darkTint else lightTint
+    val fill: Color get() = if (this == PRAYER) design.paint.fill else base
+    val strong: Color get() = if (this == PRAYER) AccentText else if (darkColours) darkStrong else base
+    val tint: Color get() = if (this == PRAYER) AccentSoft else if (darkColours) darkTint else lightTint
 }
 
 /** Heat-map cell colour for [level] 0..3: a faint tint when empty, then steps from the tint up to [Area.strong]. */
@@ -49,9 +50,9 @@ fun Area.heatLevel(level: Int): Color = when (level) {
     else -> tint.copy(alpha = 0.5f)
 }
 
-/** Lighter warm pair, for accents on the prayer hero card. */
-val PrayerLight = Color(0xFFFFC9A3)
-val PrayerPale = Color(0xFFFFE7D6)
+/** Lighter pair, for accents on the prayer hero card. */
+val PrayerLight: Color get() = lerp(design.paint.words, design.paint.soft, 0.4f)
+val PrayerPale: Color get() = design.paint.soft
 
 fun BlockKind.area(): Area = when (this) {
     BlockKind.STUDY, BlockKind.WORK -> Area.FOCUS

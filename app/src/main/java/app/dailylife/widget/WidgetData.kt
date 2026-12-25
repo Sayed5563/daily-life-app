@@ -1,5 +1,6 @@
 package app.dailylife.widget
 
+import app.dailylife.ui.theme.Paint
 import app.dailylife.AppContainer
 import app.dailylife.core.prayer.PrayerSchedule
 import app.dailylife.core.prayer.PrayerSlot
@@ -12,7 +13,7 @@ import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.first
 
 /** Everything the widget shows: only prayer times. [next] is null until a city is chosen. */
-data class WidgetData(val lang: Lang, val city: String, val next: Next?, val prayers: List<Prayer>) {
+data class WidgetData(val lang: Lang, val city: String, val next: Next?, val prayers: List<Prayer>, val paint: Paint = Paint.ORANGE) {
     /**
      * [from]: when the wait for it began, where the bar is empty. [now]: when this was read; it also makes every reading a
      * new value, or a widget still being drawn would take "only the time moved on" for "nothing changed".
@@ -43,9 +44,9 @@ data class WidgetData(val lang: Lang, val city: String, val next: Next?, val pra
     }
 }
 
-internal suspend fun loadWidgetData(container: AppContainer): WidgetData {
+internal suspend fun loadWidgetData(container: AppContainer, paint: Paint = Paint.ORANGE): WidgetData {
     val s = container.settings.settings.first()
-    val place = s.place ?: return WidgetData(s.lang, "", null, emptyList())
+    val place = s.place ?: return WidgetData(s.lang, "", null, emptyList(), paint)
     val now = ZonedDateTime.now(container.clock.withZone(place.zone))
     val date = now.toLocalDate()
     val today = PrayerSchedule.day(date, place.coordinates, place.zone, s.nudges, s.highLat)
@@ -55,6 +56,6 @@ internal suspend fun loadWidgetData(container: AppContainer): WidgetData {
         lang = s.lang, city = place.nameIn(s.lang),
         next = WidgetData.Next(next.slot, next.at.format(Clock24), PrayerSchedule.lastStart(now, today).toInstant(), next.at.toInstant(), now.toInstant(), container.clock),
         // After the last one the next prayer is tomorrow's: nothing in today's row is "next".
-        prayers = today.slots.map { WidgetData.Prayer(it.slot, it.start.format(Clock24), isNext = it.slot == next.slot && it.start == next.at) },
+        prayers = today.slots.map { WidgetData.Prayer(it.slot, it.start.format(Clock24), isNext = it.slot == next.slot && it.start == next.at) }, paint = paint,
     )
 }

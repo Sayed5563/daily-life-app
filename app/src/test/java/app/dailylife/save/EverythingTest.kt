@@ -20,7 +20,10 @@ import app.dailylife.meals.MadeUp
 import app.dailylife.run.MadeUpRuns
 import app.dailylife.stopForTest
 import app.dailylife.today.TodayTestApp
+import app.dailylife.ui.theme.Backdrop
 import app.dailylife.ui.theme.DailyLifeTheme
+import app.dailylife.ui.theme.Design
+import app.dailylife.ui.theme.Paint
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.time.DayOfWeek
@@ -131,6 +134,17 @@ class EverythingTest {
         assertEquals(listOf("Water plants", 25, "Mine"), listOf(s.things.single().name, s.reminderMinutes, s.adhanName))
         // Nothing of the work is left lying about.
         assertEquals(emptyList<String>(), app.cacheDir.list()!!.filter { it.startsWith("save-") || it.startsWith("add-") || it.startsWith("everything") })
+    }
+
+    @Test fun theColoursComeBackToo() {
+        fill()
+        val mine = Design(Paint.GREEN, Backdrop.TINTED)
+        app.saveDesign(mine)
+        val file = save()
+        app.saveDesign(Design())
+        assertTrue(add(file).matches)
+        assertEquals(mine, app.savedDesign())
+        app.saveDesign(Design())
     }
 
     @Test fun addingTwiceAddsNothing() {

@@ -68,10 +68,10 @@ class Everything(context: Context, private val container: AppContainer) {
     private val db get() = container.db
 
     @Serializable
-    private data class Saved(val dailyLifeEverything: Int, val savedAt: String, val database: Int, val counts: SavedCounts, val settings: AppSettingsDto, val look: String)
+    private data class Saved(val dailyLifeEverything: Int, val savedAt: String, val database: Int, val counts: SavedCounts, val settings: AppSettingsDto, val look: String, val design: Map<String, String> = emptyMap())
 
     /** [file] is the app's own copy; it is deleted by [close]. */
-    class Opened internal constructor(internal val file: File, val at: Instant, val counts: SavedCounts, internal val settings: AppSettings, internal val look: String) {
+    class Opened internal constructor(internal val file: File, val at: Instant, val counts: SavedCounts, internal val settings: AppSettings, internal val look: String, internal val design: Map<String, String>) {
         fun close() { file.delete() }
     }
 
@@ -126,7 +126,7 @@ class Everything(context: Context, private val container: AppContainer) {
                         input.use { it.copyTo(z) }
                         z.closeEntry()
                     }
-                    val saved = Saved(1, container.clock.instant().toString(), DATABASE, counts, settings.toDto(), app.lookPrefs.getString(LOOK, null).orEmpty())
+                    val saved = Saved(1, container.clock.instant().toString(), DATABASE, counts, settings.toDto(), app.lookPrefs.getString(LOOK, null).orEmpty(), app.savedDesign().names())
                     put(LIST, json.encodeToString(Saved.serializer(), saved).byteInputStream())
                     put(ROWS, rows.inputStream())
                     put(MEALS, meals.byteInputStream())
@@ -160,7 +160,7 @@ class Everything(context: Context, private val container: AppContainer) {
                 ?: return null to (WakeBackup(container.wake, container.wakeSounds, app.cacheDir).read(file.inputStream())?.let { Restored.Old(null, null, it) } ?: Restored.Wrong)
             if (saved.dailyLifeEverything > 1 || saved.database > DATABASE) return null to Restored.TooNew
             keep = true
-            return Opened(file, Instant.parse(saved.savedAt), saved.counts, saved.settings.toSettings(), saved.look) to null
+            return Opened(file, Instant.parse(saved.savedAt), saved.counts, saved.settings.toSettings(), saved.look, saved.design) to null
         } finally {
             if (!keep) file.delete()
         }
@@ -246,6 +246,7 @@ class Everything(context: Context, private val container: AppContainer) {
                 lines += CheckLine(CheckLine.Name.FOCUS, old.spans.size, old.spans.count { it in here })
             }
             FeatureSwitch(app, container).apply()
+            if (opened.design.isNotEmpty()) app.saveDesign(designOf(opened.design))
             opened.look.takeIf { it.isNotEmpty() }?.let { name -> Look.entries.firstOrNull { it.name == name }?.let { app.saveLook(it) } }
             val things = container.settings.settings.first().things.map { it.id }.toSet()
             lines += CheckLine(CheckLine.Name.THINGS, opened.settings.things.size, opened.settings.things.count { it.id in things })

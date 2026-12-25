@@ -1,5 +1,8 @@
 package app.dailylife.widget
 
+import app.dailylife.save.savedDesign
+import app.dailylife.ui.theme.Paint
+import androidx.glance.ColorFilter
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
@@ -62,7 +65,7 @@ class TodayWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val container = (context.applicationContext as DailyLifeApp).container
         // The process may have just been started for this.
-        if (state.value == null) state.value = loadWidgetData(container)
+        if (state.value == null) state.value = loadWidgetData(container, context.savedDesign().paint)
         provideContent {
             val data by state.collectAsState()
             data?.let { Content(context.inLanguage(it.lang), it) }
@@ -92,12 +95,12 @@ class TodayWidget : GlanceAppWidget() {
             val app = context.applicationContext
             val ids = AppWidgetManager.getInstance(app)?.getAppWidgetIds(ComponentName(app, TodayWidgetReceiver::class.java))
             if (ids == null || ids.isEmpty()) return false
-            show(container)
+            show(container, app.savedDesign().paint)
             TodayWidget().updateAll(app)
             return true
         }
 
-        internal suspend fun show(container: AppContainer) { state.value = loadWidgetData(container) }
+        internal suspend fun show(container: AppContainer, paint: Paint = Paint.ORANGE) { state.value = loadWidgetData(container, paint) }
     }
 }
 
@@ -132,7 +135,7 @@ internal fun Content(texts: Context, data: WidgetData) {
     val next = data.next
     val background = if (next?.soon() == true) R.drawable.widget_background_soon else R.drawable.widget_background
     Box(
-        GlanceModifier.fillMaxSize().appWidgetBackground().background(ImageProvider(background)).clickable(OpenToday)
+        GlanceModifier.fillMaxSize().appWidgetBackground().background(ImageProvider(background), colorFilter = if (next?.soon() == true || data.paint == Paint.ORANGE) null else ColorFilter.tint(ColorProvider(data.paint.fill))).clickable(OpenToday)
             .padding(horizontal = if (size.width < TodayWidget.WIDE.width) 14.dp else 18.dp, vertical = if (size.height < TodayWidget.SMALL.height) 4.dp else 10.dp),
         contentAlignment = Alignment.CenterStart,
     ) {

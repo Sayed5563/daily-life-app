@@ -50,6 +50,9 @@ private val Feature.texts: Triple<Int, Int, Int?>
         Feature.RINGING_LOOK -> Triple(R.string.wake_look, R.string.feat_look, null)
         Feature.QR_TASK -> Triple(R.string.wake_task_qr, R.string.feat_qr, R.string.feat_qr_off)
         Feature.MONTH -> Triple(R.string.feat_month_name, R.string.feat_month, null)
+        Feature.TODAY_ALARM -> Triple(R.string.wake_next, R.string.feat_today_alarm, null)
+        Feature.TODAY_MEALS -> Triple(R.string.feat_today_meals_name, R.string.feat_today_meals, null)
+        Feature.TODAY_RUN -> Triple(R.string.feat_today_run_name, R.string.feat_today_run, null)
     }
 
 private val GROUPS = listOf(
@@ -57,7 +60,7 @@ private val GROUPS = listOf(
     R.string.feat_alarm to listOf(
         Feature.FOCUS, Feature.TIMER, Feature.QUICK_ALARMS, Feature.PROFILES, Feature.QUIET_HOURS, Feature.HISTORY, Feature.RINGING_LOOK, Feature.QR_TASK,
     ),
-    R.string.feat_today to listOf(Feature.THINGS, Feature.GAMING, Feature.NIGHT_LOCK, Feature.MONTH),
+    R.string.feat_today to listOf(Feature.TODAY_ALARM, Feature.TODAY_MEALS, Feature.TODAY_RUN, Feature.THINGS, Feature.GAMING, Feature.NIGHT_LOCK, Feature.MONTH),
 )
 
 /** A switch for every extra. The alarm itself, the prayers and the settings are always there. */
@@ -84,7 +87,9 @@ fun FeaturesScreen(container: AppContainer, onBack: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(title), style = MaterialTheme.typography.cardTitle, color = Ink, modifier = Modifier.padding(horizontal = 4.dp))
                 AppCard(Modifier.fillMaxWidth()) {
-                    features.forEach { f ->
+                    // A page that is hidden has no line on Today either.
+                    val gone = setOfNotNull(Feature.TODAY_MEALS.takeIf { Feature.MEALS in s.hidden }, Feature.TODAY_RUN.takeIf { Feature.RUNNING in s.hidden })
+                    (features - gone).forEach { f ->
                         val (name, sub, off) = f.texts
                         SwitchRow(stringResource(name), stringResource(sub), f !in s.hidden, "feature_${f.name}") { on ->
                             when {

@@ -1,5 +1,6 @@
 package app.dailylife.ui.nav
 
+import app.dailylife.today.MorningSkips
 import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.semantics.semantics
@@ -326,9 +327,10 @@ fun AppNav(request: RouteRequest? = null) {
                     morning = { now ->
                         MorningCard(
                             now,
-                            alarm = { today -> MorningAlarm(container.wake, today) { toTab(Routes.WAKE) } },
-                            meals = if (Feature.MEALS in hidden) null else ({ MealsRow(mealsViewModel(container), it) { toTab(Routes.MEALS) } }),
-                            run = if (Feature.RUNNING in hidden) null else ({
+                            alarm = if (Feature.TODAY_ALARM in hidden) null else ({ today -> MorningAlarm(container.wake, today) { toTab(Routes.WAKE) } }),
+                            skips = { MorningSkips(container.wake) },
+                            meals = if (Feature.MEALS in hidden || Feature.TODAY_MEALS in hidden) null else ({ MealsRow(mealsViewModel(container), it) { toTab(Routes.MEALS) } }),
+                            run = if (Feature.RUNNING in hidden || Feature.TODAY_RUN in hidden) null else ({
                                 RunRow(runViewModel(container), onNow = { toTab(Routes.RUN); nav.navigate(Routes.RUN_LIVE) { launchSingleTop = true } }) { toTab(Routes.RUN) }
                             }),
                         )

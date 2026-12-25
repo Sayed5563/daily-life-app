@@ -1,5 +1,13 @@
 package app.dailylife.me
 
+import app.dailylife.ui.theme.Paint
+import app.dailylife.ui.theme.Edges
+import app.dailylife.ui.theme.Design
+import app.dailylife.ui.theme.BigCard
+import app.dailylife.ui.theme.Backdrop
+import app.dailylife.ui.theme.Accent
+import app.dailylife.save.savedDesign
+import app.dailylife.me.settings.LookScreen
 import android.Manifest
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -149,6 +157,36 @@ class FeaturesTest {
         until { there("today_skip_$six") }
         until { rule.onAllNodes(androidx.compose.ui.test.hasText("Nine", substring = true), true).fetchSemanticsNodes().isNotEmpty() }
         assertEquals("Nine", c.wake.next()!!.first.name)
+    }
+
+    @Test fun theLinesOnTodayCanBeHiddenButNeverThatAnAlarmIsSkipped() {
+        runBlocking { c.settings.update { it.copy(setupDone = true, place = Place("Leeds", Coordinates(53.8, -1.55), ZoneId.of("Europe/London"))) } }
+        c.wake.save(WakeAlarm(0, LocalTime.of(6, 0), "Six", daily))
+        rule.setContent { DailyLifeTheme(Lang.EN) { AppNav(null) } }
+        until { there("next_alarm") && there("meals_card") && there("run_row") }
+        runBlocking { switch.hide(Feature.TODAY_ALARM) }
+        until { !there("next_alarm") && there("meals_card") && there("run_row") }
+        runBlocking { switch.hide(Feature.TODAY_MEALS); switch.hide(Feature.TODAY_RUN) }
+        until { !there("morning") }
+        listOf("tab_meals", "tab_run").forEach { rule.onNodeWithTag(it).assertExists() }
+        assertNotNull("it still rings", c.wake.next())
+        c.wake.setRules { it.copy(quiet = QuietHours(on = true)) }
+        until { there("today_skip_${c.wake.alarms.value.single().id}") }
+        runBlocking { switch.show(Feature.TODAY_ALARM) }
+        until { there("next_alarm") }
+    }
+
+    @Test fun aColourIsUsedAtOnceAndKept() {
+        rule.setContent { DailyLifeTheme(Lang.EN) { LookScreen {} } }
+        until { there("paint_BLUE") }
+        listOf("paint_BLUE", "backdrop_PURE", "big_TWO", "edges_SOFT").forEach { rule.onNodeWithTag(it).performScrollTo().performClick(); rule.waitForIdle() }
+        val want = Design(Paint.BLUE, Backdrop.PURE, BigCard.TWO, Edges.SOFT)
+        assertEquals(want, app.savedDesign())
+        assertEquals(Paint.BLUE.light, Accent)
+        rule.onNodeWithTag("look_reset").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertEquals(Design(), app.savedDesign())
+        assertFalse(there("look_reset"))
     }
 
     @Test fun theBarAndTodayFollow() {

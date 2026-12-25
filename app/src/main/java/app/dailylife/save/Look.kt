@@ -1,5 +1,10 @@
 package app.dailylife.save
 
+import app.dailylife.ui.theme.Paint
+import app.dailylife.ui.theme.Edges
+import app.dailylife.ui.theme.Design
+import app.dailylife.ui.theme.BigCard
+import app.dailylife.ui.theme.Backdrop
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -33,6 +38,32 @@ internal fun rememberCalm(): Boolean {
     val context = LocalContext.current
     val saved = remember { runCatching { context.lookPrefs.getBoolean(CALM, false) }.getOrDefault(false) }
     return calmChosen ?: saved
+}
+
+/** The colours and shapes the user chose; null until they are first read. */
+private var designChosen by mutableStateOf<Design?>(null)
+
+private inline fun <reified T : Enum<T>> one(name: String?, or: T): T = enumValues<T>().firstOrNull { it.name == name } ?: or
+
+/** A name this version does not know becomes the first choice. */
+internal fun designOf(names: Map<String, String>) = Design(
+    one(names["paint"], Paint.ORANGE), one(names["backdrop"], Backdrop.GLOW), one(names["big"], BigCard.ONE), one(names["edges"], Edges.ROUND),
+)
+
+internal fun Design.names() = mapOf("paint" to paint.name, "backdrop" to backdrop.name, "big" to big.name, "edges" to edges.name)
+
+internal fun Context.savedDesign(): Design = runCatching { lookPrefs.run { designOf(Design().names().mapValues { (k, v) -> getString(k, v)!! }) } }.getOrDefault(Design())
+
+internal fun Context.saveDesign(d: Design) {
+    lookPrefs.edit().apply { d.names().forEach { (k, v) -> putString(k, v) } }.apply()
+    designChosen = d
+}
+
+@Composable
+internal fun rememberDesign(): Design {
+    val context = LocalContext.current
+    val saved = remember { context.savedDesign() }
+    return designChosen ?: saved
 }
 
 internal fun Context.saveLook(look: Look) {

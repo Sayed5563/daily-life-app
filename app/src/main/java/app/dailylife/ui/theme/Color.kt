@@ -1,5 +1,6 @@
 package app.dailylife.ui.theme
 
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,10 +18,10 @@ val Dusk = Color(0xFFC98A6B)
 val TextPrimary = Color(0xFF1A1D22)
 
 // Night screens and shared surfaces (the night screens keep these).
-val Surface: Color get() = pick(Color(0xFFFFFFFF), Color(0xFF141923))
+val Surface: Color get() = if (design.backdrop == Backdrop.PURE) pick(Color(0xFFF3F4F7), Color(0xFF12151B)) else pick(Color(0xFFFFFFFF), Color(0xFF141923))
 
 /** A tile inside a card, and the track of a row of choices. */
-val Inset: Color get() = pick(Color(0xFFF0F1F5), Color(0xFF1D2430))
+val Inset: Color get() = if (design.backdrop == Backdrop.PURE) pick(Color(0xFFE6E8ED), Color(0xFF1F242D)) else pick(Color(0xFFF0F1F5), Color(0xFF1D2430))
 val SlateRail = Color(0xFF3B4A6B)
 val SlateMuted = Color(0xFFC9D6E8)
 
@@ -28,21 +29,25 @@ val SlateMuted = Color(0xFFC9D6E8)
 val ProgressTrack: Color get() = pick(Color(0xFFE4E6EC), Color(0xFF262E3B))
 
 // The Nightstand look: a quiet room, and one warm light.
-val Canvas: Color get() = pick(Color(0xFFF1F2F6), Color(0xFF0A0D14))
+val Canvas: Color get() = when (design.backdrop) {
+    Backdrop.GLOW, Backdrop.PLAIN -> pick(Color(0xFFF1F2F6), Color(0xFF0A0D14))
+    Backdrop.TINTED -> pick(lerp(Color(0xFFF1F2F6), design.paint.light, 0.11f), lerp(Color(0xFF0A0D14), design.paint.fill, 0.16f))
+    Backdrop.PURE -> pick(Color(0xFFFFFFFF), Color(0xFF000000))
+}
 val Ink: Color get() = pick(Color(0xFF151922), Color(0xFFF0F2F7))
 val InkSecondary: Color get() = pick(Color(0xFF5F6878), Color(0xFF98A2B3))
 val InkMuted: Color get() = pick(Color(0xFF8A92A0), Color(0xFF7D8594))
 
 /** The warm light: what is chosen or on, and the main button. [OnAccent] is what stands on it. */
-val Accent: Color get() = pick(Color(0xFFF08A48), Color(0xFFFF9A5E))
-val OnAccent = Color(0xFF2A1406)
+val Accent: Color get() = pick(design.paint.light, design.paint.dark)
+val OnAccent: Color get() = design.paint.on
 
 /** The warm light as words and icons, and as a quiet fill behind them. */
-val AccentText: Color get() = pick(Color(0xFFA8480F), Color(0xFFFFAA75))
-val AccentSoft: Color get() = pick(Color(0xFFFCE9DD), Color(0xFF33231B))
+val AccentText: Color get() = pick(design.paint.fill, design.paint.words)
+val AccentSoft: Color get() = pick(design.paint.soft, design.paint.deep)
 
 /** The light at the top of a page. */
-val Glow: Color get() = pick(Color(0x33F08A48), Color(0x2BFF9254))
+val Glow: Color get() = if (design.backdrop == Backdrop.GLOW) pick(design.paint.light.copy(alpha = 0.2f), design.paint.dark.copy(alpha = 0.17f)) else Color.Transparent
 
 /** Done, or all is well. */
 val Good: Color get() = pick(Color(0xFF1B7F4B), Color(0xFF5CCB8F))

@@ -1,5 +1,6 @@
 package app.dailylife.ui.theme
 
+import app.dailylife.save.rememberDesign
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.InteractionSource
@@ -35,6 +36,8 @@ private object NoIndication : IndicationNodeFactory {
 fun DailyLifeTheme(lang: Lang, dark: Boolean = isDark(), content: @Composable () -> Unit) {
     // Before anything below reads a colour.
     if (darkColours != dark) darkColours = dark
+    val chosen = rememberDesign()
+    if (design != chosen) design = chosen
     val colors = (if (dark) darkColorScheme() else lightColorScheme()).copy(
         primary = Accent,
         onPrimary = OnAccent,

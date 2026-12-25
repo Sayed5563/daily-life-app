@@ -32,9 +32,16 @@ val FeatureShape = RoundedCornerShape(Corners.Feature)
 val HeroShape = RoundedCornerShape(Corners.Hero)
 
 /** New look A corner scale: cards, list rows, hero cards. */
-val CardShapeA = RoundedCornerShape(Corners.Card)
-val RowShapeA = RoundedCornerShape(Corners.RowA)
-val HeroShapeA = RoundedCornerShape(Corners.HeroA)
+val CardShapeA: RoundedCornerShape get() = edged(Card24)
+val RowShapeA: RoundedCornerShape get() = edged(Row22)
+val HeroShapeA: RoundedCornerShape get() = edged(Hero28)
+
+/** Round, soft and straight edges, made once. */
+private val Card24 = edges(Corners.Card)
+private val Row22 = edges(Corners.RowA)
+private val Hero28 = edges(Corners.HeroA)
+private fun edges(round: Dp) = listOf(round, round * 0.55f, 4.dp).map { RoundedCornerShape(it) }
+private fun edged(all: List<RoundedCornerShape>) = all[design.edges.ordinal]
 val HeaderShape = RoundedCornerShape(bottomStart = Corners.HeaderBottom, bottomEnd = Corners.HeaderBottom)
 
 /** Spacing scale from the polish spec. */

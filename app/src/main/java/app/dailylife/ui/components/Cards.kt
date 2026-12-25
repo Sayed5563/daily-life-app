@@ -1,5 +1,6 @@
 package app.dailylife.ui.components
 
+import app.dailylife.ui.theme.bigFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -27,7 +28,7 @@ fun AppCard(modifier: Modifier = Modifier, shape: Shape = CardShapeA, content: @
 /** Hero card: [area] strong colour fill, white content, shadow in the area's own colour. */
 @Composable
 fun HeroCard(area: Area, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.softShadow(heroShadow(area), HeroShapeA).clip(HeroShapeA).background(area.fill)) {
+    Column(modifier.softShadow(heroShadow(area), HeroShapeA).clip(HeroShapeA).background(bigFill(area))) {
         CompositionLocalProvider(LocalContentColor provides OnHero) { content() }
     }
 }

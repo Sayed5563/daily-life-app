@@ -48,15 +48,24 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.TextStyle
 
-/** The next alarm, the meals and the run, in one card. */
+/**
+ * The next alarm, the meals and the run, in one card; a line that is hidden is null. [skips] says which alarms will not ring. It is
+ * there with the alarm line hidden too: an alarm is never skipped without a word.
+ */
 @Composable
 internal fun MorningCard(
-    now: LocalDateTime, alarm: @Composable (LocalDate) -> Unit, meals: (@Composable (LocalDateTime) -> Unit)?, run: (@Composable () -> Unit)?, modifier: Modifier = Modifier,
+    now: LocalDateTime, alarm: (@Composable (LocalDate) -> Unit)?, meals: (@Composable (LocalDateTime) -> Unit)?, run: (@Composable () -> Unit)?, skips: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    if (alarm == null) skips()
+    if (alarm == null && meals == null && run == null) return
     AppCard(modifier.fillMaxWidth().testTag("morning")) {
-        alarm(now.toLocalDate())
-        if (meals != null) { Divider(); meals(now) }
-        if (run != null) { Divider(); run() }
+        if (alarm != null) {
+            alarm(now.toLocalDate())
+            Column(Modifier.padding(horizontal = 16.dp)) { skips() }
+        }
+        if (meals != null) { if (alarm != null) Divider(); meals(now) }
+        if (run != null) { if (alarm != null || meals != null) Divider(); run() }
     }
 }
 
@@ -79,18 +88,13 @@ internal fun MorningRow(icon: ImageVector, area: Area, title: String, text: Stri
     }
 }
 
-/** When the next alarm really rings, and before that every one that will not because of a profile or quiet hours. */
+/** When the next alarm really rings. */
 @Composable
 fun MorningAlarm(wake: WakeAlarms, today: LocalDate, onOpen: () -> Unit) {
     val alarms by wake.alarms.collectAsState()
     val rules by wake.settings.rules.collectAsState()
     val now = rememberNow(wake)
     val next = remember(alarms, rules, now) { wake.next() }
-    val skipped = remember(alarms, rules, now) {
-        // Only what would have come first, or in the coming day: a list of everything would hide it.
-        alarms.mapNotNull { a -> wake.skipped(a)?.let { a to it } }.filter { (_, s) -> next == null || s.at < next.second || s.at < now + Duration.ofHours(24) }.sortedBy { it.second.at }
-    }
-    val resources = LocalContext.current.resources
     val text = if (next == null) stringResource(R.string.wake_none_set) else {
         val at = next.second.atZone(ZoneId.systemDefault())
         val day = when (at.toLocalDate()) {
@@ -101,10 +105,23 @@ fun MorningAlarm(wake: WakeAlarms, today: LocalDate, onOpen: () -> Unit) {
         listOf("$day ${at.toLocalTime().format(WakeTime)}", next.first.name).filter { it.isNotBlank() }.joinToString(" · ")
     }
     MorningRow(FeatherAlarm, Area.PRAYER, stringResource(R.string.wake_next), text, "next_alarm", "next_alarm_time", onOpen)
+}
+
+/** Every alarm that will not ring because of a profile or quiet hours, and would have come soon. */
+@Composable
+fun MorningSkips(wake: WakeAlarms) {
+    val alarms by wake.alarms.collectAsState()
+    val rules by wake.settings.rules.collectAsState()
+    val now = rememberNow(wake)
+    val next = remember(alarms, rules, now) { wake.next() }
+    val skipped = remember(alarms, rules, now) {
+        // Only what would have come first, or in the coming day: a list of everything would hide it.
+        alarms.mapNotNull { a -> wake.skipped(a)?.let { a to it } }.filter { (_, s) -> next == null || s.at < next.second || s.at < now + Duration.ofHours(24) }.sortedBy { it.second.at }
+    }
+    val resources = LocalContext.current.resources
     skipped.take(3).forEach { (a, s) ->
         Notice(
-            FeatherBellOff, listOf(a.name, skipText(resources, wake, s)).filter { it.isNotBlank() }.joinToString(": "), "today_skip_${a.id}",
-            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+            FeatherBellOff, listOf(a.name, skipText(resources, wake, s)).filter { it.isNotBlank() }.joinToString(": "), "today_skip_${a.id}", Modifier.padding(bottom = 12.dp),
         )
     }
 }

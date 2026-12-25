@@ -49,11 +49,14 @@ class FullDayTest {
 
     private val container get() = ApplicationProvider.getApplicationContext<DailyLifeApp>().container
 
+    private lateinit var shown: TodayViewModel
+
     private fun show(onStartLimit: (app.dailylife.core.plan.Block) -> Unit = {}) {
         val c = container
         val vm = TodayViewModel(
             c.settings, c.plan, c.logs, c.clock, c.challengeSession, SystemChecks({ true }, { true }, { true }), newId = { "new-block" },
         )
+        shown = vm
         rule.setContent {
             DailyLifeTheme(Lang.EN) { FullDayScreen(vm, onBack = {}, onStartLimit = onStartLimit) }
         }
@@ -148,6 +151,8 @@ class FullDayTest {
         val reading = student(BlockKind.READING)
         rule.onNodeWithTag("check_${reading.id}").performClick()
         eventually({ runBlocking { container.plan.doneBlockIds(FullDay).first() } }) { reading.id in it }
+        // A tap turns round what the screen shows, so the screen has to show it first.
+        eventually({ (shown.state.value as? TodayState.Ready)?.ui?.done.orEmpty() }) { reading.id in it }
         rule.onNodeWithTag("check_${reading.id}").performClick()
         eventually({ runBlocking { container.plan.doneBlockIds(FullDay).first() } }) { reading.id !in it }
     }

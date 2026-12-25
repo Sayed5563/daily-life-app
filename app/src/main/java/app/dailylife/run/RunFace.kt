@@ -1,5 +1,6 @@
 package app.dailylife.run
 
+import app.dailylife.ui.theme.design
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -97,7 +98,7 @@ internal fun RunFace(vm: RunViewModel, run: LiveRun, choices: RunChoices, onResu
     var light by rememberSaveable { mutableStateOf(context.lookPrefs.run { if (contains(LIGHT)) getBoolean(LIGHT, false) else !dark }) }
     var locked by rememberSaveable { mutableStateOf(false) }
     var ending by rememberSaveable { mutableStateOf(false) }
-    val t = if (light) Track.Sun else Track.Dark
+    val t = Track.of(light, design.paint)
     FaceWindow(light)
     // Locked, a hand on the edge must not leave the page. The home gesture still works, and so does the hold below.
     BackHandler(locked) { }
