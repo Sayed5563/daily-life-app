@@ -120,10 +120,10 @@ private fun firstText(e: WakeExtras): String = stringResource(
     },
 )
 
-/** After Stop: the phone goes back to what it was doing, or on to the Today page. [must]: the sound plays to its end. */
+/** After Stop, while the sound after it plays. It closes by itself; [must]: that sound plays to its end, also with this closed. */
 @Composable
 internal fun WakeDoneScreen(
-    time: LocalTime, soundPlaying: Boolean, onHush: () -> Unit, onToday: () -> Unit, onClose: () -> Unit,
+    time: LocalTime, soundPlaying: Boolean, onClose: () -> Unit,
     look: WakeLook = WakeLook(), photo: android.graphics.Bitmap? = null, must: Boolean = false,
 ) {
     WakeBackdrop(look, photo, Modifier.fillMaxSize()) {
@@ -139,11 +139,7 @@ internal fun WakeDoneScreen(
                 )
                 if (soundPlaying && must) Text(stringResource(R.string.wake_must_playing), style = MaterialTheme.typography.bodyLarge, color = OnHeroMuted, textAlign = TextAlign.Center, modifier = Modifier.testTag("wake_must"))
             }
-            Column(Modifier.fillMaxWidth().padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                if (soundPlaying && !must) BigButton(stringResource(R.string.wake_hush), null, OnHeroSoft, OnHero, 72.dp, "wake_hush", onHush)
-                BigButton(stringResource(R.string.wake_open_today), null, OnHero, Wall.OnStop, 80.dp, "wake_open_today", onToday)
-                BigButton(stringResource(R.string.wake_close), null, OnHeroSoft, OnHero, 64.dp, "wake_close", onClose)
-            }
+            Box(Modifier.fillMaxWidth().padding(bottom = 16.dp)) { BigButton(stringResource(R.string.wake_close), null, OnHero, Wall.OnStop, 80.dp, "wake_close", onClose) }
         }
     }
 }

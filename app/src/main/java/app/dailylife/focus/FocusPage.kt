@@ -248,6 +248,7 @@ internal fun rememberFocusLine(container: AppContainer, t: Thing): String? {
     val state by container.focus.state.collectAsState()
     var now by remember { mutableStateOf(container.focus.now()) }
     LaunchedEffect(state) { while (true) { now = container.focus.now(); delay(20_000) } }
-    val zone = container.clock.zone
+    val settings by container.settings.settings.collectAsState(null)
+    val zone = settings?.place?.zone ?: container.clock.zone
     return focusText(t, state.spent(t.id, state.day(now, zone), now, zone).toMinutes().toInt())
 }

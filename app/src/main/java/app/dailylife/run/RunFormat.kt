@@ -116,9 +116,18 @@ private val WeekDays = listOf("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 data class RunChoices(
     val marathon: Boolean = false, val starterAt: Int = 0, val marathonAt: Int = 0, val goal: String? = null,
     val days: List<Int> = listOf(1, 3, 6), val date: String? = null, val voice: Boolean = true, val sound: Boolean = true, val vibrate: Boolean = true,
+    /** How fast the voice speaks, in percent of the voice's own speed. */
+    val rate: Int = NORMAL_RATE,
 ) {
+    internal val voiceRate: Int get() = rate.coerceIn(50, 150)
+
     internal val runDays: Set<DayOfWeek> get() = days.filter { it in 1..7 }.map(DayOfWeek::of).toSet()
     internal val movedTo: LocalDate? get() = date?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+    internal companion object {
+        const val NORMAL_RATE = 85
+        val Rates = listOf(70, NORMAL_RATE, 105)
+    }
 }
 
 @Serializable

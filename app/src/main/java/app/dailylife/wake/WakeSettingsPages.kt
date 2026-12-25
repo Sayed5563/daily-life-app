@@ -1,5 +1,6 @@
 package app.dailylife.wake
 
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -361,21 +362,25 @@ fun WakeLookScreen(wake: WakeAlarms, sounds: WakeSounds, onBack: () -> Unit) {
             }
             Box(Modifier.height(8.dp))
         }
-        if (preview) WakePreview(wake, sounds, WakeAlarm(0, LocalTime.of(7, 0), extras = wake.settings.defaults.value.extras)) { preview = false }
+        if (preview) WakePreview(wake, sounds, remember { WakeAlarm(0, LocalTime.of(7, 0), extras = wake.settings.defaults.value.extras) }) { preview = false }
     }
 }
 
-/** The ringing screen as it will be, with its sound; either button ends it. No alarm is touched. */
+/** The ringing screen as it will be, with its sound, and after Stop the sound that comes then. The cross ends it at any time. No alarm is touched. */
 @Composable
 internal fun WakePreview(wake: WakeAlarms, sounds: WakeSounds, alarm: WakeAlarm, onClose: () -> Unit) {
     val context = LocalContext.current
     val look by wake.settings.look.collectAsState()
     val photo = rememberWakePhoto(wake.settings, look)
     BackHandler(onBack = onClose)
-    DisposableEffect(Unit) {
-        val e = alarm.extras
+    val e = alarm.extras
+    val close by rememberUpdatedState(onClose)
+    var after by rememberSaveable { mutableStateOf(false) }
+    DisposableEffect(after) {
         val sound = runCatching {
-            WakeSound(context, WakePart(sounds.file(e.sound), WakeTone.of(e.sound)?.raw ?: R.raw.wake_tone, e.volume, vibration = e.vibration, alarm = false)).also { it.start() }
+            val part = if (after) WakeSoftService.after(sounds, e) { close() }
+            else WakePart(sounds.file(e.sound), WakeTone.of(e.sound)?.raw ?: R.raw.wake_tone, e.volume, fadeSeconds = e.fadeSeconds, vibration = e.vibration, alarm = false)
+            WakeSoftService.playerFactory(context, part).also { it.start() }
         }.getOrNull()
         onDispose { runCatching { sound?.stop() } }
     }
@@ -383,7 +388,11 @@ internal fun WakePreview(wake: WakeAlarms, sounds: WakeSounds, alarm: WakeAlarm,
     LaunchedEffect(lifecycle) { lifecycle.currentStateFlow.collect { if (!it.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) onClose() } }
     Box(Modifier.fillMaxSize().testTag("wake_previewing")) {
         // The task is left out: a preview must always be one tap from its end.
-        WakeRingScreen(alarm.time, listOf(alarm.copy(extras = alarm.extras.copy(task = app.dailylife.core.wake.WakeTaskKind.NONE))), onClose, onClose, look = look, photo = photo)
+        if (after) WakeDoneScreen(alarm.time, true, onClose, look, photo, must = e.afterMust)
+        else WakeRingScreen(
+            alarm.time, listOf(alarm.copy(extras = e.copy(task = app.dailylife.core.wake.WakeTaskKind.NONE))), onClose,
+            onStop = { if (e.after != null) after = true else onClose() }, look = look, photo = photo,
+        )
         RoundButton(FeatherX, stringResource(R.string.wake_close), "wake_preview_close", Modifier.align(Alignment.TopEnd).padding(16.dp), fill = app.dailylife.ui.theme.OnHeroSoft, tint = app.dailylife.ui.theme.OnHero, onClick = onClose)
     }
 }

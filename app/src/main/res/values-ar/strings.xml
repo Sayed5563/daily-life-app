@@ -810,7 +810,6 @@
     <string name="wake_hush">أوقف هذا الصوت</string>
     <string name="wake_morning">صباح الخير</string>
     <string name="wake_stopped">توقف المنبه</string>
-    <string name="wake_open_today">افتح اليوم</string>
     <string name="wake_close">إغلاق</string>
     <string name="wake_next">المنبه القادم</string>
     <string name="wake_file">المنبهات في ملف</string>
@@ -1405,4 +1404,8 @@
     <string name="feat_today_meals">السطر في صفحة اليوم. تبقى صفحة الوجبات.</string>
     <string name="feat_today_run_name">الجري في اليوم</string>
     <string name="feat_today_run">السطر في صفحة اليوم. تبقى صفحة الجري.</string>
+    <string name="run_rate">سرعة الصوت</string>
+    <string name="run_rate_slow">بطيء</string>
+    <string name="run_rate_normal">عادي</string>
+    <string name="run_rate_fast">سريع</string>
 </resources>

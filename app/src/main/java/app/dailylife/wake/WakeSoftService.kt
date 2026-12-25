@@ -60,17 +60,13 @@ class WakeSoftService : Service() {
                 container.wakeSounds.file(alarm.extras.preSound), WakeTone.of(alarm.extras.preSound)?.raw ?: R.raw.wake_gentle,
                 volume = alarm.extras.preVolume, fadeSeconds = 10, vibration = WakeVibration.OFF, alarm = false,
             )
-            Kind.AFTER -> WakePart(
-                container.wakeSounds.file(alarm.extras.after?.takeIf { it != WakeExtras.BUILT_IN }), WakeTone.of(alarm.extras.after)?.raw ?: R.raw.wake_after,
-                alarm.extras.afterVolume ?: alarm.extras.volume,
-                vibration = WakeVibration.OFF, alarm = false, onEnd = ::stopSelf,
-            )
+            Kind.AFTER -> after(container.wakeSounds, alarm.extras, ::stopSelf)
         }
         playing.value = kind
         must = kind == Kind.AFTER && alarm.extras.afterMust
         sound = playerFactory(this, part).also { it.start() }
         handler.removeCallbacksAndMessages(null)
-        handler.postDelayed(::stopSelf, if (kind == Kind.BEFORE) BEFORE_MS else AFTER_MS)
+        handler.postDelayed(::stopSelf, if (kind == Kind.BEFORE) BEFORE_MS else if (must) MUST_MS else AFTER_MS)
         return START_NOT_STICKY
     }
 
@@ -87,6 +83,14 @@ class WakeSoftService : Service() {
         private const val TAG = "WakeSoftService"
         const val BEFORE_MS = 2 * 60_000L
         const val AFTER_MS = 5 * 60_000L
+        /** One that has to play to its end is not cut short; this is only for a file that never ends. */
+        const val MUST_MS = 60 * 60_000L
+
+        /** The sound after Stop, once. */
+        fun after(sounds: WakeSounds, e: WakeExtras, onEnd: () -> Unit) = WakePart(
+            sounds.file(e.after?.takeIf { it != WakeExtras.BUILT_IN }), WakeTone.of(e.after)?.raw ?: R.raw.wake_after, e.afterVolume ?: e.volume,
+            vibration = WakeVibration.OFF, alarm = false, onEnd = onEnd,
+        )
 
         /** Tests replace this with a fake player. */
         internal var playerFactory: (Context, WakePart) -> AlarmPlayer = ::WakeSound

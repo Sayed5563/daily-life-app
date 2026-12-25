@@ -184,6 +184,16 @@ class RunServiceTest {
         c.close()
     }
 
+    /** The phone's own speed can be much faster: the voice always gets one from the app. */
+    @Test fun itSpeaksAtItsOwnSpeed() {
+        fun rate() = org.robolectric.util.ReflectionHelpers.getField<android.os.Bundle>(ShadowTextToSpeech.getLastTextToSpeechInstance(), "mParams").getInt("rate")
+        val c = coach()
+        assertEquals(85, rate())
+        c.choices = c.choices.copy(rate = 70)
+        assertEquals(70, rate())
+        c.close()
+    }
+
     @Test fun whatIsSaid() {
         val en = RunWords(app.inLanguage(Lang.EN).resources)
         assertEquals(

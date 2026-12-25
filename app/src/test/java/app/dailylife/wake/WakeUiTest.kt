@@ -160,6 +160,31 @@ class WakeUiTest {
         }
     }
 
+    @Test fun thePreviewGoesOnWithTheSoundAfterStop() {
+        val played = mutableListOf<WakePart>()
+        WakeSoftService.playerFactory = { _, p -> played += p; object : AlarmPlayer { override fun start() = Unit; override fun stop() = Unit } }
+        try {
+            wake.save(six.copy(extras = WakeExtras(after = WakeExtras.BUILT_IN, afterMust = true)))
+            show { WakeEditScreen(wake, sounds, 1) {} }.use {
+                press("wake_preview"); press("wake_stop")
+                rule.onNodeWithTag("wake_done").assertIsDisplayed()
+                rule.onNodeWithTag("wake_must").assertExists()
+                assertEquals(2, played.size)
+                rule.runOnUiThread { played.last().onEnd!!() }
+                rule.waitForIdle()
+                rule.onNodeWithTag("wake_previewing").assertDoesNotExist()
+                // The cross ends it at any time.
+                press("wake_preview"); press("wake_stop"); press("wake_preview_close")
+                rule.onNodeWithTag("wake_previewing").assertDoesNotExist()
+            }
+            wake.save(wake.alarms.value.single().copy(extras = WakeExtras()))
+            show { WakeEditScreen(wake, sounds, 1) {} }.use {
+                press("wake_preview"); press("wake_stop")
+                rule.onNodeWithTag("wake_previewing").assertDoesNotExist()
+            }
+        } finally { WakeSoftService.playerFactory = ::WakeSound }
+    }
+
     @Test fun everySettingsPageOpens() {
         wake.setRules { it.copy(profiles = listOf(WakeProfile("p", "Work", setOf())), activeProfile = null) }
         val opened = mutableListOf<String>()

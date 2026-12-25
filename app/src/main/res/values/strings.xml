@@ -738,7 +738,6 @@
     <string name="wake_hush">Stop this sound</string>
     <string name="wake_morning">Good morning</string>
     <string name="wake_stopped">Alarm stopped</string>
-    <string name="wake_open_today">Open Today</string>
     <string name="wake_close">Close</string>
     <string name="wake_next">Next alarm</string>
     <string name="wake_file">Alarms in a file</string>
@@ -1297,4 +1296,8 @@
     <string name="feat_today_meals">The line on Today. The Meals page stays.</string>
     <string name="feat_today_run_name">Running on Today</string>
     <string name="feat_today_run">The line on Today. The Running page stays.</string>
+    <string name="run_rate">Speed of the voice</string>
+    <string name="run_rate_slow">Slow</string>
+    <string name="run_rate_normal">Normal</string>
+    <string name="run_rate_fast">Fast</string>
 </resources>

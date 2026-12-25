@@ -86,7 +86,7 @@ class TimeLimitController(private val context: Context, private val container: A
         val extended = settings.activeLimit.first()?.extend() ?: return false
         settings.setActiveLimit(extended)
         Notifications.cancelLimitUp(context)
-        Notifications.limitRunning(texts(), extended.endsAt)
+        Notifications.limitRunning(texts(), extended.endsAt, thingOf(extended)?.name)
         reschedule()
         return true
     }
@@ -127,7 +127,7 @@ class TimeLimitController(private val context: Context, private val container: A
     /** The block a session belongs to: a saved change for today first, then the template blocks. */
     suspend fun blockFor(blockId: String): Block? {
         if (blockId == GamingBudget.ID) return gamingBlock(0)
-        val today = LocalDate.now(container.clock)
+        val today = LocalDate.now(container.clock.withZone(settings.settings.first().place?.zone ?: container.clock.zone))
         container.plan.overrides(today, today).first()[today]?.firstOrNull { it.id == blockId }?.let { return it }
         return container.plan.templateBlocks().first().values.flatten().firstOrNull { it.id == blockId }
     }

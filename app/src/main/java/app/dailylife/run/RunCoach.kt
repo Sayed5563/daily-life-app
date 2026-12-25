@@ -43,6 +43,10 @@ internal class RunCoach(context: Context, private val lang: Lang, private val ri
 
     /** The choices of the user; they can change during the run. */
     var choices = RunChoices()
+        set(value) {
+            field = value
+            if (ready) attempt("voice") { voice?.setSpeechRate(value.voiceRate / 100f) }
+        }
 
     init {
         attempt("voice") { voice = TextToSpeech(app) { status -> main.post { opened(status) } } }
@@ -59,6 +63,8 @@ internal class RunCoach(context: Context, private val lang: Lang, private val ri
             if (v.setLanguage(Lang.EN.locale) < TextToSpeech.LANG_AVAILABLE) return@attempt
         }
         v.setAudioAttributes(attributes)
+        // Said every time: without it the phone's own choice counts, which can be much faster.
+        v.setSpeechRate(choices.voiceRate / 100f)
         v.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(id: String?) = Unit
             override fun onDone(id: String?) { main.post(::spoken) }
@@ -103,7 +109,9 @@ internal class RunCoach(context: Context, private val lang: Lang, private val ri
         if (speaking == 0) {
             audio.requestAudioFocus(focus)
             // After the beeps.
-            if (choices.sound) v.playSilentUtterance(600, TextToSpeech.QUEUE_ADD, null)
+            if (choices.sound) v.playSilentUtterance(BEEP_EVERY * 3, TextToSpeech.QUEUE_ADD, null)
+        } else {
+            v.playSilentUtterance(BREATH_MS, TextToSpeech.QUEUE_ADD, null)
         }
         if (v.speak(text, TextToSpeech.QUEUE_ADD, null, "run${number++}") == TextToSpeech.SUCCESS) speaking++
         else if (speaking == 0) audio.abandonAudioFocusRequest(focus)
@@ -120,7 +128,7 @@ internal class RunCoach(context: Context, private val lang: Lang, private val ri
     }
 
     private fun beep(times: Int) = repeat(times) { i ->
-        main.postAtTime({ if (!closed && !ringing()) attempt("tone") { tone?.startTone(ToneGenerator.TONE_PROP_BEEP, 140) } }, BEEPS, SystemClock.uptimeMillis() + i * 220L)
+        main.postAtTime({ if (!closed && !ringing()) attempt("tone") { tone?.startTone(ToneGenerator.TONE_PROP_BEEP, 180) } }, BEEPS, SystemClock.uptimeMillis() + i * BEEP_EVERY)
     }
 
     private fun buzz(cue: RunCue) {
@@ -151,5 +159,8 @@ internal class RunCoach(context: Context, private val lang: Lang, private val ri
     private companion object {
         val BEEPS = Any()
         const val LATE_MS = 10_000L
+        const val BEEP_EVERY = 350L
+        /** Between two sentences. */
+        const val BREATH_MS = 400L
     }
 }

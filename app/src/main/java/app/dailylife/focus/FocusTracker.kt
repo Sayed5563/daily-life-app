@@ -45,7 +45,7 @@ class FocusTracker(private val context: Context, private val container: AppConta
     private suspend fun zone(): ZoneId = container.settings.settings.first().place?.zone ?: container.clock.zone
 
     /** Every change goes through here: catch up first, then [step], then the file, the notification and the alarm. */
-    private suspend fun change(step: FocusState.(Instant, ZoneId, Map<String, FocusPlan>) -> FocusState) = withContext(NonCancellable + Dispatchers.Default) {
+    private suspend fun change(step: FocusState.(Instant, ZoneId, Map<String, FocusPlan>) -> FocusState): Pair<FocusState, FocusState> = withContext(NonCancellable + Dispatchers.Default) {
         lock.withLock {
             val now = now()
             val zone = zone()
@@ -59,26 +59,28 @@ class FocusTracker(private val context: Context, private val container: AppConta
             show(next)
             if (stopped != null) say(R_STOPPED, before)
             AlarmScheduler(context, container).armFocus(next.wakeAt(now))
+            // Under the lock: the page and the alarm can both see the same block end, and only the first may say it.
+            before to next
         }
     }
 
-    suspend fun start(thing: String) = change { now, zone, plans -> plans[thing]?.let { start(thing, it, now, zone) } ?: this }
-    suspend fun pause() = change { now, zone, _ -> pause(now, zone) }
-    suspend fun resume() = change { now, _, _ -> resume(now) }
-    suspend fun endBlock() = change { now, zone, plans -> endBlock(now, zone, run?.let { plans[it.thing] }) }
-    suspend fun longerBreak() = change { now, _, _ -> longerBreak(5, now) }
-    suspend fun done() = change { now, zone, _ -> done(now, zone) }
+    suspend fun start(thing: String) { change { now, zone, plans -> plans[thing]?.let { start(thing, it, now, zone) } ?: this } }
+    suspend fun pause() { change { now, zone, _ -> pause(now, zone) } }
+    suspend fun resume() { change { now, _, _ -> resume(now) } }
+    suspend fun endBlock() { change { now, zone, plans -> endBlock(now, zone, run?.let { plans[it.thing] }) } }
+    suspend fun longerBreak() { change { now, _, _ -> longerBreak(5, now) } }
+    suspend fun done() { change { now, zone, _ -> done(now, zone) } }
     suspend fun seen() { if (current.value.run?.phase == FocusPhase.FREE) change { now, _, _ -> seen(now) } }
-    suspend fun add(old: FocusState) = change { _, _, _ -> with(old) }
+    suspend fun add(old: FocusState) { change { _, _, _ -> with(old) } }
 
     /** After a restart, or when the app opens again: what ended meanwhile has ended. */
     suspend fun catchUp() { if (current.value.run != null) change { _, _, _ -> this } }
 
     /** Its alarm: a block or a break is over, or nobody has looked for two hours. */
     suspend fun rang() {
-        val before = current.value.run ?: return
-        change { _, _, _ -> this }
-        val after = current.value
+        if (current.value.run == null) return
+        val (was, after) = change { _, _, _ -> this }
+        val before = was.run ?: return
         when {
             before.phase == FocusPhase.FOCUS && after.run?.phase == FocusPhase.BREAK -> say(R_BREAK, after)
             before.phase == FocusPhase.BREAK && after.run?.ends?.let { it <= now() } == true -> say(R_BACK, after)

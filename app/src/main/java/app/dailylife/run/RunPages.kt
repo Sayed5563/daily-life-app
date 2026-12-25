@@ -1,5 +1,6 @@
 package app.dailylife.run
 
+import app.dailylife.ui.components.Choices
 import app.dailylife.ui.nav.FeatherRun
 import app.dailylife.ui.components.EmptyCard
 import app.dailylife.ui.components.Group
@@ -185,7 +186,13 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit) {
             }
             Part(R.string.run_signals, R.string.run_signals_sub) {
                 Signals(vm, s.choices)
-                VoiceTest()
+                if (s.choices.voice) {
+                    Text(stringResource(R.string.run_rate), style = MaterialTheme.typography.bodyLarge, color = Ink)
+                    Choices(RunChoices.Rates, s.choices.rate, "run_rate", { stringResource(when (it) { 70 -> R.string.run_rate_slow; RunChoices.NORMAL_RATE -> R.string.run_rate_normal; else -> R.string.run_rate_fast }) }) { r ->
+                        vm.choose { it.copy(rate = r) }
+                    }
+                }
+                VoiceTest(s.choices)
             }
             Part(R.string.run_files, R.string.run_files_sub) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -209,7 +216,7 @@ private fun Part(title: Int, sub: Int?, content: @Composable () -> Unit) = Group
 
 /** Says one sentence, so the voice can be checked at home. */
 @Composable
-private fun VoiceTest() {
+private fun VoiceTest(choices: RunChoices) {
     val own = LocalContext.current.applicationContext as? app.dailylife.DailyLifeApp ?: return
     val lang = if (LocalConfiguration.current.locales[0].language == "ar") app.dailylife.core.settings.Lang.AR else app.dailylife.core.settings.Lang.EN
     val coach = remember(lang) { arrayOfNulls<RunCoach>(1) }
@@ -218,6 +225,9 @@ private fun VoiceTest() {
         stringResource(R.string.run_voice_test), RunArea,
         {
             val c = coach[0] ?: RunCoach(own, lang) { own.container.wake.isRinging }.also { coach[0] = it }
+            c.hush()
+            // Asked for here, so also when the voice is off during a run.
+            c.choices = choices.copy(voice = true)
             c.tell(listOf(app.dailylife.core.run.RunCue.Kilometre(3, 432)))
         },
         Modifier.testTag("run_voice_test"),

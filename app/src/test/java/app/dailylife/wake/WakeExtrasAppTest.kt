@@ -398,16 +398,54 @@ class WakeExtrasAppTest {
     }
 
     @Test
-    fun afterStopTodayIsOneTapAway() {
+    fun afterStopItClosesByItself() {
         wake.save(seven)
         next()
-        ActivityScenario.launch(WakeActivity::class.java).use {
+        ActivityScenario.launch(WakeActivity::class.java).use { scenario ->
+            lateinit var screen: WakeActivity
+            scenario.onActivity { screen = it }
             press("wake_stop")
             rule.onNodeWithTag("wake_done").assertIsDisplayed()
-            press("wake_open_today")
-            val opened = generateSequence { shadowOf(app).nextStartedActivity }.last()
-            assertEquals(MainActivity::class.java.name, opened.component?.className)
-            assertEquals("today", opened.getStringExtra(Notifications.EXTRA_ROUTE))
+            rule.waitUntil(10_000) { screen.isFinishing }
+        }
+    }
+
+    @Test
+    fun itStaysWhileTheSoundAfterStopPlaysAndThenCloses() {
+        wake.save(with(WakeExtras(after = WakeExtras.BUILT_IN, afterMust = true)))
+        next()
+        ActivityScenario.launch(WakeActivity::class.java).use { scenario ->
+            lateinit var screen: WakeActivity
+            scenario.onActivity { screen = it }
+            press("wake_stop")
+            services()
+            rule.waitForIdle()
+            rule.onNodeWithTag("wake_must").assertExists()
+            rule.mainClock.advanceTimeBy(60_000)
+            assertFalse("it still plays", screen.isFinishing)
+            softService!!.destroy()
+            rule.waitUntil(10_000) { screen.isFinishing }
+        }
+    }
+
+    @Test
+    fun closeEndsTheSoundAfterStopUnlessItMustPlay() {
+        for (must in listOf(false, true)) {
+            wake.save(with(WakeExtras(after = WakeExtras.BUILT_IN, afterMust = must)))
+            next()
+            ActivityScenario.launch(WakeActivity::class.java).use { scenario ->
+                lateinit var screen: WakeActivity
+                scenario.onActivity { screen = it }
+                press("wake_stop")
+                services()
+                rule.waitForIdle()
+                while (shadowOf(app).nextStoppedService != null) Unit
+                press("wake_close")
+                assertTrue(screen.isFinishing)
+                assertEquals(!must, generateSequence { shadowOf(app).nextStoppedService }.any { it.component?.className == WakeSoftService::class.java.name })
+            }
+            softService!!.destroy()
+            wake.alarms.value.forEach { wake.delete(it.id) }
         }
     }
 

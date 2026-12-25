@@ -124,6 +124,15 @@ class ThingTimerTest {
     }
 
     @Test
+    fun moreTimeKeepsTheNameOnTheCountdown() {
+        fun title() = shadowOf(app.getSystemService(NotificationManager::class.java)).getNotification(Notifications.ID_LIMIT_RUNNING).extras.getString("android.title")
+        runBlocking { timers.startThing("a") }
+        assertEquals("Read", title())
+        runBlocking { assertTrue(timers.extend()) }
+        assertEquals("Read", title())
+    }
+
+    @Test
     fun oneTimerAtATime() {
         runBlocking {
             timers.startThing("a")
