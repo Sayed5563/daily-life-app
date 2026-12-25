@@ -146,7 +146,6 @@
     <string name="warn_notif_text">لن تصلك تذكيرات الصلاة ولا تنبيه «انتهى الوقت» حتى تسمح بالإشعارات.</string>
     <string name="warn_zone_title">تغيّرت المنطقة الزمنية — تحقّق من مدينتك</string>
     <string name="warn_zone_text">ما زالت أوقات الصلاة تتبع مدينتك المحفوظة. إن كنت مسافراً فاختر مكانك الآن.</string>
-    <string name="warn_zone_action">تحقّق من مدينتي</string>
     <string name="sheet_start_limit">ابدأ حدّ الوقت</string>
     <string name="sheet_mark_done">تم</string>
     <string name="sheet_mark_undone">لم يتم</string>
@@ -1501,4 +1500,12 @@
     <string name="widget_run">جري</string>
     <string name="widget_focus">تركيز</string>
     <string name="wk_card_runs">الجري: %1$s</string>
+    <plurals name="warn_many">
+        <item quantity="zero">%1$d أشياء تحتاج انتباهك</item>
+        <item quantity="one">شيء واحد يحتاج انتباهك</item>
+        <item quantity="two">شيئان يحتاجان انتباهك</item>
+        <item quantity="few">%1$d أشياء تحتاج انتباهك</item>
+        <item quantity="many">%1$d شيئًا يحتاج انتباهك</item>
+        <item quantity="other">%1$d شيء يحتاج انتباهك</item>
+    </plurals>
 </resources>

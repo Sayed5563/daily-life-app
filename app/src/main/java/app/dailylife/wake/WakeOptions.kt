@@ -67,16 +67,24 @@ import kotlinx.coroutines.withContext
 /** The alarm's sound, and behind one button everything else about it: most alarms never need more. */
 @Composable
 internal fun WakeOptions(sounds: WakeSounds, e: WakeExtras, onChange: (WakeExtras) -> Unit) {
+    WakeSoundOption(sounds, e, onChange)
+    var more by rememberSaveable { mutableStateOf(e.copy(sound = null, volume = 100) != WakeExtras()) }
+    if (more) WakeMoreOptions(sounds, e, onChange)
+    else SecondaryPill(stringResource(R.string.wake_more_options), Area.PRAYER, { more = true }, Modifier.fillMaxWidth().testTag("wake_more_options"))
+}
+
+@Composable
+internal fun WakeSoundOption(sounds: WakeSounds, e: WakeExtras, onChange: (WakeExtras) -> Unit) {
     WakeSection(R.string.wake_sound) {
         SoundPicker(sounds, "wake_sound", e.sound, R.string.wake_built_in, R.raw.wake_tone, e.volume) { onChange(e.copy(sound = it)) }
         VolumeRow(e.volume, "wake_volume") { onChange(e.copy(volume = it)) }
         Text(stringResource(R.string.wake_volume_sub), style = MaterialTheme.typography.bodySmall, color = InkSecondary)
     }
-    var more by rememberSaveable { mutableStateOf(e.copy(sound = null, volume = 100) != WakeExtras()) }
-    if (!more) {
-        SecondaryPill(stringResource(R.string.wake_more_options), Area.PRAYER, { more = true }, Modifier.fillMaxWidth().testTag("wake_more_options"))
-        return
-    }
+}
+
+/** Everything but the sound. */
+@Composable
+internal fun WakeMoreOptions(sounds: WakeSounds, e: WakeExtras, onChange: (WakeExtras) -> Unit) {
     WakeSection(R.string.wake_task, R.string.wake_task_sub) { TaskPicker(e, onChange) }
     WakeSection(R.string.wake_fade, R.string.wake_fade_sub) {
         Choices(WakeExtras.Fades, e.fadeSeconds, "wake_fade", { s ->

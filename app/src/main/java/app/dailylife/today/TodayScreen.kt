@@ -1,5 +1,13 @@
 package app.dailylife.today
 
+import app.dailylife.ui.nav.FeatherSettings
+import app.dailylife.ui.nav.FeatherMapPin
+import app.dailylife.ui.nav.FeatherLock
+import app.dailylife.ui.nav.FeatherBellOff
+import app.dailylife.ui.components.OpenRow
+import app.dailylife.ui.components.FoldRow
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.runtime.saveable.rememberSaveable
 import app.dailylife.ui.motion.Motion
 import app.dailylife.ui.motion.LocalMotion
 import androidx.compose.animation.animateColorAsState
@@ -169,15 +177,12 @@ private fun Page(
         Text(date, style = MaterialTheme.typography.titleMedium, color = InkSecondary, modifier = Modifier.testTag("today_date"))
         NextPrayerCard(vm, ui, Modifier.appearIn(0))
         // Below the countdown: that stays the first thing on the page.
-        ui.warnings.forEach { w ->
-            WarningBanner(w) {
-                when (w) {
-                    Warning.ZONE_CHANGED -> onOpenPrayerSettings()
-                    Warning.LOCK_OFF ->
-                        context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    Warning.NOTIFICATIONS_OFF -> context.startActivity(appNotificationSettingsIntent(context))
-                    Warning.PERMISSIONS_MISSING -> guide = true
-                }
+        Warnings(ui.warnings) { w ->
+            when (w) {
+                Warning.ZONE_CHANGED -> onOpenPrayerSettings()
+                Warning.LOCK_OFF -> context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                Warning.NOTIFICATIONS_OFF -> context.startActivity(appNotificationSettingsIntent(context))
+                Warning.PERMISSIONS_MISSING -> guide = true
             }
         }
         DayComplete(ui.complete)
@@ -344,20 +349,46 @@ private fun GamingRow(g: GamingUi, onPlay: () -> Unit, onStop: () -> Unit, modif
     }
 }
 
+/** One line for everything that is off; opened, each with its way to put it right. A single one is there at once. */
 @Composable
-private fun WarningBanner(w: Warning, onOpen: () -> Unit) {
-    val (title, text, action) = when (w) {
-        Warning.ZONE_CHANGED -> Triple(R.string.warn_zone_title, R.string.warn_zone_text, R.string.warn_zone_action)
-        Warning.LOCK_OFF -> Triple(R.string.lock_off_warning_title, R.string.lock_off_warning_text, R.string.perm_open_settings)
-        Warning.NOTIFICATIONS_OFF -> Triple(R.string.warn_notif_title, R.string.warn_notif_text, R.string.perm_allow)
-        Warning.PERMISSIONS_MISSING -> Triple(R.string.warn_perms_title, R.string.warn_perms_text, R.string.perm_open_settings)
+private fun Warnings(all: List<Warning>, onOpen: (Warning) -> Unit) {
+    if (all.isEmpty()) return
+    var open by rememberSaveable { mutableStateOf(false) }
+    val names = all.map { stringResource(it.title) }
+    AppCard(Modifier.fillMaxWidth().testTag("warning_banner"), RowShapeA) {
+        val one = all.singleOrNull()
+        if (one != null) {
+            OpenRow(one.icon, Area.AMBER, names[0], "", "banner_action_${one.name}", last = true, sub = stringResource(one.text)) { onOpen(one) }
+            return@AppCard
+        }
+        Column {
+            FoldRow(
+                FeatherBellOff, Area.AMBER, pluralStringResource(R.plurals.warn_many, all.size, all.size), if (open) null else names.joinToString(" · "), open, "warnings",
+            ) { open = !open }
+            if (open) all.forEachIndexed { i, w ->
+                OpenRow(w.icon, Area.AMBER, names[i], "", "banner_action_${w.name}", last = i == all.lastIndex, sub = stringResource(w.text)) { onOpen(w) }
+            }
+        }
     }
-    Column(
-        Modifier.fillMaxWidth().clip(RowShapeA).background(Area.AMBER.tint).padding(16.dp).testTag("warning_banner"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(stringResource(title), style = MaterialTheme.typography.titleMedium, color = Ink)
-        Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
-        PrimaryPill(stringResource(action), onOpen, Modifier.testTag("banner_action_${w.name}"))
-    }
+}
+
+private val Warning.title: Int get() = when (this) {
+    Warning.ZONE_CHANGED -> R.string.warn_zone_title
+    Warning.LOCK_OFF -> R.string.lock_off_warning_title
+    Warning.NOTIFICATIONS_OFF -> R.string.warn_notif_title
+    Warning.PERMISSIONS_MISSING -> R.string.warn_perms_title
+}
+
+private val Warning.text: Int get() = when (this) {
+    Warning.ZONE_CHANGED -> R.string.warn_zone_text
+    Warning.LOCK_OFF -> R.string.lock_off_warning_text
+    Warning.NOTIFICATIONS_OFF -> R.string.warn_notif_text
+    Warning.PERMISSIONS_MISSING -> R.string.warn_perms_text
+}
+
+private val Warning.icon: ImageVector get() = when (this) {
+    Warning.ZONE_CHANGED -> FeatherMapPin
+    Warning.LOCK_OFF -> FeatherLock
+    Warning.NOTIFICATIONS_OFF -> FeatherBellOff
+    Warning.PERMISSIONS_MISSING -> FeatherSettings
 }

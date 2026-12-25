@@ -138,7 +138,6 @@
     <string name="warn_notif_text">Prayer reminders and Time\'s up can\'t ring until you allow notifications.</string>
     <string name="warn_zone_title">Your time zone changed — check your city</string>
     <string name="warn_zone_text">Prayer times still follow your saved city. If you have travelled, choose where you are now.</string>
-    <string name="warn_zone_action">Check my city</string>
     <string name="sheet_start_limit">Start time limit</string>
     <string name="sheet_mark_done">Mark done</string>
     <string name="sheet_mark_undone">Mark not done</string>
@@ -1385,4 +1384,8 @@
     <string name="widget_run">Run</string>
     <string name="widget_focus">Focus</string>
     <string name="wk_card_runs">Running: %1$s</string>
+    <plurals name="warn_many">
+        <item quantity="one">%1$d thing needs you</item>
+        <item quantity="other">%1$d things need you</item>
+    </plurals>
 </resources>

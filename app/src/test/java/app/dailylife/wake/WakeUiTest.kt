@@ -111,7 +111,7 @@ class WakeUiTest {
         }
         show { WakeEditScreen(wake, sounds, 1) {} }.use {
             rule.onNodeWithTag("wake_draft_skip").assertExists()
-            press("wake_important")
+            press("wake_more_options"); press("wake_important")
             rule.onNodeWithTag("wake_draft_skip").assertDoesNotExist()
         }
     }
@@ -183,6 +183,22 @@ class WakeUiTest {
                 rule.onNodeWithTag("wake_previewing").assertDoesNotExist()
             }
         } finally { WakeSoftService.playerFactory = ::WakeSound }
+    }
+
+    @Test fun whatIsBehindMoreOptionsIsSaidInOneLine() {
+        wake.save(six.copy(name = "Up", snoozeMinutes = 15, extras = WakeExtras(task = WakeTaskKind.MATHS, preMinutes = 5)))
+        show { WakeEditScreen(wake, sounds, 1) {} }.use {
+            rule.onNodeWithTag("wake_name").assertDoesNotExist()
+            rule.onNodeWithTag("wake_more_options_sub", useUnmergedTree = true).assertTextContains("Up · Snooze 15m · Wake-up task: Maths · Gentle sound before")
+            press("wake_more_options")
+            rule.onNodeWithTag("wake_name").assertExists()
+            press("wake_more_options")
+            rule.onNodeWithTag("wake_name").assertDoesNotExist()
+            press("wake_save_below")
+        }
+        // Closed or open, saving keeps all of it.
+        assertEquals(WakeExtras(task = WakeTaskKind.MATHS, preMinutes = 5), wake.alarms.value.single().extras)
+        assertEquals(15, wake.alarms.value.single().snoozeMinutes)
     }
 
     @Test fun everySettingsPageOpens() {

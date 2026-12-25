@@ -1,5 +1,8 @@
 package app.dailylife.wake
 
+import app.dailylife.ui.nav.FeatherSettings
+import app.dailylife.ui.components.FoldRow
+import app.dailylife.core.wake.WakeTaskKind
 import android.app.TimePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -178,22 +181,32 @@ fun WakeEditScreen(wake: WakeAlarms, sounds: WakeSounds, id: Int?, onDone: () ->
                         }
                     }
                 }
-                WakeSection(R.string.wake_name) {
-                    TextInput(name, { name = it.take(WakeBackup.MAX_NAME) }, stringResource(R.string.wake_name_hint), "wake_name") { focus.clearFocus() }
-                    Choices(WakeCategory.entries, category, "wake_category", { categoryName(it) }) { category = it }
+                WakeSoundOption(sounds, alarm.extras) { extras = it.toJson() }
+                // A code that cannot be scanned has to be seen; nothing else opens this by itself.
+                var more by rememberSaveable { mutableStateOf(alarm.extras.task == WakeTaskKind.QR && !cameraAllowed(context)) }
+                AppCard(Modifier.fillMaxWidth(), RowShapeA) {
+                    FoldRow(FeatherSettings, Area.PRAYER, stringResource(R.string.wake_more_options), if (more) null else moreText(alarm), more, "wake_more_options") { focus.clearFocus(); more = !more }
                 }
-                if (shows(Feature.QUIET_HOURS)) AppCard(Modifier.fillMaxWidth(), RowShapeA) {
-                    SwitchRow(stringResource(R.string.wake_important), stringResource(R.string.wake_important_sub), important, "wake_important") { important = it }
+                if (more) {
+                    WakeSection(R.string.wake_name) {
+                        TextInput(name, { name = it.take(WakeBackup.MAX_NAME) }, stringResource(R.string.wake_name_hint), "wake_name") { focus.clearFocus() }
+                        Choices(WakeCategory.entries, category, "wake_category", { categoryName(it) }) { category = it }
+                    }
+                    if (shows(Feature.QUIET_HOURS)) AppCard(Modifier.fillMaxWidth(), RowShapeA) {
+                        SwitchRow(stringResource(R.string.wake_important), stringResource(R.string.wake_important_sub), important, "wake_important") { important = it }
+                    }
+                    WakeSection(R.string.wake_snooze) {
+                        Choices(SNOOZES + listOf(snooze).filter { it !in SNOOZES }, snooze, "wake_snooze_for", { duration(it) }) { snooze = it }
+                    }
+                    WakeMoreOptions(sounds, wakeExtras(extras)) { extras = it.toJson() }
+                    if (initial != null) SecondaryPill(
+                        stringResource(R.string.wake_copy), Area.SLATE, { save(alarm.copy(id = 0)) }, Modifier.fillMaxWidth().testTag("wake_copy"), icon = FeatherCopy,
+                    )
                 }
-                WakeSection(R.string.wake_snooze) {
-                    Choices(SNOOZES + listOf(snooze).filter { it !in SNOOZES }, snooze, "wake_snooze_for", { duration(it) }) { snooze = it }
-                }
-                WakeOptions(sounds, wakeExtras(extras)) { extras = it.toJson() }
                 Column(Modifier.navigationBarsPadding().padding(top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SecondaryPill(stringResource(R.string.wake_preview), Area.PRAYER, { focus.clearFocus(); preview = true }, Modifier.fillMaxWidth().testTag("wake_preview"), icon = FeatherEye)
                     PrimaryPill(stringResource(R.string.wake_save), { save(alarm) }, Modifier.fillMaxWidth().testTag("wake_save_below"))
                     if (initial != null) {
-                        SecondaryPill(stringResource(R.string.wake_copy), Area.SLATE, { save(alarm.copy(id = 0)) }, Modifier.fillMaxWidth().testTag("wake_copy"), icon = FeatherCopy)
                         val deleted = stringResource(R.string.msg_deleted)
                         val undo = stringResource(R.string.msg_undo)
                         SecondaryPill(
@@ -212,6 +225,18 @@ fun WakeEditScreen(wake: WakeAlarms, sounds: WakeSounds, id: Int?, onDone: () ->
         if (preview) WakePreview(wake, sounds, alarm) { preview = false }
     }
 }
+
+/** What is set behind "More options", so nothing there is forgotten. */
+@Composable
+private fun moreText(a: WakeAlarm): String = listOfNotNull(
+    a.name.ifEmpty { null },
+    stringResource(R.string.wake_important).takeIf { a.important && shows(Feature.QUIET_HOURS) },
+    stringResource(R.string.wake_snooze_for, duration(a.snoozeMinutes)),
+    a.extras.task.takeIf { it != WakeTaskKind.NONE }?.let { "${stringResource(R.string.wake_task)}: ${taskName(it)}" },
+    stringResource(R.string.wake_fade).takeIf { a.extras.fadeSeconds > 0 },
+    stringResource(R.string.wake_before).takeIf { a.extras.preMinutes > 0 },
+    stringResource(R.string.wake_after).takeIf { a.extras.after != null },
+).joinToString(" · ")
 
 private val SNOOZES = listOf(5, 10, 15, 20)
 

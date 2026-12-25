@@ -435,7 +435,7 @@ class WakeTest {
             fun tap(tag: String) { runCatching { rule.onNodeWithTag(tag).performScrollTo() }; rule.onNodeWithTag(tag).performClick() }
             rule.onNodeWithTag("wake_none").assertExists()
             tap("wake_add")
-            tap("wake_day_MONDAY"); tap("wake_snooze_for_10")
+            tap("wake_day_MONDAY"); tap("wake_more_options"); tap("wake_snooze_for_10")
             rule.onNodeWithTag("wake_name").performScrollTo().performTextInput("Exam")
             tap("wake_save")
             rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("Exam · Mon", substring = true)).fetchSemanticsNodes().isNotEmpty() }

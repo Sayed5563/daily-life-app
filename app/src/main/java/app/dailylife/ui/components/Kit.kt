@@ -1,5 +1,11 @@
 package app.dailylife.ui.components
 
+import app.dailylife.ui.motion.Motion
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.animateFloatAsState
+import app.dailylife.ui.nav.FeatherChevronDown
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -190,6 +196,24 @@ fun OpenRow(icon: ImageVector, area: Area, title: String, value: String, tag: St
             Icon(FeatherChevronRight, contentDescription = null, tint = InkMuted, modifier = Modifier.size(18.dp))
         }
         if (!last) Box(Modifier.fillMaxWidth().padding(start = 68.dp).height(1.dp).background(Canvas))
+    }
+}
+
+/** Like [OpenRow], but what it opens is right under it. */
+@Composable
+fun FoldRow(icon: ImageVector, area: Area, title: String, sub: String?, open: Boolean, tag: String, onClick: () -> Unit) {
+    val turn by animateFloatAsState(if (open) 180f else 0f, if (LocalMotion.current.reduced) snap() else tween(Motion.QUICK), label = "fold")
+    Row(
+        Modifier.tap(onClick, role = Role.Button).fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 10.dp)
+            .semantics { if (open) collapse { onClick(); true } else expand { onClick(); true } }.testTag(tag),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        IconCircle(icon, area, size = 38.dp)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = Ink)
+            if (sub != null) Text(sub, style = MaterialTheme.typography.bodyMedium, color = InkSecondary, modifier = Modifier.testTag("${tag}_sub"))
+        }
+        Icon(FeatherChevronDown, contentDescription = null, tint = InkMuted, modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = turn })
     }
 }
 
