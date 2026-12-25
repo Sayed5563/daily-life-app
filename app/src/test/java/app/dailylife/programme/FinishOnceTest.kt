@@ -1,5 +1,6 @@
 package app.dailylife.programme
 
+import app.dailylife.TestBase
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
@@ -30,7 +31,7 @@ private val London = ZoneId.of("Europe/London")
 /** A hang guard for waits that end on a condition, not a deadline to hit. */
 private const val WAIT_LIMIT_MS = 120_000L
 
-class FinishOnceTestApp : DailyLifeApp() {
+class FinishOnceTestApp : TestBase() {
     val clock = MutableClock(Instant.parse("2027-10-14T10:00:00Z"), London)
     override fun createContainer() = AppContainer(this, clock).also { c ->
         runBlocking { c.settings.update { it.copy(setupDone = true) } }

@@ -1,5 +1,6 @@
 package app.dailylife.lock
 
+import app.dailylife.TestBase
 import app.dailylife.HANG_GUARD_MS
 import android.content.ComponentName
 import android.content.Intent
@@ -58,7 +59,7 @@ class MutableClock(private var now: Instant, private val zone: ZoneId) : Clock()
 }
 
 /** 23:30 on a March night in London (clocks have not changed yet, so UTC equals local). */
-class LockTestApp : DailyLifeApp() {
+class LockTestApp : TestBase() {
     val clock = MutableClock(Instant.parse("2027-03-20T23:30:00Z"), ZoneId.of("Europe/London"))
     override fun createContainer() = AppContainer(this, clock)
     override val rescheduleOnStart = false

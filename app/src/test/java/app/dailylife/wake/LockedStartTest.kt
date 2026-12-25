@@ -1,5 +1,6 @@
 package app.dailylife.wake
 
+import app.dailylife.TestBase
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
@@ -48,7 +49,7 @@ private class LockedStorage(base: Context) : ContextWrapper(base) {
 }
 
 /** The app exactly as it ships, started by the phone before the first unlock. */
-class LockedStartApp : DailyLifeApp() {
+class LockedStartApp : TestBase() {
     override fun attachBaseContext(base: Context) {
         shadowOf(base.getSystemService(UserManager::class.java)).setUserUnlocked(false)
         super.attachBaseContext(LockedStorage(base))

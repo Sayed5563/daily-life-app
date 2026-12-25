@@ -21,7 +21,9 @@ class OpenedAgainTest {
     private fun asked(flags: Int): String? {
         val app = ApplicationProvider.getApplicationContext<DailyLifeApp>()
         val intent = Intent(app, MainActivity::class.java).putExtra(Notifications.EXTRA_ROUTE, Notifications.ROUTE_FOCUS_START).addFlags(flags)
-        return Robolectric.buildActivity(MainActivity::class.java, intent).create().get().requestForTest?.route
+        val opened = Robolectric.buildActivity(MainActivity::class.java, intent).create()
+        // An activity that is left open would go on beside the tests after this one.
+        return opened.get().requestForTest?.route.also { opened.destroy() }
     }
 
     @Test fun theButtonIsObeyed() = assertEquals(Notifications.ROUTE_FOCUS_START, asked(Intent.FLAG_ACTIVITY_NEW_TASK))

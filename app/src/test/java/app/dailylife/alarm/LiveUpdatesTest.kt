@@ -1,5 +1,6 @@
 package app.dailylife.alarm
 
+import app.dailylife.TestBase
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Notification
@@ -39,7 +40,7 @@ import org.robolectric.annotation.Config
 
 private val London = ZoneId.of("Europe/London")
 
-class LiveTestApp : DailyLifeApp() {
+class LiveTestApp : TestBase() {
     val clock = MutableClock(Instant.parse("2027-03-20T13:00:00Z"), London)
     override fun createContainer() = AppContainer(this, clock)
     override val rescheduleOnStart = false

@@ -1,5 +1,6 @@
 package app.dailylife.grow
 
+import app.dailylife.TestBase
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.click
 import androidx.compose.ui.geometry.Offset
@@ -47,7 +48,7 @@ import org.robolectric.annotation.Config
 private val London = ZoneId.of("Europe/London")
 private val Today = LocalDate.of(2027, 3, 20)
 
-class GrowTestApp : DailyLifeApp() {
+class GrowTestApp : TestBase() {
     val clock = MutableClock(Instant.parse("2027-03-20T13:00:00Z"), London)
     override fun createContainer() = AppContainer(this, clock).also { c ->
         runBlocking { c.settings.update { it.copy(setupDone = true) } }

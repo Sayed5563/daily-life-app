@@ -1,5 +1,6 @@
 package app.dailylife.save
 
+import app.dailylife.TestBase
 import android.app.Application
 import android.app.NotificationManager
 import android.app.job.JobScheduler
@@ -41,7 +42,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = AutoSaveTest.App::class)
 class AutoSaveTest {
-    class App : DailyLifeApp() {
+    class App : TestBase() {
         var time: Instant = Instant.parse("2027-03-20T10:00:00Z")
         override val rescheduleOnStart = false
         override fun createContainer() = AppContainer(this, object : Clock() {

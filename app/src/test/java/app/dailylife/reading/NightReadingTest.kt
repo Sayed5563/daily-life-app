@@ -1,5 +1,6 @@
 package app.dailylife.reading
 
+import app.dailylife.TestBase
 import app.dailylife.HANG_GUARD_MS
 import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
@@ -39,7 +40,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** Setup is done; the clock reads 23:10 on a March night in London (UTC, as clocks have not changed yet). */
-class NightApp : DailyLifeApp() {
+class NightApp : TestBase() {
     val clock = MutableClock(Instant.parse("2027-03-20T23:10:00Z"), ZoneId.of("Europe/London"))
     override fun createContainer() = AppContainer(this, clock).also { c ->
         runBlocking { c.settings.update { it.copy(setupDone = true) } }

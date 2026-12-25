@@ -1,5 +1,6 @@
 package app.dailylife.ui
 
+import app.dailylife.TestBase
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -30,7 +31,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** Set up, with a city found in Arabic. */
-class ArabicCityTestApp : DailyLifeApp() {
+class ArabicCityTestApp : TestBase() {
     private val london = ZoneId.of("Europe/London")
     override fun createContainer() = AppContainer(this, TestClock, FakeLocationFinder()) { FakeApps }.also { c ->
         runBlocking {

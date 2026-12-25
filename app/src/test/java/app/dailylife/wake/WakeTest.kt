@@ -1,5 +1,6 @@
 package app.dailylife.wake
 
+import app.dailylife.TestBase
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Notification
@@ -66,7 +67,7 @@ import org.robolectric.shadows.ShadowAlarmManager
 import org.robolectric.shadows.ShadowMediaPlayer
 
 /** 20 March 2027 is a Saturday; the clock starts at 22:00 in London. */
-class WakeTestApp : DailyLifeApp() {
+class WakeTestApp : TestBase() {
     var time: Instant = START
     val clock = object : Clock() {
         override fun instant() = time

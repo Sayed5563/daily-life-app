@@ -1,5 +1,6 @@
 package app.dailylife.grow
 
+import app.dailylife.TestBase
 import app.dailylife.HANG_GUARD_MS
 import app.dailylife.AppContainer
 import app.dailylife.DailyLifeApp
@@ -39,7 +40,7 @@ import org.robolectric.annotation.Config
 private val London = ZoneId.of("Europe/London")
 private val Day = LocalDate.of(2027, 3, 20)
 
-class SharedChallengeApp : DailyLifeApp() {
+class SharedChallengeApp : TestBase() {
     val clock = MutableClock(Instant.parse("2027-03-20T13:00:00Z"), London)
     override fun createContainer() = AppContainer(this, clock).also { c ->
         runBlocking {

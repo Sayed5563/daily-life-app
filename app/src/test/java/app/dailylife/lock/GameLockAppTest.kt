@@ -1,5 +1,6 @@
 package app.dailylife.lock
 
+import app.dailylife.TestBase
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Looper
@@ -39,7 +40,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** 15:00 on a Saturday in March: no night lock. */
-class GameTestApp : DailyLifeApp() {
+class GameTestApp : TestBase() {
     val clock = MutableClock(Instant.parse("2027-03-20T15:00:00Z"), ZoneId.of("Europe/London"))
     override fun createContainer() = AppContainer(this, clock)
     override val rescheduleOnStart = false

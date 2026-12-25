@@ -1,5 +1,6 @@
 package app.dailylife.me
 
+import app.dailylife.TestBase
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.click
 import androidx.compose.ui.geometry.Offset
@@ -84,7 +85,7 @@ private val LeedsLondon = Place("Leeds", Leeds.coordinates, London)
 private val Today = LocalDate.of(2027, 10, 14) // a Thursday; its week is Mon 11 to Sun 17 Oct
 private const val TIKTOK = "com.zhiliaoapp.musically"
 
-class MeTestApp : DailyLifeApp() {
+class MeTestApp : TestBase() {
     val clock = MutableClock(Instant.parse("2027-10-14T10:00:00Z"), London)
     override fun createContainer() = AppContainer(this, clock).also { c ->
         runBlocking { c.settings.update { it.copy(setupDone = true, place = LeedsLondon) } }

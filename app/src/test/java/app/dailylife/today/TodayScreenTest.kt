@@ -1,5 +1,6 @@
 package app.dailylife.today
 
+import app.dailylife.TestBase
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.click
 import androidx.compose.ui.geometry.Offset
@@ -69,7 +70,7 @@ private val Day = LocalDate.of(2027, 3, 20)
 private val LeedsLondon = Place("Leeds", Coordinates(53.8008, -1.5491), London)
 
 /** Setup finished, in Leeds, on the Student day every day of the week, with the built-in blocks saved. */
-open class TodayTestApp : DailyLifeApp() {
+open class TodayTestApp : TestBase() {
     protected open val clock: Clock = Clock.fixed(Instant.parse("2027-03-20T13:42:00Z"), London)
     protected open val withPlace = true
     protected open val template = DayTemplate.STUDENT

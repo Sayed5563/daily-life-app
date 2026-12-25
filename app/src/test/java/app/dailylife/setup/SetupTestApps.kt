@@ -1,5 +1,6 @@
 package app.dailylife.setup
 
+import app.dailylife.TestBase
 import app.dailylife.AppContainer
 import app.dailylife.DailyLifeApp
 import app.dailylife.core.prayer.Coordinates
@@ -22,7 +23,7 @@ val FakeApps = listOf(AppEntry("com.instagram.android", "Instagram"), AppEntry("
 val TestClock: Clock = Clock.fixed(Instant.parse("2027-03-20T13:00:00Z"), ZoneId.of("Europe/London"))
 
 /** A fresh install: setup has not been done. */
-open class SetupTestApp : DailyLifeApp() {
+open class SetupTestApp : TestBase() {
     protected open val finder: LocationFinder = FakeLocationFinder()
     override fun createContainer() = AppContainer(this, TestClock, finder) { FakeApps }
     override val rescheduleOnStart = false
