@@ -214,7 +214,9 @@ class TodayScreenTest {
         rule.onNodeWithText("Mon").assertExists()
         rule.onNodeWithTag("thing_a").performScrollTo().assertIsOff().performClick()
         eventually(::done) { it == setOf("a") }
-        rule.onNodeWithTag("thing_a").assertIsOn().performClick()
+        // Saved is a moment before shown.
+        rule.waitUntil(HANG_GUARD_MS) { runCatching { rule.onNodeWithTag("thing_a").assertIsOn() }.isSuccess }
+        rule.onNodeWithTag("thing_a").performClick()
         eventually(::done) { it.isEmpty() }
     }
 

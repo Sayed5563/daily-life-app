@@ -30,7 +30,6 @@ import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -64,7 +63,6 @@ class FocusAppTest {
         }
     }
 
-    @After fun tearDown() = c.db.close()
 
     private fun armed() = alarms.singleOrNull { shadowOf(it.operation).requestCode == AlarmScheduler.CODE_FOCUS }?.triggerAtMs?.let(Instant::ofEpochMilli)
     private fun posted(id: Int) = shadowOf(app.getSystemService(NotificationManager::class.java)).getNotification(id)?.extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString()

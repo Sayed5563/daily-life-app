@@ -125,7 +125,8 @@ class WeekAndAheadTest {
     @Test fun focusFromTheHomeScreenStartsTheOnlyGoalOnce() {
         runBlocking { c.settings.update { it.copy(things = listOf(Thing("g", "Study", focus = FocusPlan(false, 60)), Thing("l", "Phone", focus = FocusPlan(true, 60)))) } }
         open(Notifications.ROUTE_FOCUS_START)
-        until { c.focus.state.value.run?.thing == "g" && there("focus_run") }
+        until { c.focus.state.value.run?.thing == "g" }
+        until { there("focus_run") }
         runBlocking { c.focus.done() }
         // The pages are built anew, as after a change of language: the same request does nothing more.
         assertEquals(true, request!!.done)

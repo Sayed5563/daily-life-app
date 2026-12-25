@@ -71,7 +71,8 @@ class FeaturesTest {
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
     }
 
-    @After fun tearDown() { c.live.clear(); c.live.flush(); c.db.close() }
+    // The database, in memory, stays open: the pages are taken down after this and may still be reading it.
+    @After fun tearDown() { c.live.clear(); c.live.flush() }
 
     private fun until(ok: () -> Boolean) = rule.waitUntil(HANG_GUARD_MS) { ok() }
     private fun there(tag: String) = rule.onAllNodes(hasTestTag(tag), true).fetchSemanticsNodes().isNotEmpty()

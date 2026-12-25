@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
@@ -117,6 +118,8 @@ class MealsScreenTest {
         assertTrue(day().eaten.isEmpty())
         tap("option_a_0")
         until { day().chosen["a"] == 0 }
+        // Saved is a moment before shown; until then the circle still asks for a choice.
+        until { runCatching { rule.onNodeWithTag("option_a_0").assertIsSelected() }.isSuccess }
         tap("meal_check_a")
         until { "a" in day().eaten }
         until { runCatching { node("meals_next_line").assertTextContains("Next: Meal b in", substring = true) }.isSuccess }

@@ -245,7 +245,8 @@ private suspend fun startRoute(container: AppContainer, request: RouteRequest?):
 
 @Composable
 fun AppNav(request: RouteRequest? = null) {
-    val container = (LocalContext.current.applicationContext as DailyLifeApp).container
+    val app = LocalContext.current.applicationContext as DailyLifeApp
+    val container = app.container
     val latest by rememberUpdatedState(request)
     // Blank for the instant it takes to read what is saved. The request that decided it is not acted on twice.
     val start by produceState<String?>(null, container) {
@@ -291,7 +292,8 @@ fun AppNav(request: RouteRequest? = null) {
             request.done = true
             wakeTab = WakeTab.FOCUS
             toTab(Routes.WAKE)
-            container.focus.startLast()
+            // Not tied to this page: the request counts as done, so a page built anew must not stop it halfway.
+            app.appScope.launch { container.focus.startLast() }
         }
         if (request != null && !request.done && request.route == Notifications.ROUTE_RUN_START && Feature.RUNNING !in hidden) {
             request.done = true
