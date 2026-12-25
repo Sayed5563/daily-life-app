@@ -271,8 +271,10 @@ class WakeAlarms(
 
     /** Undo of [delete]. */
     @Synchronized
-    fun restore(alarm: WakeAlarm) {
-        val back = profilesOf[alarm.id].orEmpty()
+    fun restore(deleted: WakeAlarm) {
+        val back = profilesOf[deleted.id].orEmpty()
+        // A new alarm may have been given its number meanwhile: that one stays.
+        val alarm = if (find(deleted.id) == null) deleted else deleted.copy(id = newId())
         val rules = settings.rules.value
         if (back.isNotEmpty()) {
             runCatching { settings.setRules(rules.copy(profiles = rules.profiles.map { if (it.id in back) it.copy(alarms = it.alarms + alarm.id) else it })) }

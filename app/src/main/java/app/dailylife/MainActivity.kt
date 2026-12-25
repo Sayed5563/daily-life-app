@@ -43,6 +43,9 @@ class MainActivity : AppCompatActivity() {
     private var request by mutableStateOf<RouteRequest?>(null)
     private var language: AppLanguage? = null
 
+    @get:androidx.annotation.VisibleForTesting
+    internal val requestForTest: RouteRequest? get() = request
+
     /** How the bars are in light colours. */
     private var lightBars: Pair<Boolean, Boolean>? = null
 
@@ -55,7 +58,9 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // A recreated activity (rotation) has already acted on its intent; only a fresh launch asks for a route.
-        if (savedInstanceState == null) request = requestFrom(intent)
+        // Opened from the list of recent apps, the phone sends the old request again: what it asked for was done then.
+        val again = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !again) request = requestFrom(intent)
         // Start building the programme and Learn libraries off the main thread while the first screen draws.
         lifecycleScope.launch(Dispatchers.IO) {
             val container = (application as DailyLifeApp).container

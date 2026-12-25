@@ -76,6 +76,12 @@ class RunService : Service(), LocationListener {
             return START_NOT_STICKY
         }
         if (!begun) begin()
+        else if (closing) {
+            // The last run ended by itself and its last words were still being spoken: this is the next one.
+            closing = false
+            handler.removeCallbacksAndMessages(null)
+            handler.post(::tick)
+        }
         locate()
         return START_STICKY
     }

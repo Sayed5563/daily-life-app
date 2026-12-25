@@ -143,6 +143,21 @@ class RunServiceTest {
         assertNotNull(app.getSystemService(NotificationManager::class.java).activeNotifications.firstOrNull { it.id == Notifications.ID_RUN_OVER })
     }
 
+    @Test fun aNewRunRightAfterOneThatEndedByItselfGoesOn() {
+        allow()
+        start()
+        val s = serve()
+        var steps = 0
+        while (!live.state.value!!.ended && steps++ < 30 * 60) idle(1_000)
+        // Saved and started again while the last words of the old one are still spoken.
+        live.clear()
+        start()
+        s.onStartCommand(Intent(app, RunService::class.java), 0, 2)
+        idle(20_000)
+        assertFalse(shadowOf(s).isStoppedBySelf)
+        assertTrue("it is ${live.state.value!!.run.elapsed}", live.state.value!!.run.elapsed >= 15_000)
+    }
+
     @Test fun androidStartsItAgainWithoutAnIntent() {
         allow()
         start()

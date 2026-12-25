@@ -41,6 +41,16 @@ import org.robolectric.shadows.ShadowAlarmManager
 @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 class WakeRulesAppTest {
     private val app = ApplicationProvider.getApplicationContext<WakeTestApp>()
+    @Test fun undoNeverTakesThePlaceOfANewerAlarm() {
+        wake.save(WakeAlarm(0, LocalTime.of(6, 0), "old"))
+        val old = wake.alarms.value.single()
+        wake.delete(old.id)
+        wake.save(WakeAlarm(0, LocalTime.of(9, 0), "new"))
+        wake.restore(old)
+        assertEquals(listOf("new", "old"), wake.alarms.value.map { it.name }.sorted())
+        assertEquals(2, wake.rings().size)
+    }
+
     private val wake get() = app.container.wake
     private val manager get() = shadowOf(app.getSystemService(AlarmManager::class.java))
     private val zoneBefore = TimeZone.getDefault()
