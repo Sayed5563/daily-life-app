@@ -1,5 +1,6 @@
 package app.dailylife.focus
 
+import app.dailylife.ui.keptState
 import app.dailylife.ui.motion.growsInto
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -229,7 +230,7 @@ internal fun focusText(t: Thing, minutes: Int): String {
 @Composable
 private fun Gaming(container: AppContainer, allowed: Int, zone: ZoneId) {
     val today = container.clock.instant().atZone(zone).toLocalDate()
-    val used by remember(today) { container.logs.logs(today, today).map { l -> GamingBudget.used(l.limits.map { it.second }) } }.collectAsState(0)
+    val used = keptState("used_$today") { container.logs.logs(today, today).map { l -> GamingBudget.used(l.limits.map { it.second }) } }.value ?: 0
     AppCard(Modifier.fillMaxWidth(), RowShapeA) {
         Row(Modifier.fillMaxWidth().padding(18.dp).testTag("focus_gaming"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             IconCircle(FeatherMonitor, Area.GAMING, 44.dp)

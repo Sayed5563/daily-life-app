@@ -46,6 +46,7 @@ import app.dailylife.run.RunState
 import app.dailylife.run.RunUi
 import app.dailylife.save.lookPrefs
 import app.dailylife.ui.components.AppCard
+import app.dailylife.ui.keptState
 import app.dailylife.ui.components.SecondaryPill
 import app.dailylife.ui.motion.tap
 import app.dailylife.ui.nav.FeatherX
@@ -79,7 +80,7 @@ internal fun ideasFor(now: Instant, s: AppSettings, state: RunState, runs: List<
 fun WakeIdeasCard(container: AppContainer) {
     if (!shows(Feature.WAKE_IDEAS)) return
     val wake = container.wake
-    val known by remember(container) { combine(container.settings.settings, container.runs.state, container.runs.runs) { s, r, l -> Triple(s, r, l) } }.collectAsState(null)
+    val known by keptState("wake_ideas") { combine(container.settings.settings, container.runs.state, container.runs.runs) { s, r, l -> Triple(s, r, l) } }
     val alarms by wake.alarms.collectAsState()
     val rules by wake.settings.rules.collectAsState()
     val now = rememberNow(wake)
