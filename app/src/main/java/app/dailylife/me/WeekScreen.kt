@@ -204,8 +204,8 @@ private fun Line(icon: ImageVector, title: String, value: String, sub: String?) 
 fun WeekRow(vm: WeekViewModel, onOpen: () -> Unit) {
     val n = vm.week.collectAsState().value?.now ?: return
     if (n.isEmpty) return
-    val runs = runsCount(n.runs)
-    val text = listOfNotNull(stringResource(R.string.wk_card_prayers, n.prayers, n.prayersOf), runs.takeIf { n.runs > 0 && shows(Feature.RUNNING) }).joinToString(" · ")
+    val runs = stringResource(R.string.wk_card_runs, runsCount(n.runs))
+    val text = listOfNotNull(stringResource(R.string.wk_card_prayers, "${n.prayers}", "${n.prayersOf}"), runs.takeIf { n.runs > 0 && shows(Feature.RUNNING) }).joinToString(" · ")
     AppCard(Modifier.growsInto(Routes.WEEK).fillMaxWidth().testTag("week_card")) {
         MorningRow(FeatherCalendarCheck, Area.PRAYER, stringResource(R.string.wk_title), text, "week_row", "week_row_text", onOpen)
     }

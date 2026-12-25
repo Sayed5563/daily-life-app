@@ -1350,7 +1350,7 @@
     <string name="wk_up_none">No morning alarm was stopped</string>
     <string name="wk_snoozes">Snoozes</string>
     <string name="wk_first">From next week on, each number is compared with the week before.</string>
-    <string name="wk_card_prayers">Prayers on time %1$d of %2$d</string>
+    <string name="wk_card_prayers">Prayers on time %1$s of %2$s</string>
     <string name="feat_today_week_name">My week, on Sundays</string>
     <string name="feat_today_week">A line on Today that opens the week</string>
     <string name="idea_title">When to wake up tomorrow</string>
@@ -1384,4 +1384,5 @@
     <string name="widget_start_description">Start today\'s run or a focus with one tap.</string>
     <string name="widget_run">Run</string>
     <string name="widget_focus">Focus</string>
+    <string name="wk_card_runs">Running: %1$s</string>
 </resources>
