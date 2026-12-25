@@ -65,6 +65,14 @@ class FocusTracker(private val context: Context, private val container: AppConta
     }
 
     suspend fun start(thing: String) { change { now, zone, plans -> plans[thing]?.let { start(thing, it, now, zone) } ?: this } }
+    /** For the button on the home screen: the goal that was worked on last, or the only one. False when the user has to choose. */
+    suspend fun startLast(): Boolean {
+        if (current.value.run != null) return true
+        val goals = plans().filter { !it.value.limit }.keys
+        val thing = current.value.spans.lastOrNull { it.thing in goals }?.thing ?: goals.singleOrNull() ?: return false
+        start(thing)
+        return true
+    }
     suspend fun pause() { change { now, zone, _ -> pause(now, zone) } }
     suspend fun resume() { change { now, _, _ -> resume(now) } }
     suspend fun endBlock() { change { now, zone, plans -> endBlock(now, zone, run?.let { plans[it.thing] }) } }

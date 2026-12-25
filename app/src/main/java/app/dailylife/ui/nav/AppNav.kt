@@ -1,5 +1,7 @@
 package app.dailylife.ui.nav
 
+import app.dailylife.run.runAround
+import app.dailylife.wake.WakeIdeasCard
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.delay
 import app.dailylife.today.rememberStartOfDay
@@ -132,6 +134,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.dailylife.R
+import app.dailylife.me.WeekRow
+import app.dailylife.me.WeekScreen
+import app.dailylife.me.WeekViewModel
+import app.dailylife.me.settings.SmoothScreen
+import app.dailylife.ui.motion.Smooth
+import app.dailylife.ui.theme.FollowTheSky
+import java.time.DayOfWeek
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -165,6 +174,7 @@ object Routes {
     const val RUN_LOG = "run/log"
     const val RUN_SETTINGS = "run/settings"
     const val ME = "me"
+    const val WEEK = "me/week"
     const val READING = "reading"
     const val SETUP = "setup"
     const val WAKE = "wake"
@@ -183,6 +193,7 @@ object Routes {
     const val SETTINGS_LOCK = "settings/lock"
     const val SETTINGS_LANGUAGE = "settings/language"
     const val SETTINGS_HELP = "settings/help"
+    const val SETTINGS_SMOOTH = "settings/smooth"
     const val SETTINGS_LOOK = "settings/look"
     const val SETTINGS_SAVE = "settings/save"
     const val SETTINGS_FEATURES = "settings/features"
@@ -206,7 +217,10 @@ private val Tabs = listOf(
 )
 
 /** A request from outside (a notification, the block screen) to open a screen; each one is a new object. */
-class RouteRequest(val route: String)
+class RouteRequest(val route: String) {
+    /** Acted on. Kept here, because a change of language builds the pages anew, and a run must not start a second time. */
+    internal var done = false
+}
 
 /**
  * The first screen is decided once, from what is saved: setup if it is not done; night reading when asked for,
@@ -234,12 +248,11 @@ fun AppNav(request: RouteRequest? = null) {
     val container = (LocalContext.current.applicationContext as DailyLifeApp).container
     val latest by rememberUpdatedState(request)
     // Blank for the instant it takes to read what is saved. The request that decided it is not acted on twice.
-    var handled by remember { mutableStateOf<RouteRequest?>(null) }
     val start by produceState<String?>(null, container) {
         val asked = latest
         val route = startRoute(container, asked)
-        // Reading is a first page itself; the run opens on top of Today.
-        if (asked?.route != Notifications.ROUTE_RUN && asked?.route != Notifications.ROUTE_FOCUS) handled = asked
+        // Reading is a first page itself; the others open on top of Today.
+        if (asked?.route == Routes.READING) asked.done = true
         value = route
     }
     val hiddenNow by remember(container) { container.settings.settings.map { it.hidden }.distinctUntilChanged() }.collectAsState(null)
@@ -250,6 +263,7 @@ fun AppNav(request: RouteRequest? = null) {
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination?.route
     var wakeTab by rememberSaveable { mutableStateOf(WakeTab.ALARMS) }
+    var runNow by remember { mutableStateOf(false) }
     val toTab = { route: String ->
         nav.navigate(route) {
             // Today is always the base of the tab stack, whether or not setup came first.
@@ -260,25 +274,43 @@ fun AppNav(request: RouteRequest? = null) {
     }
     // A later request (the app was already open) goes straight to night reading.
     LaunchedEffect(request) {
-        if (request != null && request !== handled && request.route == Routes.READING) {
-            handled = request
+        if (request != null && !request.done && request.route == Routes.READING) {
+            request.done = true
             container.settings.setReadingShownNight(
                 NightLock.nightKey(ZonedDateTime.now(container.clock).toLocalDateTime(), container.settings.settings.first().lock),
             )
             // The saved-settings reads above may resume on another thread; the controller needs the main one.
             withContext(Dispatchers.Main) { nav.navigate(Routes.READING) { launchSingleTop = true } }
         }
-        if (request != null && request !== handled && request.route == Notifications.ROUTE_FOCUS) {
-            handled = request
+        if (request != null && !request.done && request.route == Notifications.ROUTE_WAKE) {
+            request.done = true
+            wakeTab = WakeTab.ALARMS
+            toTab(Routes.WAKE)
+        }
+        if (request != null && !request.done && request.route == Notifications.ROUTE_FOCUS_START && Feature.FOCUS !in hidden) {
+            request.done = true
+            wakeTab = WakeTab.FOCUS
+            toTab(Routes.WAKE)
+            container.focus.startLast()
+        }
+        if (request != null && !request.done && request.route == Notifications.ROUTE_RUN_START && Feature.RUNNING !in hidden) {
+            request.done = true
+            runNow = true
+            toTab(Routes.RUN)
+        }
+        if (request != null && !request.done && request.route == Notifications.ROUTE_FOCUS) {
+            request.done = true
             wakeTab = WakeTab.FOCUS
             toTab(Routes.WAKE)
         }
-        if (request != null && request !== handled && request.route == Notifications.ROUTE_RUN && Feature.RUNNING !in hidden) {
-            handled = request
+        if (request != null && !request.done && request.route == Notifications.ROUTE_RUN && Feature.RUNNING !in hidden) {
+            request.done = true
             nav.navigate(Routes.RUN) { launchSingleTop = true; popUpTo(Routes.TODAY) }
             nav.navigate(Routes.RUN_LIVE) { launchSingleTop = true }
         }
     }
+    LaunchedEffect(current) { Smooth.log.page(current, System.nanoTime()) }
+    FollowTheSky(container)
     val messages = rememberMessageHost()
     val motion = LocalMotion.current
     val growth = remember { Growth() }
@@ -351,6 +383,7 @@ fun AppNav(request: RouteRequest? = null) {
                     focusLine = { rememberFocusLine(container, it) },
                     onFocus = { id -> scope.launch { container.focus.start(id) }; wakeTab = WakeTab.FOCUS; go { toTab(Routes.WAKE) } },
                     morning = { now, prayer ->
+                        if (now.dayOfWeek == DayOfWeek.SUNDAY && Feature.TODAY_WEEK !in hidden) WeekRow(weekViewModel(container)) { open(Routes.WEEK) }
                         val start = rememberStartOfDay(container.wake)
                         MorningCard(
                             now, start = if (!start.on || Feature.TODAY_START in hidden) null else ({ StartTop(start.close); prayer() }),
@@ -380,7 +413,7 @@ fun AppNav(request: RouteRequest? = null) {
                 RunScreen(
                     runViewModel(container), onRun = { open(Routes.RUN_LIVE) },
                     onPlan = { open(Routes.RUN_PLAN) }, onLog = { open(Routes.RUN_LOG) },
-                    onSettings = { open(Routes.RUN_SETTINGS) },
+                    onSettings = { open(Routes.RUN_SETTINGS) }, startNow = runNow, onStarted = { runNow = false },
                 )
             }
             page(growth, nav, Routes.RUN_LIVE) { backStack ->
@@ -453,7 +486,7 @@ fun AppNav(request: RouteRequest? = null) {
                     container.wake, onAdd = { open(Routes.WAKE_NEW) },
                     onEdit = { open("wake/edit/$it") },
                     onSettings = { open(Routes.WAKE_SETTINGS) }, first = wakeTab, onTab = { wakeTab = it },
-                    focus = { FocusPage(container, { open("today/thing/$it") }) { open(Routes.FOCUS_NEW) } },
+                    focus = { FocusPage(container, { open("today/thing/$it") }) { open(Routes.FOCUS_NEW) } }, ideas = { WakeIdeasCard(container) },
                 )
             }
             page(growth, nav, Routes.WAKE_SETTINGS) { WakeSettingsScreen(container.wake, container.wakeSounds, { open("wake/$it") }) { back() } }
@@ -477,7 +510,9 @@ fun AppNav(request: RouteRequest? = null) {
                 val app = LocalContext.current.applicationContext as DailyLifeApp
                 SaveScreen(viewModel(factory = viewModelFactory { initializer { SaveViewModel(Everything(app, container), container, app::refreshOutside) } })) { back() }
             }
-            page(growth, nav, Routes.SETTINGS_HELP) { HelpScreen { back() } }
+            page(growth, nav, Routes.SETTINGS_HELP) { HelpScreen({ open(Routes.SETTINGS_SMOOTH) }) { back() } }
+            page(growth, nav, Routes.SETTINGS_SMOOTH) { SmoothScreen { back() } }
+            page(growth, nav, Routes.WEEK) { WeekScreen(weekViewModel(container)) { back() } }
         }
     }
     }
@@ -588,7 +623,10 @@ private fun mealsViewModel(
 private fun runViewModel(
     container: AppContainer,
     owner: androidx.lifecycle.ViewModelStoreOwner = androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner.current!!,
-): RunViewModel = viewModel(owner, factory = viewModelFactory { initializer { RunViewModel(container.runs, container.live, container.settings, container.clock) } })
+): RunViewModel = viewModel(owner, factory = viewModelFactory { initializer { RunViewModel(container.runs, container.live, container.settings, container.clock, runAround(container)) } })
+
+@Composable
+private fun weekViewModel(container: AppContainer): WeekViewModel = viewModel(factory = viewModelFactory { initializer { WeekViewModel(container) } })
 
 @Composable
 private fun meViewModel(container: AppContainer): MeViewModel {

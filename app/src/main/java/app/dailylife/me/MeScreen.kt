@@ -35,6 +35,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
+import app.dailylife.ui.theme.RowShapeA
+import app.dailylife.ui.nav.FeatherCalendarCheck
+import app.dailylife.ui.components.OpenRow
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.settings.Feature
 import app.dailylife.core.settings.Lang
@@ -128,7 +131,7 @@ fun MeScreen(vm: MeViewModel, wake: WakeAlarms, onOpen: (String) -> Unit) {
                 val best = ShownHabits.maxOf { u.streaks[it] ?: 0 }
                 if (best > 0) StreakChip(best)
             }
-            Box(Modifier.appearIn(0)) { WeekCards(u) }
+            Box(Modifier.appearIn(0)) { WeekCards(u) { onOpen(Routes.WEEK) } }
             if (u.week.lockOffCount > 0) {
                 Text(
                     pluralStringResource(R.plurals.me_lock_off, u.week.lockOffCount, u.week.lockOffCount),
@@ -159,10 +162,13 @@ private fun StreakChip(days: Int) {
 }
 
 @Composable
-private fun WeekCards(u: MeUi) {
+private fun WeekCards(u: MeUi, onWeek: () -> Unit) {
     val w = u.week
     Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PrayersHero(u)
+        AppCard(Modifier.growsInto(Routes.WEEK).fillMaxWidth(), RowShapeA) {
+            OpenRow(FeatherCalendarCheck, Area.PRAYER, stringResource(R.string.wk_title), "", "row_week", last = true, sub = stringResource(R.string.wk_row), onClick = onWeek)
+        }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StatTile(
                 FeatherMonitor, Area.GAMING, stringResource(R.string.me_gaming), duration(rememberCount(w.limitUsedMinutes)),

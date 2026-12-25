@@ -9,5 +9,8 @@ enum class Feature(
     QUIET_HOURS(true), HISTORY, RINGING_LOOK, QR_TASK(true), MONTH,
 
     /** Only the lines on Today; the pages stay. */
-    TODAY_ALARM, TODAY_MEALS, TODAY_RUN, TODAY_START,
+    TODAY_ALARM, TODAY_MEALS, TODAY_RUN, TODAY_START, TODAY_WEEK,
+
+    /** Times to wake up at, offered in the evening. */
+    WAKE_IDEAS,
 }

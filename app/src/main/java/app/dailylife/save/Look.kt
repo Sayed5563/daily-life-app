@@ -47,15 +47,23 @@ private inline fun <reified T : Enum<T>> one(name: String?, or: T): T = enumValu
 
 /** A name this version does not know becomes the first choice. */
 internal fun designOf(names: Map<String, String>) = Design(
-    one(names["paint"], Paint.ORANGE), one(names["backdrop"], Backdrop.GLOW), one(names["big"], BigCard.ONE), one(names["edges"], Edges.ROUND),
+    one(names["paint"], Paint.ORANGE), one(names["backdrop"], Backdrop.TIME), one(names["big"], BigCard.ONE), one(names["edges"], Edges.ROUND),
 )
 
 internal fun Design.names() = mapOf("paint" to paint.name, "backdrop" to backdrop.name, "big" to big.name, "edges" to edges.name)
 
-internal fun Context.savedDesign(): Design = runCatching { lookPrefs.run { designOf(Design().names().mapValues { (k, v) -> getString(k, v)!! }) } }.getOrDefault(Design())
+internal fun Context.savedDesign(): Design = runCatching {
+    lookPrefs.run {
+        val names = Design().names().mapValues { (k, v) -> getString(k, v)!! }
+        // Before there was a light that follows the day, the still one was how the app came: whoever kept that gets the new one.
+        designOf(if (names["backdrop"] == Backdrop.GLOW.name && !getBoolean(TIME_KNOWN, false)) names + ("backdrop" to Backdrop.TIME.name) else names)
+    }
+}.getOrDefault(Design())
+
+private const val TIME_KNOWN = "backdrop_time_known"
 
 internal fun Context.saveDesign(d: Design) {
-    lookPrefs.edit().apply { d.names().forEach { (k, v) -> putString(k, v) } }.apply()
+    lookPrefs.edit().apply { d.names().forEach { (k, v) -> putString(k, v) }; putBoolean(TIME_KNOWN, true) }.apply()
     designChosen = d
 }
 

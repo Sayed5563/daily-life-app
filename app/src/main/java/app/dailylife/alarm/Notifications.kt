@@ -61,6 +61,11 @@ object Notifications {
     const val ID_RUN_OVER = 601
     const val ROUTE_RUN = "run"
 
+    /** From the widgets: the alarms, and starting today's run or a focus. */
+    const val ROUTE_WAKE = "wake"
+    const val ROUTE_RUN_START = "run/start"
+    const val ROUTE_FOCUS_START = "focus/start"
+
     /** The focus tracker: what runs now, and what it has to say. */
     const val CHANNEL_FOCUS = "focus"
     const val ID_FOCUS_RUNNING = 610

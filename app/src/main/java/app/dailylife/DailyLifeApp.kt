@@ -1,5 +1,8 @@
 package app.dailylife
 
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.delay
+import app.dailylife.widget.SmallWidgets
 import android.app.Application
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -53,6 +56,13 @@ open class DailyLifeApp : Application() {
     private fun startOutside() {
         refreshOutside()
         watchForOutside()
+        // On its own, after the alarms are armed: the widget only follows them.
+        appScope.launch {
+            combine(container.wake.alarms, container.wake.settings.rules) { a, r -> a to r }.drop(1).collectLatest {
+                delay(300)
+                SmallWidgets.refresh(this@DailyLifeApp, container)
+            }
+        }
     }
 
     /** Started before the first unlock: the rest of the start follows at the unlock, whether or not the phone announces it. */
@@ -108,6 +118,7 @@ open class DailyLifeApp : Application() {
             val lang = container.settings.settings.first().lang
             container.wake.lang = lang
             Notifications.createChannels(inLanguage(lang))
+            SmallWidgets.refresh(this, container)
             AlarmScheduler(this, container).rescheduleAll()
         } catch (e: CancellationException) {
             throw e

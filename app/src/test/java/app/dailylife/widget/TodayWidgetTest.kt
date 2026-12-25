@@ -26,6 +26,8 @@ import app.dailylife.core.prayer.Coordinates
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.settings.Place
+import app.dailylife.core.wake.WakeAlarm
+import app.dailylife.ui.theme.Paint
 import java.io.File
 import java.time.Duration
 import java.time.ZoneId
@@ -227,5 +229,25 @@ class TodayWidgetTest {
         assertFalse(TodayWidget.refresh(app as Context, c))
         AlarmScheduler(app, c).rescheduleAll()
         assertTrue(step().isEmpty())
+    }
+
+    private fun small(lang: Lang, alarm: java.time.Instant?, name: String): Pair<View, View> = runBlocking {
+        SmallWidgets.state.value = SmallData(lang, Paint.ORANGE, alarm, name, run = true, focus = true)
+        val a = AlarmWidget().compose(app, size = DpSize(150.dp, 80.dp)).apply(app, FrameLayout(app))
+        val b = StartWidget().compose(app, size = DpSize(150.dp, 80.dp)).apply(app, FrameLayout(app))
+        a to b
+    }
+
+    @Test
+    fun theSmallWidgetsShowTheNextAlarmAndTwoButtons() {
+        runBlocking { c.settings.update { it.copy(lang = Lang.EN) } }
+        c.wake.save(WakeAlarm(0, java.time.LocalTime.of(7, 0), "Up"))
+        val data = runBlocking { SmallWidgets.read(app, c) }
+        assertEquals(c.wake.next()!!.second, data.alarm)
+        val (alarm, start) = small(Lang.EN, data.alarm, "Up")
+        assertTrue(texts(alarm).toString(), "Up" in texts(alarm) && texts(alarm).any { it.endsWith("00") })
+        assertEquals(listOf("Run", "Focus"), texts(start))
+        c.wake.alarms.value.forEach { c.wake.delete(it.id) }
+        assertEquals(null, runBlocking { SmallWidgets.read(app, c) }.alarm)
     }
 }

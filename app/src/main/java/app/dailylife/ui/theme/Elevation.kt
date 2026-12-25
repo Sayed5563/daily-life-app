@@ -108,7 +108,7 @@ fun Modifier.slateGlows(shape: Shape): Modifier = drawBehind {
 /** The page itself: its colour, and the warm light in the corner where the page begins. */
 fun Modifier.room(): Modifier = background(Canvas).drawBehind {
     val centre = Offset(if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width * 0.8f else size.width * 0.2f, -size.width * 0.15f)
-    val r = size.width * 1.05f
+    val r = size.width * if (design.backdrop == Backdrop.TIME) 1.5f else 1.05f
     drawRect(
         Brush.radialGradient(listOf(Glow, Glow.copy(alpha = 0f)), centre, r),
         size = androidx.compose.ui.geometry.Size(size.width, minOf(size.height, r)),

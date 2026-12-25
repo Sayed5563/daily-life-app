@@ -1,5 +1,6 @@
 package app.dailylife.me.settings
 
+import app.dailylife.widget.SmallWidgets
 import kotlinx.coroutines.launch
 import app.dailylife.ui.theme.thin
 import app.dailylife.ui.theme.PrayerPale
@@ -75,6 +76,7 @@ private val Paint.text: Int get() = when (this) {
 }
 
 private val Backdrop.text: Int get() = when (this) {
+    Backdrop.TIME -> R.string.back_time
     Backdrop.GLOW -> R.string.back_glow
     Backdrop.PLAIN -> R.string.back_plain
     Backdrop.TINTED -> R.string.back_tinted
@@ -103,7 +105,7 @@ fun LookScreen(onBack: () -> Unit) {
     fun set(new: Design) {
         context.saveDesign(new)
         // The widget has the same colour.
-        if (new.paint != d.paint) (context.applicationContext as? DailyLifeApp)?.let { app -> scope.launch { TodayWidget.refresh(app, app.container) } }
+        if (new.paint != d.paint) (context.applicationContext as? DailyLifeApp)?.let { app -> scope.launch { TodayWidget.refresh(app, app.container); SmallWidgets.refresh(app, app.container) } }
     }
     SettingsPage(stringResource(R.string.look_title), "look_screen", onBack) {
         Sample()

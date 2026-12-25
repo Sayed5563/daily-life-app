@@ -17,12 +17,19 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
+import app.dailylife.ui.components.AppCard
+import app.dailylife.ui.components.OpenRow
+import app.dailylife.ui.motion.growsInto
+import app.dailylife.ui.nav.FeatherActivity
+import app.dailylife.ui.nav.Routes
+import app.dailylife.ui.theme.Area
+import app.dailylife.ui.theme.RowShapeA
 import app.dailylife.setup.PermissionGuide
 import app.dailylife.ui.theme.InkSecondary
 
 /** Help & setup guide: the permission guide again, how to install an update, and why each permission exists. Plain text only. */
 @Composable
-fun HelpScreen(onBack: () -> Unit) {
+fun HelpScreen(onSmooth: () -> Unit = {}, onBack: () -> Unit) {
     var showGuide by rememberSaveable { mutableStateOf(false) }
     SettingsPage(stringResource(R.string.me_row_help), "help_settings", onBack) {
         Card {
@@ -50,6 +57,9 @@ fun HelpScreen(onBack: () -> Unit) {
                     R.string.help_why_fullscreen, R.string.help_why_battery, R.string.help_why_accessibility,
                 ).forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
             }
+        }
+        AppCard(Modifier.growsInto(Routes.SETTINGS_SMOOTH).fillMaxWidth(), RowShapeA) {
+            OpenRow(FeatherActivity, Area.PRAYER, stringResource(R.string.smooth_title), "", "help_smooth", last = true, sub = stringResource(R.string.smooth_row), onClick = onSmooth)
         }
         Card {
             Text(stringResource(R.string.help_fonts_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("help_fonts"))

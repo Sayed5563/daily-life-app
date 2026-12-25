@@ -1,5 +1,8 @@
 package app.dailylife.run
 
+import app.dailylife.ui.components.SwitchRow
+import app.dailylife.ui.components.PlusMinus
+import java.time.LocalTime
 import app.dailylife.ui.components.Choices
 import app.dailylife.ui.nav.FeatherRun
 import app.dailylife.ui.components.EmptyCard
@@ -171,6 +174,13 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit) {
                         // Without any day there would be no next run.
                         if (days.isEmpty()) c else c.copy(days = days)
                     }
+                }
+            }
+            Part(R.string.run_usual, R.string.run_usual_sub) {
+                val at = s.choices.usual
+                SwitchRow(stringResource(R.string.run_usual_on), null, at != null, "run_usual") { on -> vm.choose { it.copy(time = if (on) "18:00" else null) } }
+                if (at != null) PlusMinus(at.toString(), "run_usual_time", at > LocalTime.of(4, 0), at < LocalTime.of(22, 0), "−15", "+15") { step ->
+                    vm.choose { c -> c.copy(time = c.usual?.plusMinutes(15L * step)?.takeIf { it >= LocalTime.of(4, 0) && it <= LocalTime.of(22, 0) }?.toString() ?: c.time) }
                 }
             }
             Part(R.string.run_which_plan, if (s.marathon == null) R.string.run_which_plan_sub else null) {

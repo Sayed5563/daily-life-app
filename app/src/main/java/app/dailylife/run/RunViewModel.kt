@@ -1,5 +1,7 @@
 package app.dailylife.run
 
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.Flow
 import android.content.ContentResolver
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -45,13 +47,17 @@ data class RunUi(val state: RunState, val runs: List<RunRecord>, val today: Loca
     val doneToday: RunRecord? get() = runs.firstOrNull { it.isRun && it.day == today }
 }
 
-class RunViewModel(private val repo: RunRepository, private val live: RunLive, settings: SettingsStore, private val clock: Clock) : ViewModel() {
+class RunViewModel(private val repo: RunRepository, private val live: RunLive, settings: SettingsStore, private val clock: Clock, around: Flow<RunAround?> = flowOf(null)) : ViewModel() {
     private val instant = MutableStateFlow(clock.instant())
 
     /** Null until it is read. */
     val ui: StateFlow<RunUi?> = combine(repo.state, repo.runs, instant, settings.settings) { state, runs, at, s ->
         RunUi(state, runs, at.atZone(s.place?.zone ?: clock.zone).toLocalDate())
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Today's run beside today's prayers and meals. */
+    val fit: StateFlow<RunFit?> = combine(ui, around, instant) { ui, around, at -> ui?.let { around?.fit(it, at) } }
+        .flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val active: StateFlow<ActiveRun?> = live.state
 

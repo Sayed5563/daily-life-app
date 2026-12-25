@@ -25,6 +25,7 @@ import app.dailylife.ui.LanguageCrossfade
 import app.dailylife.ui.LanguageHost
 import app.dailylife.ui.lang
 import app.dailylife.ui.motion.MotionWatcher
+import app.dailylife.ui.motion.Smooth
 import app.dailylife.ui.nav.AppNav
 import app.dailylife.ui.nav.RouteRequest
 import app.dailylife.ui.setAppLanguage
@@ -63,6 +64,7 @@ class MainActivity : AppCompatActivity() {
         }
         // Frame watching: on a slow phone the extra effects switch themselves off.
         MotionWatcher.attach(this)
+        Smooth.open(this)
         val saved = savedInstanceState?.getString(KEY_LANG)?.let { runCatching { Lang.valueOf(it) }.getOrNull() }
         val language = AppLanguage(saved ?: resources.configuration.lang)
         this.language = language
@@ -125,6 +127,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         syncLanguage()
+        Smooth.keep(this)
         super.onStop()
     }
 

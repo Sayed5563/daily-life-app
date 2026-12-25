@@ -1,5 +1,6 @@
 package app.dailylife.run
 
+import java.time.LocalTime
 import app.dailylife.core.run.GpsPoint
 import app.dailylife.core.run.GpsState
 import app.dailylife.core.run.LiveRun
@@ -118,10 +119,13 @@ data class RunChoices(
     val days: List<Int> = listOf(1, 3, 6), val date: String? = null, val voice: Boolean = true, val sound: Boolean = true, val vibrate: Boolean = true,
     /** How fast the voice speaks, in percent of the voice's own speed. */
     val rate: Int = NORMAL_RATE,
+    /** When the user usually runs, or null. */
+    val time: String? = null,
 ) {
     internal val voiceRate: Int get() = rate.coerceIn(50, 150)
 
     internal val runDays: Set<DayOfWeek> get() = days.filter { it in 1..7 }.map(DayOfWeek::of).toSet()
+    internal val usual: LocalTime? get() = time?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
     internal val movedTo: LocalDate? get() = date?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
     internal companion object {

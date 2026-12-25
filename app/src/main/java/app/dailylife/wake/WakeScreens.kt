@@ -128,7 +128,7 @@ enum class WakeTab { ALARMS, FOCUS, TIMER }
 @Composable
 fun WakePage(
     wake: WakeAlarms, onAdd: () -> Unit, onEdit: (Int) -> Unit, onSettings: () -> Unit,
-    first: WakeTab? = null, onTab: (WakeTab) -> Unit = {}, focus: @Composable () -> Unit = {},
+    first: WakeTab? = null, onTab: (WakeTab) -> Unit = {}, focus: @Composable () -> Unit = {}, ideas: @Composable () -> Unit = {},
 ) {
     val tabs = WakeTab.entries.filter { (it != WakeTab.FOCUS || shows(Feature.FOCUS)) && (it != WakeTab.TIMER || shows(Feature.TIMER)) }
     var own by rememberSaveable { mutableStateOf(WakeTab.ALARMS) }
@@ -159,7 +159,7 @@ fun WakePage(
                 )
             }) { own = it; onTab(it) }
             when (tab) {
-                WakeTab.ALARMS -> AlarmList(wake, onAdd, onEdit)
+                WakeTab.ALARMS -> AlarmList(wake, onAdd, onEdit, ideas)
                 WakeTab.FOCUS -> focus()
                 WakeTab.TIMER -> TimerTab(wake)
             }
@@ -176,7 +176,7 @@ fun WakePage(
 }
 
 @Composable
-private fun AlarmList(wake: WakeAlarms, onAdd: () -> Unit, onEdit: (Int) -> Unit) {
+private fun AlarmList(wake: WakeAlarms, onAdd: () -> Unit, onEdit: (Int) -> Unit, ideas: @Composable () -> Unit) {
     val context = LocalContext.current
     val all by wake.alarms.collectAsState()
     val rules by wake.settings.rules.collectAsState()
@@ -201,6 +201,7 @@ private fun AlarmList(wake: WakeAlarms, onAdd: () -> Unit, onEdit: (Int) -> Unit
             }
         }
     }
+    ideas()
     if (shows(Feature.QUICK_ALARMS)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         QUICK.forEach { minutes ->
             Box(

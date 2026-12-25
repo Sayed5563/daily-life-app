@@ -31,7 +31,10 @@ enum class Paint(val light: Color, val dark: Color, val on: Color, val fill: Col
 }
 
 /** What is behind the cards. */
-enum class Backdrop { GLOW, PLAIN, TINTED, PURE }
+enum class Backdrop {
+    /** Its light follows the time of day. */
+    TIME, GLOW, PLAIN, TINTED, PURE
+}
 
 /** How a big coloured card is filled. */
 enum class BigCard { ONE, SHADE, TWO }
@@ -39,7 +42,7 @@ enum class BigCard { ONE, SHADE, TWO }
 enum class Edges { ROUND, SOFT, STRAIGHT }
 
 /** What the user made of the app's look. The first of each is how the app comes. */
-data class Design(val paint: Paint = Paint.ORANGE, val backdrop: Backdrop = Backdrop.GLOW, val big: BigCard = BigCard.ONE, val edges: Edges = Edges.ROUND)
+data class Design(val paint: Paint = Paint.ORANGE, val backdrop: Backdrop = Backdrop.TIME, val big: BigCard = BigCard.ONE, val edges: Edges = Edges.ROUND)
 
 /** Set by [DailyLifeTheme], like [darkColours]: whatever reads a colour or a shape follows it by itself. */
 internal var design by mutableStateOf(Design())

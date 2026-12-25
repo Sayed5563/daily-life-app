@@ -48,6 +48,7 @@ object MotionWatcher {
         val detector = SlowFrameDetector { main.post { LiteMode.on = true } }
         JankStats.createAndTrack(activity.window) { frame ->
             detector.onFrame(frame.frameStartNanos, frame.frameDurationUiNanos)
+            Smooth.log.frame(frame.frameStartNanos, frame.frameDurationUiNanos, frame.isJank)
         }.also { it.isTrackingEnabled = true }
     } catch (e: Exception) {
         null // no frame data on this device: keep every effect on

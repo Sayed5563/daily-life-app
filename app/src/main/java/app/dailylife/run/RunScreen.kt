@@ -1,5 +1,6 @@
 package app.dailylife.run
 
+import androidx.compose.runtime.LaunchedEffect
 import app.dailylife.ui.nav.Routes
 import app.dailylife.ui.motion.growsInto
 import app.dailylife.ui.theme.thin
@@ -109,7 +110,7 @@ internal fun runProblem(context: Context): RunProblem? {
 /** The next run and everything around it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: () -> Unit, onSettings: () -> Unit) {
+fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: () -> Unit, onSettings: () -> Unit, startNow: Boolean = false, onStarted: () -> Unit = {}) {
     val shown by vm.ui.collectAsState()
     val active by vm.active.collectAsState()
     val context = LocalContext.current
@@ -127,6 +128,14 @@ fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: ()
         vm.start(session)
         RunService.ensure(context)
         onRun()
+    }
+
+    // Asked for on the home screen: only today's run, and only when its distance can be measured. Otherwise the page says what is missing.
+    LaunchedEffect(startNow, shown != null) {
+        val ui = shown ?: return@LaunchedEffect
+        if (!startNow) return@LaunchedEffect
+        onStarted()
+        if (active != null) onRun() else ui.next?.takeIf { it.runs && ui.nextDate == ui.today && runProblem(context) == null }?.let(::start)
     }
 
     TabPage(
@@ -236,6 +245,7 @@ private fun NextRun(vm: RunViewModel, ui: RunUi, canStart: Boolean, onStart: (Ru
                 { vm.move { it.back(back) }; messages.show(done, undo, null) { vm.back(before) } }, Modifier.testTag("run_back"),
             )
         }
+        if (canStart) vm.fit.collectAsState().value?.let { RunFitNotice(it) }
         BigButton(stringResource(R.string.run_start), FeatherPlay, canStart, "run_start") { onStart(session) }
         val skipped = stringResource(R.string.run_skipped)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -421,6 +431,6 @@ fun RunRow(vm: RunViewModel, onNow: () -> Unit, onOpen: () -> Unit) {
     val ui = vm.ui.collectAsState().value ?: return
     val active by vm.active.collectAsState()
     RunTicker(vm)
-    val text = active?.let { stringResource(if (it.ended) R.string.run_not_saved else R.string.run_going_on) } ?: runLine(ui)
+    val text = active?.let { stringResource(if (it.ended) R.string.run_not_saved else R.string.run_going_on) } ?: listOfNotNull(runLine(ui), vm.fit.collectAsState().value?.takeIf { it.planned }?.let { fitLine(it) }).joinToString("\n")
     MorningRow(FeatherRun, RunArea, stringResource(R.string.run_title), text, "run_row", "run_row_text") { if (active != null) onNow() else onOpen() }
 }

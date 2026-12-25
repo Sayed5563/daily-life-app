@@ -5,6 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import app.dailylife.core.day.Light
+import app.dailylife.core.day.skyAt
+import java.time.ZonedDateTime
 
 /** Set by [DailyLifeTheme]. Whatever reads a colour below, in a composition or while drawing, follows it by itself. */
 internal var darkColours by mutableStateOf(false)
@@ -30,7 +33,7 @@ val ProgressTrack: Color get() = pick(Color(0xFFE4E6EC), Color(0xFF262E3B))
 
 // The Nightstand look: a quiet room, and one warm light.
 val Canvas: Color get() = when (design.backdrop) {
-    Backdrop.GLOW, Backdrop.PLAIN -> pick(Color(0xFFF1F2F6), Color(0xFF0A0D14))
+    Backdrop.TIME, Backdrop.GLOW, Backdrop.PLAIN -> pick(Color(0xFFF1F2F6), Color(0xFF0A0D14))
     Backdrop.TINTED -> pick(lerp(Color(0xFFF1F2F6), design.paint.light, 0.11f), lerp(Color(0xFF0A0D14), design.paint.fill, 0.16f))
     Backdrop.PURE -> pick(Color(0xFFFFFFFF), Color(0xFF000000))
 }
@@ -47,7 +50,21 @@ val AccentText: Color get() = pick(design.paint.fill, design.paint.words)
 val AccentSoft: Color get() = pick(design.paint.soft, design.paint.deep)
 
 /** The light at the top of a page. */
-val Glow: Color get() = if (design.backdrop == Backdrop.GLOW) pick(design.paint.light.copy(alpha = 0.2f), design.paint.dark.copy(alpha = 0.17f)) else Color.Transparent
+val Glow: Color get() = when (design.backdrop) {
+    Backdrop.GLOW -> pick(design.paint.light.copy(alpha = 0.2f), design.paint.dark.copy(alpha = 0.17f))
+    Backdrop.TIME -> sky.run { lerp(from.color, to.color, at) }
+    else -> Color.Transparent
+}
+
+/** The light outside now; kept up to date by [FollowTheSky], and only ever read while drawing. */
+internal var sky by mutableStateOf(skyAt(ZonedDateTime.now(), null))
+
+private val Light.color: Color get() = when (this) {
+    Light.NIGHT -> pick(Color(0x335F6BD8), Color(0x3D4C5BD0))
+    Light.DAWN -> pick(Color(0x47F29A8C), Color(0x33F29A8C))
+    Light.DAY -> pick(Color(0x476FB4F5), Color(0x2B6FB4F5))
+    Light.DUSK -> pick(Color(0x4DEE8A4E), Color(0x38E8794F))
+}
 
 /** Done, or all is well. */
 val Good: Color get() = pick(Color(0xFF1B7F4B), Color(0xFF5CCB8F))

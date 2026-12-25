@@ -98,6 +98,9 @@ class WakeAlarms(
     /** The alarm that really rings next, of those in the list. */
     fun next(): Pair<WakeAlarm, Instant>? = state.value.filter { !it.timer }.mapNotNull { a -> due(a)?.let { a to it } }.minByOrNull { it.second }
 
+    /** When each alarm of the list really rings next. */
+    fun rings(): List<Instant> = state.value.filter { !it.timer }.mapNotNull(::due)
+
     /** Tests make the check fail. */
     internal var check: (WakeAlarm, Instant) -> WakeSkip? = { alarm, at -> settings.rules.value.skip(alarm, at, zone()) }
 
