@@ -125,7 +125,9 @@ class WakeTest {
         WakeService.playerFactory = WakeService::player
     }
 
-    private fun armed(): List<Instant> = alarmManager.scheduledAlarms.map { Instant.ofEpochMilli(it.triggerAtMs) }.sorted()
+    /** The wake alarms only: after a restart the app also plans its other reminders, in the background and in its own time. */
+    private fun armed(): List<Instant> = alarmManager.scheduledAlarms.filter { shadowOf(it.operation).savedIntent.component?.className == WakeReceiver::class.java.name }
+        .map { Instant.ofEpochMilli(it.triggerAtMs) }.sorted()
 
     /** The phone's clock reaches the armed moment and it wakes the app, exactly as it was armed. */
     private fun ring(late: Duration = Duration.ZERO) {
