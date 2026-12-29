@@ -61,7 +61,7 @@ android {
         create("trial") {
             initWith(getByName("release"))
             applicationIdSuffix = ".test"
-            versionNameSuffix = "-all12"
+            versionNameSuffix = "-all13"
             signingConfig = signingConfigs.getByName("trial")
             matchingFallbacks += "release"
         }
