@@ -21,6 +21,16 @@ def masks(p,w):
     t,r=along('uarm.L'); 
     out['shoulder']=np.maximum(0,(1-smooth(.25,.45,t))*smooth(-.35,-.12,t)*smooth(.0,.45,-r[:,1]*.8+r[:,2]*.55+.2))*smooth(.1,.5,arm+smooth(sh[0]-.06,sh[0]-.02,ax))
     out['triceps']=band(t,.18,.32,.78,.92)*smooth(.1,.5,r[:,1]*.9-r[:,2]*.2)*smooth(.3,.8,arm)
+    # The lower leg behind, with its two heads; the lower part of it is the one that works with bent knees.
+    t,r=along('shin.L'); out['calves']=band(t,.02,.14,.42,.62)*smooth(.2,.7,r[:,1])*(1-arm); out['soleus']=band(t,.18,.34,.66,.84)*smooth(.0,.5,r[:,1])*(1-arm)
+    body=(1-arm); z=p[:,2]; hz=hip[2]; sz=sh[2]; front=smooth(.02,.07,R['spine03'][0][1]-p[:,1]); behind=smooth(.0,.05,p[:,1]-R['spine03'][0][1]-.03)
+    out['abs']=(1-smooth(.075,.115,ax))*band(z,hz+.05,hz+.10,sz-.24,sz-.17)*front*body
+    out['obliques']=smooth(.085,.12,ax)*band(z,hz+.05,hz+.10,sz-.27,sz-.19)*(1-behind*.6)*body
+    out['hip']=smooth(.75,.95,np.abs(p[:,0])/(np.abs(hip[0])+.07))*band(z,hz-.09,hz-.03,hz+.07,hz+.13)*body
+    out['back']=smooth(.02,.05,ax)*band(z,sz-.33,sz-.22,sz-.10,sz-.03)*behind*body
+    out['upback']=smooth(.012,.03,ax)*band(z,sz-.18,sz-.11,sz+.0,sz+.06)*behind*body
+    t,r=along('uarm.L'); out['reardelt']=(1-smooth(.25,.45,t))*smooth(-.35,-.12,t)*smooth(.1,.6,r[:,1])*smooth(.1,.5,arm+smooth(sh[0]-.06,sh[0]-.02,ax))
+    out['biceps']=band(t,.22,.36,.78,.92)*smooth(.2,.6,-r[:,1]*.9+r[:,2]*.1)*smooth(.3,.8,arm)
     return out
 SOLE=0
 def build(work,shirt=(.09,.19,.36),shorts=(.05,.062,.09)):
@@ -31,7 +41,7 @@ def build(work,shirt=(.09,.19,.36),shorts=(.05,.062,.09)):
         b=a.edit_bones.new(n); b.head=h; b.tail=t if np.linalg.norm(t-h)>.004 else h+V3(0,0,.02)
     bpy.ops.object.mode_set(mode='OBJECT')
     def mus(p,w):
-        m=masks(p,w); return np.max([m[w] for w in work],0) if work else np.zeros(len(p))
+        m=masks(p,w); return np.max([m[w[:-2]]*((p[:,0]>0) if w[-1]=='L' else (p[:,0]<0)) if w[-2:] in('.L','.R') else m[w] for w in work],0) if work else np.zeros(len(p))
     skin=material('skin',D+'skins/textures/young_lightskinned_male_diffuse2.png',rough=.52,muscle=True,sss=.12,tint=(.5,.92,.9))
     c=D+'clothes/male_casualsuit06/male_casualsuit06'
     cp,cw,cd=proxy(c+'.mhclo'); f,ft,uv=geo(c+'.npz')
@@ -95,3 +105,27 @@ def pose(arm,M):
     for n,m in M.items():
         pb=arm.pose.bones[n]; pb.matrix_basis=arm.data.bones[n].matrix_local.inverted()@Matrix(m.tolist())@arm.data.bones[n].matrix_local
     bpy.context.view_layer.update()
+
+# ---- things that stand around
+def box(name,lo,hi,mat,round=.008):
+    me=bpy.data.meshes.new(name); a,b=np.array(lo,float),np.array(hi,float)
+    v=[(x,y,z) for x in(a[0],b[0]) for y in(a[1],b[1]) for z in(a[2],b[2])]
+    me.from_pydata(v,[],[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]); o=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(o); me.materials.append(mat)
+    m=o.modifiers.new('b','BEVEL'); m.width=round; m.segments=3
+    return o
+def plain(name,c,rough=.6): return material(name,None,c,rough)
+SEAT=.45
+def chair(y):
+    """Its seat begins at y and goes on to y+.42, with the back behind it."""
+    m=plain('wood',(.42,.27,.15)); g=SOLE
+    box('seat',(-.22,y,g+SEAT-.035),(.22,y+.42,g+SEAT),m,.012)
+    for x in(-.2,.165):
+        box('leg',(x,y+.02,g),(x+.035,y+.055,g+SEAT-.03),m,.004); box('leg',(x,y+.385,g),(x+.035,y+.42,g+.92),m,.004)
+    for z in(.62,.80): box('bar',(-.19,y+.392,g+z),(.19,y+.412,g+z+.09),m,.006)
+def stair(y,h,y2): box('stair',(-.5,y,SOLE),(.5,y2,SOLE+h),plain('stair',(.50,.47,.43)),.012)
+def wall(y): box('wall',(-.62,y-.07,SOLE),(.62,y,1.95),plain('wall',(.62,.64,.68),.9),.01)
+def rod(name,rad,length,mat):
+    bpy.ops.mesh.primitive_cylinder_add(radius=rad,depth=length,vertices=48); o=bpy.context.object; o.name=name; o.data.materials.append(mat)
+    for q in o.data.polygons: q.use_smooth=len(q.vertices)==4
+    return o
+def pole(y): o=rod('pole',.055,2.6,plain('pole',(.33,.35,.39),.4)); o.location=(0,y,1.25)

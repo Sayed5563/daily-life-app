@@ -133,14 +133,10 @@ private fun joint(a: Offset, b: Offset, l: Float, side: Float): Offset {
 
 private fun mix(a: Offset, b: Offset, t: Float) = a + (b - a) * t
 
-/**
- * How an exercise is done: a man who does it, or a figure where he is not made yet. It stands still when the phone asks for less
- * motion.
- */
+/** How an exercise is done: a man who does it. The simple figure is for when his pictures can't be shown. */
 @Composable
 internal fun MoveDrawing(move: Move, slow: Boolean, moving: Boolean, modifier: Modifier = Modifier) {
-    val film = film(move) ?: return FigureDrawing(move, slow, moving, modifier)
-    FilmDrawing(film, slow, moving, modifier) { FigureDrawing(move, slow, moving, modifier) }
+    FilmDrawing(remember(move) { film(move) }, slow, moving, modifier) { FigureDrawing(move, slow, moving, modifier) }
 }
 
 @Composable
