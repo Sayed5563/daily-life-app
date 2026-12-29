@@ -76,6 +76,16 @@ object StarterPlan {
         },
     )
 
+    /** Minutes of the long run of [week]. */
+    fun long(week: Int): Int = weeks[week - 1][4]
+    fun easy(week: Int): Int = weeks[week - 1][0]
+
+    /** [week] asks more than all the weeks up to [before]. Weeks of rest do not. */
+    fun longer(before: Int, week: Int): Boolean = (1..before).all { long(it) < long(week) }
+
+    /** The next week that asks more than [week], or null when none does. */
+    fun harder(week: Int): Int? = (week + 1..WEEKS).firstOrNull { long(it) > long(week) }
+
     val freeMinutes = listOf(15, 20, 30, 45, 60)
 
     /** A run outside any plan. */
@@ -151,6 +161,9 @@ data class RunProgress(
 
     fun pick(key: String): RunProgress = plan.sessions.indexOfFirst { it.key == key }.let { if (it < 0) this else copy(position = it, date = null) }
 
+    /** To the first run of [week]. */
+    fun toWeek(week: Int): RunProgress = plan.sessions.indexOfFirst { it.week == week }.let { if (it < 0) this else copy(position = it, date = null) }
+
     fun back(weeks: Int): RunProgress {
         val target = ((next ?: plan.sessions.lastOrNull() ?: return this).week - weeks).coerceAtLeast(plan.weeks.first().number)
         return copy(position = plan.sessions.indexOfFirst { it.week >= target }.coerceAtLeast(0), date = null)
@@ -162,10 +175,12 @@ data class RunProgress(
         return week?.sessions?.firstOrNull { !it.runs && it.strength > 0 && it.key !in done }
     }
 
-    fun advice(log: List<RunRecord>, today: LocalDate): RunAdvice {
+    /** [placed]: the day the user chose this place in the plan. A long time without a run before it is known already. */
+    fun advice(log: List<RunRecord>, today: LocalDate, placed: LocalDate? = null): RunAdvice {
         val session = next ?: return RunAdvice.FINISHED
         val last = log.filter { it.isRun }.maxByOrNull { it.at } ?: return RunAdvice.START
-        val since = ChronoUnit.DAYS.between(last.day, today)
+        val ran = ChronoUnit.DAYS.between(last.day, today)
+        val since = if (placed != null && placed > last.day && ran > 1) ChronoUnit.DAYS.between(placed, today).coerceAtLeast(2) else ran
         val first = plan.weeks.first().number
         val lastLoad = plan.sessions.firstOrNull { it.key == last.session }?.load ?: RunLoad.MEDIUM
         return when {

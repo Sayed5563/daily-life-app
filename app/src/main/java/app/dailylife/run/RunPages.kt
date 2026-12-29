@@ -156,7 +156,7 @@ private fun LogRow(r: RunRecord, onDelete: () -> Unit) {
 /** The plan, the goal, the days, the voice, and the files. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit) {
+fun RunSettingsScreen(vm: RunViewModel, onFindStart: () -> Unit = {}, onBack: () -> Unit) {
     val context = LocalContext.current
     val shown by vm.ui.collectAsState()
     val file by vm.file.collectAsState()
@@ -183,6 +183,9 @@ fun RunSettingsScreen(vm: RunViewModel, onBack: () -> Unit) {
                 if (at != null) PlusMinus(at.toString(), "run_usual_time", at > LocalTime.of(4, 0), at < LocalTime.of(22, 0), "−15", "+15") { step ->
                     vm.choose { c -> c.copy(time = c.usual?.plusMinutes(15L * step)?.takeIf { it >= LocalTime.of(4, 0) && it <= LocalTime.of(22, 0) }?.toString() ?: c.time) }
                 }
+            }
+            if (ui.asksStart) Part(R.string.start_title, R.string.start_settings_sub) {
+                SecondaryPill(stringResource(R.string.start_open), RunArea, onFindStart, Modifier.testTag("settings_find_start"))
             }
             Part(R.string.run_which_plan, if (s.marathon == null) R.string.run_which_plan_sub else null) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

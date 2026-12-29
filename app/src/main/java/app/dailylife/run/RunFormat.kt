@@ -128,6 +128,7 @@ data class RunChoices(
     val time: String? = null,
     /** Where the user is with the body exercises. */
     val train: TrainChoices = TrainChoices(),
+    val start: StartChoice = StartChoice(),
 ) {
     internal val voiceRate: Int get() = rate.coerceIn(50, 150)
 
@@ -139,6 +140,15 @@ data class RunChoices(
         const val NORMAL_RATE = 85
         val Rates = listOf(70, NORMAL_RATE, 105)
     }
+}
+
+/**
+ * [day]: when the user last chose where to begin. [later]: does not want to be asked. [seen]: the time of the last run the user was
+ * asked about, whether the plan is too easy or too hard.
+ */
+@Serializable
+data class StartChoice(val day: String? = null, val later: Boolean = false, val seen: Long = 0) {
+    internal val date: LocalDate? get() = day?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 }
 
 @Serializable

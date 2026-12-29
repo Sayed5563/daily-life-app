@@ -81,7 +81,7 @@ internal fun workoutName(w: Workout): String = stringResource(R.string.train_nam
 
 /** "8", "10 on each side", "20 sec". */
 @Composable
-private fun amount(slot: Slot, place: Place): String {
+internal fun amount(slot: Slot, place: Place): String {
     val r = slot.rung(place)
     val n = "${slot.fit(place).target}"
     val text = if (r.held) stringResource(R.string.train_sec, n) else n

@@ -233,7 +233,7 @@ class RunRepository(private val db: AppDatabase, private val clock: Clock) {
         val merged = mine.copy(
             starterAt = if (mine.starterAt == 0) choices.starterAt.coerceIn(0, StarterPlan.plan.sessions.size) else mine.starterAt,
             marathonAt = if (samePlan && mine.marathonAt == 0) choices.marathonAt.coerceIn(0, MAX_PLACE) else mine.marathonAt,
-            train = if (mine.train == TrainChoices()) choices.train else mine.train,
+            train = if (mine.train == TrainChoices()) choices.train else mine.train, start = if (mine.start == StartChoice()) choices.start else mine.start,
             goal = mine.goal ?: choices.goal, marathon = mine.marathon || samePlan && choices.marathon,
         ).let {
             // On an empty app the rest is taken too: the run days, voice and vibration.

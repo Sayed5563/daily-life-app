@@ -111,7 +111,7 @@ internal fun runProblem(context: Context): RunProblem? {
 /** The next run and everything around it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: () -> Unit, onSettings: () -> Unit, startNow: Boolean = false, onStarted: () -> Unit = {}, onWorkout: () -> Unit = {}) {
+fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: () -> Unit, onSettings: () -> Unit, startNow: Boolean = false, onStarted: () -> Unit = {}, onWorkout: () -> Unit = {}, onFindStart: () -> Unit = {}) {
     val shown by vm.ui.collectAsState()
     val active by vm.active.collectAsState()
     val workout by vm.workout.collectAsState()
@@ -165,6 +165,7 @@ fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: ()
                     }
                 }
             }
+            if (ui.asksStart && ui.state.choices.start.run { day == null && !later } && active == null && workout == null) StartCard(vm, ui, onFindStart)
             NextRun(vm, ui, active == null && workout == null, ::start)
             if (ui.workouts || workout != null) TrainCard(vm, ui, active == null, onWorkout) else ui.strength?.let { Strength(vm, it) }
             Numbers(ui.stats)
@@ -247,6 +248,18 @@ private fun NextRun(vm: RunViewModel, ui: RunUi, canStart: Boolean, onStart: (Ru
                 { vm.move { it.back(back) }; messages.show(done, undo, null) { vm.back(before) } }, Modifier.testTag("run_back"),
             )
         }
+        ui.jumpTo?.let { week ->
+            val moved = stringResource(R.string.start_jumped, "$week")
+            Offer(stringResource(R.string.start_too_easy, "$week"), stringResource(R.string.start_jump, "$week"), "run_jump", { vm.settle() }) {
+                vm.settle { it.toWeek(week) }; messages.show(moved, undo, null) { vm.undoStart(before) }
+            }
+        }
+        if (ui.tooHard) {
+            val done = stringResource(R.string.run_moved_back)
+            Offer(stringResource(R.string.start_too_hard), stringResource(R.string.run_back_one), "run_ease", { vm.settle() }) {
+                vm.settle { it.back(1) }; messages.show(done, undo, null) { vm.undoStart(before) }
+            }
+        }
         if (canStart) vm.fit.collectAsState().value?.let { RunFitNotice(it) }
         BigButton(stringResource(R.string.run_start), FeatherPlay, canStart, "run_start") { onStart(session) }
         val skipped = stringResource(R.string.run_skipped)
@@ -268,6 +281,17 @@ private fun NextRun(vm: RunViewModel, ui: RunUi, canStart: Boolean, onStart: (Ru
                 }
             }
         }
+    }
+}
+
+/** Something the app suggests; the user decides. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Offer(text: String, action: String, tag: String, onStay: () -> Unit, onAction: () -> Unit) {
+    Text(text, style = MaterialTheme.typography.bodyLarge, color = Ink, modifier = Modifier.testTag("${tag}_text"))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PrimaryPill(action, onAction, Modifier.testTag(tag))
+        SecondaryPill(stringResource(R.string.start_stay), RunArea, onStay, Modifier.testTag("run_stay"))
     }
 }
 
