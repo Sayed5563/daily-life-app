@@ -36,7 +36,17 @@ class SettingsWatchTest {
         }
     }
 
+    /** DataStore 1.1.7 lets others read while it changes the file over, and then says that nothing is saved at all. */
+    @Test fun whatIsSavedIsNeverMissingDuringAnotherSave() = runBlocking {
+        val store = SettingsStore(PreferenceDataStoreFactory.create { File(folder.root, "s.preferences_pb") })
+        store.setLimitNotifiedEndsAt(Instant.EPOCH)
+        val saving = launch(Dispatchers.IO) { repeat(SAVES) { store.setZoneChangedNotice(it % 2 == 0) } }
+        val missing = List(WATCHERS) { async(Dispatchers.Default) { var n = 0; while (saving.isActive) if (store.limitNotifiedEndsAt.first() == null) n++; n } }
+        assertEquals("Times that nothing seemed to be saved", 0, missing.awaitAll().sum())
+    }
+
     private companion object {
+        const val SAVES = 1500
         const val ROUNDS = 300
         const val WATCHERS = 12
         const val WAIT_MS = 5_000L

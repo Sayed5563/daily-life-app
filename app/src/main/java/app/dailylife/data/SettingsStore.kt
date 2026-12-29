@@ -16,13 +16,20 @@ import app.dailylife.core.settings.AppSettings
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** Preferences DataStore holding one JSON string per value; a missing or unreadable value reads as its default. */
 class SettingsStore(private val store: DataStore<Preferences>) {
@@ -31,22 +38,29 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         produceFile: () -> File = { context.preferencesDataStoreFile("daily-life") },
     ) : this(PreferenceDataStoreFactory.create(produceFile = produceFile))
 
-    /** Counts the saves. */
-    private val saves = MutableStateFlow(0)
+    /** What is saved, null until it is first read. */
+    private val saved = MutableStateFlow<Preferences?>(null)
+    private val turn = Mutex()
 
     /**
-     * What is saved, and everything new. DataStore can leave whoever begins to watch in the moment of a save with the old value
-     * for good (their b/431787506, mended in 1.3.0, which needs a newer Kotlin than this app has). So after a save all look again.
+     * What is saved, and everything new. DataStore is never asked while it saves: it lets others read while it changes the file
+     * over, and then says that nothing is saved at all, or leaves whoever begins to watch with the old value for good
+     * (their b/431787506, mended in 1.3.0, which needs a newer Kotlin than this app has).
      */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private val data: Flow<Preferences> = saves.flatMapLatest { store.data }.distinctUntilChanged()
+    private val data: Flow<Preferences> = flow {
+        if (saved.value == null) alone { if (saved.value == null) saved.value = store.data.first() }
+        emitAll(saved.filterNotNull())
+    }
 
-    private suspend fun save(change: (MutablePreferences) -> Unit) {
-        try {
-            store.edit { change(it) }
-        } finally {
-            saves.update { it + 1 }
-        }
+    private suspend fun save(change: (MutablePreferences) -> Unit) = alone { saved.value = store.edit { change(it) } }
+
+    /**
+     * One at a time, and to the end once begun, so that what is saved and what is shown stay the same. Off the main thread:
+     * the turn must also be given back while the main thread waits for its own.
+     */
+    private suspend fun alone(work: suspend () -> Unit) {
+        currentCoroutineContext().ensureActive()
+        withContext(NonCancellable + Dispatchers.IO) { turn.withLock { work() } }
     }
 
     val settings: Flow<AppSettings> = data.map { p ->
