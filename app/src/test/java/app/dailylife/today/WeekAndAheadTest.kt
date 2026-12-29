@@ -168,7 +168,7 @@ class WeekAndAheadTest {
         runBlocking { c.runs.change { it.choices.copy(time = "18:15") } }
         open()
         until { there("run_row_text") }
-        until { runCatching { rule.onNodeWithTag("run_row_text", useUnmergedTree = true).assertTextContains("At 18:15 · Clashes, look at Running", substring = true) }.isSuccess }
+        until { runCatching { rule.onNodeWithTag("run_row_text", useUnmergedTree = true).assertTextContains("At 18:15 · Clashes, look at Training", substring = true) }.isSuccess }
         rule.onNodeWithTag("run_row").performScrollTo().performClick()
         until { there("run_clash") }
         rule.onNodeWithTag("run_clash").assertTextContains("Dhuhr", substring = true)
