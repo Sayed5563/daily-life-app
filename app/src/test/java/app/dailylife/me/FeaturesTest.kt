@@ -164,7 +164,7 @@ class FeaturesTest {
         runBlocking { c.settings.update { it.copy(setupDone = true, place = Place("Leeds", Coordinates(53.8, -1.55), ZoneId.of("Europe/London"))) } }
         c.wake.save(WakeAlarm(0, LocalTime.of(6, 0), "Six", daily))
         rule.setContent { DailyLifeTheme(Lang.EN) { AppNav(null) } }
-        until { there("next_alarm") && there("meals_card") && there("run_row") }
+        listOf("tab_run", "morning", "next_alarm", "meals_card", "run_row").forEach { tag -> try { until { there(tag) } } catch (e: Throwable) { throw AssertionError("$tag never came", e) } }
         runBlocking { switch.hide(Feature.TODAY_ALARM) }
         until { !there("next_alarm") && there("meals_card") && there("run_row") }
         runBlocking { switch.hide(Feature.TODAY_MEALS); switch.hide(Feature.TODAY_RUN) }
