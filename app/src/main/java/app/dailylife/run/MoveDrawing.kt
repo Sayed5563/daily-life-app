@@ -96,6 +96,21 @@ private fun figure(m: Move): Figure? = when (m) {
     Move.SIDE_LEG -> plank(Pose(p(84, 21), p(127, 30), p(134, 1), p(28, 5), p(33, 50), hand2 = p(127, 71), knee = p(56, 13), toe = p(-3, 9)))
 }
 
+/**
+ * How a man does it, for the exercises that are drawn so far as a body: what works, where the arrow stands, and how long each way
+ * takes. The way against gravity is the quick one. [look]: where the head points, and [much] of that instead of along the back. [palm]: the hands are flat on the floor.
+ */
+private class Man(val figure: Figure, val work: Set<Muscle>, val arrow: Offset, val length: Float, val downFirst: Boolean, val look: Offset = Offset(0f, 1f), val much: Float = 0f, val palm: Boolean = false)
+
+private fun man(m: Move): Man? = when (m) {
+    Move.SQUAT, Move.WARM_SQUAT -> figure(m)?.let { Man(it, if (m == Move.SQUAT) setOf(Muscle.THIGH, Muscle.GLUTE) else emptySet(), p(44, 58), 26f, true, much = 0.45f) }
+    Move.PUSH -> figure(m)?.let { Man(it, setOf(Muscle.CHEST, Muscle.SHOULDER, Muscle.TRICEPS), p(66, 68), 22f, true, much = 0.1f, palm = true) }
+    Move.BRIDGE -> Man(Figure(lying(false), lying(true)), setOf(Muscle.GLUTE, Muscle.HAMSTRING), p(152, 44), 22f, false, p(-1, -0.02f), 1f)
+    else -> null
+}
+
+private fun lying(up: Boolean) = Pose(if (up) p(85, 27) else p(89, 7), p(46, 7), p(90, 1), p(116, 3))
+
 private fun plank(a: Pose) = Figure(a, a, still = true)
 
 /** On hands and toes, from the shoulders to the feet in one line. */
@@ -136,6 +151,8 @@ private fun mix(a: Offset, b: Offset, t: Float) = a + (b - a) * t
 /** How an exercise is done: a figure that moves slowly from one end to the other. It stands still when the phone asks for less motion. */
 @Composable
 internal fun MoveDrawing(move: Move, slow: Boolean, moving: Boolean, modifier: Modifier = Modifier) {
+    val man = remember(move) { man(move) }
+    if (man != null) return ManDrawing(move, man, slow, moving, modifier)
     val figure = remember(move) { figure(move) }
     val go = moving && !LocalMotion.current.reduced && figure?.still != true
     val circle = move == Move.WARM_ARMS
@@ -151,9 +168,33 @@ internal fun MoveDrawing(move: Move, slow: Boolean, moving: Boolean, modifier: M
     MovePicture(move, { t.value }, modifier)
 }
 
+/** One time there and back in a second or a few: the way down slowly, a short stop, and up again. */
+@Composable
+private fun ManDrawing(move: Move, man: Man, slow: Boolean, moving: Boolean, modifier: Modifier) {
+    val go = moving && !LocalMotion.current.reduced
+    val down = if (slow) 3000f else 1700f
+    val up = 900f
+    val first = if (man.downFirst) down else up
+    val second = if (man.downFirst) up else down
+    val all = first + second + 2 * STOP
+    val clock = if (go) {
+        rememberInfiniteTransition(label = "man").animateFloat(0f, all, infiniteRepeatable(tween(all.toInt(), easing = LinearEasing), RepeatMode.Restart), label = "clock")
+    } else remember { mutableFloatStateOf(first + STOP / 2) }
+    fun part(ms: Float) = when {
+        ms < first -> FastOutSlowInEasing.transform(ms / first)
+        ms < first + STOP -> 1f
+        ms < first + STOP + second -> 1 - FastOutSlowInEasing.transform((ms - first - STOP) / second)
+        else -> 0f
+    }
+    MovePicture(move, { part(clock.value) }, modifier, { clock.value.let { if (!go || it < first + STOP / 2) 1 else -1 } })
+}
+
+private const val STOP = 350f
+
 /** The figure at one moment: [part] from 0, the beginning, to 1. */
 @Composable
-internal fun MovePicture(move: Move, part: () -> Float, modifier: Modifier = Modifier) {
+internal fun MovePicture(move: Move, part: () -> Float, modifier: Modifier = Modifier, going: () -> Int = { 1 }) {
+    val man = remember(move) { man(move) }
     val figure = remember(move) { figure(move) }
     val near = Ink
     val far = InkMuted
@@ -166,6 +207,7 @@ internal fun MovePicture(move: Move, part: () -> Float, modifier: Modifier = Mod
         val floor = size.height - (size.height - HIGH * s) / 2 - 8 * s
         val draw = Pen(this, s) { o -> Offset(left + o.x * s, floor - o.y * s) }
         when {
+            man != null -> draw.man(man, t, going(), prop, far)
             move == Move.WARM_ARMS -> draw.arms(t, near, far, prop)
             figure == null -> draw.above(t, move == Move.SNOW_BOTTLES, near, accent)
             else -> draw.side(figure, t, near, far, prop, accent)
@@ -181,6 +223,26 @@ private class Pen(private val on: DrawScope, private val s: Float, private val a
     private fun dot(c: Color, o: Offset, r: Float) = on.drawCircle(c, r * s, at(o))
     private fun floor(c: Color) = line(c, 2.5f, p(8, -4), p(182, -4))
     private fun head(c: Color, hip: Offset, shoulder: Offset) = (shoulder - hip).let { d -> dot(c, shoulder + d / d.getDistance().coerceAtLeast(1f) * 16f, 9f) }
+
+    fun man(m: Man, t: Float, going: Int, prop: Color, arrow: Color) {
+        val a = m.figure.a
+        val b = m.figure.b
+        floor(prop)
+        val hip = mix(a.hip, b.hip, t)
+        val shoulder = mix(a.shoulder, b.shoulder, t)
+        val hand = mix(a.hand, b.hand, t)
+        val foot = mix(a.foot, b.foot, t)
+        val knee = if (a.knee != null && b.knee != null) mix(a.knee, b.knee, t) else joint(hip, foot, LEG, 1f)
+        val elbow = joint(shoulder, hand, ARM, -1f)
+        // The other side of the body, a little further away.
+        val away = p(3, 1.6f)
+        val toe = mix(a.toe, b.toe, t)
+        val body = BodyPen(on, s, at)
+        body.draw(Joints(hip, shoulder, elbow, hand, knee, foot, toe, elbow + away, hand + away, knee + away, foot + away, toe, m.look, m.much, m.palm), m.work)
+        val down = m.downFirst == (going > 0)
+        val from = if (down) m.arrow else m.arrow - p(0, m.length)
+        body.arrow(from, if (down) m.arrow - p(0, m.length) else m.arrow, arrow)
+    }
 
     fun side(f: Figure, t: Float, near: Color, far: Color, prop: Color, accent: Color) {
         fun of(what: Pose.() -> Offset) = mix(f.a.what(), f.b.what(), t)

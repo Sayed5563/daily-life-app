@@ -60,7 +60,6 @@ import app.dailylife.ui.theme.InkSecondary
 import app.dailylife.ui.theme.Inset
 import app.dailylife.ui.theme.RowShapeA
 import app.dailylife.ui.theme.Surface
-import app.dailylife.ui.theme.thin
 
 /** One question, and what can be said to it. */
 private enum class Ask(val text: Int, val sub: Int?, val answers: List<Int>) {
@@ -148,7 +147,7 @@ private fun Result(vm: RunViewModel, ui: RunUi, a: StartAnswers, shift: Int, onS
     RunCard(null, "start_result") {
         Text(stringResource(R.string.start_result), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = AccentText)
         point.week?.let { week ->
-            Text(stringResource(R.string.start_week, "$week"), style = MaterialTheme.typography.thin(64, 200), color = Ink, modifier = Modifier.testTag("start_week"))
+            Text(stringResource(R.string.start_week, "$week"), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold, color = Ink, modifier = Modifier.testTag("start_week"))
             Fact(stringResource(R.string.run_kind_easy), stringResource(R.string.run_min, "${StarterPlan.easy(week)}"))
             Fact(stringResource(R.string.run_kind_long), stringResource(R.string.run_min, "${StarterPlan.long(week)}"))
         }
