@@ -141,10 +141,9 @@ fun TrainLiveScreen(vm: RunViewModel, onDone: () -> Unit, onBack: () -> Unit) {
     val active by vm.workout.collectAsState()
     val ui by vm.ui.collectAsState()
     val a = active
-    if (a != null && !a.ended) {
-        ui?.let { Voice(vm, it.state.choices) }
-        KeepOn()
-    }
+    // Also at the end, for its last words.
+    if (a != null) ui?.let { Voice(vm, it.state.choices) }
+    if (a != null && !a.ended) KeepOn()
     val title = when { a == null -> stringResource(R.string.run_title); a.ended -> stringResource(R.string.train_over); else -> workoutName(a.workout.workout) }
     SettingsPage(title, "train_live", onBack) {
         Column(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {

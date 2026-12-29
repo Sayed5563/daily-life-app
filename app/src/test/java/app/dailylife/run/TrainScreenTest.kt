@@ -1,5 +1,6 @@
 package app.dailylife.run
 
+import android.speech.tts.TextToSpeech
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -18,13 +19,17 @@ import app.dailylife.core.run.RunRecord
 import app.dailylife.core.settings.Feature
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.train.Felt
+import app.dailylife.core.train.LiveWorkout
 import app.dailylife.core.train.Phase
+import app.dailylife.core.train.Place
 import app.dailylife.core.train.Slot
+import app.dailylife.core.train.TrainCue
 import app.dailylife.core.train.TrainLog
 import app.dailylife.core.train.Workout
 import app.dailylife.me.settings.FeatureSwitch
 import app.dailylife.stopForTest
 import app.dailylife.today.TodayTestApp
+import app.dailylife.ui.inLanguage
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.io.File
 import java.time.LocalDate
@@ -41,7 +46,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowTextToSpeech
 
 /** Today is Saturday 20 March 2027. */
 @RunWith(RobolectricTestRunner::class)
@@ -193,6 +200,37 @@ class TrainScreenTest {
         waitFor("train_done_today")
         assertTrue(choices().noRow)
         assertEquals(SavedPlace(0, 10), choices().places["SNOW"])
+    }
+
+    @Test fun theVoiceSaysEachPartAndItsLastWords() {
+        show(On.HOME)
+        tap("train_start")
+        waitFor("train_go")
+        val voice = ShadowTextToSpeech.getLastTextToSpeechInstance()
+        ShadowTextToSpeech.addLanguageAvailability(java.util.Locale.ENGLISH)
+        rule.runOnUiThread { shadowOf(voice).onInitListener.onInit(TextToSpeech.SUCCESS) }
+        fun said(text: String) = until { shadowOf(voice).spokenTextList.any { text in it } }
+        repeat(4) { tap("train_go") }
+        said("Squat. 8 times")
+        doItAll()
+        waitFor("train_finish")
+        said("Workout finished")
+        assertFalse(shadowOf(voice).isShutdown)
+        tap("train_good")
+        until { shadowOf(voice).isShutdown }
+    }
+
+    @Test fun everyPartHasWordsInBothLanguages() {
+        for (lang in Lang.entries) {
+            val words = RunWords(app.inLanguage(lang).resources)
+            for (workout in Workout.entries) for (rung in 0..3) {
+                val w = LiveWorkout.start("x", workout, 3, Slot.entries.associateWith { s -> Place(rung.coerceAtMost(s.rungs.lastIndex), 99) }, rung == 2, 0, 0)
+                for (s in w.steps) {
+                    val text = words.spoken(w, TrainCue.Begin(s, null))!!
+                    assertTrue(text, text.isNotBlank() && '%' !in text && (lang == Lang.EN) == text.any { it in 'a'..'z' })
+                }
+            }
+        }
     }
 
     @Test fun hiddenThePlanGoesBackToItsOwnLine() {
