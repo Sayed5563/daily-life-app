@@ -1,13 +1,13 @@
 package app.dailylife.reading
 
-import app.dailylife.HANG_GUARD_MS
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.data.Book
 import app.dailylife.core.settings.Lang
+import app.dailylife.eventually
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.motion.FakeHaptic
 import app.dailylife.ui.motion.LocalHaptic
@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w412dp-h915dp", application = NightApp::class)
 class NightReadingHapticTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private val app = ApplicationProvider.getApplicationContext<NightApp>()
     private val container get() = app.container
@@ -48,7 +48,7 @@ class NightReadingHapticTest {
                 CompositionLocalProvider(LocalHaptic provides haptic) { NightReadingScreen(vm, container.clock) { done++ } }
             }
         }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("reading_book")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("reading_book")).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
         assertEquals(0, haptic.ticks)
         rule.onNodeWithTag("reading_plus").tap()

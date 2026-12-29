@@ -2,7 +2,6 @@ package app.dailylife.learn
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertTextContains
@@ -13,6 +12,7 @@ import app.dailylife.core.learn.LessonStatus
 import app.dailylife.core.learn.ReviewItem
 import app.dailylife.core.learn.TodayPick
 import app.dailylife.core.settings.Lang
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.LocalDate
@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w412dp-h1200dp")
 class LearnHomeScreenTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private val sample: String =
         javaClass.getResourceAsStream("/learn/sample-path.json")!!.bufferedReader().use { it.readText() }

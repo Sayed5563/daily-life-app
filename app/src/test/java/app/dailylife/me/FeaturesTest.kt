@@ -1,5 +1,7 @@
 package app.dailylife.me
 
+import app.dailylife.eventually
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.theme.Paint
 import app.dailylife.ui.theme.Edges
@@ -11,10 +13,8 @@ import app.dailylife.save.savedDesign
 import app.dailylife.me.settings.LookScreen
 import android.Manifest
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ApplicationProvider
-import app.dailylife.HANG_GUARD_MS
 import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.core.prayer.Coordinates
 import app.dailylife.core.settings.Place
@@ -58,7 +58,7 @@ import org.robolectric.shadows.ShadowAlarmManager
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = WakeTestApp::class, qualifiers = "w412dp-h2400dp")
 class FeaturesTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = pageRule()
     private val app = ApplicationProvider.getApplicationContext<WakeTestApp>()
     private val c get() = app.container
     private val switch by lazy { FeatureSwitch(app, c) }
@@ -73,7 +73,7 @@ class FeaturesTest {
     // The database, in memory, stays open: the pages are taken down after this and may still be reading it.
     @After fun tearDown() { c.live.clear(); c.live.flush() }
 
-    private fun until(ok: () -> Boolean) = rule.waitUntil(HANG_GUARD_MS) { ok() }
+    private fun until(ok: () -> Boolean) = rule.eventually { ok() }
     private fun there(tag: String) = rule.onAllNodes(hasTestTag(tag), true).fetchSemanticsNodes().isNotEmpty()
 
     @Test fun hidingProfilesAndQuietHoursLetsEveryAlarmRing() = runBlocking {

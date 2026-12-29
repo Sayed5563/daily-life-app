@@ -10,7 +10,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -18,13 +17,14 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
-import app.dailylife.HANG_GUARD_MS
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.wake.QuietHours
 import app.dailylife.core.wake.WakeAlarm
 import app.dailylife.core.wake.WakeExtras
 import app.dailylife.core.wake.WakeProfile
 import app.dailylife.core.wake.WakeTaskKind
+import app.dailylife.emptyRule
+import app.dailylife.eventually
 import app.dailylife.limit.AlarmPlayer
 import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -55,7 +55,7 @@ import org.robolectric.shadows.ShadowAlarmManager
 @Config(sdk = [34], application = WakeTestApp::class, qualifiers = "w384dp-h800dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WakeUiTest {
-    @get:Rule val rule = createEmptyComposeRule()
+    @get:Rule val rule = emptyRule()
     private val app = ApplicationProvider.getApplicationContext<WakeTestApp>()
     private val wake get() = app.container.wake
     private val sounds get() = app.container.wakeSounds
@@ -125,7 +125,7 @@ class WakeUiTest {
             assertTrue(quick.on)
             assertTrue(quick.days.isEmpty())
             rule.onNodeWithTag("wake_swipe_1").performScrollTo().performTouchInput { swipeLeft() }
-            rule.waitUntil(HANG_GUARD_MS) { wake.alarms.value.size == 1 }
+            rule.eventually { wake.alarms.value.size == 1 }
             assertEquals(quick.id, wake.alarms.value.single().id)
         }
     }
@@ -293,7 +293,7 @@ class WakeUiTest {
         show { QrPanel("tube", { open }, {}, { other++ }, {}, {}) }.use {
             rule.onNodeWithTag("wake_qr_other").assertDoesNotExist()
             open = Duration.ofSeconds(60)
-            rule.waitUntil(HANG_GUARD_MS) { rule.mainClock.advanceTimeBy(300); runCatching { rule.onNodeWithTag("wake_qr_other").assertExists() }.isSuccess }
+            rule.eventually { rule.mainClock.advanceTimeBy(300); runCatching { rule.onNodeWithTag("wake_qr_other").assertExists() }.isSuccess }
             assertEquals("a working camera stays until the user wants the sum", 0, other)
             rule.runOnIdle { broken() }
             rule.waitForIdle()

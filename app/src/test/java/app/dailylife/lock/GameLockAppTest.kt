@@ -6,7 +6,6 @@ import android.content.Intent
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ActivityScenario
@@ -18,6 +17,7 @@ import app.dailylife.MainActivity
 import app.dailylife.core.limit.TimeLimitRecord
 import app.dailylife.core.limit.TimeLimitSession
 import app.dailylife.core.things.Thing
+import app.dailylife.emptyRule
 import app.dailylife.limit.TimeLimitController
 import app.dailylife.tap
 import java.time.Duration
@@ -53,7 +53,7 @@ private const val HOME = "com.example.launcher"
 @Config(sdk = [34], qualifiers = "w412dp-h915dp", application = GameTestApp::class)
 class GameLockAppTest {
     @get:Rule
-    val rule = createEmptyComposeRule()
+    val rule = emptyRule()
 
     private val app = ApplicationProvider.getApplicationContext<GameTestApp>()
     private val c get() = app.container

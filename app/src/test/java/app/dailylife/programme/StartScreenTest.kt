@@ -1,19 +1,19 @@
 package app.dailylife.programme
 
-import app.dailylife.HANG_GUARD_MS
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.core.programme.Level
 import app.dailylife.core.programme.Programme
 import app.dailylife.core.settings.Lang
+import app.dailylife.eventually
 import app.dailylife.grow.GrowTestApp
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.Duration
@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w412dp-h1200dp", application = GrowTestApp::class)
 class StartScreenTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private val app = ApplicationProvider.getApplicationContext<GrowTestApp>()
     private val container get() = app.container
@@ -45,7 +45,7 @@ class StartScreenTest {
         rule.setContent {
             DailyLifeTheme(Lang.EN) { StartScreen(p, vm, app.clock, onBack = {}, onOpenRun = {}, onStarted = { started++ }) }
         }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("start_go")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("start_go")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun startOthers(vararg ids: String) = runBlocking {
@@ -75,7 +75,7 @@ class StartScreenTest {
         show(programme("wake-early"))
         rule.onNodeWithTag("start_go").tap()
         // The run is written first and onStarted fires after the write returns: wait for both.
-        rule.waitUntil(HANG_GUARD_MS) { started == 1 && runBlocking { container.programmes.active().first().isNotEmpty() } }
+        rule.eventually { started == 1 && runBlocking { container.programmes.active().first().isNotEmpty() } }
         val run = runBlocking { container.programmes.active().first() }.single()
         assertEquals("wake-early", run.programme.id)
         assertEquals(Level.MEDIUM, run.level)
@@ -87,7 +87,7 @@ class StartScreenTest {
     fun blockedWhenThreeActive() {
         startOthers("read-daily", "get-fit", "type-faster")
         show(programme("wake-early"))
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("start_blocked")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("start_blocked")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("start_blocked").performScrollTo()
         rule.onNodeWithTag("start_go").performScrollTo().assertIsNotEnabled()
         assertEquals(0, started)
@@ -102,7 +102,7 @@ class StartScreenTest {
         assertEquals(StartOutcome.LIMIT_REACHED, check)
         assertEquals(3, runBlocking { container.programmes.active().first() }.size)
         show(programme("wake-early"))
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("start_blocked")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("start_blocked")).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(0, started)
     }
 
@@ -137,9 +137,9 @@ class StartScreenTest {
         rule.setContent {
             DailyLifeTheme(Lang.EN) { StartScreen(p, vm, app.clock, onBack = {}, onOpenRun = { opened++ }, onStarted = { started++ }) }
         }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("start_go")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("start_go")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("start_go").tap()
-        rule.waitUntil(HANG_GUARD_MS) { started == 1 }
+        rule.eventually { started == 1 }
         rule.waitForIdle()
         assertEquals(0, opened)
         val alarms = org.robolectric.Shadows.shadowOf(app.getSystemService(android.app.AlarmManager::class.java)).scheduledAlarms
@@ -158,9 +158,9 @@ class StartScreenTest {
         rule.setContent {
             DailyLifeTheme(Lang.EN) { StartScreen(programme("wake-early"), vm, app.clock, onBack = {}, onOpenRun = {}, onStarted = { started++ }) }
         }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("start_go")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("start_go")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("start_go").tap()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("start_failed")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("start_failed")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("start_failed").assertTextContains("Couldn't start", substring = true)
         rule.onNodeWithTag("start_go").performScrollTo().assertIsEnabled()
         assertEquals(0, started)

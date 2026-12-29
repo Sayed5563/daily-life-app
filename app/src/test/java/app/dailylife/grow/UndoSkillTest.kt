@@ -7,7 +7,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
@@ -16,6 +15,8 @@ import androidx.test.core.app.ApplicationProvider
 import app.dailylife.core.grow.Skill
 import app.dailylife.core.grow.SkillStep
 import app.dailylife.core.settings.Lang
+import app.dailylife.eventually
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.motion.LocalMessages
 import app.dailylife.ui.motion.MessageHostView
@@ -36,7 +37,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w412dp-h1200dp", application = GrowTestApp::class)
 class UndoSkillTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private val app = ApplicationProvider.getApplicationContext<GrowTestApp>()
     private val container get() = app.container
@@ -51,7 +52,7 @@ class UndoSkillTest {
 
     private fun vm() = GrowViewModel(container.library, container.logs, container.settings, app.clock, container.challengeSession)
 
-    private fun waitFor(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(tag: String) = rule.eventually { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun <T> eventually(read: () -> T, ok: (T) -> Boolean) {
         val deadline = System.currentTimeMillis() + HANG_GUARD_MS

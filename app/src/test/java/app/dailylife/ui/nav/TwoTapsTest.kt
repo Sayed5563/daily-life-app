@@ -3,12 +3,12 @@ package app.dailylife.ui.nav
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import app.dailylife.DailyLifeApp
-import app.dailylife.HANG_GUARD_MS
+import app.dailylife.activityRule
 import app.dailylife.core.settings.Lang
+import app.dailylife.eventually
 import app.dailylife.tap
 import app.dailylife.today.TodayTestApp
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -26,12 +26,12 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w412dp-h1600dp", application = TodayTestApp::class)
 class TwoTapsTest {
-    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val rule = activityRule<ComponentActivity>()
     private val c get() = (rule.activity.application as DailyLifeApp).container
 
     private fun there(tag: String) = rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun wait(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.waitForIdle(); there(tag) }
-    private fun gone(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.waitForIdle(); !there(tag) }
+    private fun wait(tag: String) = rule.eventually { there(tag) }
+    private fun gone(tag: String) = rule.eventually { !there(tag) }
     private fun open() { rule.setContent { DailyLifeTheme(Lang.EN) { AppNav() } }; wait("add_thing") }
 
     /** What a finger does faster than the page can go. */
@@ -73,7 +73,7 @@ class TwoTapsTest {
         rule.onNodeWithTag("thing_name").performTextInput("Read")
         quick("thing_save", 3)
         gone("thing_page")
-        rule.waitUntil(HANG_GUARD_MS) { rule.waitForIdle(); runBlocking { c.settings.settings.first().things.isNotEmpty() } }
+        rule.eventually { runBlocking { c.settings.settings.first().things.isNotEmpty() } }
         assertEquals(1, runBlocking { c.settings.settings.first().things.size })
         wait("add_thing")
     }

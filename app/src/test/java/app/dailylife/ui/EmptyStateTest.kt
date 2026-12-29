@@ -1,10 +1,10 @@
 package app.dailylife.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import app.dailylife.core.settings.Lang
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.nav.FeatherPlus
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34])
 class EmptyStateTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     @Test fun showsTitleHintAndActionAndTheActionWorks() {
         var clicks = 0

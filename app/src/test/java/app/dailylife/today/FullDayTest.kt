@@ -7,7 +7,6 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -23,6 +22,8 @@ import app.dailylife.core.plan.Templates
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.stats.PrayerMark
+import app.dailylife.eventually
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.LocalDate
@@ -44,7 +45,7 @@ private val FullDay = LocalDate.of(2027, 3, 20)
 @Config(sdk = [34], qualifiers = "w412dp-h1200dp", application = TodayTestApp::class)
 class FullDayTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private val container get() = ApplicationProvider.getApplicationContext<DailyLifeApp>().container
 
@@ -59,7 +60,7 @@ class FullDayTest {
         rule.setContent {
             DailyLifeTheme(Lang.EN) { FullDayScreen(vm, onBack = {}, onStartLimit = onStartLimit) }
         }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("now_marker")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("now_marker")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun sheetClick(tag: String) {

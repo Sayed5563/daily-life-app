@@ -9,10 +9,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import app.dailylife.DailyLifeApp
-import app.dailylife.HANG_GUARD_MS
+import app.dailylife.activityRule
 import app.dailylife.alarm.Notifications
 import app.dailylife.core.focus.FocusPlan
 import app.dailylife.core.prayer.PrayerSlot
@@ -21,6 +20,7 @@ import app.dailylife.core.settings.Lang
 import app.dailylife.core.stats.PrayerMark
 import app.dailylife.core.things.Thing
 import app.dailylife.core.wake.WakeAlarm
+import app.dailylife.eventually
 import app.dailylife.save.saveDesign
 import app.dailylife.save.savedDesign
 import app.dailylife.save.lookPrefs
@@ -60,7 +60,7 @@ class SundayTestApp : TodayTestApp() {
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w412dp-h2400dp", application = SundayTestApp::class)
 class WeekAndAheadTest {
-    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val rule = activityRule<ComponentActivity>()
     private val app get() = rule.activity.application as DailyLifeApp
     private val c get() = app.container
     private val zone = TimeZone.getDefault()
@@ -69,7 +69,7 @@ class WeekAndAheadTest {
     @After fun tearDown() { c.live.clear(); c.live.flush(); TimeZone.setDefault(zone) }
 
     private fun there(tag: String) = rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun until(what: () -> Boolean) = rule.waitUntil(HANG_GUARD_MS) { rule.waitForIdle(); what() }
+    private fun until(what: () -> Boolean) = rule.eventually { what() }
     private var request by mutableStateOf<RouteRequest?>(null)
     private fun open(route: String? = null) {
         request = route?.let { RouteRequest(it) }

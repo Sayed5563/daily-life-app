@@ -12,11 +12,11 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityOptionsCompat
+import app.dailylife.pageRule
 import app.dailylife.tap
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertTrue
@@ -32,7 +32,7 @@ import org.robolectric.shadows.ShadowBuild
 @Config(sdk = [34], qualifiers = "w412dp-h1200dp")
 class PermissionGuideTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private fun grantBatteryExemption() {
         val app = ApplicationProvider.getApplicationContext<Application>()

@@ -50,6 +50,8 @@ private class LockedStorage(base: Context) : ContextWrapper(base) {
 
 /** The app exactly as it ships, started by the phone before the first unlock. */
 class LockedStartApp : TestBase() {
+    override val rescheduleOnStart = true
+
     override fun attachBaseContext(base: Context) {
         shadowOf(base.getSystemService(UserManager::class.java)).setUserUnlocked(false)
         super.attachBaseContext(LockedStorage(base))

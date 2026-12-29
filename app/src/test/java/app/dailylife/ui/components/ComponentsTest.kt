@@ -3,13 +3,13 @@ package app.dailylife.ui.components
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.dailylife.core.settings.Lang
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.nav.FeatherTarget
 import app.dailylife.ui.theme.Area
@@ -25,7 +25,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34])
 class ComponentsTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private fun ringProgress(tag: String) =
         rule.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current

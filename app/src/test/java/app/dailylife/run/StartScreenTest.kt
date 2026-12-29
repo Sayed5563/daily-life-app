@@ -6,16 +6,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.DailyLifeApp
-import app.dailylife.HANG_GUARD_MS
 import app.dailylife.core.run.RunKind
 import app.dailylife.core.run.RunRecord
 import app.dailylife.core.settings.Feature
 import app.dailylife.core.settings.Lang
+import app.dailylife.eventually
 import app.dailylife.me.settings.FeatureSwitch
+import app.dailylife.pageRule
 import app.dailylife.stopForTest
 import app.dailylife.tap
 import app.dailylife.today.TodayTestApp
@@ -45,7 +45,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w412dp-h2600dp", application = TodayTestApp::class)
 class StartScreenTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private enum class On { HOME, START, SETTINGS }
 
@@ -77,7 +77,7 @@ class StartScreenTest {
 
     private fun choices() = runBlocking { repo.state.first().choices }
     private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
-    private fun until(ok: () -> Boolean) = rule.waitUntil(HANG_GUARD_MS) { rule.waitForIdle(); ok() }
+    private fun until(ok: () -> Boolean) = rule.eventually { ok() }
     private fun there(tag: String) = rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun waitFor(tag: String) = until { there(tag) }
     private fun says(tag: String, text: String) = until { runCatching { node(tag).assertTextContains(text, substring = true) }.isSuccess }

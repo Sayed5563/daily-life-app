@@ -8,12 +8,12 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.HANG_GUARD_MS
 import app.dailylife.MainActivity
+import app.dailylife.activityRule
 import app.dailylife.alarm.AlarmReceiver
 import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.alarm.Notifications
@@ -50,7 +50,7 @@ class ThingTimerApp : TodayTestApp() {
 @Config(sdk = [34], qualifiers = "w412dp-h915dp", application = ThingTimerApp::class)
 class ThingTimerTest {
     @get:Rule
-    val rule = createAndroidComposeRule<MainActivity>()
+    val rule = activityRule<MainActivity>()
 
     private val app = ApplicationProvider.getApplicationContext<ThingTimerApp>()
     private val c get() = app.container

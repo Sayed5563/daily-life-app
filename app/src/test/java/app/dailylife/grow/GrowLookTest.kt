@@ -1,11 +1,9 @@
 package app.dailylife.grow
 
-import app.dailylife.HANG_GUARD_MS
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
@@ -13,6 +11,8 @@ import app.dailylife.core.grow.Skill
 import app.dailylife.core.grow.SkillStep
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.stats.ChallengeEntry
+import app.dailylife.eventually
+import app.dailylife.pageRule
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w412dp-h1200dp", application = GrowTestApp::class)
 class GrowLookTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private val app = ApplicationProvider.getApplicationContext<GrowTestApp>()
     private val container get() = app.container
@@ -39,7 +39,7 @@ class GrowLookTest {
     private fun showGrow() {
         val vm = GrowViewModel(container.library, container.logs, container.settings, app.clock, container.challengeSession, newId = { "id" })
         rule.setContent { DailyLifeTheme(Lang.EN) { GrowScreen(vm) {} } }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("challenge_text")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("challenge_text")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -50,7 +50,7 @@ class GrowLookTest {
             )
         }
         showGrow()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("skill_row_cooking")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("skill_row_cooking")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("skill_row_cooking").performScrollTo().assertTextContains("2/5", substring = true)
         rule.onNodeWithTag("skill_row_cooking").assertTextContains("Step 2", substring = true)
     }
@@ -61,7 +61,7 @@ class GrowLookTest {
             container.logs.saveChallenge(ChallengeEntry(LocalDate.of(2027, 3, 19), null, null, "Talk to a stranger", true, "It was easy"))
         }
         showGrow()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("history_item")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("history_item")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("history_item").performScrollTo()
         rule.onNode(hasTestTag("history_item") and hasAnyDescendant(hasText("Talk to a stranger"))).assertExists()
         rule.onNode(hasTestTag("history_item") and hasAnyDescendant(hasText("It was easy"))).assertExists()

@@ -10,7 +10,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
@@ -25,7 +24,9 @@ import app.dailylife.core.grow.SkillStep
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.stats.ChallengeEntry
 import app.dailylife.core.stats.PracticeEntry
+import app.dailylife.eventually
 import app.dailylife.lock.MutableClock
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.Duration
@@ -60,7 +61,7 @@ class GrowTestApp : TestBase() {
 @Config(sdk = [34], qualifiers = "w412dp-h1200dp", application = GrowTestApp::class)
 class GrowTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private val app = ApplicationProvider.getApplicationContext<GrowTestApp>()
     private val container get() = app.container
@@ -95,14 +96,14 @@ class GrowTest {
         return vm
     }
 
-    private fun waitFor(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(tag: String) = rule.eventually { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun text(tag: String) =
         rule.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text }
 
     /** The state is worked out off the main thread, so it arrives a moment after the tap. */
     private fun waitForText(tag: String, expected: String) {
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().size == 1 && text(tag) == expected }
+        rule.eventually { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().size == 1 && text(tag) == expected }
     }
 
     private fun click(tag: String) { rule.onNodeWithTag(tag).tap() }
@@ -168,7 +169,7 @@ class GrowTest {
     fun anotherIdeaChangesSuggestionAndStaysForTheDay() {
         showGrow()
         click("challenge_another")
-        rule.waitUntil(HANG_GUARD_MS) { text("challenge_text") == ChallengePicker.forDate(Today, emptySet(), 1).en }
+        rule.eventually { text("challenge_text") == ChallengePicker.forDate(Today, emptySet(), 1).en }
         assertTrue(challenges().isEmpty())
     }
 
@@ -180,7 +181,7 @@ class GrowTest {
         click("challenge_own_save")
         val saved = eventually({ challenges() }) { it.isNotEmpty() }.single()
         assertEquals(ChallengeEntry(Today, null, null, "Call my uncle", false, ""), saved)
-        rule.waitUntil(HANG_GUARD_MS) { text("challenge_text") == "Call my uncle" }
+        rule.eventually { text("challenge_text") == "Call my uncle" }
     }
 
     @Test
@@ -281,7 +282,7 @@ class GrowTest {
             l.saveChallenge(ChallengeEntry(Today.minusDays(1), null, null, "newest", true, ""))
         }
         val vm = showGrow()
-        rule.waitUntil(HANG_GUARD_MS) { vm.state.value?.history?.size == 3 }
+        rule.eventually { vm.state.value?.history?.size == 3 }
         assertEquals(listOf("newest", "middle", "oldest kept"), vm.state.value!!.history.map { it.text })
         rule.onNodeWithTag("history").performScrollTo()
         rule.onAllNodesWithTag("history_item").assertCountEquals(3)
@@ -293,7 +294,7 @@ class GrowTest {
         runBlocking { container.logs.saveChallenge(ChallengeEntry(Today.minusDays(2), first.id, null, "x", true, "")) }
         showGrow()
         val expected = ChallengePicker.forDate(Today, setOf(first.id), 0)
-        rule.waitUntil(HANG_GUARD_MS) { text("challenge_text") == expected.en }
+        rule.eventually { text("challenge_text") == expected.en }
         assertTrue(expected.id != first.id)
     }
 
@@ -316,7 +317,7 @@ class GrowTest {
     fun theChallengeButtonsTakeAThumb() {
         showGrow()
         tapNear("challenge_another", 22)
-        rule.waitUntil(HANG_GUARD_MS) { text("challenge_text") == ChallengePicker.forDate(Today, emptySet(), 1).en }
+        rule.eventually { text("challenge_text") == ChallengePicker.forDate(Today, emptySet(), 1).en }
         tapNear("challenge_own", 22)
         waitFor("challenge_own_field")
     }

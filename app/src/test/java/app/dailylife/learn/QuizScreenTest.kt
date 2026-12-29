@@ -1,11 +1,11 @@
 package app.dailylife.learn
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.SavedStateHandle
 import app.dailylife.core.settings.Lang
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import org.junit.After
@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w412dp-h900dp")
 class QuizScreenTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private lateinit var fx: LearnFixture
     private lateinit var vm: QuizViewModel

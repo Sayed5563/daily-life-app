@@ -3,6 +3,7 @@ package app.dailylife
 import android.os.Looper
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.ViewModel
@@ -33,17 +34,27 @@ fun ViewModel.stopForTest() {
     }
 }
 
+/** Waits for [check]. What the page has to do comes to the main thread first, so that runs before each look, also when the check itself asks the database. */
+fun ComposeTestRule.eventually(check: () -> Boolean) = waitUntil(HANG_GUARD_MS) { waitForIdle(); check() }
+
 /** How long a page may go on moving before a tap on it gives up. */
 private const val SETTLE_MS = 20_000L
 
 /**
  * Taps what a finger could tap. A plain performClick on something scrolled out of sight taps an empty place and says nothing,
  * and the test then waits for what never comes. A page can move by itself while its data loads, so this looks and taps in one
- * go, scrolls again when it has moved away, and fails with the reason when there is still nothing to see.
+ * go, scrolls again when it has moved away, and fails with the reason when there is still nothing to see. What a tap opens can
+ * need the database first, so it also waits for the thing to come.
  */
 fun SemanticsNodeInteraction.tap(): SemanticsNodeInteraction {
     val end = System.currentTimeMillis() + SETTLE_MS
     while (true) {
+        val missing = runCatching { fetchSemanticsNode() }.exceptionOrNull()
+        if (missing != null) {
+            if (System.currentTimeMillis() > end) throw missing
+            Thread.sleep(10)
+            continue
+        }
         // Not everything stands on a page that scrolls.
         runCatching { performScrollTo() }
         var seen = false

@@ -1,17 +1,17 @@
 package app.dailylife.grow
 
-import app.dailylife.HANG_GUARD_MS
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.core.programme.Level
 import app.dailylife.core.settings.Lang
+import app.dailylife.eventually
+import app.dailylife.pageRule
 import app.dailylife.programme.ProgrammesViewModel
 import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w412dp-h1200dp", application = GrowTestApp::class)
 class GrowProgrammesTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private val app = ApplicationProvider.getApplicationContext<GrowTestApp>()
     private val container get() = app.container
@@ -48,7 +48,7 @@ class GrowProgrammesTest {
         val grow = GrowViewModel(container.library, container.logs, container.settings, app.clock, container.challengeSession, newId = { "id" })
         val programmes = ProgrammesViewModel(container.programmes, container.programmeLibrary, app.clock, container.photos).also { programmesVm = it }
         rule.setContent { DailyLifeTheme(lang) { GrowScreen(grow, programmes = programmes, onOpenSkill = {}) } }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(waitFor), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag(waitFor), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -85,7 +85,7 @@ class GrowProgrammesTest {
         rule.onNodeWithTag("programme_chip_${run.id}", useUnmergedTree = true).assertTextContains("Day 1 of ${run.programme.days}")
         app.clock.advance(Duration.ofDays(2))
         rule.runOnIdle { programmesVm.refresh() }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodesWithTag("dot_missed", useUnmergedTree = true).fetchSemanticsNodes().size == 2 }
+        rule.eventually { rule.onAllNodesWithTag("dot_missed", useUnmergedTree = true).fetchSemanticsNodes().size == 2 }
         rule.onNodeWithTag("programme_chip_${run.id}", useUnmergedTree = true).assertTextContains("Day 3 of ${run.programme.days}")
         rule.onAllNodesWithTag("dot_today", useUnmergedTree = true).assertCountEquals(1)
     }

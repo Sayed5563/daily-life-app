@@ -1,10 +1,10 @@
 package app.dailylife.limit
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import app.dailylife.core.limit.TimeLimitSession
 import app.dailylife.core.settings.Lang
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.motion.FakeHaptic
 import app.dailylife.ui.motion.LocalHaptic
@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w412dp-h915dp")
 class TimeUpHapticTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private val now = ZonedDateTime.ofInstant(Instant.parse("2027-03-20T13:00:00Z"), ZoneId.of("Europe/London"))
 

@@ -4,13 +4,13 @@ import app.dailylife.TestBase
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import app.dailylife.AppContainer
 import app.dailylife.DailyLifeApp
 import app.dailylife.HANG_GUARD_MS
 import app.dailylife.MainActivity
+import app.dailylife.activityRule
 import app.dailylife.core.prayer.Coordinates
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.settings.Place
@@ -47,7 +47,7 @@ class ArabicCityTestApp : TestBase() {
 @Config(sdk = [34], qualifiers = "w412dp-h500dp", application = ArabicCityTestApp::class)
 class LanguageSwitchTest {
     @get:Rule
-    val rule = createAndroidComposeRule<MainActivity>()
+    val rule = activityRule<MainActivity>()
 
     private fun has(tag: String) = rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
     private fun shows(text: String) = rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()

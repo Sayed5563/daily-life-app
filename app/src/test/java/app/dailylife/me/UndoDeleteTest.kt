@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
@@ -18,8 +17,10 @@ import app.dailylife.core.plan.Block
 import app.dailylife.core.plan.BlockKind
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.settings.Lang
+import app.dailylife.eventually
 import app.dailylife.lock.MutableClock
 import app.dailylife.me.settings.DaysScreen
+import app.dailylife.pageRule
 import app.dailylife.setup.FakeLocationFinder
 import app.dailylife.tap
 import app.dailylife.ui.motion.LocalMessages
@@ -40,7 +41,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w412dp-h1200dp", application = MeTestApp::class)
 class UndoDeleteTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private val app = ApplicationProvider.getApplicationContext<MeTestApp>()
     private val container get() = app.container
@@ -56,7 +57,7 @@ class UndoDeleteTest {
 
     private fun templates() = runBlocking { container.plan.templateBlocks().first()[DayTemplate.STUDENT].orEmpty() }
 
-    private fun waitFor(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(tag: String) = rule.eventually { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun <T> eventually(read: () -> T, ok: (T) -> Boolean) {
         val deadline = System.currentTimeMillis() + HANG_GUARD_MS

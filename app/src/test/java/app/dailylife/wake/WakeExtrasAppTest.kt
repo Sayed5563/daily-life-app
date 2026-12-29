@@ -19,7 +19,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
@@ -38,6 +37,7 @@ import app.dailylife.core.wake.WakeLevel
 import app.dailylife.core.wake.WakeTask
 import app.dailylife.core.wake.WakeTaskKind
 import app.dailylife.core.wake.WakeVibration
+import app.dailylife.emptyRule
 import app.dailylife.limit.AlarmPlayer
 import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -72,7 +72,7 @@ import org.robolectric.shadows.util.DataSource
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = WakeTestApp::class)
 class WakeExtrasAppTest {
-    @get:Rule val rule = createEmptyComposeRule()
+    @get:Rule val rule = emptyRule()
     private val app = ApplicationProvider.getApplicationContext<WakeTestApp>()
     private val wake get() = app.container.wake
     private val sounds get() = WakeSounds(app) { it.readText().startsWith("sound") }

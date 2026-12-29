@@ -4,14 +4,15 @@ import app.dailylife.TestBase
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.AppContainer
 import app.dailylife.DailyLifeApp
 import app.dailylife.MainActivity
+import app.dailylife.activityRule
 import app.dailylife.core.programme.Level
 import app.dailylife.lock.MutableClock
+import app.dailylife.pageRule
 import app.dailylife.tap
 import java.time.Duration
 import java.time.Instant
@@ -43,7 +44,7 @@ class FinishOnceTestApp : TestBase() {
 @Config(sdk = [34], application = FinishOnceTestApp::class)
 class FinishOnceTest {
     @get:org.junit.Rule
-    val rule = androidx.compose.ui.test.junit4.createComposeRule()
+    val rule = pageRule()
 
     private val app = ApplicationProvider.getApplicationContext<FinishOnceTestApp>()
     private val container get() = app.container

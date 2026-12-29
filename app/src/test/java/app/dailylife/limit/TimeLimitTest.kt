@@ -5,7 +5,6 @@ import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.media.AudioAttributes
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -17,6 +16,8 @@ import app.dailylife.core.plan.BlockKind
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.plan.Templates
 import app.dailylife.core.settings.Lang
+import app.dailylife.eventually
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.today.TodayTestApp
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -41,7 +42,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w412dp-h1200dp", application = TodayTestApp::class)
 class TimeLimitTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private val context = ApplicationProvider.getApplicationContext<DailyLifeApp>()
     private val container get() = context.container
@@ -238,7 +239,7 @@ class TimeLimitTest {
         rule.setContent {
             DailyLifeTheme(Lang.EN) { app.dailylife.today.FullDayScreen(vm, onBack = {}, activeLimit = running) }
         }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("now_marker")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("now_marker")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("limit_left_${gaming.id}", useUnmergedTree = true).assertExists()
         rule.onNodeWithText("20 min left", useUnmergedTree = true).assertExists()
     }

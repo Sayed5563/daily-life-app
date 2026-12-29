@@ -9,12 +9,12 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.DailyLifeApp
-import app.dailylife.HANG_GUARD_MS
 import app.dailylife.core.settings.Lang
+import app.dailylife.eventually
+import app.dailylife.pageRule
 import app.dailylife.stopForTest
 import app.dailylife.tap
 import app.dailylife.today.ArabicTodayTestApp
@@ -37,7 +37,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w412dp-h2400dp", application = TodayTestApp::class)
 class MealsScreenTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private enum class On { CARD, SCREEN, ADVICE, FILES }
 
@@ -68,8 +68,8 @@ class MealsScreenTest {
     private fun day(back: Long = 0) = runBlocking { repo.book.first().day(today.minusDays(back))!! }
     private fun file(text: String) = File(app.cacheDir, "file.json").apply { writeText(text) }.let(Uri::fromFile)
     private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
-    private fun waitFor(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-    private fun until(ok: () -> Boolean) = rule.waitUntil(HANG_GUARD_MS) { rule.waitForIdle(); ok() }
+    private fun waitFor(tag: String) = rule.eventually { rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+    private fun until(ok: () -> Boolean) = rule.eventually { ok() }
     private fun tap(tag: String) { waitFor(tag); rule.onNodeWithTag(tag).tap() }
 
     @Test fun withoutAPlanThereIsOnlyTheButton() {
@@ -101,7 +101,7 @@ class MealsScreenTest {
         until { day().chosen["a"] == 1 }
         tap("meal_eaten_a")
         until { "a" in day().eaten }
-        rule.waitUntil(HANG_GUARD_MS) { runCatching { node("meals_day_count").assertTextEquals("1 of 2 eaten") }.isSuccess }
+        rule.eventually { runCatching { node("meals_day_count").assertTextEquals("1 of 2 eaten") }.isSuccess }
         tap("meal_eaten_a")
         until { day().eaten.isEmpty() }
         tap("option_a_0")
@@ -137,7 +137,7 @@ class MealsScreenTest {
         until { day(1).chosen["b"] == 2 }
         assertTrue(day().isEmpty)
         tap("week_$today")
-        rule.waitUntil(HANG_GUARD_MS) { runCatching { node("meals_date").assertTextContains("Today", substring = true) }.isSuccess }
+        rule.eventually { runCatching { node("meals_date").assertTextContains("Today", substring = true) }.isSuccess }
     }
 
     @Test fun theCardShowsTheNextMealAndTicksIt() {

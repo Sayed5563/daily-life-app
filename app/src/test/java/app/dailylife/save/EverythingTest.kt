@@ -5,16 +5,16 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.DailyLifeApp
-import app.dailylife.HANG_GUARD_MS
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.things.Thing
 import app.dailylife.core.wake.WakeAlarm
+import app.dailylife.eventually
 import app.dailylife.meals.MadeUp
+import app.dailylife.pageRule
 import app.dailylife.run.MadeUpRuns
 import app.dailylife.stopForTest
 import app.dailylife.tap
@@ -47,7 +47,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w412dp-h2400dp", application = TodayTestApp::class)
 class EverythingTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = pageRule()
     private val app get() = ApplicationProvider.getApplicationContext<DailyLifeApp>()
     private val c get() = app.container
     private val everything by lazy { Everything(app, c) }
@@ -241,7 +241,7 @@ class EverythingTest {
         fill()
         val vm = SaveViewModel(everything, c) {}
         rule.setContent { DailyLifeTheme(Lang.EN) { SaveScreen(vm) {} } }
-        fun waitFor(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.waitForIdle(); rule.onAllNodes(hasTestTag(tag), true).fetchSemanticsNodes().isNotEmpty() }
+        fun waitFor(tag: String) = rule.eventually { rule.onAllNodes(hasTestTag(tag), true).fetchSemanticsNodes().isNotEmpty() }
         val file = Uri.fromFile(File(app.cacheDir, "mine.zip"))
         vm.save(app.contentResolver, file)
         waitFor("save_result")

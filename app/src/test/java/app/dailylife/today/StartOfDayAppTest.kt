@@ -8,20 +8,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import app.dailylife.DailyLifeApp
-import app.dailylife.HANG_GUARD_MS
 import app.dailylife.core.settings.Feature
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.things.Thing
 import app.dailylife.core.wake.WakeCategory
 import app.dailylife.core.wake.WakeEntry
 import app.dailylife.core.wake.WakeOutcome
+import app.dailylife.eventually
 import app.dailylife.tap
 import app.dailylife.ui.motion.FakeHaptic
 import app.dailylife.ui.motion.LocalHaptic
 import app.dailylife.ui.nav.AppNav
+import app.dailylife.activityRule
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.Clock
 import java.time.Instant
@@ -45,7 +45,7 @@ class MorningTodayTestApp : TodayTestApp() {
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w412dp-h1600dp", application = MorningTodayTestApp::class)
 class StartOfDayAppTest {
-    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val rule = activityRule<ComponentActivity>()
     private val c get() = (rule.activity.application as DailyLifeApp).container
     private val zone = TimeZone.getDefault()
 
@@ -53,7 +53,7 @@ class StartOfDayAppTest {
     @After fun tearDown() = TimeZone.setDefault(zone)
 
     private fun there(tag: String) = rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun until(what: () -> Boolean) = rule.waitUntil(HANG_GUARD_MS) { rule.waitForIdle(); what() }
+    private fun until(what: () -> Boolean) = rule.eventually { what() }
     private fun wake() = c.wake.settings.record(listOf(WakeEntry(Instant.parse("2027-03-20T06:30:00Z"), "Up", WakeCategory.OTHER, WakeOutcome.STOPPED)))
     private fun open() = rule.setContent { DailyLifeTheme(Lang.EN) { AppNav() } }
 
@@ -64,7 +64,7 @@ class StartOfDayAppTest {
         rule.runOnIdle { wake() }
         until { there("start_close") }
         rule.onAllNodes(hasTestTag("next_alarm")).assertCountEquals(0)
-        assertEquals(true, there("meals_card") && there("run_row"))
+        until { there("meals_card") && there("run_row") }
         rule.onNodeWithTag("start_prayer_text", useUnmergedTree = true).assertTextContains("Not ticked yet")
         // Its time is over, so the usual question comes.
         rule.onNodeWithTag("start_prayed").tap()

@@ -19,7 +19,6 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -41,6 +40,8 @@ import app.dailylife.core.settings.Lang
 import app.dailylife.core.settings.Place
 import app.dailylife.core.limit.TimeLimitRecord
 import app.dailylife.core.stats.PrayerMark
+import app.dailylife.eventually
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.Clock
@@ -113,7 +114,7 @@ private val AllOn = SystemChecks({ true }, { true }, { true })
 @Config(sdk = [34], qualifiers = "w412dp-h1200dp", application = TodayTestApp::class)
 class TodayScreenTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private val container get() = ApplicationProvider.getApplicationContext<DailyLifeApp>().container
 
@@ -132,7 +133,7 @@ class TodayScreenTest {
                 TodayScreen(vm, onSetCity = {}, onOpenPrayerSettings = onOpenPrayerSettings, onPlay = onPlay)
             }
         }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** Touch events do not reach a bottom sheet's own window under Robolectric, so sheets are clicked semantically. */
@@ -216,7 +217,7 @@ class TodayScreenTest {
         rule.onNodeWithTag("thing_a").performScrollTo().assertIsOff().tap()
         eventually(::done) { it == setOf("a") }
         // Saved is a moment before shown.
-        rule.waitUntil(HANG_GUARD_MS) { runCatching { rule.onNodeWithTag("thing_a").assertIsOn() }.isSuccess }
+        rule.eventually { runCatching { rule.onNodeWithTag("thing_a").assertIsOn() }.isSuccess }
         rule.onNodeWithTag("thing_a").tap()
         eventually(::done) { it.isEmpty() }
     }
@@ -312,7 +313,7 @@ class TodayScreenTest {
         runBlocking { container.settings.setZoneChangedNotice(true) }
         var opened = 0
         show(onOpenPrayerSettings = { opened++ })
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("Your time zone changed — check your city")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasText("Your time zone changed — check your city")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("banner_action_ZONE_CHANGED").tap()
         assertEquals(1, opened)
     }
@@ -329,7 +330,7 @@ class TodayScreenTest {
         val c = container
         val vm = TodayViewModel(c.settings, c.plan, c.logs, c.clock, c.challengeSession, AllOn)
         rule.setContent { DailyLifeTheme(Lang.EN) { TodayScreen(vm, onSetCity = {}) } }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("today_no_place")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("today_set_city").assertExists()
     }
 }

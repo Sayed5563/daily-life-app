@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ApplicationProvider
-import app.dailylife.HANG_GUARD_MS
 import app.dailylife.alarm.AlarmReceiver
 import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.alarm.Notifications
@@ -21,7 +19,9 @@ import app.dailylife.core.focus.FocusPlan
 import app.dailylife.core.settings.Feature
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.things.Thing
+import app.dailylife.eventually
 import app.dailylife.me.settings.FeatureSwitch
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import app.dailylife.wake.WakeTestApp
@@ -46,7 +46,7 @@ import org.robolectric.shadows.ShadowAlarmManager
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = WakeTestApp::class, qualifiers = "w412dp-h2400dp")
 class FocusAppTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = pageRule()
     private val app = ApplicationProvider.getApplicationContext<WakeTestApp>()
     private val c get() = app.container
     private val focus get() = c.focus
@@ -139,7 +139,7 @@ class FocusAppTest {
 
     @Test fun thePageStartsPausesAndFinishes() {
         rule.setContent { DailyLifeTheme(Lang.EN) { Column { FocusPage(c, {}, {}) } } }
-        fun until(ok: () -> Boolean) = rule.waitUntil(HANG_GUARD_MS) { ok() }
+        fun until(ok: () -> Boolean) = rule.eventually { ok() }
         fun there(tag: String) = rule.onAllNodes(hasTestTag(tag), true).fetchSemanticsNodes().isNotEmpty()
         fun press(tag: String) { until { there(tag) }; rule.onNodeWithTag(tag).tap() }
         press("focus_start_study")

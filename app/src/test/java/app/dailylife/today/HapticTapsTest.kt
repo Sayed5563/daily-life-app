@@ -1,10 +1,8 @@
 package app.dailylife.today
 
-import app.dailylife.HANG_GUARD_MS
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.DailyLifeApp
@@ -12,6 +10,8 @@ import app.dailylife.core.plan.BlockKind
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.plan.Templates
 import app.dailylife.core.settings.Lang
+import app.dailylife.eventually
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.motion.FakeHaptic
 import app.dailylife.ui.motion.LocalHaptic
@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w412dp-h1200dp", application = TodayTestApp::class)
 class HapticTapsTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private val container get() = ApplicationProvider.getApplicationContext<DailyLifeApp>().container
     private val haptic = FakeHaptic()
@@ -45,7 +45,7 @@ class HapticTapsTest {
                 }
             }
         }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("countdown")).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
     }
 

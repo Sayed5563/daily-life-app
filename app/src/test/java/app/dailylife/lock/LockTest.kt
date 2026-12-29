@@ -11,7 +11,6 @@ import android.view.accessibility.AccessibilityEvent
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertIsDisplayed
@@ -26,6 +25,7 @@ import app.dailylife.core.lock.ActiveUnlock
 import app.dailylife.core.lock.LockState
 import app.dailylife.core.lock.WaitState
 import app.dailylife.data.Book
+import app.dailylife.emptyRule
 import app.dailylife.tap
 import java.time.Clock
 import java.time.Duration
@@ -71,7 +71,7 @@ private const val YT = "com.google.android.youtube"
 @Config(sdk = [34], qualifiers = "w412dp-h915dp", application = LockTestApp::class)
 class LockTest {
     @get:Rule
-    val rule = createEmptyComposeRule()
+    val rule = emptyRule()
 
     private val app = ApplicationProvider.getApplicationContext<LockTestApp>()
     private val container get() = app.container

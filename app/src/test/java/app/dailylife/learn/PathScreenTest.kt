@@ -2,13 +2,13 @@ package app.dailylife.learn
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import app.dailylife.core.learn.LearnPath
 import app.dailylife.core.learn.LessonStatus
 import app.dailylife.core.settings.Lang
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import org.junit.Assert.assertEquals
@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w412dp-h2400dp")
 class PathScreenTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private val path: LearnPath = LearnJson.parsePath(
         javaClass.getResourceAsStream("/learn/sample-path.json")!!.bufferedReader().use { it.readText() },

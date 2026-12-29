@@ -19,7 +19,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
@@ -28,7 +27,6 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.AppContainer
 import app.dailylife.DailyLifeApp
-import app.dailylife.HANG_GUARD_MS
 import app.dailylife.adhan.AdhanFile
 import app.dailylife.alarm.AlarmReceiver
 import app.dailylife.alarm.AlarmScheduler
@@ -37,6 +35,8 @@ import app.dailylife.alarm.SystemEventsReceiver
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.wake.WakeAlarm
+import app.dailylife.emptyRule
+import app.dailylife.eventually
 import app.dailylife.limit.AlarmPlayer
 import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -93,7 +93,7 @@ class WakeTestApp : TestBase() {
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = WakeTestApp::class)
 class WakeTest {
-    @get:Rule val rule = createEmptyComposeRule()
+    @get:Rule val rule = emptyRule()
     private val app = ApplicationProvider.getApplicationContext<WakeTestApp>()
     private val wake get() = app.container.wake
     private val nm get() = app.getSystemService(NotificationManager::class.java)
@@ -439,7 +439,7 @@ class WakeTest {
             tap("wake_day_MONDAY"); tap("wake_more_options"); tap("wake_snooze_for_10")
             rule.onNodeWithTag("wake_name").performScrollTo().performTextInput("Exam")
             tap("wake_save")
-            rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("Exam · Mon", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            rule.eventually { rule.onAllNodes(hasText("Exam · Mon", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             assertEquals(10, wake.alarms.value.single().snoozeMinutes)
             rule.onNodeWithTag("wake_on_1").performScrollTo().assertIsOn().tap()
             rule.onNodeWithTag("wake_on_1").assertIsOff()

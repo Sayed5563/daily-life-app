@@ -8,7 +8,6 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
@@ -17,7 +16,9 @@ import androidx.test.core.app.ApplicationProvider
 import app.dailylife.core.programme.Level
 import app.dailylife.core.programme.Text
 import app.dailylife.core.settings.Lang
+import app.dailylife.eventually
 import app.dailylife.grow.GrowTestApp
+import app.dailylife.pageRule
 import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.Duration
@@ -37,7 +38,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w412dp-h1200dp", application = GrowTestApp::class)
 class ProgrammeScreenTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = pageRule()
 
     private val app = ApplicationProvider.getApplicationContext<GrowTestApp>()
     private val container get() = app.container
@@ -58,13 +59,13 @@ class ProgrammeScreenTest {
     private fun showPage(runId: String) {
         val v = newVm(runId)
         rule.setContent { DailyLifeTheme(Lang.EN) { ProgrammeScreen(v, { backs++ }, { finishedShown++ }) } }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("programme_calendar")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("programme_calendar")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun showFinished(runId: String) {
         val v = newVm(runId)
         rule.setContent { DailyLifeTheme(Lang.EN) { FinishedScreen(v, { backs++ }, { openedRun = it }) } }
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("finished_days")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("finished_days")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** Polls a database condition without blocking the UI thread's queue for long (the UI work must keep running). */
@@ -91,14 +92,14 @@ class ProgrammeScreenTest {
         val id = startRun()
         showPage(id)
         rule.onNodeWithTag("programme_done").tap()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("note_skip")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("note_skip")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("note_skip").tap()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("programme_undo")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("programme_undo")).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(run(id).days.getValue(1).done)
         rule.onNodeWithTag("programme_done").assertTextContains("Done ✓", substring = true)
 
         rule.onNodeWithTag("programme_undo").tap()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("programme_undo")).fetchSemanticsNodes().isEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("programme_undo")).fetchSemanticsNodes().isEmpty() }
         assertFalse(run(id).days.getValue(1).done)
     }
 
@@ -107,11 +108,11 @@ class ProgrammeScreenTest {
         val id = startRun()
         showPage(id)
         rule.onNodeWithTag("programme_note").tap()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("note_input")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("note_input")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("note_input").performTextInput("Up at 6:20")
         // The sheet's lower edge sits outside the small test window, so a touch would miss; invoke the click directly.
         rule.onNodeWithTag("note_save").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("note_row_1")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("note_row_1")).fetchSemanticsNodes().isNotEmpty() }
         assertEquals("Up at 6:20", run(id).days.getValue(1).note)
         rule.onNodeWithTag("note_text_1").performScrollTo().assertTextContains("Up at 6:20", substring = true)
     }
@@ -137,7 +138,7 @@ class ProgrammeScreenTest {
         rule.onNodeWithTag("programme_day_chip").assertTextContains("Day 1 of 14", substring = true)
         nextDay()
         rule.runOnIdle { vm.refresh() }
-        rule.waitUntil(HANG_GUARD_MS) { runCatching { rule.onNodeWithTag("programme_day_chip").assertTextContains("Day 2 of 14", substring = true) }.isSuccess }
+        rule.eventually { runCatching { rule.onNodeWithTag("programme_day_chip").assertTextContains("Day 2 of 14", substring = true) }.isSuccess }
         assertEquals("MISSED", calendarState(1))
         assertEquals("TODAY", calendarState(2))
     }
@@ -147,7 +148,7 @@ class ProgrammeScreenTest {
         val id = startRun()
         showPage(id)
         rule.onNodeWithTag("programme_stop").tap()
-        rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("programme_stop_confirm")).fetchSemanticsNodes().isNotEmpty() }
+        rule.eventually { rule.onAllNodes(hasTestTag("programme_stop_confirm")).fetchSemanticsNodes().isNotEmpty() }
         // Nothing happens until confirmed.
         assertEquals(RunState.ACTIVE, run(id).state)
         rule.onNodeWithTag("programme_stop_confirm").tap()

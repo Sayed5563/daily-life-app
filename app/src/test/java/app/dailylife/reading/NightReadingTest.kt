@@ -1,11 +1,9 @@
 package app.dailylife.reading
 
 import app.dailylife.TestBase
-import app.dailylife.HANG_GUARD_MS
 import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.semantics.SemanticsActions
@@ -20,6 +18,8 @@ import app.dailylife.MainActivity
 import app.dailylife.core.settings.AppSettings
 import app.dailylife.core.stats.ReadingEntry
 import app.dailylife.data.Book
+import app.dailylife.emptyRule
+import app.dailylife.eventually
 import app.dailylife.lock.MutableClock
 import app.dailylife.tap
 import java.time.Duration
@@ -52,7 +52,7 @@ class NightApp : TestBase() {
 @Config(sdk = [34], qualifiers = "w412dp-h915dp", application = NightApp::class)
 class NightReadingTest {
     @get:Rule
-    val rule = createEmptyComposeRule()
+    val rule = emptyRule()
 
     private val app = ApplicationProvider.getApplicationContext<NightApp>()
     private val container get() = app.container
@@ -77,7 +77,7 @@ class NightReadingTest {
         container.library.setCurrent("alchemist")
     }
 
-    private fun waitFor(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(tag: String) = rule.eventually { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun readingEntries() = runBlocking {
         container.logs.logs(LocalDate.of(2027, 3, 1), LocalDate.of(2027, 3, 31)).first().reading
@@ -101,7 +101,7 @@ class NightReadingTest {
         rule.onNodeWithText("118 / 208").assertIsDisplayed()
         app.clock.advance(Duration.ofMinutes(20))
         rule.onNodeWithTag("reading_save").tap()
-        rule.waitUntil(HANG_GUARD_MS) { readingEntries().isNotEmpty() }
+        rule.eventually { readingEntries().isNotEmpty() }
 
         assertEquals(listOf(ReadingEntry(LocalDate.of(2027, 3, 20), "alchemist", 6, 20)), readingEntries())
         assertEquals(118, runBlocking { container.library.currentBook.first() }!!.currentPage)
@@ -114,7 +114,7 @@ class NightReadingTest {
         launch("reading")
         waitFor("reading_book")
         rule.onNodeWithTag("reading_save").tap()
-        rule.waitUntil(HANG_GUARD_MS) { scenario!!.state == androidx.lifecycle.Lifecycle.State.DESTROYED || run {
+        rule.eventually { scenario!!.state == androidx.lifecycle.Lifecycle.State.DESTROYED || run {
             var f = false; scenario!!.onActivity { f = it.isFinishing }; f
         } }
         assertTrue(readingEntries().isEmpty())
@@ -219,7 +219,7 @@ class NightReadingTest {
         scenario!!.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
         app.clock.advance(Duration.ofMinutes(5))
         rule.onNodeWithTag("reading_save").tap()
-        rule.waitUntil(HANG_GUARD_MS) { readingEntries().isNotEmpty() }
+        rule.eventually { readingEntries().isNotEmpty() }
         assertEquals(15, readingEntries().single().minutes)
     }
 
