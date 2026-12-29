@@ -20,7 +20,8 @@ class FeatureSwitch(private val context: Context, private val container: AppCont
     suspend fun cannot(f: Feature): CannotHide? {
         val s = container.settings.settings.first()
         return when (f) {
-            Feature.RUNNING -> CannotHide.RUN_GOING_ON.takeIf { container.live.state.value != null }
+            Feature.RUNNING -> CannotHide.RUN_GOING_ON.takeIf { container.live.state.value != null || container.training.state.value != null }
+            Feature.WORKOUTS -> CannotHide.RUN_GOING_ON.takeIf { container.training.state.value != null }
             // The same rule as on its own page: not to be weakened in the night.
             Feature.NIGHT_LOCK -> CannotHide.NIGHT_LOCK_NOW.takeIf {
                 s.lock.enabled && NightLock.changesGuarded(ZonedDateTime.now(container.clock.withZone(s.place?.zone ?: container.clock.zone)), s.lock)
@@ -65,7 +66,7 @@ class FeatureSwitch(private val context: Context, private val container: AppCont
             Feature.PROFILES -> wake.setRules { it.copy(activeProfile = null) }
             Feature.QUIET_HOURS -> wake.setRules { it.copy(quiet = it.quiet.copy(on = false)) }
             Feature.QR_TASK -> wake.settings.run { setLook(look.value.copy(qr = false)) }
-            Feature.MEALS, Feature.RUNNING, Feature.QUICK_ALARMS, Feature.HISTORY, Feature.RINGING_LOOK, Feature.MONTH,
+            Feature.MEALS, Feature.RUNNING, Feature.WORKOUTS, Feature.QUICK_ALARMS, Feature.HISTORY, Feature.RINGING_LOOK, Feature.MONTH,
             Feature.TODAY_ALARM, Feature.TODAY_MEALS, Feature.TODAY_RUN, Feature.TODAY_START, Feature.TODAY_WEEK, Feature.WAKE_IDEAS -> Unit
         }
     }

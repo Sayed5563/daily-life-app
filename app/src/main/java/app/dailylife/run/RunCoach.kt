@@ -17,6 +17,8 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import app.dailylife.core.run.RunCue
+import app.dailylife.core.train.LiveWorkout
+import app.dailylife.core.train.TrainCue
 import app.dailylife.core.settings.Lang
 import app.dailylife.ui.inLanguage
 import app.dailylife.ui.locale
@@ -79,12 +81,20 @@ internal class RunCoach(context: Context, private val lang: Lang, private val ri
     }
 
     fun tell(cues: List<RunCue>) {
+        if (cues.isNotEmpty()) signal(cues.maxOf(::beeps)) { cues.map(::spoken) }
+    }
+
+    /** The same during a workout. A new exercise does not wait for the end of a sentence about the last one. */
+    fun tell(w: LiveWorkout, cues: List<TrainCue>) = cues.forEach { cue ->
+        if (cue != TrainCue.Tick) hush()
+        signal(when (cue) { TrainCue.Tick -> 1; is TrainCue.Begin -> 2; TrainCue.Finished -> 3 }) { listOfNotNull(spoken(w, cue)) }
+    }
+
+    private fun signal(beeps: Int, texts: RunWords.() -> List<String>) {
         if (closed || ringing()) return
-        val loudest = cues.maxByOrNull(::beeps) ?: return
-        if (choices.vibrate) attempt("vibration") { buzz(loudest) }
-        if (choices.sound) attempt("tone") { beep(beeps(loudest)) }
-        if (choices.voice && audio.mode == AudioManager.MODE_NORMAL) cues.forEach { cue ->
-            val text = words.spoken(cue)
+        if (choices.vibrate) attempt("vibration") { buzz(beeps) }
+        if (choices.sound) attempt("tone") { beep(beeps) }
+        if (choices.voice && audio.mode == AudioManager.MODE_NORMAL) words.texts().forEach { text ->
             if (ready) speak(text) else waiting += SystemClock.elapsedRealtime() to text
         }
     }
@@ -131,8 +141,8 @@ internal class RunCoach(context: Context, private val lang: Lang, private val ri
         main.postAtTime({ if (!closed && !ringing()) attempt("tone") { tone?.startTone(ToneGenerator.TONE_PROP_BEEP, 180) } }, BEEPS, SystemClock.uptimeMillis() + i * BEEP_EVERY)
     }
 
-    private fun buzz(cue: RunCue) {
-        val pattern = when (beeps(cue)) {
+    private fun buzz(times: Int) {
+        val pattern = when (times) {
             3 -> longArrayOf(0, 500, 200, 500)
             2 -> longArrayOf(0, 300, 150, 300)
             else -> longArrayOf(0, 200)

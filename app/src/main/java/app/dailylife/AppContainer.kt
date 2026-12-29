@@ -12,6 +12,7 @@ import app.dailylife.data.LogRepository
 import app.dailylife.data.ALL_MIGRATIONS
 import app.dailylife.run.RunLive
 import app.dailylife.run.RunRepository
+import app.dailylife.run.TrainLive
 import app.dailylife.learn.LearnRepository
 import app.dailylife.learn.LearnLibrary
 import app.dailylife.meals.MealRepository
@@ -70,6 +71,9 @@ class AppContainer(
 
     /** The run that is going on now, if any. */
     val live: RunLive by lazy { RunLive(File(appContext.filesDir, RunLive.FILE)) }
+
+    /** The workout that is going on now, if any. */
+    val training: TrainLive by lazy { TrainLive(File(appContext.filesDir, TrainLive.FILE)) }
 
     val focus: FocusTracker by lazy { FocusTracker(appContext, this, File(appContext.filesDir, FocusTracker.FILE)) }
 

@@ -78,6 +78,7 @@ import app.dailylife.core.run.RunAdvice
 import app.dailylife.core.run.RunSession
 import app.dailylife.core.run.RunStats
 import app.dailylife.core.run.StarterPlan
+import app.dailylife.core.train.Workout
 import app.dailylife.me.settings.SettingsPage
 import app.dailylife.today.MorningRow
 import app.dailylife.ui.components.AppCard
@@ -110,9 +111,10 @@ internal fun runProblem(context: Context): RunProblem? {
 /** The next run and everything around it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: () -> Unit, onSettings: () -> Unit, startNow: Boolean = false, onStarted: () -> Unit = {}) {
+fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: () -> Unit, onSettings: () -> Unit, startNow: Boolean = false, onStarted: () -> Unit = {}, onWorkout: () -> Unit = {}) {
     val shown by vm.ui.collectAsState()
     val active by vm.active.collectAsState()
+    val workout by vm.workout.collectAsState()
     val context = LocalContext.current
     RunTicker(vm)
     var problem by remember { mutableStateOf(runProblem(context)) }
@@ -135,7 +137,7 @@ fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: ()
         val ui = shown ?: return@LaunchedEffect
         if (!startNow) return@LaunchedEffect
         onStarted()
-        if (active != null) onRun() else ui.next?.takeIf { it.runs && ui.nextDate == ui.today && runProblem(context) == null }?.let(::start)
+        if (active != null) onRun() else if (workout != null) onWorkout() else ui.next?.takeIf { it.runs && ui.nextDate == ui.today && runProblem(context) == null }?.let(::start)
     }
 
     TabPage(
@@ -163,15 +165,15 @@ fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: ()
                     }
                 }
             }
-            NextRun(vm, ui, active == null, ::start)
-            ui.strength?.let { Strength(vm, it) }
+            NextRun(vm, ui, active == null && workout == null, ::start)
+            if (ui.workouts || workout != null) TrainCard(vm, ui, active == null, onWorkout) else ui.strength?.let { Strength(vm, it) }
             Numbers(ui.stats)
             Ahead(ui)
             RunCard(stringResource(R.string.run_kind_free), "run_free") {
                 Text(stringResource(R.string.run_free_sub), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     StarterPlan.freeMinutes.forEach { m ->
-                        SecondaryPill(stringResource(R.string.run_min, "$m"), RunArea, { start(StarterPlan.free(m)) }, Modifier.testTag("run_free_$m"), enabled = active == null)
+                        SecondaryPill(stringResource(R.string.run_min, "$m"), RunArea, { start(StarterPlan.free(m)) }, Modifier.testTag("run_free_$m"), enabled = active == null && workout == null)
                     }
                 }
             }
@@ -430,7 +432,13 @@ internal fun runLine(ui: RunUi): String {
 fun RunRow(vm: RunViewModel, onNow: () -> Unit, onOpen: () -> Unit) {
     val ui = vm.ui.collectAsState().value ?: return
     val active by vm.active.collectAsState()
+    val workout by vm.workout.collectAsState()
     RunTicker(vm)
-    val text = active?.let { stringResource(if (it.ended) R.string.run_not_saved else R.string.run_going_on) } ?: listOfNotNull(runLine(ui), vm.fit.collectAsState().value?.takeIf { it.planned }?.let { fitLine(it) }).joinToString("\n")
+    val train = when {
+        workout != null -> stringResource(R.string.train_going_on)
+        ui.workouts && ui.trainDate == ui.today -> stringResource(R.string.train_today, stringResource(if (ui.workout == Workout.A) R.string.train_a else R.string.train_b))
+        else -> null
+    }
+    val text = active?.let { stringResource(if (it.ended) R.string.run_not_saved else R.string.run_going_on) } ?: listOfNotNull(runLine(ui), train, vm.fit.collectAsState().value?.takeIf { it.planned }?.let { fitLine(it) }).joinToString("\n")
     MorningRow(FeatherRun, RunArea, stringResource(R.string.run_title), text, "run_row", "run_row_text") { if (active != null) onNow() else onOpen() }
 }

@@ -12,6 +12,12 @@ import app.dailylife.core.run.RunRecord
 import app.dailylife.core.run.RunSession
 import app.dailylife.core.run.RunStats
 import app.dailylife.core.run.runStats
+import app.dailylife.core.settings.Feature
+import app.dailylife.core.train.Felt
+import app.dailylife.core.train.TrainLog
+import app.dailylife.core.train.Workout
+import app.dailylife.core.train.beforeLong
+import app.dailylife.core.train.trainDay
 import app.dailylife.data.SettingsStore
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -36,7 +42,7 @@ sealed interface RunsFile {
 }
 
 /** Everything the running pages show. */
-data class RunUi(val state: RunState, val runs: List<RunRecord>, val today: LocalDate) {
+data class RunUi(val state: RunState, val runs: List<RunRecord>, val today: LocalDate, val workouts: Boolean = true) {
     val progress: RunProgress = state.progress
     val lastRun: LocalDate? = runs.filter { it.isRun }.maxOfOrNull { it.day }
     val next: RunSession? get() = progress.next
@@ -44,15 +50,21 @@ data class RunUi(val state: RunState, val runs: List<RunRecord>, val today: Loca
     val advice: RunAdvice = progress.advice(runs, today)
     val strength: RunSession? = progress.strength(runs, today)
     val stats: RunStats = runStats(runs, today)
+    private val ahead = progress.ahead(today, lastRun).take(20).toList()
+    val workout: Workout = TrainLog.next(runs)
+    val rounds: Int = TrainLog.rounds(runs, today)
+    val trainDate: LocalDate = trainDay(today, ahead, runs)
+    val longTomorrow: Boolean = beforeLong(today, ahead)
+    val trainedToday: Boolean get() = today in TrainLog.days(runs)
     val doneToday: RunRecord? get() = runs.firstOrNull { it.isRun && it.day == today }
 }
 
-class RunViewModel(private val repo: RunRepository, private val live: RunLive, settings: SettingsStore, private val clock: Clock, around: Flow<RunAround?> = flowOf(null)) : ViewModel() {
+class RunViewModel(private val repo: RunRepository, private val live: RunLive, settings: SettingsStore, private val clock: Clock, around: Flow<RunAround?> = flowOf(null), private val training: TrainLive) : ViewModel() {
     private val instant = MutableStateFlow(clock.instant())
 
     /** Null until it is read. */
     val ui: StateFlow<RunUi?> = combine(repo.state, repo.runs, instant, settings.settings) { state, runs, at, s ->
-        RunUi(state, runs, at.atZone(s.place?.zone ?: clock.zone).toLocalDate())
+        RunUi(state, runs, at.atZone(s.place?.zone ?: clock.zone).toLocalDate(), s.shows(Feature.WORKOUTS))
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Today's run beside today's prayers and meals. */
@@ -60,6 +72,27 @@ class RunViewModel(private val repo: RunRepository, private val live: RunLive, s
         .flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val active: StateFlow<ActiveRun?> = live.state
+
+    /** The workout that is going on. */
+    val workout: StateFlow<ActiveWorkout?> = training.state
+
+    fun startWorkout() {
+        val u = ui.value ?: return
+        val t = u.state.choices.train
+        if (live.state.value == null) training.start(u.workout, u.rounds, t.known, t.noRow)
+    }
+
+    fun train(what: TrainLive.() -> Unit) = training.what()
+
+    fun saveWorkout(felt: Felt, onSaved: () -> Unit) = viewModelScope.launch {
+        val w = training.state.value?.takeIf { it.ended }?.workout ?: return@launch
+        val u = ui.first { it != null }!!
+        repo.finish(w, felt, u.today, u.strength)
+        training.clear()
+        onSaved()
+    }
+
+    fun gym(onDone: (RunRecord) -> Unit) = viewModelScope.launch { ui.value?.let { onDone(repo.gym(it.today, it.strength)) } }
 
     private val _file = MutableStateFlow<RunsFile?>(null)
     val file: StateFlow<RunsFile?> = _file

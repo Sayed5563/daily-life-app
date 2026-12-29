@@ -53,7 +53,7 @@ class RunScreenTest {
     private val app get() = ApplicationProvider.getApplicationContext<DailyLifeApp>()
     private val repo get() = app.container.runs
     private val live get() = app.container.live
-    private val vm by lazy { RunViewModel(repo, live, app.container.settings, app.container.clock) }
+    private val vm by lazy { RunViewModel(repo, live, app.container.settings, app.container.clock, training = app.container.training) }
     private var page by mutableStateOf(On.HOME)
 
     @After fun tearDown() { vm.stopForTest(); live.clear(); live.flush(); app.container.db.close() }

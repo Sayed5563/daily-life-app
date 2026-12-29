@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.dailylife.R
 import app.dailylife.core.run.RunRecord
+import app.dailylife.core.train.TrainLog
 import app.dailylife.me.settings.SettingsPage
 import app.dailylife.ui.components.SecondaryPill
 import app.dailylife.ui.motion.LocalMessages
@@ -132,17 +133,17 @@ private const val PAGE = 50
 private fun LogRow(r: RunRecord, onDelete: () -> Unit) {
     val words = rememberRunWords()
     val date = r.day.format(DateTimeFormatter.ofPattern("EEE d MMM yyyy", LocalConfiguration.current.locales[0]))
-    val name = listOfNotNull(words.name(r.kind), r.km?.let { stringResource(R.string.run_km, kmText(it)) }).joinToString(" · ")
+    val name = listOfNotNull(TrainLog.workout(r)?.let { workoutName(it) } ?: if (TrainLog.gym(r)) stringResource(R.string.train_gym) else words.name(r.kind), r.km?.let { stringResource(R.string.run_km, kmText(it)) }).joinToString(" · ")
     app.dailylife.ui.components.AppCard(Modifier.fillMaxWidth().testTag("run_${r.id}")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(start = 20.dp, top = 14.dp, bottom = 14.dp)) {
                 Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Ink)
                 Text(date, style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
                 val details = listOfNotNull(
-                    clockText(if (r.isRun) r.runSeconds else r.totalSeconds), r.km?.takeIf { r.runSeconds > 0 }?.let { stringResource(R.string.run_per_km, paceText((r.runSeconds / it).toInt())) },
+                    clockText(if (r.isRun) r.runSeconds else r.totalSeconds).takeIf { !TrainLog.gym(r) }, r.km?.takeIf { r.runSeconds > 0 }?.let { stringResource(R.string.run_per_km, paceText((r.runSeconds / it).toInt())) },
                     effortName(r.effort), if (r.complete) null else stringResource(R.string.run_part_only),
                 )
-                Text(details.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
+                if (details.isNotEmpty()) Text(details.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = InkSecondary)
                 if (r.note.isNotBlank()) Text(r.note, style = MaterialTheme.typography.bodyMedium, color = Ink)
             }
             Box(Modifier.tap(onDelete, role = Role.Button, focusShape = CircleShape).size(52.dp).testTag("run_delete_${r.id}"), contentAlignment = Alignment.Center) {

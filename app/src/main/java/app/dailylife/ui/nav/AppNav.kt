@@ -117,6 +117,7 @@ import app.dailylife.run.RunLiveScreen
 import app.dailylife.run.RunLogScreen
 import app.dailylife.run.RunPlanScreen
 import app.dailylife.run.RunRow
+import app.dailylife.run.TrainLiveScreen
 import app.dailylife.run.RunScreen
 import app.dailylife.run.RunSettingsScreen
 import app.dailylife.run.RunViewModel
@@ -172,6 +173,7 @@ object Routes {
     const val MEALS_FILES = "meals/files"
     const val RUN = "run"
     const val RUN_LIVE = "run/now"
+    const val TRAIN_LIVE = "run/workout"
     const val RUN_PLAN = "run/plan"
     const val RUN_LOG = "run/log"
     const val RUN_SETTINGS = "run/settings"
@@ -202,7 +204,7 @@ object Routes {
 }
 
 /** Screens that fill the whole display: no bottom bar. */
-private val HiddenBar = setOf(Routes.SETUP, Routes.READING, Routes.THING_NEW, Routes.FOCUS_NEW, Routes.THING, Routes.RUN_LIVE, Routes.WAKE_NEW, Routes.WAKE_EDIT)
+private val HiddenBar = setOf(Routes.SETUP, Routes.READING, Routes.THING_NEW, Routes.FOCUS_NEW, Routes.THING, Routes.RUN_LIVE, Routes.TRAIN_LIVE, Routes.WAKE_NEW, Routes.WAKE_EDIT)
 
 /** Pages that come up from below, like a sheet, and go back down. */
 private val Sheets = setOf(Routes.WAKE_NEW, Routes.WAKE_EDIT)
@@ -420,11 +422,16 @@ fun AppNav(request: RouteRequest? = null) {
                 RunScreen(
                     runViewModel(container), onRun = { open(Routes.RUN_LIVE) },
                     onPlan = { open(Routes.RUN_PLAN) }, onLog = { open(Routes.RUN_LOG) },
-                    onSettings = { open(Routes.RUN_SETTINGS) }, startNow = runNow, onStarted = { runNow = false },
+                    onSettings = { open(Routes.RUN_SETTINGS) }, startNow = runNow, onStarted = { runNow = false }, onWorkout = { open(Routes.TRAIN_LIVE) },
                 )
             }
             page(growth, nav, swipe, backOwner, Routes.RUN_LIVE) { backStack ->
                 RunLiveScreen(
+                    runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) }), onDone = { back() }, onBack = { back() },
+                )
+            }
+            page(growth, nav, swipe, backOwner, Routes.TRAIN_LIVE) { backStack ->
+                TrainLiveScreen(
                     runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) }), onDone = { back() }, onBack = { back() },
                 )
             }
@@ -633,7 +640,7 @@ private fun mealsViewModel(
 private fun runViewModel(
     container: AppContainer,
     owner: androidx.lifecycle.ViewModelStoreOwner = androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner.current!!,
-): RunViewModel = viewModel(owner, factory = viewModelFactory { initializer { RunViewModel(container.runs, container.live, container.settings, container.clock, runAround(container)) } })
+): RunViewModel = viewModel(owner, factory = viewModelFactory { initializer { RunViewModel(container.runs, container.live, container.settings, container.clock, runAround(container), container.training) } })
 
 @Composable
 private fun weekViewModel(container: AppContainer): WeekViewModel = viewModel(factory = viewModelFactory { initializer { WeekViewModel(container) } })

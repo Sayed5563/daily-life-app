@@ -13,4 +13,7 @@ enum class Feature(
 
     /** Times to wake up at, offered in the evening. */
     WAKE_IDEAS,
+
+    /** The body exercises on the page of the runs. */
+    WORKOUTS,
 }

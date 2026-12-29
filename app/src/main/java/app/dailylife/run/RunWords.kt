@@ -4,6 +4,11 @@ import android.content.res.Resources
 import app.dailylife.R
 import app.dailylife.core.run.PaceRange
 import app.dailylife.core.run.RunCue
+import app.dailylife.core.train.LiveWorkout
+import app.dailylife.core.train.Move
+import app.dailylife.core.train.Phase
+import app.dailylife.core.train.TrainCue
+import app.dailylife.core.train.rung
 import app.dailylife.core.run.RunKind
 import app.dailylife.core.run.RunSession
 import app.dailylife.core.run.RunStep
@@ -40,6 +45,76 @@ internal fun kindName(kind: RunKind): Int = when (kind) {
     RunKind.STRENGTH -> R.string.run_kind_strength
     RunKind.FREE -> R.string.run_kind_free
     RunKind.OTHER -> R.string.run_kind_other
+}
+
+internal fun moveName(m: Move): Int = when (m) {
+    Move.WARM_MARCH -> R.string.train_m_warm_march
+    Move.WARM_ARMS -> R.string.train_m_warm_arms
+    Move.WARM_SQUAT -> R.string.train_m_warm_squat
+    Move.WARM_LUNGE -> R.string.train_m_warm_lunge
+    Move.SQUAT -> R.string.train_m_squat
+    Move.SQUAT_ONE -> R.string.train_m_squat_one
+    Move.PUSH_KNEES -> R.string.train_m_push_knees
+    Move.PUSH -> R.string.train_m_push
+    Move.PUSH_FEET -> R.string.train_m_push_feet
+    Move.BRIDGE -> R.string.train_m_bridge
+    Move.BRIDGE_FAR -> R.string.train_m_bridge_far
+    Move.BRIDGE_ONE -> R.string.train_m_bridge_one
+    Move.BRIDGE_ONE_FAR -> R.string.train_m_bridge_one_far
+    Move.ROW -> R.string.train_m_row
+    Move.ROW_FAR -> R.string.train_m_row_far
+    Move.CALF -> R.string.train_m_calf
+    Move.CALF_ONE -> R.string.train_m_calf_one
+    Move.CALF_STEP -> R.string.train_m_calf_step
+    Move.PLANK_KNEES -> R.string.train_m_plank_knees
+    Move.PLANK -> R.string.train_m_plank
+    Move.PLANK_LEG -> R.string.train_m_plank_leg
+    Move.SPLIT -> R.string.train_m_split
+    Move.SPLIT_CHAIR -> R.string.train_m_split_chair
+    Move.PIKE -> R.string.train_m_pike
+    Move.PIKE_FEET -> R.string.train_m_pike_feet
+    Move.SNOW -> R.string.train_m_snow
+    Move.SNOW_BOTTLES -> R.string.train_m_snow_bottles
+    Move.CALF_BENT -> R.string.train_m_calf_bent
+    Move.CALF_BENT_ONE -> R.string.train_m_calf_bent_one
+    Move.SIDE_KNEES -> R.string.train_m_side_knees
+    Move.SIDE -> R.string.train_m_side
+    Move.SIDE_LEG -> R.string.train_m_side_leg
+}
+
+internal fun moveTip(m: Move): Int = when (m) {
+    Move.WARM_MARCH -> R.string.train_t_warm_march
+    Move.WARM_ARMS -> R.string.train_t_warm_arms
+    Move.WARM_SQUAT -> R.string.train_t_warm_squat
+    Move.WARM_LUNGE -> R.string.train_t_warm_lunge
+    Move.SQUAT -> R.string.train_t_squat
+    Move.SQUAT_ONE -> R.string.train_t_squat_one
+    Move.PUSH_KNEES -> R.string.train_t_push_knees
+    Move.PUSH -> R.string.train_t_push
+    Move.PUSH_FEET -> R.string.train_t_push_feet
+    Move.BRIDGE -> R.string.train_t_bridge
+    Move.BRIDGE_FAR -> R.string.train_t_bridge_far
+    Move.BRIDGE_ONE -> R.string.train_t_bridge_one
+    Move.BRIDGE_ONE_FAR -> R.string.train_t_bridge_one_far
+    Move.ROW -> R.string.train_t_row
+    Move.ROW_FAR -> R.string.train_t_row_far
+    Move.CALF -> R.string.train_t_calf
+    Move.CALF_ONE -> R.string.train_t_calf_one
+    Move.CALF_STEP -> R.string.train_t_calf_step
+    Move.PLANK_KNEES -> R.string.train_t_plank_knees
+    Move.PLANK -> R.string.train_t_plank
+    Move.PLANK_LEG -> R.string.train_t_plank_leg
+    Move.SPLIT -> R.string.train_t_split
+    Move.SPLIT_CHAIR -> R.string.train_t_split_chair
+    Move.PIKE -> R.string.train_t_pike
+    Move.PIKE_FEET -> R.string.train_t_pike_feet
+    Move.SNOW -> R.string.train_t_snow
+    Move.SNOW_BOTTLES -> R.string.train_t_snow_bottles
+    Move.CALF_BENT -> R.string.train_t_calf_bent
+    Move.CALF_BENT_ONE -> R.string.train_t_calf_bent_one
+    Move.SIDE_KNEES -> R.string.train_t_side_knees
+    Move.SIDE -> R.string.train_t_side
+    Move.SIDE_LEG -> R.string.train_t_side_leg
 }
 
 /** The texts of a run, on the screen and spoken, in the language of [r]. */
@@ -92,6 +167,28 @@ internal class RunWords(private val r: Resources) {
         RunCue.Finished -> r.getString(R.string.run_say_finished)
         RunCue.Paused -> r.getString(R.string.run_say_paused)
         RunCue.Resumed -> r.getString(R.string.run_say_resumed)
+    }
+
+    /** Null: a beep says it all. */
+    fun spoken(w: LiveWorkout, cue: TrainCue): String? = when (cue) {
+        TrainCue.Tick -> null
+        TrainCue.Finished -> r.getString(R.string.train_say_finished)
+        is TrainCue.Begin -> cue.step.let { s ->
+            val name = r.getString(moveName(s.move))
+            when (s.phase) {
+                Phase.WARM -> "$name. ${both(s.seconds!!)}"
+                Phase.REST -> r.getString(R.string.train_say_rest, both(s.seconds!!), name)
+                Phase.READY -> if (s.side == 2) r.getString(R.string.train_say_other_side) else r.getString(R.string.train_say_ready, name, both(w.place(s.slot!!).target))
+                Phase.WORK -> if (s.seconds != null) r.getString(R.string.run_say_go) else {
+                    val p = w.place(s.slot!!)
+                    val rung = s.slot!!.rung(p)
+                    listOfNotNull(
+                        name, if (rung.slow) r.getString(R.string.train_slowly) else null,
+                        r.getQuantityString(if (rung.sides) R.plurals.train_say_times_side else R.plurals.train_say_times, p.target, "${p.target}"),
+                    ).joinToString(". ")
+                }
+            }
+        }
     }
 
     private fun minutes(n: Int) = r.getQuantityString(R.plurals.run_say_minutes, n, "$n")

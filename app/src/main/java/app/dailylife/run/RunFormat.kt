@@ -17,6 +17,11 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import kotlin.math.roundToInt
 import kotlinx.serialization.Serializable
+import app.dailylife.core.train.LiveWorkout
+import app.dailylife.core.train.Place
+import app.dailylife.core.train.Slot
+import app.dailylife.core.train.Workout
+import app.dailylife.core.train.fit
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -121,6 +126,8 @@ data class RunChoices(
     val rate: Int = NORMAL_RATE,
     /** When the user usually runs, or null. */
     val time: String? = null,
+    /** Where the user is with the body exercises. */
+    val train: TrainChoices = TrainChoices(),
 ) {
     internal val voiceRate: Int get() = rate.coerceIn(50, 150)
 
@@ -133,6 +140,36 @@ data class RunChoices(
         val Rates = listOf(70, NORMAL_RATE, 105)
     }
 }
+
+@Serializable
+data class SavedPlace(val rung: Int, val target: Int)
+
+/** [places]: by the name of the [Slot]. [noRow]: there is nothing safe to pull on. */
+@Serializable
+data class TrainChoices(val places: Map<String, SavedPlace> = emptyMap(), val noRow: Boolean = false) {
+    internal val known: Map<Slot, Place> get() = places.toPlaces()
+    internal fun with(new: Map<Slot, Place>) = copy(places = places + new.toSaved())
+}
+
+internal fun Map<String, SavedPlace>.toPlaces(): Map<Slot, Place> =
+    Slot.entries.mapNotNull { s -> this[s.name]?.let { s to s.fit(Place(it.rung, it.target)) } }.toMap()
+internal fun Map<Slot, Place>.toSaved() = map { (s, p) -> s.name to SavedPlace(p.rung, p.target) }.toMap()
+
+/** The workout that is going on, as it is kept in a file. */
+@Serializable
+internal data class WorkoutDto(
+    val id: String, val workout: Workout, val rounds: Int, val places: Map<String, SavedPlace>, val noRow: Boolean, val startedAt: Long, val step: Int,
+    val stepMs: Long, val elapsed: Long, val done: List<Int>, val touched: List<String>, val ended: Boolean,
+) {
+    /** It waits for the user: nobody knows what happened while the app was closed. */
+    fun toWorkout(now: Long) = LiveWorkout(
+        id, workout, rounds, places.toPlaces(), noRow, startedAt, now, step.coerceAtLeast(0), stepMs, elapsed, true, done.toSet(),
+        Slot.entries.filter { it.name in touched }.toSet(),
+    )
+}
+
+internal fun LiveWorkout.toDto(ended: Boolean) =
+    WorkoutDto(id, workout, rounds, places.toSaved(), noRow, startedAt, step, stepMs, elapsed, done.toList(), touched.map { it.name }, ended)
 
 @Serializable
 internal data class SavedRun(

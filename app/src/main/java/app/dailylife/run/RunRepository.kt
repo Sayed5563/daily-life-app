@@ -8,6 +8,9 @@ import app.dailylife.core.run.RunProgress
 import app.dailylife.core.run.RunRecord
 import app.dailylife.core.run.RunSession
 import app.dailylife.core.run.StarterPlan
+import app.dailylife.core.train.Felt
+import app.dailylife.core.train.LiveWorkout
+import app.dailylife.core.train.TrainLog
 import app.dailylife.data.AppDatabase
 import app.dailylife.data.RunEntity
 import app.dailylife.data.RunStateEntity
@@ -92,6 +95,23 @@ class RunRepository(private val db: AppDatabase, private val clock: Clock) {
     suspend fun strengthDone(session: RunSession, today: LocalDate): RunRecord {
         val at = clock.millis()
         return add(RunRecord("s$at", at, today, session.key, RunKind.STRENGTH, session.week, 0, session.strength * 60))
+    }
+
+    /** Keeps a workout, with the places for the next time. The same one a second time changes nothing. [session]: the strength of the plan it counts for. */
+    suspend fun finish(w: LiveWorkout, felt: Felt, today: LocalDate, session: RunSession?): RunRecord = db.withTransaction {
+        val id = TrainLog.id(w.workout, w.startedAt)
+        val new = runs.first().none { it.id == id }
+        val record = add(
+            RunRecord(id, clock.millis(), today, session?.key ?: HOME, RunKind.STRENGTH, session?.week ?: 0, 0, (w.elapsed / 1000).toInt(), effort = felt.ordinal + 2),
+        )
+        if (new) change { it.choices.copy(train = it.choices.train.with(w.after(felt)).copy(noRow = w.noRow)) }
+        record
+    }
+
+    /** A day at the gym counts like a workout. */
+    suspend fun gym(today: LocalDate, session: RunSession?): RunRecord {
+        val at = clock.millis()
+        return add(RunRecord(TrainLog.id(null, at), at, today, session?.key ?: HOME, RunKind.STRENGTH, session?.week ?: 0, 0, 0))
     }
 
     private suspend fun add(record: RunRecord) = db.withTransaction {
@@ -213,6 +233,7 @@ class RunRepository(private val db: AppDatabase, private val clock: Clock) {
         val merged = mine.copy(
             starterAt = if (mine.starterAt == 0) choices.starterAt.coerceIn(0, StarterPlan.plan.sessions.size) else mine.starterAt,
             marathonAt = if (samePlan && mine.marathonAt == 0) choices.marathonAt.coerceIn(0, MAX_PLACE) else mine.marathonAt,
+            train = if (mine.train == TrainChoices()) choices.train else mine.train,
             goal = mine.goal ?: choices.goal, marathon = mine.marathon || samePlan && choices.marathon,
         ).let {
             // On an empty app the rest is taken too: the run days, voice and vibration.
@@ -261,6 +282,8 @@ class RunRepository(private val db: AppDatabase, private val clock: Clock) {
     companion object {
         private const val CHOICES = "choices"
         private const val PLAN = "plan"
+        /** The session of a workout that is in no plan. */
+        private const val HOME = "home"
         private const val MAX_PLAN = 450_000
         private const val MAX_PLACE = 420
         private const val OLD_PREFIX = "sayedhelth"

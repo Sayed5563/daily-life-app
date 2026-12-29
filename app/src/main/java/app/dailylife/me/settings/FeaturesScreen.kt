@@ -38,6 +38,7 @@ private val Feature.texts: Triple<Int, Int, Int?>
     get() = when (this) {
         Feature.MEALS -> Triple(R.string.tab_meals, R.string.feat_meals, null)
         Feature.RUNNING -> Triple(R.string.tab_run, R.string.feat_run, R.string.feat_run_off)
+        Feature.WORKOUTS -> Triple(R.string.feat_workouts_name, R.string.feat_workouts, null)
         Feature.THINGS -> Triple(R.string.things_title, R.string.feat_things, R.string.feat_things_off)
         Feature.GAMING -> Triple(R.string.tile_gaming, R.string.feat_gaming, R.string.feat_gaming_off)
         Feature.NIGHT_LOCK -> Triple(R.string.me_row_lock, R.string.feat_lock, R.string.feat_lock_off)
@@ -59,7 +60,7 @@ private val Feature.texts: Triple<Int, Int, Int?>
     }
 
 private val GROUPS = listOf(
-    R.string.feat_pages to listOf(Feature.MEALS, Feature.RUNNING),
+    R.string.feat_pages to listOf(Feature.MEALS, Feature.RUNNING, Feature.WORKOUTS),
     R.string.feat_alarm to listOf(
         Feature.WAKE_IDEAS, Feature.FOCUS, Feature.TIMER, Feature.QUICK_ALARMS, Feature.PROFILES, Feature.QUIET_HOURS, Feature.HISTORY, Feature.RINGING_LOOK, Feature.QR_TASK,
     ),
@@ -91,7 +92,7 @@ fun FeaturesScreen(container: AppContainer, onBack: () -> Unit) {
                 Text(stringResource(title), style = MaterialTheme.typography.cardTitle, color = Ink, modifier = Modifier.padding(horizontal = 4.dp))
                 AppCard(Modifier.fillMaxWidth()) {
                     // A page that is hidden has no line on Today either.
-                    val gone = setOfNotNull(Feature.TODAY_MEALS.takeIf { Feature.MEALS in s.hidden }, Feature.TODAY_RUN.takeIf { Feature.RUNNING in s.hidden })
+                    val gone = setOfNotNull(Feature.TODAY_MEALS.takeIf { Feature.MEALS in s.hidden }, Feature.TODAY_RUN.takeIf { Feature.RUNNING in s.hidden }, Feature.WORKOUTS.takeIf { Feature.RUNNING in s.hidden })
                     (features - gone).forEach { f ->
                         val (name, sub, off) = f.texts
                         SwitchRow(stringResource(name), stringResource(sub), f !in s.hidden, "feature_${f.name}") { on ->
