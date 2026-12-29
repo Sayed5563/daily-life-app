@@ -2,9 +2,9 @@ package app.dailylife
 
 import android.os.Looper
 import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
@@ -33,14 +33,26 @@ fun ViewModel.stopForTest() {
     }
 }
 
+/** How long a page may go on moving before a tap on it gives up. */
+private const val SETTLE_MS = 20_000L
+
 /**
  * Taps what a finger could tap. A plain performClick on something scrolled out of sight taps an empty place and says nothing,
- * and the test then waits for what never comes. A page can move by itself while its data loads, so this scrolls right before
- * the tap, and fails at once when there is still nothing to see.
+ * and the test then waits for what never comes. A page can move by itself while its data loads, so this looks and taps in one
+ * go, scrolls again when it has moved away, and fails with the reason when there is still nothing to see.
  */
 fun SemanticsNodeInteraction.tap(): SemanticsNodeInteraction {
-    // Not everything stands on a page that scrolls.
-    runCatching { performScrollTo() }
-    assertIsDisplayed()
-    return performClick()
+    val end = System.currentTimeMillis() + SETTLE_MS
+    while (true) {
+        // Not everything stands on a page that scrolls.
+        runCatching { performScrollTo() }
+        var seen = false
+        performTouchInput {
+            seen = visibleSize.width > 0 && visibleSize.height > 0
+            if (seen) click()
+        }
+        if (seen) return this
+        if (System.currentTimeMillis() > end) throw AssertionError("Nothing to tap, it is out of sight: ${fetchSemanticsNode().config}")
+        Thread.sleep(10)
+    }
 }
