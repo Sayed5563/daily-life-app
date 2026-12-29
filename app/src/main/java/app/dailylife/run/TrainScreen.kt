@@ -214,7 +214,7 @@ private fun Now(vm: RunViewModel, w: LiveWorkout) {
     }
     val picture = stringResource(R.string.train_picture)
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Surface).padding(8.dp)) {
-        MoveDrawing(step.move, rung?.slow == true, !w.paused, Modifier.fillMaxWidth().height(184.dp).semantics { contentDescription = picture }.testTag("train_picture"))
+        MoveDrawing(step.move, rung?.slow == true, !w.paused, Modifier.fillMaxWidth().height(224.dp).semantics { contentDescription = picture }.testTag("train_picture"))
     }
     val name = stringResource(moveName(step.move))
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

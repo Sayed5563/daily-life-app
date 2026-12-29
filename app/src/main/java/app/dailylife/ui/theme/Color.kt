@@ -12,7 +12,7 @@ import java.time.ZonedDateTime
 /** Set by [DailyLifeTheme]. Whatever reads a colour below, in a composition or while drawing, follows it by itself. */
 internal var darkColours by mutableStateOf(false)
 
-internal fun pick(light: Color, dark: Color) = if (darkColours) dark else light
+private fun pick(light: Color, dark: Color) = if (darkColours) dark else light
 
 val Slate = Color(0xFF2E3A55)
 val Night = Color(0xFF1F2433)
