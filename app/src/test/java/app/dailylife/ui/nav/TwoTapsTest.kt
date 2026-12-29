@@ -5,12 +5,11 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import app.dailylife.DailyLifeApp
 import app.dailylife.HANG_GUARD_MS
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.today.TodayTestApp
 import app.dailylife.ui.theme.DailyLifeTheme
 import kotlinx.coroutines.flow.first
@@ -44,9 +43,9 @@ class TwoTapsTest {
 
     @Test fun backThreeTimesClosesOnePage() {
         open()
-        rule.onNodeWithTag("tab_me").performClick()
+        rule.onNodeWithTag("tab_me").tap()
         wait("row_language")
-        rule.onNodeWithTag("row_language").performScrollTo().performClick()
+        rule.onNodeWithTag("row_language").tap()
         gone("me_screen")
         quick("back", 3)
         gone("back")
@@ -57,9 +56,9 @@ class TwoTapsTest {
 
     @Test fun aNewAlarmIsSavedOnce() {
         open()
-        rule.onNodeWithTag("tab_wake").performClick()
+        rule.onNodeWithTag("tab_wake").tap()
         wait("wake_add")
-        rule.onNodeWithTag("wake_add").performClick()
+        rule.onNodeWithTag("wake_add").tap()
         wait("wake_save")
         quick("wake_save", 3)
         gone("wake_edit")
@@ -69,7 +68,7 @@ class TwoTapsTest {
 
     @Test fun aNewThingIsSavedOnce() {
         open()
-        rule.onNodeWithTag("add_thing").performScrollTo().performClick()
+        rule.onNodeWithTag("add_thing").tap()
         wait("thing_page")
         rule.onNodeWithTag("thing_name").performTextInput("Read")
         quick("thing_save", 3)
@@ -81,7 +80,7 @@ class TwoTapsTest {
 
     @Test fun aPageThatWasLeftOpensNothing() {
         open()
-        rule.onNodeWithTag("tab_run").performClick()
+        rule.onNodeWithTag("tab_run").tap()
         wait("run_to_settings")
         val settings = rule.onNodeWithTag("run_to_settings").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
         rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed(); settings() }

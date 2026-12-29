@@ -11,8 +11,8 @@ import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.test.performClick
 import androidx.core.app.ActivityOptionsCompat
+import app.dailylife.tap
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import androidx.compose.ui.test.hasTestTag
@@ -83,7 +83,7 @@ class PermissionGuideTest {
         rule.waitForIdle()
         shadowOf(activity!!.packageManager).setShouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS, rationale)
         shadowOf(app).clearNextStartedActivities()
-        rule.onNodeWithTag("perm_reminders_action").performClick()
+        rule.onNodeWithTag("perm_reminders_action").tap()
         rule.waitForIdle()
     }
 

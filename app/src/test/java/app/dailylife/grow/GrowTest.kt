@@ -13,7 +13,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
@@ -27,6 +26,7 @@ import app.dailylife.core.settings.Lang
 import app.dailylife.core.stats.ChallengeEntry
 import app.dailylife.core.stats.PracticeEntry
 import app.dailylife.lock.MutableClock
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.Duration
 import java.time.Instant
@@ -105,7 +105,7 @@ class GrowTest {
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().size == 1 && text(tag) == expected }
     }
 
-    private fun click(tag: String) { rule.onNodeWithTag(tag).performScrollTo().performClick() }
+    private fun click(tag: String) { rule.onNodeWithTag(tag).tap() }
     private fun sheetClick(tag: String) { rule.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick) }
 
     private fun challenges(from: LocalDate = Today.minusDays(100), to: LocalDate = Today) =

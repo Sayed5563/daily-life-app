@@ -10,7 +10,6 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.HANG_GUARD_MS
 import app.dailylife.alarm.AlarmReceiver
@@ -23,6 +22,7 @@ import app.dailylife.core.settings.Feature
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.things.Thing
 import app.dailylife.me.settings.FeatureSwitch
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import app.dailylife.wake.WakeTestApp
 import java.io.File
@@ -141,7 +141,7 @@ class FocusAppTest {
         rule.setContent { DailyLifeTheme(Lang.EN) { Column { FocusPage(c, {}, {}) } } }
         fun until(ok: () -> Boolean) = rule.waitUntil(HANG_GUARD_MS) { ok() }
         fun there(tag: String) = rule.onAllNodes(hasTestTag(tag), true).fetchSemanticsNodes().isNotEmpty()
-        fun press(tag: String) { until { there(tag) }; rule.onNodeWithTag(tag).performClick() }
+        fun press(tag: String) { until { there(tag) }; rule.onNodeWithTag(tag).tap() }
         press("focus_start_study")
         until { there("focus_pause") }
         val clock = rule.onNodeWithTag("focus_clock").fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text)!!.joinToString()

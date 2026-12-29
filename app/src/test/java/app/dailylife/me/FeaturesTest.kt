@@ -1,5 +1,6 @@
 package app.dailylife.me
 
+import app.dailylife.tap
 import app.dailylife.ui.theme.Paint
 import app.dailylife.ui.theme.Edges
 import app.dailylife.ui.theme.Design
@@ -12,8 +13,6 @@ import android.Manifest
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.HANG_GUARD_MS
 import app.dailylife.alarm.AlarmScheduler
@@ -133,16 +132,16 @@ class FeaturesTest {
         rule.setContent { DailyLifeTheme(Lang.EN) { FeaturesScreen(c) {} } }
         until { there("feature_MEALS") }
         Feature.entries.forEach { rule.onNodeWithTag("feature_${it.name}").assertExists() }
-        rule.onNodeWithTag("feature_GAMING").performScrollTo().performClick()
+        rule.onNodeWithTag("feature_GAMING").tap()
         until { there("feature_what") }
-        rule.onNodeWithTag("feature_no").performClick()
+        rule.onNodeWithTag("feature_no").tap()
         assertTrue(settings().shows(Feature.GAMING))
-        rule.onNodeWithTag("feature_GAMING").performClick()
+        rule.onNodeWithTag("feature_GAMING").tap()
         until { there("feature_yes") }
-        rule.onNodeWithTag("feature_yes").performClick()
+        rule.onNodeWithTag("feature_yes").tap()
         until { !settings().shows(Feature.GAMING) }
         // Nothing acts by itself here, so there is nothing to ask.
-        rule.onNodeWithTag("feature_MEALS").performScrollTo().performClick()
+        rule.onNodeWithTag("feature_MEALS").tap()
         until { !settings().shows(Feature.MEALS) }
     }
 
@@ -180,11 +179,11 @@ class FeaturesTest {
     @Test fun aColourIsUsedAtOnceAndKept() {
         rule.setContent { DailyLifeTheme(Lang.EN) { LookScreen {} } }
         until { there("paint_BLUE") }
-        listOf("paint_BLUE", "backdrop_PURE", "big_TWO", "edges_SOFT").forEach { rule.onNodeWithTag(it).performScrollTo().performClick(); rule.waitForIdle() }
+        listOf("paint_BLUE", "backdrop_PURE", "big_TWO", "edges_SOFT").forEach { rule.onNodeWithTag(it).tap(); rule.waitForIdle() }
         val want = Design(Paint.BLUE, Backdrop.PURE, BigCard.TWO, Edges.SOFT)
         assertEquals(want, app.savedDesign())
         assertEquals(Paint.BLUE.light, Accent)
-        rule.onNodeWithTag("look_reset").performScrollTo().performClick()
+        rule.onNodeWithTag("look_reset").tap()
         rule.waitForIdle()
         assertEquals(Design(), app.savedDesign())
         assertFalse(there("look_reset"))

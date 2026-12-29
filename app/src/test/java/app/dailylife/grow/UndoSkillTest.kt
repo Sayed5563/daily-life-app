@@ -10,14 +10,13 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.core.grow.Skill
 import app.dailylife.core.grow.SkillStep
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.ui.motion.LocalMessages
 import app.dailylife.ui.motion.MessageHostView
 import app.dailylife.ui.motion.rememberMessageHost
@@ -84,11 +83,11 @@ class UndoSkillTest {
     @Test
     fun deletingASkillShowsUndoAndUndoPutsItBackInTheSamePlace() {
         showSkill("s2")
-        rule.onNodeWithTag("skill_delete").performScrollTo().performClick()
+        rule.onNodeWithTag("skill_delete").tap()
         eventually(::skills) { it.map { s -> s.id } == listOf("s1", "s3") }
         rule.onNodeWithText("Deleted").assertIsDisplayed()
 
-        rule.onNodeWithTag("message_action").performClick()
+        rule.onNodeWithTag("message_action").tap()
         eventually(::skills) { it.size == 3 }
         assertEquals(three, skills())
     }
@@ -96,7 +95,7 @@ class UndoSkillTest {
     @Test
     fun withoutUndoTheSkillStaysDeletedAfterTheMessageEnds() {
         showSkill("s1")
-        rule.onNodeWithTag("skill_delete").performScrollTo().performClick()
+        rule.onNodeWithTag("skill_delete").tap()
         eventually(::skills) { it.map { s -> s.id } == listOf("s2", "s3") }
         waitFor("message")
         rule.mainClock.advanceTimeBy(5_500)
@@ -129,7 +128,7 @@ class UndoSkillTest {
         rule.waitForIdle()
         assertEquals("back runs once", 1, backs)
         waitFor("message_action")
-        rule.onNodeWithTag("message_action").performClick()
+        rule.onNodeWithTag("message_action").tap()
         eventually(::skills) { it.size == 3 }
         assertEquals(three, skills())
     }

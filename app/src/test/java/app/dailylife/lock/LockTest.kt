@@ -15,7 +15,6 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
@@ -27,6 +26,7 @@ import app.dailylife.core.lock.ActiveUnlock
 import app.dailylife.core.lock.LockState
 import app.dailylife.core.lock.WaitState
 import app.dailylife.data.Book
+import app.dailylife.tap
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -142,7 +142,7 @@ class LockTest {
     }
 
     private fun startWaiting() {
-        rule.onNodeWithTag("lock_unlock").performClick()
+        rule.onNodeWithTag("lock_unlock").tap()
         eventually("wait started") { lockState().wait != null }
         rule.waitForIdle()
     }
@@ -398,7 +398,7 @@ class LockTest {
         eventually("book shown") { rule.onAllNodes(hasTestTag("lock_book")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("The Alchemist").assertIsDisplayed()
         rule.onNodeWithText("Page 112 of 200").assertIsDisplayed()
-        rule.onNodeWithTag("lock_read").performClick()
+        rule.onNodeWithTag("lock_read").tap()
         val started = shadowOf(app).nextStartedActivity
         assertEquals(MainActivity::class.java.name, started.component!!.className)
         assertEquals("reading", started.getStringExtra("route"))
@@ -456,7 +456,7 @@ class LockTest {
         tick(Duration.ofSeconds(60))
         rule.onNodeWithText("Type: \"I choose to open YouTube now\"").assertIsDisplayed()
         rule.onNodeWithTag("lock_input").performTextInput("i choose to open youtube now")
-        rule.onNodeWithTag("lock_submit").performClick()
+        rule.onNodeWithTag("lock_submit").tap()
         eventually("unlock saved") { lockState().active != null }
         val st = lockState()
         assertEquals(YT, st.active!!.pkg)
@@ -471,7 +471,7 @@ class LockTest {
         startWaiting()
         tick(Duration.ofSeconds(60))
         rule.onNodeWithTag("lock_input").performTextInput("something else")
-        rule.onNodeWithTag("lock_submit").performClick()
+        rule.onNodeWithTag("lock_submit").tap()
         eventually("error shown") { rule.onAllNodes(hasTestTag("lock_wrong")).fetchSemanticsNodes().isNotEmpty() }
         assertNull(lockState().active)
     }

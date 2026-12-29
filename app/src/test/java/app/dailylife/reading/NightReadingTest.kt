@@ -8,7 +8,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
@@ -22,6 +21,7 @@ import app.dailylife.core.settings.AppSettings
 import app.dailylife.core.stats.ReadingEntry
 import app.dailylife.data.Book
 import app.dailylife.lock.MutableClock
+import app.dailylife.tap
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -97,10 +97,10 @@ class NightReadingTest {
         seedBook()
         launch("reading")
         waitFor("reading_book")
-        repeat(6) { rule.onNodeWithTag("reading_plus").performClick() }
+        repeat(6) { rule.onNodeWithTag("reading_plus").tap() }
         rule.onNodeWithText("118 / 208").assertIsDisplayed()
         app.clock.advance(Duration.ofMinutes(20))
-        rule.onNodeWithTag("reading_save").performClick()
+        rule.onNodeWithTag("reading_save").tap()
         rule.waitUntil(HANG_GUARD_MS) { readingEntries().isNotEmpty() }
 
         assertEquals(listOf(ReadingEntry(LocalDate.of(2027, 3, 20), "alchemist", 6, 20)), readingEntries())
@@ -113,7 +113,7 @@ class NightReadingTest {
         seedBook()
         launch("reading")
         waitFor("reading_book")
-        rule.onNodeWithTag("reading_save").performClick()
+        rule.onNodeWithTag("reading_save").tap()
         rule.waitUntil(HANG_GUARD_MS) { scenario!!.state == androidx.lifecycle.Lifecycle.State.DESTROYED || run {
             var f = false; scenario!!.onActivity { f = it.isFinishing }; f
         } }
@@ -128,13 +128,13 @@ class NightReadingTest {
         waitFor("reading_book")
         rule.onNodeWithTag("reading_page_input").performTextReplacement("900")
         rule.onNodeWithText("208 / 208").assertIsDisplayed()
-        rule.onNodeWithTag("reading_plus").performClick()
+        rule.onNodeWithTag("reading_plus").tap()
         rule.onNodeWithText("208 / 208").assertIsDisplayed()
         rule.onNodeWithTag("reading_page_input").performTextReplacement("abc")
         rule.onNodeWithText("208 / 208").assertIsDisplayed()
         rule.onNodeWithTag("reading_page_input").performTextReplacement("0")
         rule.onNodeWithText("0 / 208").assertIsDisplayed()
-        rule.onNodeWithTag("reading_minus").performClick()
+        rule.onNodeWithTag("reading_minus").tap()
         rule.onNodeWithText("0 / 208").assertIsDisplayed()
     }
 
@@ -143,7 +143,7 @@ class NightReadingTest {
         launch("reading")
         waitFor("reading_add_book")
         rule.onNodeWithText("Add the book you're reading").assertIsDisplayed()
-        rule.onNodeWithTag("reading_add_book").performClick()
+        rule.onNodeWithTag("reading_add_book").tap()
         rule.onNodeWithTag("book_title").performTextInput("  Dune ")
         rule.onNodeWithTag("book_total").performTextInput("500")
         // Touch events do not reach a bottom sheet's own window under Robolectric, so the sheet is clicked semantically.
@@ -218,7 +218,7 @@ class NightReadingTest {
         app.clock.advance(Duration.ofMinutes(30))
         scenario!!.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
         app.clock.advance(Duration.ofMinutes(5))
-        rule.onNodeWithTag("reading_save").performClick()
+        rule.onNodeWithTag("reading_save").tap()
         rule.waitUntil(HANG_GUARD_MS) { readingEntries().isNotEmpty() }
         assertEquals(15, readingEntries().single().minutes)
     }

@@ -13,10 +13,10 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import app.dailylife.ui.theme.Slate
 import org.junit.Assert.assertEquals
@@ -58,14 +58,14 @@ class PillSelectorTest {
         rule.onNodeWithTag("opt_one").assertIsSelected()
         rule.onNodeWithTag("opt_two").assertIsNotSelected()
 
-        rule.onNodeWithTag("opt_two").performClick()
+        rule.onNodeWithTag("opt_two").tap()
         rule.waitForIdle()
         assertEquals(listOf("two"), chosen)
         rule.onNodeWithTag("opt_two").assertIsSelected()
         rule.onNodeWithTag("opt_one").assertIsNotSelected()
         assertEquals("choosing an option ticks once", 1, haptic.ticks)
 
-        rule.onNodeWithTag("opt_three").performClick()
+        rule.onNodeWithTag("opt_three").tap()
         rule.waitForIdle()
         assertEquals(listOf("two", "three"), chosen)
         rule.onNodeWithTag("opt_three").assertIsSelected()
@@ -98,7 +98,7 @@ class PillSelectorTest {
         rule.mainClock.autoAdvance = false
         show(LayoutDirection.Ltr, FakeHaptic(), chosen)
         rule.mainClock.advanceTimeBy(500)
-        rule.onNodeWithTag("opt_three").performClick()
+        rule.onNodeWithTag("opt_three").tap()
         rule.mainClock.advanceTimeBy(150)
         rule.onNodeWithTag("opt_three").assertIsSelected()
         rule.mainClock.advanceTimeBy(400)

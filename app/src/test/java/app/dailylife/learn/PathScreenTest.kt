@@ -5,11 +5,11 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import app.dailylife.core.learn.LearnPath
 import app.dailylife.core.learn.LessonStatus
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -66,14 +66,14 @@ class PathScreenTest {
     @Test
     fun doneRowOpensReadAgain() {
         show()
-        rule.onNodeWithTag("path_row_${id(1)}").performScrollTo().performClick()
+        rule.onNodeWithTag("path_row_${id(1)}").tap()
         assertEquals(path.id to id(1), opened)
     }
 
     @Test
     fun openRowStartOpensLesson() {
         show()
-        rule.onNodeWithTag("path_row_${id(2)}").performClick()
+        rule.onNodeWithTag("path_row_${id(2)}").tap()
         assertEquals(path.id to id(2), opened)
     }
 
@@ -82,14 +82,14 @@ class PathScreenTest {
         show(third = LessonStatus.WAITING)
         rule.onNodeWithTag("path_sub_${id(2)}", useUnmergedTree = true).assertTextContains("Opens tomorrow")
         rule.onAllNodesWithText("Start", useUnmergedTree = true).assertCountEquals(0)
-        rule.onNodeWithTag("path_row_${id(2)}").performClick()
+        rule.onNodeWithTag("path_row_${id(2)}").tap()
         assertNull(opened)
     }
 
     @Test
     fun backGoesBack() {
         show()
-        rule.onNodeWithTag("path_back").performClick()
+        rule.onNodeWithTag("path_back").tap()
         assertEquals(1, backs)
     }
 }

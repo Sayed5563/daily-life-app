@@ -10,8 +10,6 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.HANG_GUARD_MS
@@ -21,6 +19,7 @@ import app.dailylife.alarm.AlarmScheduler
 import app.dailylife.alarm.Notifications
 import app.dailylife.core.things.Thing
 import app.dailylife.lock.MutableClock
+import app.dailylife.tap
 import app.dailylife.today.TodayTestApp
 import java.time.Clock
 import java.time.Duration
@@ -85,18 +84,18 @@ class ThingTimerTest {
         waitFor("start_a")
         rule.onAllNodes(hasTestTag("start_b")).assertCountEquals(0)
         says("a", "20 min")
-        rule.onNodeWithTag("start_a").performScrollTo().performClick()
+        rule.onNodeWithTag("start_a").tap()
         waitFor("stop_a")
         assertEquals("thing:a" to 20, session()!!.let { it.blockId to it.limitMinutes })
         pass(8)
         says("a", "12 min left")
-        rule.onNodeWithTag("stop_a").performClick()
+        rule.onNodeWithTag("stop_a").tap()
         eventually("stopped") { session() == null }
         assertTrue(done().isEmpty())
         waitFor("start_a")
         says("a", "12 min left")
         rule.onNodeWithTag("gaming_status", useUnmergedTree = true).assertTextEquals("Do one thing first")
-        rule.onNodeWithTag("start_a").performClick()
+        rule.onNodeWithTag("start_a").tap()
         eventually("goes on with what is left") { session()?.limitMinutes == 12 }
         // An old alarm that comes late ticks nothing that still runs.
         runBlocking { timers.tickIfThing(session()!!) }
@@ -114,9 +113,9 @@ class ThingTimerTest {
     @Test
     fun tickingByHandStopsTheTimer() {
         waitFor("start_a")
-        rule.onNodeWithTag("start_a").performScrollTo().performClick()
+        rule.onNodeWithTag("start_a").tap()
         waitFor("stop_a")
-        rule.onNodeWithTag("thing_a").performClick()
+        rule.onNodeWithTag("thing_a").tap()
         eventually("ticked and stopped") { done() == setOf("a") && session() == null }
         eventually("no alarm left") { shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.none { shadowOf(it.operation).requestCode == 130 } }
         ring()
@@ -168,14 +167,14 @@ class ThingTimerTest {
     @Test
     fun aTimerIsChosenOnThePage() {
         waitFor("add_thing")
-        rule.onNodeWithTag("add_thing").performScrollTo().performClick()
+        rule.onNodeWithTag("add_thing").tap()
         waitFor("thing_page")
         rule.onNodeWithTag("thing_name").performTextInput("Gym")
-        rule.onNodeWithTag("thing_timer").performScrollTo().performClick()
+        rule.onNodeWithTag("thing_timer").tap()
         waitFor("thing_more")
-        rule.onNodeWithTag("thing_more").performScrollTo().performClick()
+        rule.onNodeWithTag("thing_more").tap()
         rule.onNodeWithTag("thing_minutes").assertTextEquals("25m")
-        rule.onNodeWithTag("thing_save").performScrollTo().performClick()
+        rule.onNodeWithTag("thing_save").tap()
         eventually("saved") { runBlocking { c.settings.settings.first() }.things.last().let { it.name == "Gym" && it.minutes == 25 } }
     }
 

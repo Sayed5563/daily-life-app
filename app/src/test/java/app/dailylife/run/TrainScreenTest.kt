@@ -9,8 +9,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.DailyLifeApp
 import app.dailylife.HANG_GUARD_MS
@@ -28,6 +26,7 @@ import app.dailylife.core.train.TrainLog
 import app.dailylife.core.train.Workout
 import app.dailylife.me.settings.FeatureSwitch
 import app.dailylife.stopForTest
+import app.dailylife.tap
 import app.dailylife.today.TodayTestApp
 import app.dailylife.ui.inLanguage
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -90,7 +89,7 @@ class TrainScreenTest {
     private fun there(tag: String) = rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun waitFor(tag: String) = until { there(tag) }
     private fun says(tag: String, text: String) = until { runCatching { node(tag).assertTextContains(text, substring = true) }.isSuccess }
-    private fun tap(tag: String) { waitFor(tag); rule.onNodeWithTag(tag).performScrollTo().performClick() }
+    private fun tap(tag: String) { waitFor(tag); rule.onNodeWithTag(tag).tap() }
     private fun counts(text: String) = until { rule.onAllNodes(hasTestTag("train_count").and(hasContentDescription(text, substring = true)), true).fetchSemanticsNodes().isNotEmpty() }
     private fun now() = training.state.value!!.workout
 

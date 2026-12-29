@@ -11,8 +11,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.core.plan.Anchor
@@ -23,6 +21,7 @@ import app.dailylife.core.settings.Lang
 import app.dailylife.lock.MutableClock
 import app.dailylife.me.settings.DaysScreen
 import app.dailylife.setup.FakeLocationFinder
+import app.dailylife.tap
 import app.dailylife.ui.motion.LocalMessages
 import app.dailylife.ui.motion.MessageHostView
 import app.dailylife.ui.motion.rememberMessageHost
@@ -83,21 +82,21 @@ class UndoDeleteTest {
             }
         }
         waitFor("days_settings")
-        rule.onNodeWithTag("template_STUDENT").performScrollTo().performClick()
+        rule.onNodeWithTag("template_STUDENT").tap()
         waitFor("block_b")
     }
 
     @Test
     fun deletingABlockShowsUndoAndUndoPutsItBackInTheSamePlace() {
         showBlocks()
-        rule.onNodeWithTag("delete_b").performScrollTo().performClick()
+        rule.onNodeWithTag("delete_b").tap()
         eventually(::templates) { it.map { b -> b.id } == listOf("a", "c") }
 
         // Gone at once, with no confirm popup; the message offers Undo.
         rule.onNodeWithText("Deleted").assertIsDisplayed()
         rule.onNodeWithTag("message_action").assertIsDisplayed()
 
-        rule.onNodeWithTag("message_action").performClick()
+        rule.onNodeWithTag("message_action").tap()
         eventually(::templates) { it.map { b -> b.id } == listOf("a", "b", "c") }
         assertEquals(blocks, templates())
         waitFor("block_b")
@@ -106,7 +105,7 @@ class UndoDeleteTest {
     @Test
     fun withoutUndoTheBlockStaysDeletedAfterTheMessageEnds() {
         showBlocks()
-        rule.onNodeWithTag("delete_a").performScrollTo().performClick()
+        rule.onNodeWithTag("delete_a").tap()
         eventually(::templates) { it.map { b -> b.id } == listOf("b", "c") }
         waitFor("message")
 
@@ -119,9 +118,9 @@ class UndoDeleteTest {
     @Test
     fun deletingTheLastBlockAndUndoingRestoresItLast() {
         showBlocks()
-        rule.onNodeWithTag("delete_c").performScrollTo().performClick()
+        rule.onNodeWithTag("delete_c").tap()
         eventually(::templates) { it.size == 2 }
-        rule.onNodeWithTag("message_action").performClick()
+        rule.onNodeWithTag("message_action").tap()
         eventually(::templates) { it.size == 3 }
         assertEquals(listOf("a", "b", "c"), templates().map { it.id })
     }
@@ -129,11 +128,11 @@ class UndoDeleteTest {
     @Test
     fun twoQuickDeletesAreBothUndoneInTheirOriginalPlaces() {
         showBlocks()
-        rule.onNodeWithTag("delete_b").performScrollTo().performClick()
+        rule.onNodeWithTag("delete_b").tap()
         // The next row moves under the finger at once; delete it straight away.
-        rule.onNodeWithTag("delete_c").performScrollTo().performClick()
+        rule.onNodeWithTag("delete_c").tap()
         eventually(::templates) { it.map { b -> b.id } == listOf("a") }
-        rule.onNodeWithTag("message_action").performClick()
+        rule.onNodeWithTag("message_action").tap()
         eventually(::templates) { it.size == 3 }
         assertEquals(blocks, templates())
     }
@@ -141,12 +140,12 @@ class UndoDeleteTest {
     @Test
     fun undoStillWorksAfterTheScreenIsLeft() {
         showBlocks()
-        rule.onNodeWithTag("delete_b").performScrollTo().performClick()
+        rule.onNodeWithTag("delete_b").tap()
         eventually(::templates) { it.size == 2 }
         // Back to the list of days: the block list is gone, the message is not.
-        rule.onNodeWithTag("back").performClick()
+        rule.onNodeWithTag("back").tap()
         rule.waitForIdle()
-        rule.onNodeWithTag("message_action").performClick()
+        rule.onNodeWithTag("message_action").tap()
         eventually(::templates) { it.size == 3 }
         assertEquals(listOf("a", "b", "c"), templates().map { it.id })
     }

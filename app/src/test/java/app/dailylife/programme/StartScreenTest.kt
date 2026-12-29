@@ -8,13 +8,13 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.core.programme.Level
 import app.dailylife.core.programme.Programme
 import app.dailylife.core.settings.Lang
 import app.dailylife.grow.GrowTestApp
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.Duration
 import java.time.LocalDate
@@ -66,14 +66,14 @@ class StartScreenTest {
     fun defaultLevelIsMedium() {
         show(programme("wake-early"))
         rule.onNodeWithTag("start_level_MEDIUM").assertIsSelected()
-        rule.onNodeWithTag("start_level_EASY").performScrollTo().performClick()
+        rule.onNodeWithTag("start_level_EASY").tap()
         rule.onNodeWithTag("start_level_EASY").assertIsSelected()
     }
 
     @Test
     fun startCreatesRunAndReturns() {
         show(programme("wake-early"))
-        rule.onNodeWithTag("start_go").performScrollTo().performClick()
+        rule.onNodeWithTag("start_go").tap()
         // The run is written first and onStarted fires after the write returns: wait for both.
         rule.waitUntil(HANG_GUARD_MS) { started == 1 && runBlocking { container.programmes.active().first().isNotEmpty() } }
         val run = runBlocking { container.programmes.active().first() }.single()
@@ -138,7 +138,7 @@ class StartScreenTest {
             DailyLifeTheme(Lang.EN) { StartScreen(p, vm, app.clock, onBack = {}, onOpenRun = { opened++ }, onStarted = { started++ }) }
         }
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("start_go")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("start_go").performScrollTo().performClick()
+        rule.onNodeWithTag("start_go").tap()
         rule.waitUntil(HANG_GUARD_MS) { started == 1 }
         rule.waitForIdle()
         assertEquals(0, opened)
@@ -159,7 +159,7 @@ class StartScreenTest {
             DailyLifeTheme(Lang.EN) { StartScreen(programme("wake-early"), vm, app.clock, onBack = {}, onOpenRun = {}, onStarted = { started++ }) }
         }
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("start_go")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("start_go").performScrollTo().performClick()
+        rule.onNodeWithTag("start_go").tap()
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("start_failed")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("start_failed").assertTextContains("Couldn't start", substring = true)
         rule.onNodeWithTag("start_go").performScrollTo().assertIsEnabled()

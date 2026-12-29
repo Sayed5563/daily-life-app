@@ -5,7 +5,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -14,6 +13,7 @@ import app.dailylife.core.learn.LessonStatus
 import app.dailylife.core.learn.ReviewItem
 import app.dailylife.core.learn.TodayPick
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -80,7 +80,7 @@ class LearnHomeScreenTest {
         show(ui())
         rule.onNodeWithText("Lesson 3 of 10", substring = true).assertIsDisplayed()
         rule.onNodeWithText(path.lessons[2].title.en).assertIsDisplayed()
-        rule.onNodeWithTag("learn_hero_start").performClick()
+        rule.onNodeWithTag("learn_hero_start").tap()
         assertEquals(path.id to path.lessons[2].id, lessonOpened)
     }
 
@@ -90,7 +90,7 @@ class LearnHomeScreenTest {
         rule.onNodeWithText("Done for today").assertIsDisplayed()
         rule.onNodeWithTag("learn_hero_score").assertTextContains("2 of 3", substring = true)
         rule.onNodeWithText("Next lesson tomorrow").assertIsDisplayed()
-        rule.onNodeWithTag("learn_hero_read_again").performClick()
+        rule.onNodeWithTag("learn_hero_read_again").tap()
         assertEquals(path.id to path.lessons[1].id, lessonOpened)
         rule.onAllNodesWithTag("learn_hero_start").assertCountEquals(0)
     }
@@ -118,7 +118,7 @@ class LearnHomeScreenTest {
     fun startedPathRowShowsProgressAndStart() {
         show(ui())
         rule.onNodeWithTag("learn_path_${path.id}").assertTextContains("2/10", substring = true)
-        rule.onNodeWithTag("learn_start_${path.id}").performClick()
+        rule.onNodeWithTag("learn_start_${path.id}").tap()
         assertEquals(path.id to path.lessons[2].id, lessonOpened)
         rule.onNodeWithTag("learn_more_other").assertTextContains("10 lessons", substring = true)
     }

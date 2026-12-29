@@ -8,8 +8,6 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.DailyLifeApp
 import app.dailylife.HANG_GUARD_MS
@@ -19,6 +17,7 @@ import app.dailylife.core.settings.Feature
 import app.dailylife.core.settings.Lang
 import app.dailylife.me.settings.FeatureSwitch
 import app.dailylife.stopForTest
+import app.dailylife.tap
 import app.dailylife.today.TodayTestApp
 import app.dailylife.ui.motion.LocalMessages
 import app.dailylife.ui.motion.MessageHostView
@@ -82,7 +81,7 @@ class StartScreenTest {
     private fun there(tag: String) = rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun waitFor(tag: String) = until { there(tag) }
     private fun says(tag: String, text: String) = until { runCatching { node(tag).assertTextContains(text, substring = true) }.isSuccess }
-    private fun tap(tag: String) { waitFor(tag); rule.onNodeWithTag(tag).performScrollTo().performClick() }
+    private fun tap(tag: String) { waitFor(tag); rule.onNodeWithTag(tag).tap() }
     private fun ran(n: Int, effort: Int, day: LocalDate = LocalDate.of(2027, 3, 10 + n)) = runBlocking {
         repo.restore(RunRecord("r$n", n.toLong(), day, "w1-E", RunKind.EASY, 1, 1200, 1800, effort = effort))
     }
@@ -113,7 +112,7 @@ class StartScreenTest {
         assertEquals(SavedPlace(1, 8), choices().train.places["PUSH"])
         assertEquals("2027-03-20", choices().start.day)
         waitFor("message_action")
-        rule.onNodeWithTag("message_action").performClick()
+        rule.onNodeWithTag("message_action").tap()
         says("run_week", "Week 1 of 12")
         waitFor("start_card")
         assertEquals(emptyMap<String, SavedPlace>(), choices().train.places)

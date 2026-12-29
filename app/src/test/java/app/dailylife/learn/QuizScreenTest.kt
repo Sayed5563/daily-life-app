@@ -4,9 +4,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -52,7 +52,7 @@ class QuizScreenTest {
         rule.onNodeWithTag("quiz_why").assertDoesNotExist()
         val w = wrong()
         val r = right()
-        rule.onNodeWithTag("quiz_option_$w").performClick()
+        rule.onNodeWithTag("quiz_option_$w").tap()
         rule.onNodeWithText("Your answer").assertIsDisplayed()
         rule.onNodeWithText("✓ Right").assertIsDisplayed()
         rule.onNodeWithTag("quiz_option_$r").assertIsDisplayed()
@@ -60,14 +60,14 @@ class QuizScreenTest {
         rule.onNodeWithText("Because.").assertIsDisplayed()
         rule.onNodeWithText("Next question").assertIsDisplayed()
         // The answer is locked: a second tap changes nothing.
-        rule.onNodeWithTag("quiz_option_$r").performClick()
+        rule.onNodeWithTag("quiz_option_$r").tap()
         rule.onNodeWithText("Your answer").assertIsDisplayed()
     }
 
     @Test
     fun rightPickShowsRightOnly() {
         show()
-        rule.onNodeWithTag("quiz_option_${right()}").performClick()
+        rule.onNodeWithTag("quiz_option_${right()}").tap()
         rule.onNodeWithText("✓ Right").assertIsDisplayed()
         rule.onNodeWithText("Your answer").assertDoesNotExist()
     }
@@ -75,25 +75,25 @@ class QuizScreenTest {
     @Test
     fun resultShowsKofThree() {
         show()
-        rule.onNodeWithTag("quiz_option_${right()}").performClick()
-        rule.onNodeWithText("Next question").performClick()
+        rule.onNodeWithTag("quiz_option_${right()}").tap()
+        rule.onNodeWithText("Next question").tap()
         rule.onNodeWithText("Question 2 of 3").assertIsDisplayed()
-        rule.onNodeWithTag("quiz_option_${wrong()}").performClick()
-        rule.onNodeWithText("Next question").performClick()
-        rule.onNodeWithTag("quiz_option_${right()}").performClick()
-        rule.onNodeWithText("See result").performClick()
+        rule.onNodeWithTag("quiz_option_${wrong()}").tap()
+        rule.onNodeWithText("Next question").tap()
+        rule.onNodeWithTag("quiz_option_${right()}").tap()
+        rule.onNodeWithText("See result").tap()
         rule.onNodeWithText("2 of 3 right").assertIsDisplayed()
         rule.onNodeWithText("Next lesson tomorrow").assertIsDisplayed()
-        rule.onNodeWithText("Back to Learn").performClick()
+        rule.onNodeWithText("Back to Learn").tap()
         assertEquals(1, closed)
     }
 
     @Test
     fun finishedPathShowsBadgeLine() {
         show(done = 10)
-        repeat(2) { rule.onNodeWithTag("quiz_option_${right()}").performClick(); rule.onNodeWithText("Next question").performClick() }
-        rule.onNodeWithTag("quiz_option_${right()}").performClick()
-        rule.onNodeWithText("See result").performClick()
+        repeat(2) { rule.onNodeWithTag("quiz_option_${right()}").tap(); rule.onNodeWithText("Next question").tap() }
+        rule.onNodeWithTag("quiz_option_${right()}").tap()
+        rule.onNodeWithText("See result").tap()
         rule.onNodeWithText("3 of 3 right").assertIsDisplayed()
         rule.onNodeWithText("Path finished!").assertIsDisplayed()
         rule.onNodeWithText("Next lesson tomorrow").assertDoesNotExist()

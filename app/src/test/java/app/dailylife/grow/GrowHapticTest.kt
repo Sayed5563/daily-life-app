@@ -5,10 +5,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.ui.motion.FakeHaptic
 import app.dailylife.ui.motion.LocalHaptic
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -44,16 +43,16 @@ class GrowHapticTest {
         rule.waitForIdle()
         assertEquals("loading does not tick", 0, haptic.ticks)
 
-        rule.onNodeWithTag("challenge_another").performScrollTo().performClick()
+        rule.onNodeWithTag("challenge_another").tap()
         rule.waitForIdle()
         assertEquals(0, haptic.ticks)
 
-        rule.onNodeWithTag("challenge_start").performScrollTo().performClick()
+        rule.onNodeWithTag("challenge_start").tap()
         rule.waitForIdle()
         assertEquals(1, haptic.ticks)
 
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("challenge_finish")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("challenge_finish").performScrollTo().performClick()
+        rule.onNodeWithTag("challenge_finish").tap()
         rule.waitForIdle()
         assertEquals("Done ticks too", 2, haptic.ticks)
     }

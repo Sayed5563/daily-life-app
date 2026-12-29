@@ -7,8 +7,6 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.DailyLifeApp
 import app.dailylife.HANG_GUARD_MS
@@ -19,6 +17,7 @@ import app.dailylife.core.wake.WakeAlarm
 import app.dailylife.meals.MadeUp
 import app.dailylife.run.MadeUpRuns
 import app.dailylife.stopForTest
+import app.dailylife.tap
 import app.dailylife.today.TodayTestApp
 import app.dailylife.ui.theme.Backdrop
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -249,7 +248,7 @@ class EverythingTest {
         vm.open(app.contentResolver, file)
         waitFor("save_ask")
         wipe()
-        rule.onNodeWithTag("save_add_all").performScrollTo().performClick()
+        rule.onNodeWithTag("save_add_all").tap()
         waitFor("save_result")
         rule.onNodeWithTag("save_text", true).assertTextContains("Everything matches.")
         assertEquals(1, c.wake.alarms.value.size)

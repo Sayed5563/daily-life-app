@@ -22,7 +22,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
@@ -39,6 +38,7 @@ import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.wake.WakeAlarm
 import app.dailylife.limit.AlarmPlayer
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.Clock
 import java.time.DayOfWeek
@@ -213,7 +213,7 @@ class WakeTest {
         assertTrue(ringing)
         ActivityScenario.launch(WakeActivity::class.java).use {
             rule.onNodeWithText("إيقاف").assertIsDisplayed()
-            rule.onNodeWithTag("wake_stop").performClick()
+            rule.onNodeWithTag("wake_stop").tap()
             rule.waitForIdle()
             assertFalse(wake.isRinging)
         }
@@ -433,7 +433,7 @@ class WakeTest {
                     }
                 })
             }
-            fun tap(tag: String) { runCatching { rule.onNodeWithTag(tag).performScrollTo() }; rule.onNodeWithTag(tag).performClick() }
+            fun tap(tag: String) { runCatching { rule.onNodeWithTag(tag).performScrollTo() }; rule.onNodeWithTag(tag).tap() }
             rule.onNodeWithTag("wake_none").assertExists()
             tap("wake_add")
             tap("wake_day_MONDAY"); tap("wake_more_options"); tap("wake_snooze_for_10")
@@ -441,7 +441,7 @@ class WakeTest {
             tap("wake_save")
             rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("Exam · Mon", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             assertEquals(10, wake.alarms.value.single().snoozeMinutes)
-            rule.onNodeWithTag("wake_on_1").performScrollTo().assertIsOn().performClick()
+            rule.onNodeWithTag("wake_on_1").performScrollTo().assertIsOn().tap()
             rule.onNodeWithTag("wake_on_1").assertIsOff()
             assertEquals(emptyList<Instant>(), armed())
             // Saving a change switches it on again.

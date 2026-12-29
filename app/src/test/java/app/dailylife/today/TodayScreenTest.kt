@@ -24,7 +24,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollTo
@@ -42,6 +41,7 @@ import app.dailylife.core.settings.Lang
 import app.dailylife.core.settings.Place
 import app.dailylife.core.limit.TimeLimitRecord
 import app.dailylife.core.stats.PrayerMark
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.Clock
 import java.time.DayOfWeek
@@ -195,13 +195,13 @@ class TodayScreenTest {
     @Test
     fun oneTapTicksAPrayerInTheCard() {
         show()
-        rule.onNodeWithTag("prayer_DHUHR_ASR").performScrollTo().performClick()
+        rule.onNodeWithTag("prayer_DHUHR_ASR").tap()
         eventually(::prayers) { it.map { p -> p.slot to p.onTime } == listOf(PrayerSlot.DHUHR_ASR to true) }
         // Not begun yet.
         rule.onNodeWithTag("prayer_MAGHRIB_ISHA").assertIsNotEnabled()
         // Long gone: it asks.
-        rule.onNodeWithTag("prayer_FAJR").performClick()
-        rule.onNodeWithTag("prayer_no").performClick()
+        rule.onNodeWithTag("prayer_FAJR").tap()
+        rule.onNodeWithTag("prayer_no").tap()
         eventually(::prayers) { it.size == 2 && it.any { p -> p.slot == PrayerSlot.FAJR && !p.onTime } }
     }
 
@@ -213,11 +213,11 @@ class TodayScreenTest {
         rule.onAllNodes(hasTestTag("thing_c")).assertCountEquals(0)
         rule.onNodeWithTag("other_days").performScrollTo()
         rule.onNodeWithText("Mon").assertExists()
-        rule.onNodeWithTag("thing_a").performScrollTo().assertIsOff().performClick()
+        rule.onNodeWithTag("thing_a").performScrollTo().assertIsOff().tap()
         eventually(::done) { it == setOf("a") }
         // Saved is a moment before shown.
         rule.waitUntil(HANG_GUARD_MS) { runCatching { rule.onNodeWithTag("thing_a").assertIsOn() }.isSuccess }
-        rule.onNodeWithTag("thing_a").performClick()
+        rule.onNodeWithTag("thing_a").tap()
         eventually(::done) { it.isEmpty() }
     }
 
@@ -228,11 +228,11 @@ class TodayScreenTest {
         show(onPlay = { played++ })
         gaming("Do one thing first")
         rule.onNodeWithTag("gaming_play").performScrollTo().assertIsNotEnabled()
-        rule.onNodeWithTag("thing_a").performClick()
+        rule.onNodeWithTag("thing_a").tap()
         gaming("90 min left today")
-        rule.onNodeWithTag("gaming_play").performClick()
+        rule.onNodeWithTag("gaming_play").tap()
         assertEquals(1, played)
-        rule.onNodeWithTag("thing_a").performClick()
+        rule.onNodeWithTag("thing_a").tap()
         gaming("Do one thing first")
         runBlocking { container.settings.update { it.copy(gamingWaits = false) } }
         gaming("90 min left today")
@@ -286,7 +286,7 @@ class TodayScreenTest {
         container.let { c -> runBlocking { c.settings.update { it.copy(lock = it.lock.copy(enabled = false)) } } }
         show(SystemChecks(lockServiceOn = { false }, notificationsOn = { true }, batteryOk = { true }))
         rule.onNodeWithText("Some switches are off").assertExists()
-        rule.onNodeWithTag("banner_action_PERMISSIONS_MISSING").performClick()
+        rule.onNodeWithTag("banner_action_PERMISSIONS_MISSING").tap()
         rule.onNodeWithTag("perm_lock").assertExists()
     }
 
@@ -297,11 +297,11 @@ class TodayScreenTest {
         rule.onNodeWithText("2 things need you").assertExists()
         rule.onNodeWithText("The app lock is off · Notifications are off").assertExists()
         rule.onNodeWithTag("banner_action_NOTIFICATIONS_OFF").assertDoesNotExist()
-        rule.onNodeWithTag("warnings").performClick()
+        rule.onNodeWithTag("warnings").tap()
         rule.onNodeWithText("The app lock is off").assertExists()
         val app = ApplicationProvider.getApplicationContext<DailyLifeApp>()
         org.robolectric.Shadows.shadowOf(app).clearNextStartedActivities()
-        rule.onNodeWithTag("banner_action_NOTIFICATIONS_OFF").performScrollTo().performClick()
+        rule.onNodeWithTag("banner_action_NOTIFICATIONS_OFF").tap()
         val started = org.robolectric.Shadows.shadowOf(app).nextStartedActivity
         assertEquals(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS, started?.action)
         assertEquals(app.packageName, started.getStringExtra(android.provider.Settings.EXTRA_APP_PACKAGE))
@@ -313,7 +313,7 @@ class TodayScreenTest {
         var opened = 0
         show(onOpenPrayerSettings = { opened++ })
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasText("Your time zone changed — check your city")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("banner_action_ZONE_CHANGED").performClick()
+        rule.onNodeWithTag("banner_action_ZONE_CHANGED").tap()
         assertEquals(1, opened)
     }
 

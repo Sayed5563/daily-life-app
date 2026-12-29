@@ -9,7 +9,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.DailyLifeApp
@@ -20,6 +19,7 @@ import app.dailylife.core.limit.TimeLimitRecord
 import app.dailylife.core.limit.TimeLimitSession
 import app.dailylife.core.things.Thing
 import app.dailylife.limit.TimeLimitController
+import app.dailylife.tap
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -253,7 +253,7 @@ class GameLockAppTest {
         runBlocking { c.plan.setBlockDone(today, "a", true) }
         shows("READY")
         rule.onNodeWithText("90 min left today").assertExists()
-        rule.onNodeWithTag("game_play").performClick()
+        rule.onNodeWithTag("game_play").tap()
         eventually("playing") { session()?.limitMinutes == 90 }
         eventually("handed back") { rule.waitForIdle(); var done = false; scenario!!.onActivity { done = it.isFinishing }; done }
     }
@@ -262,7 +262,7 @@ class GameLockAppTest {
     fun theListOpensTheApp() {
         things(Thing("a", "Read"))
         launch("WAITS")
-        rule.onNodeWithTag("game_list").performClick()
+        rule.onNodeWithTag("game_list").tap()
         eventually("opened") { shadowOf(app).nextStartedActivity?.component?.className == MainActivity::class.java.name }
     }
 
@@ -271,7 +271,7 @@ class GameLockAppTest {
         start(30)
         app.clock.advance(Duration.ofMinutes(31))
         launch("TIME_UP")
-        rule.onNodeWithTag("game_done").performClick()
+        rule.onNodeWithTag("game_done").tap()
         eventually("stopped") { session() == null }
         assertEquals(listOf(30), used())
     }

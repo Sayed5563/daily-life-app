@@ -3,9 +3,9 @@ package app.dailylife.limit
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import app.dailylife.core.limit.TimeLimitSession
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.ui.motion.FakeHaptic
 import app.dailylife.ui.motion.LocalHaptic
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -41,9 +41,9 @@ class TimeUpHapticTest {
         }
         rule.waitForIdle()
         assertEquals(0, haptic.ticks)
-        rule.onNodeWithTag("limit_extend").performClick()
+        rule.onNodeWithTag("limit_extend").tap()
         assertEquals(1, haptic.ticks)
-        rule.onNodeWithTag("limit_stop").performClick()
+        rule.onNodeWithTag("limit_stop").tap()
         assertEquals(2, haptic.ticks)
         assertEquals(1 to 1, stops to extends)
     }

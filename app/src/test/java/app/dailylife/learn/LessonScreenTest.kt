@@ -6,11 +6,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -55,13 +55,13 @@ class LessonScreenTest {
         show()
         rule.onNodeWithText("Card 1.1").assertIsDisplayed()
         rule.onNodeWithTag("lesson_back").assertDoesNotExist()
-        rule.onNodeWithText("Next").performClick()
+        rule.onNodeWithText("Next").tap()
         rule.onNodeWithText("More text.").assertIsDisplayed()
         rule.onNodeWithText("Next").assertDoesNotExist()
-        rule.onNodeWithTag("lesson_back").performClick()
+        rule.onNodeWithTag("lesson_back").tap()
         rule.onNodeWithText("Card 1.1").assertIsDisplayed()
-        rule.onNodeWithText("Next").performClick()
-        rule.onNodeWithText("Start quiz").performClick()
+        rule.onNodeWithText("Next").tap()
+        rule.onNodeWithText("Start quiz").tap()
         assertEquals(1, quizStarted)
     }
 
@@ -87,9 +87,9 @@ class LessonScreenTest {
     @Test
     fun readAgainHasNoQuiz() {
         show(readAgain = true)
-        rule.onNodeWithText("Next").performClick()
+        rule.onNodeWithText("Next").tap()
         rule.onNodeWithText("Start quiz").assertDoesNotExist()
-        rule.onNodeWithText("Done").performClick()
+        rule.onNodeWithText("Done").tap()
         assertEquals(1, closed)
         assertEquals(0, quizStarted)
     }
@@ -102,7 +102,7 @@ class LessonScreenTest {
         rule.onNodeWithText("10").assertIsDisplayed()
         rule.onNodeWithTag("lesson_tip").assertIsDisplayed()
         rule.onNodeWithText("A tip.").assertIsDisplayed()
-        rule.onNodeWithText("Next").performClick()
+        rule.onNodeWithText("Next").tap()
         rule.onAllNodesWithTag("lesson_numbers").assertCountEquals(0)
         rule.onAllNodesWithTag("lesson_tip").assertCountEquals(0)
     }
@@ -110,8 +110,8 @@ class LessonScreenTest {
     @Test
     fun closeSavesNothing() {
         show()
-        rule.onNodeWithText("Next").performClick()
-        rule.onNodeWithTag("lesson_close").performClick()
+        rule.onNodeWithText("Next").tap()
+        rule.onNodeWithTag("lesson_close").tap()
         assertEquals(1, closed)
         runBlocking {
             assertTrue(fx.repo.progress.first().isEmpty())

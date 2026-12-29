@@ -17,10 +17,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -140,9 +140,9 @@ class MotionTest {
         }
         rule.waitForIdle()
         assertEquals("loading does not tick", 0, haptic.ticks)
-        rule.onNodeWithTag("plain").performClick()
+        rule.onNodeWithTag("plain").tap()
         assertEquals("an ordinary tap does not tick", 0, haptic.ticks)
-        rule.onNodeWithTag("important").performClick()
+        rule.onNodeWithTag("important").tap()
         assertEquals(1, haptic.ticks)
         assertEquals(2, clicks)
     }

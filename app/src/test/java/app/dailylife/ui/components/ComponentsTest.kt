@@ -6,11 +6,11 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.ui.nav.FeatherTarget
 import app.dailylife.ui.theme.Area
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -57,14 +57,14 @@ class ComponentsTest {
     @Test fun primaryPillClicks() {
         var clicks = 0
         rule.setContent { DailyLifeTheme(Lang.EN) { PrimaryPill("Go", { clicks++ }, Modifier.testTag("p")) } }
-        rule.onNodeWithTag("p").performClick()
+        rule.onNodeWithTag("p").tap()
         assertEquals(1, clicks)
     }
 
     @Test fun secondaryPillClicks() {
         var clicks = 0
         rule.setContent { DailyLifeTheme(Lang.EN) { SecondaryPill("Go", Area.GROW, { clicks++ }, Modifier.testTag("s")) } }
-        rule.onNodeWithTag("s").performClick()
+        rule.onNodeWithTag("s").tap()
         assertEquals(1, clicks)
     }
 
@@ -80,7 +80,7 @@ class ComponentsTest {
         }
         listOf("a", "b", "c", "d").forEach { tag ->
             rule.onNodeWithTag(tag).assertIsNotEnabled()
-            rule.onNodeWithTag(tag).performClick()
+            rule.onNodeWithTag(tag).tap()
         }
         assertEquals(0, clicks)
     }
@@ -88,7 +88,7 @@ class ComponentsTest {
     @Test fun lightPillClicks() {
         var clicks = 0
         rule.setContent { DailyLifeTheme(Lang.EN) { LightPill("Go", Area.GROW, { clicks++ }, Modifier.testTag("l")) } }
-        rule.onNodeWithTag("l").assertIsEnabled().performClick()
+        rule.onNodeWithTag("l").assertIsEnabled().tap()
         assertEquals(1, clicks)
     }
 

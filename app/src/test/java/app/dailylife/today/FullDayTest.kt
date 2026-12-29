@@ -11,8 +11,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
@@ -25,6 +23,7 @@ import app.dailylife.core.plan.Templates
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.stats.PrayerMark
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.LocalDate
 import java.time.LocalTime
@@ -102,7 +101,7 @@ class FullDayTest {
     @Test
     fun tapPrayerInsideSlotMarksOnTime() {
         show()
-        rule.onNodeWithTag("prayer_DHUHR_ASR").performClick()
+        rule.onNodeWithTag("prayer_DHUHR_ASR").tap()
         val marks = eventually(::prayers) { it.isNotEmpty() }
         assertEquals(listOf(PrayerMark(FullDay, PrayerSlot.DHUHR_ASR, true)), marks)
     }
@@ -110,7 +109,7 @@ class FullDayTest {
     @Test
     fun tapFuturePrayerDoesNothing() {
         show()
-        rule.onNodeWithTag("prayer_MAGHRIB_ISHA").performClick()
+        rule.onNodeWithTag("prayer_MAGHRIB_ISHA").tap()
         rule.waitForIdle()
         Thread.sleep(300)
         rule.waitForIdle()
@@ -123,7 +122,7 @@ class FullDayTest {
         val reading = student(BlockKind.READING)
         runBlocking { container.plan.saveOverride(FullDay, Templates.blocks(DayTemplate.STUDENT).filterNot { it.id == reading.id }) }
         show()
-        rule.onNodeWithTag("add_block").performScrollTo().performClick()
+        rule.onNodeWithTag("add_block").tap()
         sheetClick("kind_RUN")
         sheetClick("when_after")
         sheetClick("scope_every")
@@ -138,9 +137,9 @@ class FullDayTest {
     @Config(application = EveningTodayTestApp::class)
     fun tapPrayerAfterSlotAsks() {
         show()
-        rule.onNodeWithTag("prayer_DHUHR_ASR").performClick()
+        rule.onNodeWithTag("prayer_DHUHR_ASR").tap()
         rule.onNodeWithText("Did you pray it on time?").assertExists()
-        rule.onNodeWithTag("prayer_no").performClick()
+        rule.onNodeWithTag("prayer_no").tap()
         val marks = eventually(::prayers) { it.isNotEmpty() }
         assertEquals(listOf(PrayerMark(FullDay, PrayerSlot.DHUHR_ASR, false)), marks)
     }
@@ -149,18 +148,18 @@ class FullDayTest {
     fun checkBlockTogglesDone() {
         show()
         val reading = student(BlockKind.READING)
-        rule.onNodeWithTag("check_${reading.id}").performClick()
+        rule.onNodeWithTag("check_${reading.id}").tap()
         eventually({ runBlocking { container.plan.doneBlockIds(FullDay).first() } }) { reading.id in it }
         // A tap turns round what the screen shows, so the screen has to show it first.
         eventually({ (shown.state.value as? TodayState.Ready)?.ui?.done.orEmpty() }) { reading.id in it }
-        rule.onNodeWithTag("check_${reading.id}").performClick()
+        rule.onNodeWithTag("check_${reading.id}").tap()
         eventually({ runBlocking { container.plan.doneBlockIds(FullDay).first() } }) { reading.id !in it }
     }
 
     @Test
     fun addBlockOnlyToday() {
         show()
-        rule.onNodeWithTag("add_block").performScrollTo().performClick()
+        rule.onNodeWithTag("add_block").tap()
         rule.onNodeWithTag("add_save").assertIsNotEnabled()
         rule.onNodeWithTag("add_name").performTextInput("Visit grandma")
         rule.onNodeWithTag("add_time").performTextInput("16:00")
@@ -186,7 +185,7 @@ class FullDayTest {
     @Test
     fun addBlockEveryDayAppendsToTemplate() {
         show()
-        rule.onNodeWithTag("add_block").performScrollTo().performClick()
+        rule.onNodeWithTag("add_block").tap()
         sheetClick("kind_RUN")
         sheetClick("when_after")
         sheetClick("scope_every")
@@ -202,7 +201,7 @@ class FullDayTest {
     fun removeForTodayStoresOverrideWithoutBlock() {
         show()
         val reading = student(BlockKind.READING)
-        rule.onNodeWithTag("block_${reading.id}").performScrollTo().performClick()
+        rule.onNodeWithTag("block_${reading.id}").tap()
         sheetClick("sheet_remove")
         val saved = eventually({ runBlocking { container.plan.overrides(FullDay, FullDay).first()[FullDay] } }) { it != null }!!
         assertEquals(Templates.blocks(DayTemplate.STUDENT).filterNot { it.id == reading.id }, saved)
@@ -213,11 +212,11 @@ class FullDayTest {
         var started: String? = null
         show(onStartLimit = { started = it.id })
         val reading = student(BlockKind.READING)
-        rule.onNodeWithTag("block_${reading.id}").performScrollTo().performClick()
+        rule.onNodeWithTag("block_${reading.id}").tap()
         rule.onAllNodes(hasTestTag("sheet_start_limit")).assertCountEquals(0)
         sheetClick("sheet_toggle_done")
         val gaming = student(BlockKind.GAMING)
-        rule.onNodeWithTag("block_${gaming.id}").performScrollTo().performClick()
+        rule.onNodeWithTag("block_${gaming.id}").tap()
         sheetClick("sheet_start_limit")
         assertEquals(gaming.id, started)
     }

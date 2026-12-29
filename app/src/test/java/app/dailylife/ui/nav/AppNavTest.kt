@@ -9,8 +9,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.activity.compose.setContent
@@ -18,6 +16,7 @@ import app.dailylife.MainActivity
 import app.dailylife.setup.SetupDoneTestApp
 import androidx.compose.ui.test.hasTestTag
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -60,7 +59,7 @@ class AppNavTest {
         for (t in listOf("grow", "learn")) rule.onAllNodes(hasTestTag("tab_$t")).assertCountEquals(0)
         rule.onNodeWithTag("tab_today").assertIsSelected()
         rule.onNodeWithTag("tab_me").assertIsNotSelected()
-        rule.onNodeWithTag("tab_me").performClick()
+        rule.onNodeWithTag("tab_me").tap()
         wait("me_screen")
         rule.onNodeWithTag("tab_me").assertIsSelected()
         rule.onNodeWithTag("tab_today").assertIsNotSelected()
@@ -78,12 +77,12 @@ class AppNavTest {
         fun saved(check: () -> Boolean) = rule.waitUntil(HANG_GUARD_MS) { rule.waitForIdle(); check() }
         wait("add_thing")
         rule.onNodeWithTag("things_empty").assertExists()
-        rule.onNodeWithTag("add_thing").performScrollTo().performClick()
+        rule.onNodeWithTag("add_thing").tap()
         wait("thing_page")
         rule.onAllNodes(hasTestTag("tab_today")).assertCountEquals(0)
         rule.onNodeWithTag("thing_save").assertIsNotEnabled()
         rule.onNodeWithTag("thing_name").performTextInput(" Read ")
-        rule.onNodeWithTag("thing_save").performScrollTo().performClick()
+        rule.onNodeWithTag("thing_save").tap()
         gone("thing_page")
         saved { list().size == 1 }
         val t = list().single()
@@ -92,23 +91,23 @@ class AppNavTest {
         assertEquals(7, t.days.size)
 
         wait("edit_${t.id}")
-        rule.onNodeWithTag("edit_${t.id}").performScrollTo().performClick()
+        rule.onNodeWithTag("edit_${t.id}").tap()
         wait("thing_page")
-        rule.onNodeWithTag("thing_set").performScrollTo().performClick()
-        rule.onNodeWithTag("thing_day_SATURDAY").performScrollTo().performClick()
-        rule.onNodeWithTag("thing_save").performScrollTo().performClick()
+        rule.onNodeWithTag("thing_set").tap()
+        rule.onNodeWithTag("thing_day_SATURDAY").tap()
+        rule.onNodeWithTag("thing_save").tap()
         gone("thing_page")
         saved { list().single().time == java.time.LocalTime.of(17, 0) }
         assertEquals(java.time.DayOfWeek.entries.toSet() - java.time.DayOfWeek.SATURDAY, list().single().days)
         // The day is a Saturday: it is still there to be found, under the other days.
         wait("other_days")
 
-        rule.onNodeWithTag("edit_${t.id}").performScrollTo().performClick()
+        rule.onNodeWithTag("edit_${t.id}").tap()
         wait("thing_page")
-        rule.onNodeWithTag("thing_delete").performScrollTo().performClick()
+        rule.onNodeWithTag("thing_delete").tap()
         saved { list().isEmpty() }
         wait("message_action")
-        rule.onNodeWithTag("message_action").performClick()
+        rule.onNodeWithTag("message_action").tap()
         saved { list().map { it.id } == listOf(t.id) }
     }
 }

@@ -4,8 +4,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.ui.nav.FeatherPlus
 import app.dailylife.ui.theme.DailyLifeTheme
 import org.junit.Assert.assertEquals
@@ -31,7 +31,7 @@ class EmptyStateTest {
         rule.onNodeWithText("Nothing here").assertIsDisplayed()
         rule.onNodeWithText("Add one").assertIsDisplayed()
         rule.onNodeWithText("Add it").assertIsDisplayed()
-        rule.onNodeWithTag("empty_x_action").performClick()
+        rule.onNodeWithTag("empty_x_action").tap()
         assertEquals(1, clicks)
     }
 

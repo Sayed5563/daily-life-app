@@ -23,7 +23,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
@@ -57,6 +56,7 @@ import app.dailylife.me.settings.PrayerSettingsScreen
 import app.dailylife.setup.AppEntry
 import app.dailylife.setup.FakeLocationFinder
 import app.dailylife.setup.Leeds
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.DayOfWeek
 import java.time.Duration
@@ -124,7 +124,7 @@ class MeTest {
 
     private fun showMe(vm: MeViewModel = vm(), onOpen: (String) -> Unit = {}) = show(vm, "me_screen") { MeScreen(it, app.container.wake, onOpen) }
 
-    private fun click(tag: String) { rule.onNodeWithTag(tag).performScrollTo().performClick() }
+    private fun click(tag: String) { rule.onNodeWithTag(tag).tap() }
     private fun sheetClick(tag: String) { rule.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick) }
 
     private fun settings() = runBlocking { container.settings.settings.first() }
@@ -559,7 +559,7 @@ class MeTest {
         waitFor("gaming_service_off")
         val app = apps.first()
         waitFor("app_${app.pkg}")
-        fun toggle() = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasParent(hasTestTag("app_${app.pkg}"))).performScrollTo().performClick()
+        fun toggle() = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasParent(hasTestTag("app_${app.pkg}"))).tap()
         toggle()
         eventually({ settings().gamingApps }) { it == setOf(app.pkg) }
         assertEquals("the night's own list is untouched", setOf("com.google.android.youtube"), settings().lock.lockedPackages)
@@ -644,11 +644,11 @@ class MeTest {
         vm.setBedtime(LocalTime.of(22, 30))
         eventually({ settings().lock.bedtime }) { it == LocalTime.of(22, 30) }
 
-        rule.onNode(isToggleable() and hasAnyAncestor(hasTestTag("app_$TIKTOK"))).performClick()
+        rule.onNode(isToggleable() and hasAnyAncestor(hasTestTag("app_$TIKTOK"))).tap()
         eventually({ settings().lock.lockedPackages }) { TIKTOK in it }
         assertTrue("com.google.android.youtube" in settings().lock.lockedPackages)
 
-        rule.onNode(isToggleable() and hasAnyAncestor(hasTestTag("app_com.google.android.youtube"))).performClick()
+        rule.onNode(isToggleable() and hasAnyAncestor(hasTestTag("app_com.google.android.youtube"))).tap()
         eventually({ settings().lock.lockedPackages }) { "com.google.android.youtube" !in it }
 
         click("lock_enabled")
@@ -675,7 +675,7 @@ class MeTest {
         vm.setBedtime(LocalTime.of(23, 45))
         vm.setWake(LocalTime.of(5, 0))
         vm.toggleApp("com.google.android.youtube", false)
-        rule.onNode(isToggleable() and hasAnyAncestor(hasTestTag("app_$TIKTOK"))).performClick()
+        rule.onNode(isToggleable() and hasAnyAncestor(hasTestTag("app_$TIKTOK"))).tap()
         eventually({ settings().lock.lockedPackages }) { TIKTOK in it }
         val lock = settings().lock
         assertTrue(lock.enabled)
@@ -768,13 +768,13 @@ class MeNavTest {
     @Test
     fun meTabOpensSettingsScreens() {
         waitFor("today_no_place")
-        rule.onAllNodesWithText("Me").onFirst().performClick()
+        rule.onAllNodesWithText("Me").onFirst().tap()
         waitFor("me_screen")
-        rule.onNodeWithTag("row_help").performScrollTo().performClick()
+        rule.onNodeWithTag("row_help").tap()
         waitFor("help_settings")
-        rule.onNodeWithTag("back").performClick()
+        rule.onNodeWithTag("back").tap()
         waitFor("me_screen")
-        rule.onNodeWithTag("row_language").performScrollTo().performClick()
+        rule.onNodeWithTag("row_language").tap()
         waitFor("language_settings")
     }
 }

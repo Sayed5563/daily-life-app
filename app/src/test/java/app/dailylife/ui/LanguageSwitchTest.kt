@@ -6,7 +6,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import app.dailylife.AppContainer
 import app.dailylife.DailyLifeApp
@@ -18,6 +17,7 @@ import app.dailylife.core.settings.Place
 import app.dailylife.setup.FakeApps
 import app.dailylife.setup.FakeLocationFinder
 import app.dailylife.setup.TestClock
+import app.dailylife.tap
 import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking

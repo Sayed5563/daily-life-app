@@ -6,14 +6,13 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.DailyLifeApp
 import app.dailylife.core.plan.BlockKind
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.plan.Templates
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.ui.motion.FakeHaptic
 import app.dailylife.ui.motion.LocalHaptic
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -50,7 +49,7 @@ class HapticTapsTest {
         rule.waitForIdle()
     }
 
-    private fun tap(tag: String) { rule.onNodeWithTag(tag).performScrollTo().performClick(); rule.waitForIdle() }
+    private fun tap(tag: String) { rule.onNodeWithTag(tag).tap(); rule.waitForIdle() }
 
     @Test
     fun loadingTheScreenDoesNotTick() {

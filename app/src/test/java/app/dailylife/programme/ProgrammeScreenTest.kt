@@ -10,7 +10,6 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
@@ -19,6 +18,7 @@ import app.dailylife.core.programme.Level
 import app.dailylife.core.programme.Text
 import app.dailylife.core.settings.Lang
 import app.dailylife.grow.GrowTestApp
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.Duration
 import kotlinx.coroutines.flow.first
@@ -90,14 +90,14 @@ class ProgrammeScreenTest {
     fun doneMarksTodayAndShowsUndo() {
         val id = startRun()
         showPage(id)
-        rule.onNodeWithTag("programme_done").performScrollTo().performClick()
+        rule.onNodeWithTag("programme_done").tap()
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("note_skip")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("note_skip").performClick()
+        rule.onNodeWithTag("note_skip").tap()
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("programme_undo")).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(run(id).days.getValue(1).done)
         rule.onNodeWithTag("programme_done").assertTextContains("Done ✓", substring = true)
 
-        rule.onNodeWithTag("programme_undo").performScrollTo().performClick()
+        rule.onNodeWithTag("programme_undo").tap()
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("programme_undo")).fetchSemanticsNodes().isEmpty() }
         assertFalse(run(id).days.getValue(1).done)
     }
@@ -106,7 +106,7 @@ class ProgrammeScreenTest {
     fun noteSavedForToday() {
         val id = startRun()
         showPage(id)
-        rule.onNodeWithTag("programme_note").performScrollTo().performClick()
+        rule.onNodeWithTag("programme_note").tap()
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("note_input")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("note_input").performTextInput("Up at 6:20")
         // The sheet's lower edge sits outside the small test window, so a touch would miss; invoke the click directly.
@@ -146,11 +146,11 @@ class ProgrammeScreenTest {
     fun stopConfirmsAndEnds() {
         val id = startRun()
         showPage(id)
-        rule.onNodeWithTag("programme_stop").performScrollTo().performClick()
+        rule.onNodeWithTag("programme_stop").tap()
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("programme_stop_confirm")).fetchSemanticsNodes().isNotEmpty() }
         // Nothing happens until confirmed.
         assertEquals(RunState.ACTIVE, run(id).state)
-        rule.onNodeWithTag("programme_stop_confirm").performClick()
+        rule.onNodeWithTag("programme_stop_confirm").tap()
         awaitDb("stopped") { run(id).state == RunState.STOPPED }
         awaitDb("back") { backs == 1 }
         assertEquals(1, run(id).stoppedDay)
@@ -208,7 +208,7 @@ class ProgrammeScreenTest {
         nextDay()
         runBlocking { container.programmes.finishDue() }
         showFinished(id)
-        rule.onNodeWithTag("finished_next_level").assertTextContains("Try Medium level", substring = true).performClick()
+        rule.onNodeWithTag("finished_next_level").assertTextContains("Try Medium level", substring = true).tap()
         awaitDb("next run") { openedRun != null }
         val fresh = run(openedRun!!)
         assertEquals(Level.MEDIUM, fresh.level)
@@ -247,7 +247,7 @@ class ProgrammeScreenTest {
         // The same programme is started again elsewhere before "Try next level" is pressed.
         val other = startRun("wake-early", Level.HARD)
         showFinished(id)
-        rule.onNodeWithTag("finished_next_level").performClick()
+        rule.onNodeWithTag("finished_next_level").tap()
         awaitDb("existing run opened") { openedRun != null }
         assertEquals(other, openedRun)
         rule.onAllNodes(hasTestTag("finished_blocked")).assertCountEquals(0)
@@ -260,7 +260,7 @@ class ProgrammeScreenTest {
         }
         showPage(id)
         rule.onNodeWithTag("programme_reminder").performScrollTo().assertTextContains("21:00")
-        rule.onNodeWithTag("programme_reminder_off").performScrollTo().performClick()
+        rule.onNodeWithTag("programme_reminder_off").tap()
         awaitDb("reminder off") { run(id).reminder == null }
         assertNull(run(id).reminder)
         rule.onNodeWithTag("programme_reminder").performScrollTo().assertTextContains("Off")

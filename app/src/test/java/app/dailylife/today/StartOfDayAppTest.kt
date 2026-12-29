@@ -10,8 +10,6 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import app.dailylife.DailyLifeApp
 import app.dailylife.HANG_GUARD_MS
 import app.dailylife.core.settings.Feature
@@ -20,6 +18,7 @@ import app.dailylife.core.things.Thing
 import app.dailylife.core.wake.WakeCategory
 import app.dailylife.core.wake.WakeEntry
 import app.dailylife.core.wake.WakeOutcome
+import app.dailylife.tap
 import app.dailylife.ui.motion.FakeHaptic
 import app.dailylife.ui.motion.LocalHaptic
 import app.dailylife.ui.nav.AppNav
@@ -68,10 +67,10 @@ class StartOfDayAppTest {
         assertEquals(true, there("meals_card") && there("run_row"))
         rule.onNodeWithTag("start_prayer_text", useUnmergedTree = true).assertTextContains("Not ticked yet")
         // Its time is over, so the usual question comes.
-        rule.onNodeWithTag("start_prayed").performScrollTo().performClick()
-        rule.onNodeWithTag("prayer_yes").performClick()
+        rule.onNodeWithTag("start_prayed").tap()
+        rule.onNodeWithTag("prayer_yes").tap()
         until { !there("start_prayed") }
-        rule.onNodeWithTag("start_close").performScrollTo().performClick()
+        rule.onNodeWithTag("start_close").tap()
         until { there("next_alarm") }
         assertEquals(false, there("start_close"))
     }
@@ -102,7 +101,7 @@ class StartOfDayAppTest {
         open()
         until { there("edit_t") }
         rule.mainClock.autoAdvance = false
-        rule.onNodeWithTag("edit_t").performClick()
+        rule.onNodeWithTag("edit_t").tap()
         // Still on its way: both are there.
         until { rule.mainClock.advanceTimeByFrame(); there("thing_page") }
         assertEquals(true, there("edit_t"))

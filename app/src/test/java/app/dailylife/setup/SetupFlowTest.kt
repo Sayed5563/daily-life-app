@@ -13,7 +13,6 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
@@ -25,6 +24,7 @@ import app.dailylife.core.prayer.PrayerSchedule
 import app.dailylife.core.prayer.PrayerSlot
 import app.dailylife.core.programme.Level
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -56,7 +56,7 @@ class SetupFlowTest {
     private fun tap(tag: String, scroll: Boolean = false) {
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllTags(tag) }
         if (scroll) rule.onNodeWithTag(tag).performScrollTo()
-        rule.onNodeWithTag(tag).performClick()
+        rule.onNodeWithTag(tag).tap()
     }
 
     private fun androidx.compose.ui.test.junit4.ComposeTestRule.onAllTags(tag: String) =

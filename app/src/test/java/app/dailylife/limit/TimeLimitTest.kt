@@ -9,7 +9,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.DailyLifeApp
 import app.dailylife.alarm.Notifications
@@ -18,6 +17,7 @@ import app.dailylife.core.plan.BlockKind
 import app.dailylife.core.plan.DayTemplate
 import app.dailylife.core.plan.Templates
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.today.TodayTestApp
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.LocalDate
@@ -81,7 +81,7 @@ class TimeLimitTest {
         }
         show()
         rule.onNodeWithText("15 more minutes (once only)").assertIsDisplayed()
-        rule.onNodeWithTag("limit_extend").performClick()
+        rule.onNodeWithTag("limit_extend").tap()
         rule.waitForIdle()
         assertTrue(session()!!.extended)
         assertEquals(first.startedAt.plusSeconds(135 * 60).toEpochMilli(), alarmAt(130))

@@ -12,7 +12,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -27,6 +26,7 @@ import app.dailylife.core.wake.WakeExtras
 import app.dailylife.core.wake.WakeProfile
 import app.dailylife.core.wake.WakeTaskKind
 import app.dailylife.limit.AlarmPlayer
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
@@ -85,7 +85,7 @@ class WakeUiTest {
 
     private fun press(tag: String) {
         runCatching { rule.onNodeWithTag(tag).performScrollTo() }
-        rule.onNodeWithTag(tag).performClick()
+        rule.onNodeWithTag(tag).tap()
         rule.waitForIdle()
     }
 

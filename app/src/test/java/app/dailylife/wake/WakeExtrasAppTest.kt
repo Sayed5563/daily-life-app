@@ -21,7 +21,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -40,6 +39,7 @@ import app.dailylife.core.wake.WakeTask
 import app.dailylife.core.wake.WakeTaskKind
 import app.dailylife.core.wake.WakeVibration
 import app.dailylife.limit.AlarmPlayer
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -298,7 +298,7 @@ class WakeExtrasAppTest {
     private fun press(tag: String) {
         // Not every screen scrolls.
         runCatching { rule.onNodeWithTag(tag).performScrollTo() }
-        rule.onNodeWithTag(tag).performClick()
+        rule.onNodeWithTag(tag).tap()
         rule.waitForIdle()
     }
 
@@ -353,7 +353,7 @@ class WakeExtrasAppTest {
         assertNotNull(shadowOf(app).nextStartedService)
         ActivityScenario.launch(WakeActivity::class.java).use {
             rule.onNodeWithTag("wake_snooze").assertDoesNotExist()
-            rule.onNodeWithTag("wake_stop").performClick()
+            rule.onNodeWithTag("wake_stop").tap()
             rule.onNodeWithTag("wake_question").assertExists()
         }
         stop()
@@ -552,7 +552,7 @@ class WakeExtrasAppTest {
             wake.save(seven.copy(time = LocalTime.of(9, 0)))
             rule.waitForIdle()
             rule.onNodeWithTag("next_alarm_time", useUnmergedTree = true).assertTextContains("Tomorrow 07:00 · Up")
-            rule.onNodeWithTag("next_alarm").performClick()
+            rule.onNodeWithTag("next_alarm").tap()
             assertTrue(opened)
         }
     }

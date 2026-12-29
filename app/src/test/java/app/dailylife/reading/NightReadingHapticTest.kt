@@ -5,10 +5,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.data.Book
 import app.dailylife.core.settings.Lang
+import app.dailylife.tap
 import app.dailylife.ui.motion.FakeHaptic
 import app.dailylife.ui.motion.LocalHaptic
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -51,9 +51,9 @@ class NightReadingHapticTest {
         rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag("reading_book")).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
         assertEquals(0, haptic.ticks)
-        rule.onNodeWithTag("reading_plus").performClick()
+        rule.onNodeWithTag("reading_plus").tap()
         assertEquals("stepping the page is not an important tap", 0, haptic.ticks)
-        rule.onNodeWithTag("reading_save").performClick()
+        rule.onNodeWithTag("reading_save").tap()
         assertEquals(1, haptic.ticks)
     }
 }

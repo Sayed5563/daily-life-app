@@ -9,12 +9,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.core.programme.Level
 import app.dailylife.core.settings.Lang
 import app.dailylife.programme.ProgrammesViewModel
+import app.dailylife.tap
 import app.dailylife.ui.theme.DailyLifeTheme
 import java.time.Duration
 import kotlinx.coroutines.runBlocking
@@ -97,10 +96,10 @@ class GrowProgrammesTest {
         show(waitFor = "topic_SLEEP")
         rule.onNodeWithTag("library_row_wake-early").assertExists()
         rule.onNodeWithTag("library_row_read-daily").assertExists()
-        rule.onNodeWithTag("topic_SLEEP").performScrollTo().performClick()
+        rule.onNodeWithTag("topic_SLEEP").tap()
         rule.onNodeWithTag("library_row_wake-early").assertExists()
         rule.onAllNodesWithTag("library_row_read-daily").assertCountEquals(0)
-        rule.onNodeWithTag("topic_ALL").performScrollTo().performClick()
+        rule.onNodeWithTag("topic_ALL").tap()
         rule.onNodeWithTag("library_row_read-daily").assertExists()
     }
 

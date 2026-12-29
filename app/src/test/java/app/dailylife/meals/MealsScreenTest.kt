@@ -11,13 +11,12 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.DailyLifeApp
 import app.dailylife.HANG_GUARD_MS
 import app.dailylife.core.settings.Lang
 import app.dailylife.stopForTest
+import app.dailylife.tap
 import app.dailylife.today.ArabicTodayTestApp
 import app.dailylife.today.TodayTestApp
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -71,7 +70,7 @@ class MealsScreenTest {
     private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
     private fun waitFor(tag: String) = rule.waitUntil(HANG_GUARD_MS) { rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     private fun until(ok: () -> Boolean) = rule.waitUntil(HANG_GUARD_MS) { rule.waitForIdle(); ok() }
-    private fun tap(tag: String) { waitFor(tag); rule.onNodeWithTag(tag).performScrollTo().performClick() }
+    private fun tap(tag: String) { waitFor(tag); rule.onNodeWithTag(tag).tap() }
 
     @Test fun withoutAPlanThereIsOnlyTheButton() {
         show(On.SCREEN)
@@ -90,7 +89,7 @@ class MealsScreenTest {
         show(On.CARD)
         waitFor("meals_count")
         node("meals_count").assertTextEquals("Add your meal plan")
-        rule.onNodeWithTag("meals_open").performClick()
+        rule.onNodeWithTag("meals_open").tap()
         assertEquals(1, opened)
     }
 
@@ -148,7 +147,7 @@ class MealsScreenTest {
         waitFor("meals_eat")
         node("meals_next").assertTextEquals("Meal a · 08:00 · Option 1")
         node("meals_next_food").assertTextEquals("red soup + (x + y)")
-        rule.onNodeWithTag("meals_eat").performClick()
+        rule.onNodeWithTag("meals_eat").tap()
         waitFor("meals_choose")
         node("meals_next").assertTextEquals("Meal b · 14:00")
         node("meals_count").assertTextEquals("1 of 2 eaten")

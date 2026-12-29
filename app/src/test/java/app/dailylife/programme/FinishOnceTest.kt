@@ -6,14 +6,13 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.AppContainer
 import app.dailylife.DailyLifeApp
 import app.dailylife.MainActivity
 import app.dailylife.core.programme.Level
 import app.dailylife.lock.MutableClock
+import app.dailylife.tap
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId

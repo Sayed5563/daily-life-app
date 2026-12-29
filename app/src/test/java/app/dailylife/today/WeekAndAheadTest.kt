@@ -11,8 +11,6 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import app.dailylife.DailyLifeApp
 import app.dailylife.HANG_GUARD_MS
 import app.dailylife.alarm.Notifications
@@ -26,6 +24,7 @@ import app.dailylife.core.wake.WakeAlarm
 import app.dailylife.save.saveDesign
 import app.dailylife.save.savedDesign
 import app.dailylife.save.lookPrefs
+import app.dailylife.tap
 import app.dailylife.ui.motion.PageSpeed
 import app.dailylife.ui.motion.SmoothLog
 import app.dailylife.ui.nav.AppNav
@@ -84,14 +83,14 @@ class WeekAndAheadTest {
         open()
         until { there("week_row") }
         rule.onNodeWithTag("week_row_text", useUnmergedTree = true).assertTextContains("2 of 21", substring = true)
-        rule.onNodeWithTag("week_row").performScrollTo().performClick()
+        rule.onNodeWithTag("week_row").tap()
         until { there("wk_prayers_vs") }
         rule.onNodeWithTag("wk_prayers_vs", useUnmergedTree = true).assertTextContains("1 more than the week before")
         assertEquals(false, there("week_newer"))
-        rule.onNodeWithTag("week_older").performClick()
+        rule.onNodeWithTag("week_older").tap()
         until { there("week_newer") && !there("wk_prayers_vs") }
         // Two weeks ago there is nothing at all.
-        rule.onNodeWithTag("week_older").performClick()
+        rule.onNodeWithTag("week_older").tap()
         until { there("week_none") }
     }
 
@@ -107,7 +106,7 @@ class WeekAndAheadTest {
         open(Notifications.ROUTE_WAKE)
         until { there("wake_ideas") }
         assertEquals("nothing is set by itself", 0, c.wake.alarms.value.size)
-        rule.onNodeWithTag("idea_SUNRISE").performClick()
+        rule.onNodeWithTag("idea_SUNRISE").tap()
         until { !there("wake_ideas") }
         val a = c.wake.alarms.value.single()
         assertEquals(true, a.on && a.once && a.name == "Before sunrise")
@@ -169,7 +168,7 @@ class WeekAndAheadTest {
         open()
         until { there("run_row_text") }
         until { runCatching { rule.onNodeWithTag("run_row_text", useUnmergedTree = true).assertTextContains("At 18:15 · Clashes, look at Training", substring = true) }.isSuccess }
-        rule.onNodeWithTag("run_row").performScrollTo().performClick()
+        rule.onNodeWithTag("run_row").tap()
         until { there("run_clash") }
         rule.onNodeWithTag("run_clash").assertTextContains("Dhuhr", substring = true)
         rule.onNodeWithTag("run_clash").assertTextContains("Nothing is in the way from", substring = true)

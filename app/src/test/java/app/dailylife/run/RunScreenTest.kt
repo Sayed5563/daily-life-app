@@ -15,14 +15,13 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import app.dailylife.DailyLifeApp
 import app.dailylife.HANG_GUARD_MS
 import app.dailylife.core.settings.Lang
 import app.dailylife.stopForTest
+import app.dailylife.tap
 import app.dailylife.today.ArabicTodayTestApp
 import app.dailylife.today.TodayTestApp
 import app.dailylife.ui.theme.DailyLifeTheme
@@ -82,7 +81,7 @@ class RunScreenTest {
     private fun waitFor(tag: String) = until { rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     private fun gone(tag: String) = until { rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
     private fun says(tag: String, text: String) = until { runCatching { node(tag).assertTextContains(text, substring = true) }.isSuccess }
-    private fun tap(tag: String) { waitFor(tag); rule.onNodeWithTag(tag).performScrollTo().performClick() }
+    private fun tap(tag: String) { waitFor(tag); rule.onNodeWithTag(tag).tap() }
 
     @Test fun theNextRunCanBeMovedAndSkipped() {
         give()
@@ -171,10 +170,10 @@ class RunScreenTest {
         tap("run_start")
         waitFor("run_light")
         val prefs = app.getSharedPreferences("look", 0)
-        rule.onNodeWithTag("run_light").performClick()
+        rule.onNodeWithTag("run_light").tap()
         rule.waitForIdle()
         assertFalse(prefs.getBoolean("run_light", true))
-        rule.onNodeWithTag("run_light").performClick()
+        rule.onNodeWithTag("run_light").tap()
         rule.waitForIdle()
         assertTrue(prefs.getBoolean("run_light", false))
     }
@@ -260,7 +259,7 @@ class RunScreenTest {
         says("run_row_text", "Today · Easy run · 1.1 km")
         vm.start(state().progress.next!!)
         says("run_row_text", "A run is going on")
-        rule.onNodeWithTag("run_row").performClick()
+        rule.onNodeWithTag("run_row").tap()
         waitFor("run_now")
     }
 
