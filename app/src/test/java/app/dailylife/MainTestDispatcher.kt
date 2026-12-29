@@ -20,10 +20,20 @@ class MainTestDispatcher : OpenTestDispatcher() {
     override val scheduler = TestCoroutineScheduler()
     private val here = UnconfinedTestDispatcher(scheduler)
 
-    override fun isDispatchNeeded(context: CoroutineContext): Boolean = Looper.myLooper() != Looper.getMainLooper()
+    private val onMain get() = Looper.myLooper() == Looper.getMainLooper()
+
+    /**
+     * Compose asks this once, when it sets a page's work up, and leaves the dispatcher out for good after a "no". It sets up on
+     * the main thread, so "I am there already" would be that no: it always gets a yes. Everyone else asks again each time.
+     */
+    override fun isDispatchNeeded(context: CoroutineContext): Boolean = !onMain || askedByCompose()
+
+    private fun askedByCompose() = StackWalker.getInstance().walk { calls ->
+        calls.limit(4).anyMatch { it.className.endsWith(".FrameDeferringContinuationInterceptor") && it.methodName == "interceptContinuation" }
+    }
 
     override fun dispatch(context: CoroutineContext, block: Runnable) {
         // On the main thread only a yield comes here.
-        if (isDispatchNeeded(context)) main.post(block) else here.dispatch(context, block)
+        if (onMain) here.dispatch(context, block) else main.post(block)
     }
 }
