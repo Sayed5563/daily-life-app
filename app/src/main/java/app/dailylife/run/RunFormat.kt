@@ -154,9 +154,9 @@ data class StartChoice(val day: String? = null, val later: Boolean = false, val 
 @Serializable
 data class SavedPlace(val rung: Int, val target: Int)
 
-/** [places]: by the name of the [Slot]. [noRow]: there is nothing safe to pull on. */
+/** [places]: by the name of the [Slot]. [noRow]: there is nothing safe to pull on. [gym]: the workout of the gym in place of A and B. */
 @Serializable
-data class TrainChoices(val places: Map<String, SavedPlace> = emptyMap(), val noRow: Boolean = false) {
+data class TrainChoices(val places: Map<String, SavedPlace> = emptyMap(), val noRow: Boolean = false, val gym: Boolean = false) {
     internal val known: Map<Slot, Place> get() = places.toPlaces()
     internal fun with(new: Map<Slot, Place>) = copy(places = places + new.toSaved())
 }

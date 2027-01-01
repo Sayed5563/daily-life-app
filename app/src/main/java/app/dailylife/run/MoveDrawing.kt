@@ -61,7 +61,7 @@ private val Up = p(-3, 10)
 
 /** Null for those with a drawing of their own. */
 private fun figure(m: Move): Figure? = when (m) {
-    Move.WARM_ARMS, Move.SNOW, Move.SNOW_BOTTLES -> null
+    Move.WARM_ARMS, Move.SNOW, Move.SNOW_BOTTLES, Move.GYM_ROW_HIGH, Move.GYM_ROW, Move.GYM_ONE_ROW, Move.GYM_HINGE -> null
     Move.WARM_MARCH -> Figure(
         Pose(p(98, 61), p(99, 105), p(122, 84), p(98, 3), p(110, 33), p(80, 72)), Pose(p(98, 61), p(99, 105), p(80, 72), p(110, 33), p(98, 3), p(122, 84)),
     )
@@ -75,7 +75,7 @@ private fun figure(m: Move): Figure? = when (m) {
         Pose(p(93, 21), p(131, 42), p(134, 0), p(42, 17), knee = p(68, 4), toe = p(-8, 4)), Pose(p(97, 10), p(139, 16), p(134, 0), p(42, 17), knee = p(68, 4), toe = p(-8, 4)),
     )
     Move.PUSH -> Figure(straight(p(133, 42), p(134, 0), p(37, 9)), straight(p(138, 15), p(134, 0), p(37, 9)))
-    Move.PUSH_FEET -> Figure(straight(p(134, 42), p(135, 0), p(33, 35)), straight(p(133, 15), p(135, 0), p(33, 35)), Prop.Box(14f, 46f, 27f))
+    Move.PUSH_FEET, Move.GYM_PUSH -> Figure(straight(p(134, 42), p(135, 0), p(33, 35)), straight(p(133, 15), p(135, 0), p(33, 35)), Prop.Box(14f, 46f, 27f))
     Move.PIKE -> Figure(Pose(p(78, 64), p(113, 39), p(130, 0), p(60, 9), toe = Down), Pose(p(80, 58), p(114, 23), p(130, 0), p(60, 9), toe = Down))
     Move.PIKE_FEET -> Figure(Pose(p(81, 73), p(113, 41), p(128, 0), p(36, 36), toe = Down), Pose(p(84, 63), p(114, 24), p(128, 0), p(36, 36), toe = Down), Prop.Box(16f, 48f, 28f))
     Move.BRIDGE -> Figure(bridge(false, 118f), bridge(true, 118f))
@@ -95,7 +95,7 @@ private fun figure(m: Move): Figure? = when (m) {
         Pose(p(83.5, 18), p(127, 25), p(148, 2), p(26, 9), p(26, 9), toe = Down), Pose(p(83.5, 18), p(127, 25), p(148, 2), p(26, 9), p(27, 27), toe = Down),
     )
     Move.SPLIT -> Figure(split(95f, 50f, p(130, 3), p(62, 10)), split(95f, 31f, p(130, 3), p(62, 10)))
-    Move.SPLIT_CHAIR -> Figure(split(92f, 53f, p(120, 3), p(45, 36)), split(86f, 32f, p(120, 3), p(45, 36)), Prop.Box(24f, 56f, 28f))
+    Move.SPLIT_CHAIR, Move.GYM_SPLIT, Move.GYM_SPLIT_DB -> Figure(split(92f, 53f, p(120, 3), p(45, 36)), split(86f, 32f, p(120, 3), p(45, 36)), Prop.Box(24f, 56f, 28f))
     Move.SIDE_KNEES -> plank(Pose(p(88, 17), p(127, 29), p(134, 1), p(36, 4), hand2 = p(127, 70), knee = p(62, 4), toe = p(-6, 6)))
     Move.SIDE -> plank(Pose(p(84, 21), p(127, 30), p(134, 1), p(28, 5), hand2 = p(127, 71), knee = p(56, 13), toe = p(-3, 9)))
     Move.SIDE_LEG -> plank(Pose(p(84, 21), p(127, 30), p(134, 1), p(28, 5), p(33, 50), hand2 = p(127, 71), knee = p(56, 13), toe = p(-3, 9)))
@@ -142,9 +142,11 @@ private fun mix(a: Offset, b: Offset, t: Float) = a + (b - a) * t
 @Composable
 internal fun MoveDrawing(move: Move, slow: Boolean, moving: Boolean, modifier: Modifier = Modifier, threeD: Boolean = false) {
     val body = remember(move) { body(move) }
-    var failed by remember { mutableStateOf(false) }
+    var failed by remember(move) { mutableStateOf(false) }
     if (threeD && body != null && !failed && showsBodies(LocalContext.current)) return BodyDrawing(body, stringResource(moveName(move)), slow, moving, modifier) { failed = true }
-    FilmDrawing(remember(move) { film(move) }, slow, moving, modifier) { FigureDrawing(move, slow, moving, modifier) }
+    // Without a drawing the words have to do.
+    val film = remember(move) { film(move) } ?: return
+    FilmDrawing(film, slow, moving, modifier) { FigureDrawing(move, slow, moving, modifier) }
 }
 
 @Composable

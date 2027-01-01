@@ -80,6 +80,13 @@ internal fun moveName(m: Move): Int = when (m) {
     Move.SIDE_KNEES -> R.string.train_m_side_knees
     Move.SIDE -> R.string.train_m_side
     Move.SIDE_LEG -> R.string.train_m_side_leg
+    Move.GYM_ROW_HIGH -> R.string.train_m_gym_row_high
+    Move.GYM_ROW -> R.string.train_m_gym_row
+    Move.GYM_PUSH -> R.string.train_m_gym_push
+    Move.GYM_SPLIT -> R.string.train_m_gym_split
+    Move.GYM_SPLIT_DB -> R.string.train_m_gym_split_db
+    Move.GYM_ONE_ROW -> R.string.train_m_gym_one_row
+    Move.GYM_HINGE -> R.string.train_m_gym_hinge
 }
 
 internal fun moveTip(m: Move): Int = when (m) {
@@ -115,6 +122,13 @@ internal fun moveTip(m: Move): Int = when (m) {
     Move.SIDE_KNEES -> R.string.train_t_side_knees
     Move.SIDE -> R.string.train_t_side
     Move.SIDE_LEG -> R.string.train_t_side_leg
+    Move.GYM_ROW_HIGH -> R.string.train_t_gym_row_high
+    Move.GYM_ROW -> R.string.train_t_gym_row
+    Move.GYM_PUSH -> R.string.train_t_gym_push
+    Move.GYM_SPLIT -> R.string.train_t_gym_split
+    Move.GYM_SPLIT_DB -> R.string.train_t_gym_split_db
+    Move.GYM_ONE_ROW -> R.string.train_t_gym_one_row
+    Move.GYM_HINGE -> R.string.train_t_gym_hinge
 }
 
 /** The texts of a run, on the screen and spoken, in the language of [r]. */

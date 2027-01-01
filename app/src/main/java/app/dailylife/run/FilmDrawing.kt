@@ -61,7 +61,8 @@ internal class Film(val name: String, val pace: Pace, val count: Int, val arrow:
 
 private fun at(x: Float, y: Float) = Offset(x, y)
 
-internal fun film(m: Move): Film = when (m) {
+/** Null for those of the gym that were never drawn. */
+internal fun film(m: Move): Film? = when (m) {
     Move.WARM_MARCH -> Film("march", Pace.SWING, 25)
     Move.WARM_ARMS -> Film("arms", Pace.ROUND, 40)
     // Half squats: the same squat, only half way down.
@@ -71,7 +72,7 @@ internal fun film(m: Move): Film = when (m) {
     Move.SQUAT_ONE -> Film("squatone", Pace.DOWN, 25, at(0.17f, 0.2f))
     Move.PUSH_KNEES -> Film("pushknees", Pace.DOWN, 25, at(0.3f, 0.12f))
     Move.PUSH -> Film("push", Pace.DOWN, 25, at(0.42f, 0.1f))
-    Move.PUSH_FEET -> Film("pushfeet", Pace.DOWN, 25, at(0.6f, 0.08f))
+    Move.PUSH_FEET, Move.GYM_PUSH -> Film("pushfeet", Pace.DOWN, 25, at(0.6f, 0.08f))
     Move.BRIDGE -> Film("bridge", Pace.UP, 25, at(0.42f, 0.1f))
     Move.BRIDGE_FAR -> Film("bridgefar", Pace.UP, 17, at(0.42f, 0.1f))
     Move.BRIDGE_ONE -> Film("bridgeone", Pace.UP, 19, at(0.42f, 0.1f))
@@ -87,7 +88,7 @@ internal fun film(m: Move): Film = when (m) {
     Move.PLANK -> Film("plank", Pace.STILL, 1)
     Move.PLANK_LEG -> Film("plankleg", Pace.UP, 11, at(0.2f, 0.18f))
     Move.SPLIT -> Film("split", Pace.DOWN, 25, at(0.2f, 0.25f))
-    Move.SPLIT_CHAIR -> Film("splitchair", Pace.DOWN, 25, at(0.25f, 0.12f))
+    Move.SPLIT_CHAIR, Move.GYM_SPLIT, Move.GYM_SPLIT_DB -> Film("splitchair", Pace.DOWN, 25, at(0.25f, 0.12f))
     Move.PIKE -> Film("pike", Pace.DOWN, 25, at(0.78f, 0.25f))
     Move.PIKE_FEET -> Film("pikefeet", Pace.DOWN, 25, at(0.85f, 0.25f))
     Move.SNOW -> Film("snow", Pace.SWING, 31)
@@ -95,6 +96,7 @@ internal fun film(m: Move): Film = when (m) {
     Move.SIDE_KNEES -> Film("sideknees", Pace.STILL, 1)
     Move.SIDE -> Film("side", Pace.STILL, 1)
     Move.SIDE_LEG -> Film("sideleg", Pace.STILL, 1)
+    Move.GYM_ROW_HIGH, Move.GYM_ROW, Move.GYM_ONE_ROW, Move.GYM_HINGE -> null
 }
 
 /** The last picture he comes to. */

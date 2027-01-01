@@ -78,7 +78,11 @@ import app.dailylife.ui.theme.thin
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun workoutName(w: Workout): String = stringResource(R.string.train_name, stringResource(if (w == Workout.A) R.string.train_a else R.string.train_b))
+internal fun workoutName(w: Workout): String = when (w) {
+    Workout.A -> stringResource(R.string.train_name, stringResource(R.string.train_a))
+    Workout.B -> stringResource(R.string.train_name, stringResource(R.string.train_b))
+    Workout.GYM -> stringResource(R.string.train_gym_name)
+}
 
 /** "8", "10 on each side", "20 sec". */
 @Composable
@@ -105,6 +109,11 @@ internal fun TrainCard(vm: RunViewModel, ui: RunUi, canStart: Boolean, onHow: (M
     val places = remember(choices) { choices.known }
     val bodies = showsBodies(LocalContext.current)
     RunCard(null, "train_next") {
+        val where = stringResource(R.string.train_where)
+        FlowRow(Modifier.semantics { contentDescription = where }, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            RunChip(stringResource(R.string.train_where_home), !choices.gym, "train_at_home") { vm.choose { it.copy(train = it.train.copy(gym = false)) } }
+            RunChip(stringResource(R.string.train_where_gym), choices.gym, "train_in_gym") { vm.choose { it.copy(train = it.train.copy(gym = true)) } }
+        }
         Column {
             Text(
                 runDay(ui.trainDate, ui.today), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = AccentText,
@@ -123,20 +132,17 @@ internal fun TrainCard(vm: RunViewModel, ui: RunUi, canStart: Boolean, onHow: (M
             ui.workout.with(choices.noRow).flatMap { it.toList() }.forEach { slot ->
                 val place = slot.fit(places[slot])
                 val move = slot.rung(place).move
-                val how = bodies && body(move) != null
+                val threeD = bodies && body(move) != null
                 Row(
-                    if (how) Modifier.tap({ onHow(move) }, role = Role.Button, focusShape = RoundedCornerShape(12.dp)).fillMaxWidth().heightIn(min = 48.dp).testTag("train_how_${move.name}") else Modifier.fillMaxWidth(),
+                    Modifier.tap({ onHow(move) }, role = Role.Button, focusShape = RoundedCornerShape(12.dp)).fillMaxWidth().heightIn(min = 48.dp).testTag("train_how_${move.name}"),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(stringResource(moveName(move)), style = MaterialTheme.typography.bodyLarge, color = Ink, modifier = Modifier.weight(1f))
-                    if (how) Text(stringResource(R.string.train_see), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = AccentText)
+                    Text(stringResource(if (threeD) R.string.train_see else R.string.train_see_how), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = AccentText)
                     Text(amount(slot, place), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = InkSecondary)
                 }
             }
         }
-        // Until every exercise has its 3D body: the way to the one that has, also when it is not in this workout.
-        val listed = ui.workout.with(choices.noRow).flatMap { it.toList() }.any { body(it.rung(it.fit(places[it])).move) != null }
-        if (bodies && !listed) SecondaryPill(stringResource(R.string.train_see_push), RunArea, { onHow(Move.PUSH) }, Modifier.testTag("train_see_push"))
         if (ui.strength != null) Text(stringResource(R.string.train_in_plan), style = MaterialTheme.typography.bodyMedium, color = InkSecondary, modifier = Modifier.testTag("train_in_plan"))
         BigButton(stringResource(R.string.train_start), FeatherPlay, canStart, "train_start") { vm.startWorkout(); onOpen() }
         if (!ui.trainedToday) SecondaryPill(
@@ -224,7 +230,8 @@ private fun Now(vm: RunViewModel, w: LiveWorkout) {
         }
     }
     val picture = stringResource(R.string.train_picture)
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Surface).padding(8.dp)) {
+    val bodies = showsBodies(LocalContext.current)
+    if (film(step.move) != null || bodies) Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Surface).padding(8.dp)) {
         MoveDrawing(step.move, rung?.slow == true, !w.paused, Modifier.fillMaxWidth().height(224.dp).semantics { contentDescription = picture }.testTag("train_picture"), threeD = true)
     }
     val name = stringResource(moveName(step.move))
@@ -234,7 +241,7 @@ private fun Now(vm: RunViewModel, w: LiveWorkout) {
             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = Ink, modifier = Modifier.testTag("train_move"),
         )
         if (step.phase != Phase.REST) Text(
-            listOfNotNull(stringResource(moveTip(step.move)), if (rung?.slow == true) stringResource(R.string.train_slow_tip) else null).joinToString(" "),
+            listOfNotNull(stringResource(moveTip(step.move)), body(step.move)?.note?.takeIf { bodies }?.let { stringResource(it) }, if (rung?.slow == true) stringResource(R.string.train_slow_tip) else null).joinToString(" "),
             style = MaterialTheme.typography.bodyLarge, color = InkSecondary, modifier = Modifier.testTag("train_tip"),
         )
     }

@@ -22,7 +22,7 @@ data class LiveWorkout(
     val step: Int = 0, val stepMs: Long = 0, val elapsed: Long = 0, val paused: Boolean = false, val done: Set<Int> = emptySet(), val touched: Set<Slot> = emptySet(),
 ) {
     val pairs: List<Pair<Slot, Slot>> get() = workout.with(noRow)
-    val steps: List<TrainStep> = steps(pairs, rounds, places)
+    val steps: List<TrainStep> = steps(pairs, rounds, places, workout.rest)
     val current: TrainStep? get() = steps.getOrNull(step)
     val finished: Boolean get() = step >= steps.size
     val sets: Int get() = pairs.size * 2 * rounds
@@ -132,12 +132,12 @@ data class LiveWorkout(
         private const val TO_FLOOR = 10
         private const val TO_SIDE = 5
 
-        private fun steps(pairs: List<Pair<Slot, Slot>>, rounds: Int, places: Map<Slot, Place>): List<TrainStep> = buildList {
+        private fun steps(pairs: List<Pair<Slot, Slot>>, rounds: Int, places: Map<Slot, Place>, rest: Int): List<TrainStep> = buildList {
             listOf(Move.WARM_MARCH, Move.WARM_ARMS, Move.WARM_SQUAT, Move.WARM_LUNGE).forEach { add(TrainStep(Phase.WARM, WARM, it)) }
             var set = 0
             pairs.forEachIndexed { p, pair ->
                 for (round in 1..rounds) {
-                    if (p > 0 || round > 1) add(TrainStep(Phase.REST, REST, pair.first.let { it.rung(it.fit(places[it])).move }, round = round))
+                    if (p > 0 || round > 1) add(TrainStep(Phase.REST, rest, pair.first.let { it.rung(it.fit(places[it])).move }, round = round))
                     for (slot in pair.toList()) {
                         val place = slot.fit(places[slot])
                         val r = slot.rung(place)
@@ -157,7 +157,7 @@ data class LiveWorkout(
 
         /** About how long it takes, in minutes, to the nearest five. */
         fun minutes(workout: Workout, rounds: Int, places: Map<Slot, Place>, noRow: Boolean): Int {
-            val seconds = steps(workout.with(noRow), rounds, places).sumOf { s ->
+            val seconds = steps(workout.with(noRow), rounds, places, workout.rest).sumOf { s ->
                 s.seconds ?: s.slot!!.let { slot ->
                     val r = slot.rung(slot.fit(places[slot]))
                     slot.fit(places[slot]).target * (if (r.slow) 6 else 4) * (if (r.sides) 2 else 1) + TO_FLOOR

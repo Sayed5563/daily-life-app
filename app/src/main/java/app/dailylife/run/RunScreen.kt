@@ -461,7 +461,7 @@ fun RunRow(vm: RunViewModel, onNow: () -> Unit, onOpen: () -> Unit) {
     RunTicker(vm)
     val train = when {
         workout != null -> stringResource(R.string.train_going_on)
-        ui.workouts && ui.trainDate == ui.today -> stringResource(R.string.train_today, stringResource(if (ui.workout == Workout.A) R.string.train_a else R.string.train_b))
+        ui.workouts && ui.trainDate == ui.today -> if (ui.workout == Workout.GYM) stringResource(R.string.train_gym_today) else stringResource(R.string.train_today, stringResource(if (ui.workout == Workout.A) R.string.train_a else R.string.train_b))
         else -> null
     }
     val text = active?.let { stringResource(if (it.ended) R.string.run_not_saved else R.string.run_going_on) } ?: listOfNotNull(runLine(ui), train, vm.fit.collectAsState().value?.takeIf { it.planned }?.let { fitLine(it) }).joinToString("\n")

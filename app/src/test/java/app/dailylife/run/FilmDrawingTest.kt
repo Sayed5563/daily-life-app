@@ -18,7 +18,7 @@ class FilmDrawingTest {
 
     @Test
     fun `every man has all his pictures, and they are all the same size`() {
-        for (film in Move.entries.map(::film).filter { it.part == 1f }) {
+        for (film in Move.entries.mapNotNull(::film).filter { it.part == 1f }) {
             val pictures = film.load(context)
             assertEquals(film.name, film.count, pictures.size)
             assertEquals("no more than are used: ${film.name}", film.count, context.assets.list("man")!!.count { it.startsWith("${film.name}-") })
@@ -28,7 +28,7 @@ class FilmDrawingTest {
 
     @Test
     fun `no picture lies there that nobody shows`() {
-        val names = Move.entries.map(::film).map { it.name }.toSet()
+        val names = Move.entries.mapNotNull(::film).map { it.name }.toSet()
         assertEquals(names, context.assets.list("man")!!.map { it.substringBefore('-') }.toSet())
     }
 
@@ -54,7 +54,7 @@ class FilmDrawingTest {
 
     @Test
     fun `half squats go half way, and one picture is enough when nothing may move`() {
-        assertEquals(13, film(Move.WARM_SQUAT).load(context).size)
-        assertEquals(1, film(Move.SQUAT).load(context, still = true).size)
+        assertEquals(13, film(Move.WARM_SQUAT)!!.load(context).size)
+        assertEquals(1, film(Move.SQUAT)!!.load(context, still = true).size)
     }
 }

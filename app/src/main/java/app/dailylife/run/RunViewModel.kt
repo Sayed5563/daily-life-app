@@ -56,8 +56,9 @@ data class RunUi(val state: RunState, val runs: List<RunRecord>, val today: Loca
     val strength: RunSession? = progress.strength(runs, today)
     val stats: RunStats = runStats(runs, today)
     private val ahead = progress.ahead(today, lastRun).take(20).toList()
-    val workout: Workout = TrainLog.next(runs)
-    val rounds: Int = TrainLog.rounds(runs, today)
+    val workout: Workout = if (state.choices.train.gym) Workout.GYM else TrainLog.next(runs)
+    /** Few exercises at the gym, so always three. */
+    val rounds: Int = if (workout == Workout.GYM) 3 else TrainLog.rounds(runs, today)
     val trainDate: LocalDate = trainDay(today, ahead, runs)
     val longTomorrow: Boolean = beforeLong(today, ahead)
     val trainedToday: Boolean get() = today in TrainLog.days(runs)

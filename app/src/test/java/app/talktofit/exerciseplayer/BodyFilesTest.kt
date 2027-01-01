@@ -41,7 +41,7 @@ class BodyFilesTest {
     @Test fun nothingLiesThereThatNobodyShows() {
         assertEquals(bodies.map { "${it.id}-male.bin" }.toSet(), assets.list("body/clips")!!.toSet())
         val files = bodies.map { library.files(it.id, ExerciseSex.MALE) }
-        assertEquals(files.map { it.clip.header.rig }.toSet(), assets.list("body/rigs")!!.map { it.substringBefore('.') }.toSet())
+        assertEquals(files.map { it.clip.header.rig }.toSet(), assets.list("body/rigs")!!.map { it.substringBeforeLast('.') }.toSet())
         assertEquals(files.flatMap { it.equipment.keys }.toSet(), assets.list("body/equipment")!!.map { it.substringBefore('.') }.toSet())
         assertEquals(listOf("male.jpg"), assets.list("body/skins")!!.toList())
     }

@@ -8,11 +8,12 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 
-/** One exercise, with the body only. The first four are for warming up. */
+/** One exercise. The first four are for warming up; those of the gym need a bar, a bench or dumbbells. */
 enum class Move {
     WARM_MARCH, WARM_ARMS, WARM_SQUAT, WARM_LUNGE,
     SQUAT, SQUAT_ONE, PUSH_KNEES, PUSH, PUSH_FEET, BRIDGE, BRIDGE_FAR, BRIDGE_ONE, BRIDGE_ONE_FAR, ROW, ROW_FAR, CALF, CALF_ONE, CALF_STEP,
     PLANK_KNEES, PLANK, PLANK_LEG, SPLIT, SPLIT_CHAIR, PIKE, PIKE_FEET, SNOW, SNOW_BOTTLES, CALF_BENT, CALF_BENT_ONE, SIDE_KNEES, SIDE, SIDE_LEG,
+    GYM_ROW_HIGH, GYM_ROW, GYM_PUSH, GYM_SPLIT, GYM_SPLIT_DB, GYM_ONE_ROW, GYM_HINGE,
 }
 
 /** One version of an exercise: from [low] to [high] times, or seconds when it is [held]. [sides]: that much on each side. */
@@ -47,11 +48,19 @@ enum class Slot(val rungs: List<Rung>, val start: Int = 0) {
         ),
         1,
     ),
+    GYM_ROW(listOf(Rung(Move.GYM_ROW_HIGH, 6, 10), Rung(Move.GYM_ROW, 6, 10), Rung(Move.GYM_ROW, 6, 10, slow = true)), 1),
+    GYM_PUSH(listOf(Rung(Move.PUSH_KNEES, 6, 12), Rung(Move.PUSH, 6, 12), Rung(Move.GYM_PUSH, 6, 12), Rung(Move.GYM_PUSH, 6, 12, slow = true)), 2),
+    GYM_SPLIT(listOf(Rung(Move.SPLIT, 6, 10, sides = true), Rung(Move.GYM_SPLIT, 6, 10, sides = true), Rung(Move.GYM_SPLIT_DB, 6, 10, sides = true)), 1),
+    GYM_ONE_ROW(listOf(Rung(Move.GYM_ONE_ROW, 8, 10, sides = true))),
+    GYM_HINGE(listOf(Rung(Move.GYM_HINGE, 8, 10))),
 }
 
-enum class Workout(val pairs: List<Pair<Slot, Slot>>) {
-    A(listOf(Slot.SQUAT to Slot.PUSH, Slot.BRIDGE to Slot.ROW, Slot.CALF to Slot.PLANK)),
-    B(listOf(Slot.SPLIT to Slot.PIKE, Slot.BRIDGE_ONE to Slot.SNOW, Slot.CALF_BENT to Slot.SIDE)),
+/** [mark]: in the log. [rest]: seconds after each pair. */
+enum class Workout(val pairs: List<Pair<Slot, Slot>>, internal val mark: String, val rest: Int = LiveWorkout.REST) {
+    A(listOf(Slot.SQUAT to Slot.PUSH, Slot.BRIDGE to Slot.ROW, Slot.CALF to Slot.PLANK), "A"),
+    B(listOf(Slot.SPLIT to Slot.PIKE, Slot.BRIDGE_ONE to Slot.SNOW, Slot.CALF_BENT to Slot.SIDE), "B"),
+    /** In the log it is not "G": that is a day at the gym without a workout of the app. */
+    GYM(listOf(Slot.GYM_ROW to Slot.GYM_PUSH, Slot.GYM_SPLIT to Slot.GYM_ONE_ROW, Slot.GYM_HINGE to Slot.SIDE), "W", 120),
 }
 
 /** Which version of an exercise, and how many times or seconds of it. */
@@ -84,14 +93,14 @@ fun Slot.after(p: Place, felt: Felt): Place {
 
 /** What a strength day in the log was. The marks are part of the id, so a saved copy keeps them. */
 object TrainLog {
-    fun id(workout: Workout?, at: Long) = "t${workout?.name ?: "G"}$at"
-    fun workout(r: RunRecord): Workout? = Workout.entries.firstOrNull { r.kind == RunKind.STRENGTH && r.id.startsWith("t${it.name}") }
+    fun id(workout: Workout?, at: Long) = "t${workout?.mark ?: "G"}$at"
+    fun workout(r: RunRecord): Workout? = Workout.entries.firstOrNull { r.kind == RunKind.STRENGTH && r.id.startsWith("t${it.mark}") }
     fun gym(r: RunRecord): Boolean = r.kind == RunKind.STRENGTH && r.id.startsWith("tG")
 
     private fun whole(log: List<RunRecord>) = log.filter { workout(it) != null && it.complete }
 
     /** The one that was not done last. The gym does not change whose turn it is. */
-    fun next(log: List<RunRecord>): Workout = if (whole(log).maxByOrNull { it.at }?.let(::workout) == Workout.A) Workout.B else Workout.A
+    fun next(log: List<RunRecord>): Workout = if (whole(log).filter { workout(it) != Workout.GYM }.maxByOrNull { it.at }?.let(::workout) == Workout.A) Workout.B else Workout.A
 
     /** Two in the first two weeks, which are four workouts, and after three weeks without any; otherwise three. */
     fun rounds(log: List<RunRecord>, today: LocalDate): Int {

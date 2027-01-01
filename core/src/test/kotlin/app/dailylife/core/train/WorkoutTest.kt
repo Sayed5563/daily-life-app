@@ -61,6 +61,11 @@ class WorkoutTest {
         val log = listOf(strength(0, Workout.A), strength(3, null), strength(5, Workout.B, complete = false))
         assertEquals(Workout.B, TrainLog.next(log))
         assertEquals(Workout.A, TrainLog.next(log + strength(7, Workout.B)))
+        // The workout of the gym is one of its own, and no day at the gym without one.
+        val gym = strength(8, Workout.GYM)
+        assertEquals(Workout.B, TrainLog.next(log + gym))
+        assertEquals(Workout.GYM to false, TrainLog.workout(gym) to TrainLog.gym(gym))
+        assertEquals(null to true, TrainLog.workout(log[1]) to TrainLog.gym(log[1]))
     }
 
     @Test fun `two rounds for four workouts, then three, and two again after three weeks off`() {

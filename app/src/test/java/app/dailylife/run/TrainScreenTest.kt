@@ -64,6 +64,7 @@ class TrainScreenTest {
     private val training get() = app.container.training
     private val vm by lazy { RunViewModel(repo, app.container.live, app.container.settings, app.container.clock, training = training) }
     private var page by mutableStateOf(On.HOME)
+    private var how = Move.PUSH
 
     @After fun tearDown() { vm.stopForTest(); training.clear(); training.flush(); app.container.db.close() }
 
@@ -73,8 +74,8 @@ class TrainScreenTest {
             DailyLifeTheme(lang) {
                 when (page) {
                     On.ROW -> RunRow(vm, {}) { page = On.HOME }
-                    On.HOME -> RunScreen(vm, {}, {}, { page = On.LOG }, {}, onWorkout = { page = On.WORKOUT }, onHow = { page = On.HOW })
-                    On.HOW -> HowScreen(Move.PUSH) { page = On.HOME }
+                    On.HOME -> RunScreen(vm, {}, {}, { page = On.LOG }, {}, onWorkout = { page = On.WORKOUT }, onHow = { how = it; page = On.HOW })
+                    On.HOW -> HowScreen(how) { page = On.HOME }
                     On.WORKOUT -> TrainLiveScreen(vm, { page = On.HOME }) { page = On.HOME }
                     On.LOG -> RunLogScreen(vm) { page = On.HOME }
                 }
@@ -151,11 +152,36 @@ class TrainScreenTest {
         waitFor("train_list")
     }
 
-    @Test fun theOneIn3DIsThereAlsoWhenItIsNotInTheNextWorkout() {
-        runBlocking { repo.restore(RunRecord(TrainLog.id(Workout.A, 5), 5, java.time.LocalDate.of(2026, 1, 5), "", RunKind.STRENGTH, 0, 0, 1200)) }
+    @Test fun theGymHasItsOwnWorkout() {
         show(On.HOME)
-        tap("train_see_push")
+        says("train_what", "Workout A")
+        tap("train_in_gym")
+        says("train_what", "Gym workout")
+        says("train_length", "3 rounds")
+        tap("train_how_GYM_ROW")
         waitFor("train_body")
+        says("train_works", "upper back")
+        tap("back")
+        tap("train_start")
+        repeat(4) { tap("train_go") }
+        says("train_move", "Row under the bar")
+        tap("train_did")
+        says("train_move", "feet on a bench")
+        tap("train_did")
+        counts("2:00")
+        doItAll()
+        tap("train_good")
+        waitFor("train_done_today")
+        assertEquals(Workout.GYM, TrainLog.workout(runs().single()))
+        assertEquals(SavedPlace(1, 7), choices().places["GYM_ROW"])
+        assertTrue(choices().gym)
+        tap("train_at_home")
+        says("train_what", "Workout A")
+    }
+
+    /** Every exercise has words, and something to see: a 3D body, or at least the drawn man. */
+    @Test fun everyExerciseHasAPicture() {
+        for (m in Move.entries) assertTrue(m.name, body(m) != null || film(m) != null)
     }
 
     @Config(sdk = [28])

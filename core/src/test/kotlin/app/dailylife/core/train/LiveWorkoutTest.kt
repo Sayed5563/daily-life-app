@@ -103,6 +103,7 @@ class LiveWorkoutTest {
     }
 
     @Test fun `it takes as long as promised`() {
-        for (w in Workout.entries) for (r in 2..3) assertTrue(LiveWorkout.minutes(w, r, emptyMap(), false) in 15..30, "$w $r ${LiveWorkout.minutes(w, r, emptyMap(), false)}")
+        for (w in listOf(Workout.A, Workout.B)) for (r in 2..3) assertTrue(LiveWorkout.minutes(w, r, emptyMap(), false) in 15..30, "$w $r ${LiveWorkout.minutes(w, r, emptyMap(), false)}")
+        assertEquals(35, LiveWorkout.minutes(Workout.GYM, 3, emptyMap(), false))
     }
 }

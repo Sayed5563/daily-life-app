@@ -62,6 +62,10 @@ private fun first(slot: Slot, a: StartAnswers, push: PushUps, hold: Hold): Place
             Slot.BRIDGE, Slot.CALF_BENT -> Place(0, if (legs) 13 else 10)
             Slot.CALF -> if (a.run == null || a.run >= RunNow.THREE_KM) Place(1, if (legs) 10 else 8) else Place(0, 12)
             Slot.BRIDGE_ONE -> Place(1, if (legs) 8 else 6)
+            Slot.GYM_ROW -> listOf(Place(0, 6), Place(0, 8), Place(1, 6), Place(1, 8))[push.ordinal]
+            Slot.GYM_PUSH -> listOf(Place(0, 6), Place(1, 6), Place(1, 10), Place(2, 8))[push.ordinal]
+            Slot.GYM_SPLIT -> Place(if (legs) 1 else 0, if (legs) 6 else 8)
+            Slot.GYM_ONE_ROW, Slot.GYM_HINGE -> Place(0, 8)
         },
     )
 }
