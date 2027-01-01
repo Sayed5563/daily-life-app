@@ -10,7 +10,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -133,9 +138,12 @@ private fun joint(a: Offset, b: Offset, l: Float, side: Float): Offset {
 
 private fun mix(a: Offset, b: Offset, t: Float) = a + (b - a) * t
 
-/** How an exercise is done: a man who does it. The simple figure is for when his pictures can't be shown. */
+/** How an exercise is done: a man who does it, or with [threeD] a body in 3D where there is one. The simple figure is for when his pictures can't be shown. */
 @Composable
-internal fun MoveDrawing(move: Move, slow: Boolean, moving: Boolean, modifier: Modifier = Modifier) {
+internal fun MoveDrawing(move: Move, slow: Boolean, moving: Boolean, modifier: Modifier = Modifier, threeD: Boolean = false) {
+    val body = remember(move) { body(move) }
+    var failed by remember { mutableStateOf(false) }
+    if (threeD && body != null && !failed && showsBodies(LocalContext.current)) return BodyDrawing(body, stringResource(moveName(move)), slow, moving, modifier) { failed = true }
     FilmDrawing(remember(move) { film(move) }, slow, moving, modifier) { FigureDrawing(move, slow, moving, modifier) }
 }
 

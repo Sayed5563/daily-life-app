@@ -346,7 +346,7 @@
     <string name="help_why_battery">Battery: so your phone does not put the app to sleep.</string>
     <string name="help_why_accessibility">Accessibility service: so the night lock can see which app is open. It reads nothing else.</string>
     <string name="help_fonts_title">Fonts and licences</string>
-    <string name="help_fonts_text">The fonts Inter, Inter Tight and Cairo are used under the SIL Open Font License 1.1. The full licence texts come with the app.</string>
+    <string name="help_fonts_text">The fonts Inter, Inter Tight and Cairo are used under the SIL Open Font License 1.1. The 3D exercises are by Mustafa Cihat Aykaş (TalktoFit 3D Exercises), under the MIT licence. The full licence texts come with the app.</string>
     <string name="msg_deleted">Deleted</string>
     <string name="msg_undo">Undo</string>
     <string name="skill_delete">Delete skill</string>
@@ -1449,6 +1449,17 @@
     <string name="train_too_short">You did less than half, so it does not count, and this workout comes again.</string>
     <string name="train_leave">Close without saving</string>
     <string name="train_leave_ask">This workout will be gone.</string>
+    <string name="train_see_push">See push-ups in 3D</string>
+    <string name="train_see">See it in 3D</string>
+    <string name="train_turn">Turn him with one finger. Use two fingers to zoom.</string>
+    <string name="train_right">Right way</string>
+    <string name="train_slip_sag">Hips drop</string>
+    <string name="train_slip_high">Hips too high</string>
+    <string name="train_slip_half">Only half way</string>
+    <string name="train_fix_sag">Wrong: the hips drop. Tighten your belly and buttocks, like in a plank.</string>
+    <string name="train_fix_high">Wrong: the hips are too high. Lower them until your body is one straight line.</string>
+    <string name="train_fix_half">Wrong: only half way down. Go down until your chest is close to the floor. Too hard? Use your knees.</string>
+    <string name="train_works_push">Works: chest, back of the arms, shoulders, and a little the belly.</string>
     <string name="train_picture">Drawing of the exercise</string>
     <string name="train_say_finished">Workout finished. Well done.</string>
     <string name="train_say_rest">Rest, %1$s. Then %2$s</string>

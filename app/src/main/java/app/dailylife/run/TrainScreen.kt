@@ -47,6 +47,7 @@ import app.dailylife.R
 import app.dailylife.core.settings.Lang
 import app.dailylife.core.train.Felt
 import app.dailylife.core.train.LiveWorkout
+import app.dailylife.core.train.Move
 import app.dailylife.core.train.Phase
 import app.dailylife.core.train.Place
 import app.dailylife.core.train.Slot
@@ -91,7 +92,7 @@ internal fun amount(slot: Slot, place: Place): String {
 /** The next workout: which one, when, and the way in. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun TrainCard(vm: RunViewModel, ui: RunUi, canStart: Boolean, onOpen: () -> Unit) {
+internal fun TrainCard(vm: RunViewModel, ui: RunUi, canStart: Boolean, onHow: (Move) -> Unit, onOpen: () -> Unit) {
     val active by vm.workout.collectAsState()
     val messages = LocalMessages.current
     val undo = stringResource(R.string.msg_undo)
@@ -102,6 +103,7 @@ internal fun TrainCard(vm: RunViewModel, ui: RunUi, canStart: Boolean, onOpen: (
     }
     val choices = ui.state.choices.train
     val places = remember(choices) { choices.known }
+    val bodies = showsBodies(LocalContext.current)
     RunCard(null, "train_next") {
         Column {
             Text(
@@ -120,12 +122,21 @@ internal fun TrainCard(vm: RunViewModel, ui: RunUi, canStart: Boolean, onOpen: (
         Column(Modifier.testTag("train_list"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ui.workout.with(choices.noRow).flatMap { it.toList() }.forEach { slot ->
                 val place = slot.fit(places[slot])
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(moveName(slot.rung(place).move)), style = MaterialTheme.typography.bodyLarge, color = Ink, modifier = Modifier.weight(1f))
+                val move = slot.rung(place).move
+                val how = bodies && body(move) != null
+                Row(
+                    if (how) Modifier.tap({ onHow(move) }, role = Role.Button, focusShape = RoundedCornerShape(12.dp)).fillMaxWidth().heightIn(min = 48.dp).testTag("train_how_${move.name}") else Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(stringResource(moveName(move)), style = MaterialTheme.typography.bodyLarge, color = Ink, modifier = Modifier.weight(1f))
+                    if (how) Text(stringResource(R.string.train_see), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = AccentText)
                     Text(amount(slot, place), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = InkSecondary)
                 }
             }
         }
+        // Until every exercise has its 3D body: the way to the one that has, also when it is not in this workout.
+        val listed = ui.workout.with(choices.noRow).flatMap { it.toList() }.any { body(it.rung(it.fit(places[it])).move) != null }
+        if (bodies && !listed) SecondaryPill(stringResource(R.string.train_see_push), RunArea, { onHow(Move.PUSH) }, Modifier.testTag("train_see_push"))
         if (ui.strength != null) Text(stringResource(R.string.train_in_plan), style = MaterialTheme.typography.bodyMedium, color = InkSecondary, modifier = Modifier.testTag("train_in_plan"))
         BigButton(stringResource(R.string.train_start), FeatherPlay, canStart, "train_start") { vm.startWorkout(); onOpen() }
         if (!ui.trainedToday) SecondaryPill(
@@ -214,7 +225,7 @@ private fun Now(vm: RunViewModel, w: LiveWorkout) {
     }
     val picture = stringResource(R.string.train_picture)
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Surface).padding(8.dp)) {
-        MoveDrawing(step.move, rung?.slow == true, !w.paused, Modifier.fillMaxWidth().height(224.dp).semantics { contentDescription = picture }.testTag("train_picture"))
+        MoveDrawing(step.move, rung?.slow == true, !w.paused, Modifier.fillMaxWidth().height(224.dp).semantics { contentDescription = picture }.testTag("train_picture"), threeD = true)
     }
     val name = stringResource(moveName(step.move))
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

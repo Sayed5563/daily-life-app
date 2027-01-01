@@ -61,7 +61,7 @@ android {
         create("trial") {
             initWith(getByName("release"))
             applicationIdSuffix = ".test"
-            versionNameSuffix = "-all13"
+            versionNameSuffix = "-all14"
             signingConfig = signingConfigs.getByName("trial")
             matchingFallbacks += "release"
         }
@@ -113,6 +113,8 @@ dependencies {
 
     testImplementation(libs.junit4)
     testImplementation(libs.robolectric)
+    // The names of EGL, which Robolectric leaves out: the view with the 3D body needs them to exist.
+    testImplementation(libs.khronos.opengl)
     testImplementation(libs.room.testing)
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)

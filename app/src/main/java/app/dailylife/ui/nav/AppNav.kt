@@ -118,7 +118,9 @@ import app.dailylife.run.RunLogScreen
 import app.dailylife.run.RunPlanScreen
 import app.dailylife.run.RunRow
 import app.dailylife.run.StartScreen
+import app.dailylife.run.HowScreen
 import app.dailylife.run.TrainLiveScreen
+import app.dailylife.core.train.Move as Exercise
 import app.dailylife.run.RunScreen
 import app.dailylife.run.RunSettingsScreen
 import app.dailylife.run.RunViewModel
@@ -175,6 +177,7 @@ object Routes {
     const val RUN = "run"
     const val RUN_LIVE = "run/now"
     const val TRAIN_LIVE = "run/workout"
+    const val TRAIN_HOW = "run/how/{id}"
     const val RUN_PLAN = "run/plan"
     const val RUN_LOG = "run/log"
     const val RUN_SETTINGS = "run/settings"
@@ -424,7 +427,7 @@ fun AppNav(request: RouteRequest? = null) {
                 RunScreen(
                     runViewModel(container), onRun = { open(Routes.RUN_LIVE) },
                     onPlan = { open(Routes.RUN_PLAN) }, onLog = { open(Routes.RUN_LOG) },
-                    onSettings = { open(Routes.RUN_SETTINGS) }, startNow = runNow, onStarted = { runNow = false }, onWorkout = { open(Routes.TRAIN_LIVE) }, onFindStart = { open(Routes.RUN_START) },
+                    onSettings = { open(Routes.RUN_SETTINGS) }, startNow = runNow, onStarted = { runNow = false }, onWorkout = { open(Routes.TRAIN_LIVE) }, onHow = { open(Routes.TRAIN_HOW.replace("{id}", it.name)) }, onFindStart = { open(Routes.RUN_START) },
                 )
             }
             page(growth, nav, swipe, backOwner, Routes.RUN_LIVE) { backStack ->
@@ -436,6 +439,9 @@ fun AppNav(request: RouteRequest? = null) {
                 TrainLiveScreen(
                     runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) }), onDone = { back() }, onBack = { back() },
                 )
+            }
+            page(growth, nav, swipe, backOwner, Routes.TRAIN_HOW) { backStack ->
+                HowScreen(Exercise.entries.firstOrNull { it.name == backStack.arguments?.getString("id") } ?: Exercise.PUSH) { back() }
             }
             page(growth, nav, swipe, backOwner, Routes.RUN_PLAN) { backStack ->
                 RunPlanScreen(runViewModel(container, remember(backStack) { nav.getBackStackEntry(Routes.RUN) })) { back() }

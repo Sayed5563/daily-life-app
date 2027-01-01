@@ -78,6 +78,7 @@ import app.dailylife.core.run.RunAdvice
 import app.dailylife.core.run.RunSession
 import app.dailylife.core.run.RunStats
 import app.dailylife.core.run.StarterPlan
+import app.dailylife.core.train.Move
 import app.dailylife.core.train.Workout
 import app.dailylife.me.settings.SettingsPage
 import app.dailylife.today.MorningRow
@@ -111,7 +112,7 @@ internal fun runProblem(context: Context): RunProblem? {
 /** The next run and everything around it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: () -> Unit, onSettings: () -> Unit, startNow: Boolean = false, onStarted: () -> Unit = {}, onWorkout: () -> Unit = {}, onFindStart: () -> Unit = {}) {
+fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: () -> Unit, onSettings: () -> Unit, startNow: Boolean = false, onStarted: () -> Unit = {}, onWorkout: () -> Unit = {}, onHow: (Move) -> Unit = {}, onFindStart: () -> Unit = {}) {
     val shown by vm.ui.collectAsState()
     val active by vm.active.collectAsState()
     val workout by vm.workout.collectAsState()
@@ -167,7 +168,7 @@ fun RunScreen(vm: RunViewModel, onRun: () -> Unit, onPlan: () -> Unit, onLog: ()
             }
             if (ui.asksStart && ui.state.choices.start.run { day == null && !later } && active == null && workout == null) StartCard(vm, ui, onFindStart)
             NextRun(vm, ui, active == null && workout == null, ::start)
-            if (ui.workouts || workout != null) TrainCard(vm, ui, active == null, onWorkout) else ui.strength?.let { Strength(vm, it) }
+            if (ui.workouts || workout != null) TrainCard(vm, ui, active == null, onHow, onWorkout) else ui.strength?.let { Strength(vm, it) }
             Numbers(ui.stats)
             Ahead(ui)
             RunCard(stringResource(R.string.run_kind_free), "run_free") {

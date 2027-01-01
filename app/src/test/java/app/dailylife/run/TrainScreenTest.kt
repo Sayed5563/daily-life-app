@@ -14,6 +14,7 @@ import app.dailylife.core.run.RunKind
 import app.dailylife.core.run.RunRecord
 import app.dailylife.core.settings.Feature
 import app.dailylife.core.settings.Lang
+import app.dailylife.core.train.Move
 import app.dailylife.core.train.Felt
 import app.dailylife.core.train.LiveWorkout
 import app.dailylife.core.train.Phase
@@ -56,7 +57,7 @@ class TrainScreenTest {
     @get:Rule
     val rule = pageRule()
 
-    private enum class On { ROW, HOME, WORKOUT, LOG }
+    private enum class On { ROW, HOME, WORKOUT, LOG, HOW }
 
     private val app get() = ApplicationProvider.getApplicationContext<DailyLifeApp>()
     private val repo get() = app.container.runs
@@ -72,7 +73,8 @@ class TrainScreenTest {
             DailyLifeTheme(lang) {
                 when (page) {
                     On.ROW -> RunRow(vm, {}) { page = On.HOME }
-                    On.HOME -> RunScreen(vm, {}, {}, { page = On.LOG }, {}, onWorkout = { page = On.WORKOUT })
+                    On.HOME -> RunScreen(vm, {}, {}, { page = On.LOG }, {}, onWorkout = { page = On.WORKOUT }, onHow = { page = On.HOW })
+                    On.HOW -> HowScreen(Move.PUSH) { page = On.HOME }
                     On.WORKOUT -> TrainLiveScreen(vm, { page = On.HOME }) { page = On.HOME }
                     On.LOG -> RunLogScreen(vm) { page = On.HOME }
                 }
@@ -133,6 +135,34 @@ class TrainScreenTest {
         assertFalse(there("train_gym"))
         page = On.LOG
         until { rule.onAllNodes(androidx.compose.ui.test.hasText("Workout A"), true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun aTapOnAnExerciseShowsHowAndWhatGoesWrong() {
+        show(On.HOME)
+        tap("train_how_PUSH")
+        waitFor("train_body")
+        says("train_how_tip", "one straight line")
+        tap("train_slip_sag")
+        says("train_how_tip", "the hips drop")
+        tap("train_slow")
+        tap("train_right")
+        says("train_how_tip", "one straight line")
+        tap("back")
+        waitFor("train_list")
+    }
+
+    @Test fun theOneIn3DIsThereAlsoWhenItIsNotInTheNextWorkout() {
+        runBlocking { repo.restore(RunRecord(TrainLog.id(Workout.A, 5), 5, java.time.LocalDate.of(2026, 1, 5), "", RunKind.STRENGTH, 0, 0, 1200)) }
+        show(On.HOME)
+        tap("train_see_push")
+        waitFor("train_body")
+    }
+
+    @Config(sdk = [28])
+    @Test fun anOldPhoneShowsTheDrawnMan() {
+        show(On.HOW, Lang.AR)
+        waitFor("train_picture")
+        rule.onNodeWithTag("train_body").assertDoesNotExist()
     }
 
     @Test fun theGymCountsAndTicksOffThePlan() {
